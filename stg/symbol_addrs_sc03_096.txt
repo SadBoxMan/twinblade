@@ -17,6 +17,104 @@ g_PlayerAbsorbCounter = 0x80126CE0;
 g_SpawnListFixed = 0x801274C8;
 // r379: engine data names (symbol_addrs_stage.txt has the village's)
 g_SpawnListRanged = 0x801274CC;
+// ---- r869 naming batch (stage; Phase 3 name sittings of 19 Nov 2026, docs/phase3_stage_names_plan.md)
+RestartRoomSeq = 0x8017D3D0; // type:func
+BouncerInit = 0x8017D840; // type:func
+BouncerFall = 0x8017E55C; // type:func
+BouncerChase = 0x8017E5E0; // type:func
+BouncerReappear = 0x8017E6A4; // type:func
+BouncerWaitNear = 0x8017E784; // type:func
+BouncerReturnHome = 0x8017E7F4; // type:func
+BouncerIdle = 0x8017E8D0; // type:func
+BouncerShrinkFree = 0x8017E8D8; // type:func
+DarkZoneCtrlSpawnPieces = 0x8017EDAC; // type:func
+DarkZoneCtrlEnterOutside = 0x8017EE48; // type:func
+DarkZoneCtrlOutside = 0x8017EE6C; // type:func
+DarkZoneCtrlEnterInside = 0x8017F01C; // type:func
+DarkZoneCtrlInside = 0x8017F044; // type:func
+DarkZoneCtrlMain = 0x8017F200; // type:func
+DarkZoneCtrlDrawFade = 0x8017F23C; // type:func
+DarkZoneHideKindModels = 0x8017F2A4; // type:func
+DarkZoneShowKindModels = 0x8017F308; // type:func
+ZonePieceMain = 0x8017F370; // type:func
+DarkZoneCtrlInit = 0x8017F3AC; // type:func
+ZonePieceInit = 0x8017F444; // type:func
+ZonePieceShowHide = 0x8017F4D4; // type:func
+LoneMistMain = 0x8017F528; // type:func
+LoneMistInit = 0x8017F5B8; // type:func
+LoneMistWaitNear = 0x8017F744; // type:func
+LoneMistFadeIn = 0x8017F794; // type:func
+LoneMistStartHome = 0x8017F810; // type:func
+LoneMistHome = 0x8017F864; // type:func
+LoneMistBlink = 0x8017FA38; // type:func
+LoneMistHidden = 0x8017FCCC; // type:func
+LoneMistTouchPlayer = 0x8018001C; // type:func
+LoneMistSteerToPlayer = 0x801800D0; // type:func
+LoneMistStepImages = 0x80180148; // type:func
+LoneMistAllocSprite = 0x80180208; // type:func
+LoneMistShowSprite = 0x8018026C; // type:func
+LoneMistHideSprite = 0x8018028C; // type:func
+LoneMistMoveTrail = 0x801802AC; // type:func
+LoneMistInPlayerView = 0x80180350; // type:func
+LoneMistSpawnTrail = 0x801803D0; // type:func
+RoomLightsMain = 0x8018057C; // type:func
+RoomLightsInit = 0x801805B8; // type:func
+RoomLightsSteady = 0x801809BC; // type:func
+// ---- r1027 naming batch (stage; Phase 3 pass-2 sittings of r1023, docs/phase3_pass2_approved.csv)
+RoomEntryTask = 0x8017CDDC; // type:func
+RoomEntryStep_0 = 0x8017CE18; // type:func
+RoomEntryStep_1 = 0x8017CE5C; // type:func
+RoomEntryStep_3 = 0x8017CEC0; // type:func
+RoomExitTask = 0x8017CF5C; // type:func
+RoomCameraInit = 0x8017D05C; // type:func
+SpinnerHazardMain = 0x8017D420; // type:func
+SpinnerArmMain = 0x8017D6B8; // type:func
+SpinnerHazardInit = 0x8017E3AC; // type:func
+SpinnerArmInit = 0x8017E46C; // type:func
+BouncerHit = 0x8017E52C; // type:func
+ShadowShuttleInit = 0x8017E990; // type:func
+TwinkleSpriteInit = 0x8017EB24; // type:func
+TwinkleSpriteFixed = 0x8017EC08; // type:func
+TwinkleSpriteRandom = 0x8017ECD4; // type:func
+LoneMistHit = 0x8017FCD4; // type:func
+LoneMistRecover = 0x8017FEA8; // type:func
+// ---- r1035 naming batch B1 (stage; Phase 3 pass-2 r1028a sittings, docs/phase3_pass2_scene_approved.csv)
+StartRoomEntryAction = 0x8017D00C; // type:func
+StartRoomTaskAction = 0x8017D034; // type:func
+// ---- r1035 naming batch B2 (stage; Phase 3 pass-2 r1028b sittings, docs/phase3_pass2_act_approved.csv)
+RoomExitStep_0 = 0x8017CE80; // type:func
+RoomExitStep_2 = 0x8017CF3C; // type:func
+RoomExitStep_1 = 0x8017CF98; // type:func
+// ---- r1045 naming batch B1 (stage; Phase 3 pass-2 r1028c sittings, docs/phase3_pass2_state_approved.csv)
+RoomCameraUpdate = 0x8017D0F4; // type:func
+RoomCameraMode_0 = 0x8017D130; // type:func
+SpinnerHazardTurn = 0x8017E450; // type:func
+SpinnerArmFollow = 0x8017E4F0; // type:func
+ShadowShuttleMove = 0x8017EA54; // type:func
+ShadowShuttlePause = 0x8017EAA8; // type:func
+// ---- r1045 naming batch B2 (stage; Phase 3 pass-2 r1028g sittings, docs/phase3_pass2_dead_approved.csv)
+UnusedBE9C = 0x8017BE9C; // type:func
+UnusedBEA4 = 0x8017BEA4; // type:func
+UnusedBEAC = 0x8017BEAC; // type:func
+UnusedBEB4 = 0x8017BEB4; // type:func
+ShadowShuttleMain = 0x8017E31C; // type:func
+TwinkleSpriteMain = 0x8017E358; // type:func
+SignalHostArrived = 0x8017F1DC; // type:func
+RideCartResetLean = 0x8017F1F0; // type:func
+// ---- r1064 naming batch B1 (stage; Phase 3 pass-2 r1028d sittings, docs/phase3_pass2_reg_approved.csv)
+DrawRoomMeshC = 0x8017BEBC; // type:func
+PickModeId = 0x8017D400; // type:func
+LoneMistAbsorbStart = 0x8017FD08; // type:func
+LoneMistAbsorb = 0x8017FD34; // type:func
+LoneMistDefeatStart = 0x8017FE20; // type:func
+LoneMistDefeat = 0x8017FE4C; // type:func
+// ---- r1064 naming batch B2 (stage; Phase 3 pass-2 r1028e sittings, docs/phase3_pass2_prop_approved.csv)
+RoomSetSpawnLists = 0x8017CD9C; // type:func
+LoneMistTrailPropMain = 0x80180474; // type:func
+// ---- r1070 naming batch B1 (stage; Phase 3 pass-2 r1028f sittings, docs/phase3_pass2_shared_approved.csv)
+EaseCameraAroundPoint = 0x8017D238; // type:func
+LoneMistRespawnOrDespawn = 0x8017FF08; // type:func
+LoneMistSetFrame = 0x801801D4; // type:func
 // Outside symbols (the EXE and its bss: from the first splat pass, plain names)
 EaseAngle = 0x80012ABC; // type:func
 EaseValue = 0x80012C6C; // type:func
@@ -53,3 +151,11 @@ D_80126B62 = 0x80126B62;
 D_80126B66 = 0x80126B66;
 D_80126CB6 = 0x80126CB6;
 D_8012704C = 0x8012704C;
+// ---- r883 naming batch (stage; Phase 3 held-names sitting of 24 Nov 2026, docs/phase3_review_rulings.csv)
+BouncerFollowParent = 0x8017DCEC; // type:func
+BouncerOrbitParent = 0x8017DE80; // type:func
+BouncerMain = 0x8017E230; // type:func
+RoomLightsWaverLight2Wide = 0x801807AC; // type:func
+RoomLightsWaverLight2 = 0x8018085C; // type:func
+RoomLightsWaverLight0 = 0x8018090C; // type:func
+RoomLightsWaverLight0Raised = 0x801809C4; // type:func

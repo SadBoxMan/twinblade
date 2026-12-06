@@ -1,6 +1,12 @@
 // Package 0x1D (MAIN.CD entry 23, abil/ovl1d.yaml): ability 6, (6), the cut heal
 // ---- r379 naming batch (abil; docs/names_merged/r379_plan.csv)
-CutHeal_Step2Heal = 0x800CAEF8; // type:func
+Abil06_Heal = 0x800CAEF8; // type:func
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+Abil06_QueueImages = 0x800CAE0C; // type:func
+Abil06_Update = 0x800CAE34; // type:func
+Abil06_WaitGrounded = 0x800CAE78; // type:func
+Abil06_Start = 0x800CAEC0; // type:func
+Abil06_Cleanup = 0x800CAF38; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 func_8014BB24 = 0x8014BB24; // type:func
 func_801599A4 = 0x801599A4; // type:func

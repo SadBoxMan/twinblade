@@ -1,13 +1,29 @@
 // Package 0x19 (MAIN.CD entry 19, abil/ovl19.yaml): ability 13, Shrink
 // ---- r379 naming batch (abil; docs/names_merged/r379_plan.csv)
-Shrink_Step2Fire = 0x800CAF08; // type:func
-Shrink_Step3Flash = 0x800CB0C8; // type:func
+Shrink_Fire = 0x800CAF08; // type:func
+Shrink_Flash = 0x800CB0C8; // type:func
 Shrink_UpdateLights = 0x800CB1A0; // type:func
 Shrink_ShotUpdate = 0x800CB2C8; // type:func
 Shrink_TrailInit = 0x800CB4C8; // type:func
 Shrink_ShotHit = 0x800CBC0C; // type:func
 Shrink_RingUpdate = 0x800CBD0C; // type:func
 Shrink_TrailPoints = 0x800CC5B0;
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+Shrink_QueueImages = 0x800CAE0C; // type:func
+Shrink_Update = 0x800CAE34; // type:func
+Shrink_WaitGrounded = 0x800CAE78; // type:func
+Shrink_Start = 0x800CAEC0; // type:func
+Shrink_Cleanup = 0x800CB170; // type:func
+Shrink_ShotInit = 0x800CB324; // type:func
+Shrink_ShotFly = 0x800CB3FC; // type:func
+Shrink_ShotFree = 0x800CB4A8; // type:func
+Shrink_DrawTrail = 0x800CB578; // type:func
+Shrink_DrawTrailQuad = 0x800CB9F8; // type:func
+Shrink_RingInit = 0x800CBD68; // type:func
+Shrink_RingScaleDown = 0x800CBE38; // type:func
+Shrink_RingScaleOut = 0x800CBEC0; // type:func
+Shrink_RingFree = 0x800CBF60; // type:func
+Shrink_RingFlickerColor = 0x800CBF80; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 func_8001CD9C = 0x8001CD9C; // type:func
 D_80078EC1 = 0x80078EC1;

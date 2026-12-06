@@ -38,6 +38,76 @@ g_CameraDistTarget = 0x8012695C;
 g_CameraAngleTarget = 0x80126968;
 g_CameraOfsTarget = 0x80126976;
 g_Player = 0x80126B58;
+// ---- r869 naming batch (stage; Phase 3 name sittings of 19 Nov 2026, docs/phase3_stage_names_plan.md)
+Cast0WaitScript = 0x8017F7F4; // type:func
+Cast0FollowPath = 0x8017F830; // type:func
+Cast1Main = 0x8017F878; // type:func
+Cast1Init = 0x8017F8B4; // type:func
+Cast1WaitScript = 0x8017FD70; // type:func
+Cast1FollowPath = 0x8017FDAC; // type:func
+Cast2Main = 0x8017FE08; // type:func
+Cast2Init = 0x8017FE44; // type:func
+Cast2WaitScript = 0x801803A4; // type:func
+Cast2FollowPath = 0x801803E0; // type:func
+Cast3Main = 0x8018043C; // type:func
+Cast3Init = 0x80180478; // type:func
+Cast3WaitScript = 0x80180854; // type:func
+Cast3FollowPath = 0x80180890; // type:func
+Cast4Main = 0x801808D8; // type:func
+Cast4Init = 0x80180914; // type:func
+Cast4WaitScript = 0x80180E54; // type:func
+Cast4FollowPath = 0x80180E90; // type:func
+ArrivalMain = 0x80180EEC; // type:func
+ArrivalWaitScript = 0x8018150C; // type:func
+ArrivalFollowPath = 0x8018153C; // type:func
+ArrivalChainScriptA = 0x80181584; // type:func
+ArrivalWaitCue = 0x801815D8; // type:func
+ArrivalChainScriptB = 0x801815F8; // type:func
+ArrivalPathThenScript = 0x8018164C; // type:func
+ArrivalLandPause = 0x80181784; // type:func
+ArrivalDustPath = 0x801817BC; // type:func
+SceneFlashPrepStub = 0x80181834; // type:func
+SpawnInwardParticles = 0x80181A4C; // type:func
+ResetLightRings = 0x80182238; // type:func
+StepLightRingSpawn = 0x80182284; // type:func
+SpawnFlashRing = 0x801824EC; // type:func
+StepFlashRings = 0x8018275C; // type:func
+AddColorClamped = 0x80182974; // type:func
+FreeRingSprite = 0x80182A14; // type:func
+HoldBlinkImage = 0x80182BD0; // type:func
+SceneBlinkTick = 0x80182C58; // type:func
+PrologueDebrisMain = 0x80182F58; // type:func
+PrologueDebrisTumble = 0x801830A8; // type:func
+PrologueDebrisRest = 0x80183120; // type:func
+ArrivalDrawPartGlow = 0x801832BC; // type:func
+ArrivalDrawGlowFans = 0x801833A0; // type:func
+ArrivalGlowMatrix = 0x801835C8; // type:func
+// ---- r1027 naming batch (stage; Phase 3 pass-2 sittings of r1023, docs/phase3_pass2_approved.csv)
+RoomEntryTask = 0x8017CD9C; // type:func
+RoomEntryStep_0 = 0x8017CDD8; // type:func
+RoomEntryStep_1 = 0x8017CE24; // type:func
+RoomExitTask = 0x8017CE48; // type:func
+RoomCameraInit = 0x8017CFC8; // type:func
+// ---- r1035 naming batch B1 (stage; Phase 3 pass-2 r1028a sittings, docs/phase3_pass2_scene_approved.csv)
+StartRoomEntryAction = 0x8017CF78; // type:func
+StartRoomExitAction = 0x8017CFA0; // type:func
+// ---- r1035 naming batch B2 (stage; Phase 3 pass-2 r1028b sittings, docs/phase3_pass2_act_approved.csv)
+RoomExitStep_0 = 0x8017CE84; // type:func
+RoomExitStep_1 = 0x8017CEC4; // type:func
+RoomExitStep_2 = 0x8017CF40; // type:func
+// ---- r1045 naming batch B1 (stage; Phase 3 pass-2 r1028c sittings, docs/phase3_pass2_state_approved.csv)
+RoomCameraUpdate = 0x8017D060; // type:func
+RoomCameraMode_0 = 0x8017D09C; // type:func
+// ---- r1045 naming batch B2 (stage; Phase 3 pass-2 r1028g sittings, docs/phase3_pass2_dead_approved.csv)
+UnusedBE9C = 0x8017BE9C; // type:func
+UnusedBEA4 = 0x8017BEA4; // type:func
+UnusedBEAC = 0x8017BEAC; // type:func
+UnusedBEB4 = 0x8017BEB4; // type:func
+PickMusicPack_8F = 0x8017D2D4; // type:func
+// ---- r1064 naming batch B1 (stage; Phase 3 pass-2 r1028d sittings, docs/phase3_pass2_reg_approved.csv)
+DrawRoomMeshC = 0x8017BEBC; // type:func
+// ---- r1070 naming batch B1 (stage; Phase 3 pass-2 r1028f sittings, docs/phase3_pass2_shared_approved.csv)
+EaseCameraAroundPoint = 0x8017D13C; // type:func
 // Outside symbols (the EXE and its bss: from the first splat pass, plain names)
 EaseAngle = 0x80012ABC; // type:func
 EaseValue = 0x80012C6C; // type:func
@@ -90,3 +160,7 @@ D_8012697A = 0x8012697A;
 D_801269A4 = 0x801269A4;
 D_801269A8 = 0x801269A8;
 D_801269AC = 0x801269AC;
+// ---- r883 naming batch (stage; Phase 3 held-names sitting of 24 Nov 2026, docs/phase3_review_rulings.csv)
+SetBlinkImage = 0x80182B68; // type:func
+SetPlayerPartFlags = 0x80182D04; // type:func
+SpawnRisingMotes = 0x801831EC; // type:func

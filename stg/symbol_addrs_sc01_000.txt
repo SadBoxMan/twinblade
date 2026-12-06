@@ -17,6 +17,37 @@ g_CameraDistTarget = 0x8012695C;
 g_CameraAngleTarget = 0x80126968;
 g_CameraOfsTarget = 0x80126976;
 g_Player = 0x80126B58;
+// ---- r1027 naming batch (stage; Phase 3 pass-2 sittings of r1023, docs/phase3_pass2_approved.csv)
+RoomEntryTask = 0x8017CD9C; // type:func
+RoomEntryStep_0 = 0x8017CDD8; // type:func
+RoomEntryStep_1 = 0x8017CE24; // type:func
+RoomExitTask_1 = 0x8017CE48; // type:func
+RoomExitTask_2 = 0x8017CF60; // type:func
+RoomCameraInit = 0x8017D0BC; // type:func
+// ---- r1035 naming batch B1 (stage; Phase 3 pass-2 r1028a sittings, docs/phase3_pass2_scene_approved.csv)
+StartRoomEntryAction = 0x8017CFD4; // type:func
+StartRoomExitAction = 0x8017CFFC; // type:func
+// ---- r1035 naming batch B2 (stage; Phase 3 pass-2 r1028b sittings, docs/phase3_pass2_act_approved.csv)
+RoomExitStep_0 = 0x8017CE84; // type:func
+RoomExitStep_2_2 = 0x8017CF9C; // type:func
+// ---- r1045 naming batch B1 (stage; Phase 3 pass-2 r1028c sittings, docs/phase3_pass2_state_approved.csv)
+RoomCameraUpdate = 0x8017D1B4; // type:func
+RoomCameraMode_0 = 0x8017D1F0; // type:func
+RoomCameraMode_1 = 0x8017D428; // type:func
+// ---- r1045 naming batch B2 (stage; Phase 3 pass-2 r1028g sittings, docs/phase3_pass2_dead_approved.csv)
+UnusedBE9C = 0x8017BE9C; // type:func
+UnusedBEA4 = 0x8017BEA4; // type:func
+UnusedBEAC = 0x8017BEAC; // type:func
+UnusedBEB4 = 0x8017BEB4; // type:func
+PickMusicPack_80 = 0x8017D488; // type:func
+// ---- r1064 naming batch B1 (stage; Phase 3 pass-2 r1028d sittings, docs/phase3_pass2_reg_approved.csv)
+DrawRoomMeshC = 0x8017BEBC; // type:func
+// ---- r1064 naming batch B2 (stage; Phase 3 pass-2 r1028e sittings, docs/phase3_pass2_prop_approved.csv)
+RoomExitStep_2 = 0x8017CF40; // type:func
+// ---- r1070 naming batch B1 (stage; Phase 3 pass-2 r1028f sittings, docs/phase3_pass2_shared_approved.csv)
+RoomCameraSetPoints = 0x8017D164; // type:func
+EaseCameraAroundPoint = 0x8017D290; // type:func
+DrawCaptionRows = 0x8017E594; // type:func
 // Outside symbols (the EXE and its bss: from the first splat pass, plain names)
 EaseAngle = 0x80012ABC; // type:func
 EaseValue = 0x80012C6C; // type:func

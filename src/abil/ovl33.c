@@ -1,18 +1,18 @@
 #include "common.h"
 #include "abil.h"
 
-void func_ovl33_800CCB20(void) {
+void ScrollFire_FlameSetupEmpty(void) {
 }
 
 extern void func_80162CCC();
 extern void func_80147364();
 extern void func_80146A6C();
 extern s32 func_80161A00();
-extern void func_ovl33_800CD1A8();
+extern void ScrollFire_FlameOrbPuffFree();
 extern AbilStep D_ovl33_800CD6B0[];
-extern void func_ovl33_800CD5BC();
+extern void ScrollFire_FlameShotFree();
 extern AbilStep D_ovl33_800CD6C4[];
-extern void func_ovl33_800CCE80();
+extern void ScrollFire_FlameAuraFollow();
 extern void RotateMatrixZ();
 extern void RotateMatrixY();
 extern void RotateMatrixX();
@@ -23,16 +23,16 @@ extern void func_80020F34();
 extern void func_8001C810();
 extern s32 func_8014659C();
 extern void func_80146CA0();
-extern void func_ovl33_800CCE60();
+extern void ScrollFire_FlameAuraFree();
 extern s32 D_ovl33_800CE048;
 extern s16 D_ovl33_800CE050;
 extern void func_801466F0();
 extern void func_80147324();
 extern void func_801599A4();
 extern void func_80159B3C();
-extern void func_ovl33_800CD5DC();
+extern void ScrollFire_FlameShotTravelMatrix();
 
-extern void func_ovl33_800CCF84();
+extern void ScrollFire_FlameStopSound();
 extern s32 rcos();
 extern s32 rsin();
 
@@ -41,7 +41,7 @@ extern s32 func_8014C088();
 extern u8 D_ovl33_800CD66C;
 extern s32 func_80146578();
 extern void InitSpriteKind3();
-extern void func_ovl33_800CD204();
+extern void ScrollFire_FlameOrbPlace();
 
 extern AbilStep D_ovl33_800CD684[];
 extern s32 EaseAngle();
@@ -60,7 +60,7 @@ extern void func_80146E90();
 extern AbilStep ScrollFire_FlameStepTable[];
 extern void func_80149020();
 
-void func_ovl33_800CCB28(u8 *arg0) {
+void ScrollFire_FlameStep(u8 *arg0) {
     s32 i;
 
     func_80149020(arg0);
@@ -79,7 +79,7 @@ void ScrollFire_FlameStart(u8 *arg0) {
     func_80159B3C(arg0);
 }
 
-void func_ovl33_800CCC54(u8 *arg0) {
+void ScrollFire_FlameAuraUpdate(u8 *arg0) {
     void *temp_a0;
     void *temp_a0_2;
     void *temp_s0;
@@ -95,11 +95,11 @@ void func_ovl33_800CCC54(u8 *arg0) {
     func_8014ACC0((s32) temp_s0, 1);
     if (func_80161A00((s32) temp_s0) == 0) {
         func_80147364(4, 0x8E0);
-        func_ovl33_800CCE60((s32) arg0);
+        ScrollFire_FlameAuraFree((s32) arg0);
     }
 }
 
-void func_ovl33_800CCD2C(u8 *arg0) {
+void ScrollFire_FlameAuraInit(u8 *arg0) {
     void *temp_s2;
     void *temp_v0;
 
@@ -112,15 +112,15 @@ void func_ovl33_800CCD2C(u8 *arg0) {
         AF(temp_v0, s16, 0x1A) = 0;
         AF(temp_v0, s16, 0x18) = 0;
         AF(temp_v0, s32, 4) = (s32) (AF(temp_v0, s32, 4) | 0x50020000);
-        func_ovl33_800CCE80(arg0);
+        ScrollFire_FlameAuraFollow(arg0);
         D_ovl33_800CE050 = AF(AF(temp_s2, void *, 0x20), u16, 0x12);
         func_80146CA0(arg0);
         return;
     }
-    func_ovl33_800CCE60(arg0);
+    ScrollFire_FlameAuraFree(arg0);
 }
 
-void func_ovl33_800CCDD8(u8 *arg0) {
+void ScrollFire_FlameAuraGrow(u8 *arg0) {
     u16 temp_v0;
     u16 temp_v0_2;
     u16 temp_v0_3;
@@ -143,14 +143,14 @@ void func_ovl33_800CCDD8(u8 *arg0) {
     temp_v0_3 = AF(temp_v1, u16, 0x18);
     AF(temp_v1, u16, 0x1C) = temp_v0_3;
     AF(temp_v1, u16, 0x1A) = temp_v0_3;
-    func_ovl33_800CCE80((s32) arg0);
+    ScrollFire_FlameAuraFollow((s32) arg0);
 }
 
-void func_ovl33_800CCE60(void) {
+void ScrollFire_FlameAuraFree(void) {
     func_80162CCC();
 }
 
-void func_ovl33_800CCE80(u8 *arg0) {
+void ScrollFire_FlameAuraFollow(u8 *arg0) {
     s32 temp_s0;
     void *temp_a0;
     void *temp_s1;
@@ -180,25 +180,25 @@ void ScrollFire_FlameHoldNotify(s32 arg0) {
 }
 
 void ScrollFire_FlameCancel(u8 *arg0) {
-    func_ovl33_800CCF84();
+    ScrollFire_FlameStopSound();
     AF(arg0, s16, 0x1C8) = 0;
 }
 
-void func_ovl33_800CCF84(void) {
+void ScrollFire_FlameStopSound(void) {
     func_80147364(4, 0x8e0);
 }
 
-void func_ovl33_800CCFA8(u8 *arg0) {
+void ScrollFire_FlameOrbUpdate(u8 *arg0) {
     s32 temp_s0;
 
     temp_s0 = AF(arg0, s32, 0x4C);
     D_ovl33_800CD6B0[AF(arg0, u16, 2)]();
     if (func_80161A00(temp_s0) == 0) {
-        func_ovl33_800CD1A8(arg0);
+        ScrollFire_FlameOrbPuffFree(arg0);
     }
 }
 
-void func_ovl33_800CD010(s32 arg0, s32 arg1) {
+void ScrollFire_FlameOrbInit(s32 arg0, s32 arg1) {
     s32 temp_v0;
 
     temp_v0 = func_80146578(arg0, arg1);
@@ -212,14 +212,14 @@ void func_ovl33_800CD010(s32 arg0, s32 arg1) {
         AF(temp_v0, s32, 4) = (s32) (AF(temp_v0, s32, 4) | 0x50000000);
         AF(temp_v0, s16, 0x10) = (s16) (AF(arg0, s32, 0x50) << 0xA);
         AF(arg0, s16, 0x60) = (s16) (AF(arg0, s32, 0x50) << 0xA);
-        func_ovl33_800CD204(arg0);
+        ScrollFire_FlameOrbPlace(arg0);
         func_80146CA0(arg0);
         return;
     }
-    func_ovl33_800CD1A8(arg0);
+    ScrollFire_FlameOrbPuffFree(arg0);
 }
 
-void func_ovl33_800CD0CC(u8 *arg0) {
+void ScrollFire_FlameOrbStep(u8 *arg0) {
     s16 temp_v0;
     void *temp_s1;
     void *temp_v1;
@@ -232,7 +232,7 @@ void func_ovl33_800CD0CC(u8 *arg0) {
     temp_v0 = (AF(temp_s1, s16, 0x1C8) * 0x10) + 0x1000;
     AF(temp_v1, s16, 0x1A) = temp_v0;
     AF(temp_v1, s16, 0x18) = temp_v0;
-    func_ovl33_800CD204((s32) arg0);
+    ScrollFire_FlameOrbPlace((s32) arg0);
     func_80163408((s32) arg0, 0x24, 0x80, 4);
     func_80163328((s32) arg0);
     if (func_801632F0((s32) arg0) & 1) {
@@ -240,7 +240,7 @@ void func_ovl33_800CD0CC(u8 *arg0) {
     }
 }
 
-void func_ovl33_800CD1A8(u8 *arg0) {
+void ScrollFire_FlameOrbPuffFree(u8 *arg0) {
     func_80146A6C(3, arg0, AF(arg0, s16, 6), AF(arg0, s16, 0xA), (s32) AF(arg0, s16, 0xE), 0x08880000, 0x1800A000);
     func_80162CCC(arg0);
 }
@@ -255,7 +255,7 @@ extern void RotateSVectorX();
 extern void RotateSVectorY();
 extern s32 SVecToPos();
 
-void func_ovl33_800CD204(u8 *arg0) {
+void ScrollFire_FlameOrbPlace(u8 *arg0) {
     AVec v;
     s32 a;
     void *o;
@@ -283,11 +283,11 @@ void ScrollFire_FlameShotUpdate(u8 *arg0) {
     temp_s0 = AF(arg0, s32, 0x4C);
     D_ovl33_800CD6C4[AF(arg0, u16, 2)]();
     if (func_80161A00(temp_s0) == 0) {
-        func_ovl33_800CD5BC(arg0);
+        ScrollFire_FlameShotFree(arg0);
     }
 }
 
-void func_ovl33_800CD390(u8 *arg0, s32 arg1) {
+void ScrollFire_FlameShotInit(u8 *arg0, s32 arg1) {
     s32 temp_s2;
     AModel *temp_v0;
 
@@ -316,10 +316,10 @@ void func_ovl33_800CD390(u8 *arg0, s32 arg1) {
         func_8014ACC0(temp_s2, 1);
         return;
     }
-    func_ovl33_800CD5BC((s32) arg0);
+    ScrollFire_FlameShotFree((s32) arg0);
 }
 
-void func_ovl33_800CD4BC(u8 *arg0) {
+void ScrollFire_FlameShotFlight(u8 *arg0) {
     s32 sp18[7];
     u16 temp_v0;
     void *temp_s1;
@@ -333,7 +333,7 @@ void func_ovl33_800CD4BC(u8 *arg0) {
     }
     AF(temp_s1, u16, 0x28) = D_ovl33_800CD690[(AF(temp_s2, u16, 0x1C8) & 7) * 2];
     AF(temp_s1, u16, 0x2A) = D_ovl33_800CD692[(AF(temp_s2, u16, 0x1C8) & 7) * 2];
-    func_ovl33_800CD5DC(arg0, sp18);
+    ScrollFire_FlameShotTravelMatrix(arg0, sp18);
     func_80163194(arg0, 0, -0x10000, 0, sp18);
     func_80162FC0(arg0);
     temp_v0 = AF(temp_s1, u16, 0x1A) + 0x200;
@@ -344,11 +344,11 @@ void func_ovl33_800CD4BC(u8 *arg0) {
     func_801632F0(arg0);
 }
 
-void func_ovl33_800CD5BC(void) {
+void ScrollFire_FlameShotFree(void) {
     func_80162CCC();
 }
 
-void func_ovl33_800CD5DC(u8 *arg0, s32 arg1) {
+void ScrollFire_FlameShotTravelMatrix(u8 *arg0, s32 arg1) {
     void *temp_s2;
 
     temp_s2 = AF(arg0, void *, 0x20);

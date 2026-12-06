@@ -8,6 +8,40 @@ SpawnDust = 0x8017D9C4; // type:func
 DustMove = 0x8017DB2C; // type:func
 // r379: engine data names (symbol_addrs_stage.txt has the village's)
 g_CameraProj = 0x80126950;
+// ---- r869 naming batch (stage; Phase 3 name sittings of 19 Nov 2026, docs/phase3_stage_names_plan.md)
+RoomEntryStep = 0x8017D4D8; // type:func
+RoomExitStepCmd2 = 0x8017D5D4; // type:func
+RumbleTripMain = 0x8017D874; // type:func
+// ---- r1027 naming batch (stage; Phase 3 pass-2 sittings of r1023, docs/phase3_pass2_approved.csv)
+RoomCameraInit = 0x8017D468; // type:func
+RoomEntryTask = 0x8017D49C; // type:func
+RoomEntryStep_1 = 0x8017D528; // type:func
+RoomExitTask = 0x8017D54C; // type:func
+RoomExitStep_0 = 0x8017D588; // type:func
+RoomExitStep_2 = 0x8017D650; // type:func
+// ---- r1035 naming batch B1 (stage; Phase 3 pass-2 r1028a sittings, docs/phase3_pass2_scene_approved.csv)
+RoomEntryActionMain = 0x8017D670; // type:func
+RoomEntryActionStep_0 = 0x8017D6AC; // type:func
+RoomEntryActionWait = 0x8017D6C4; // type:func
+RoomEntryActionStep_2 = 0x8017D6F0; // type:func
+RoomExitActionMain = 0x8017D804; // type:func
+RoomExitActionStep_0 = 0x8017D840; // type:func
+RoomExitActionEnd = 0x8017D854; // type:func
+// ---- r1045 naming batch B2 (stage; Phase 3 pass-2 r1028g sittings, docs/phase3_pass2_dead_approved.csv)
+UnusedBE9C = 0x8017BE9C; // type:func
+UnusedBEA4 = 0x8017BEA4; // type:func
+UnusedBEAC = 0x8017BEAC; // type:func
+UnusedBEB4 = 0x8017BEB4; // type:func
+// ---- r1064 naming batch B1 (stage; Phase 3 pass-2 r1028d sittings, docs/phase3_pass2_reg_approved.csv)
+DrawRoomMeshB = 0x8017C59C; // type:func
+// ---- r1064 naming batch B2 (stage; Phase 3 pass-2 r1028e sittings, docs/phase3_pass2_prop_approved.csv)
+DustInit = 0x8017DA30; // type:func
+DustMain = 0x8017DC54; // type:func
+// ---- r1070 naming batch B1 (stage; Phase 3 pass-2 r1028f sittings, docs/phase3_pass2_shared_approved.csv)
+GetViewBoundsXZ = 0x8017BEBC; // type:func
+ViewToWorld = 0x8017C294; // type:func
+IntersectPlaneY0 = 0x8017C338; // type:func
+RotTransPersNoOffset = 0x8017C530; // type:func
 // Outside symbols (the EXE and its bss: from the first splat pass, plain names)
 StartFade = 0x800167B8; // type:func
 FadeStep = 0x800167F0; // type:func

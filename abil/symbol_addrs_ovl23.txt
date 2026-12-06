@@ -3,6 +3,15 @@
 RipOff_Update = 0x800CAE64; // type:func
 RipOff_PieceInit = 0x800CAF90; // type:func
 RipOff_EffectUpdate = 0x800CB460; // type:func
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+RipOff_QueueImages = 0x800CAE0C; // type:func
+RipOff_Begin = 0x800CAEA8; // type:func
+RipOff_Start = 0x800CAEE0; // type:func
+RipOff_WaitTimer = 0x800CAF30; // type:func
+RipOff_Cleanup = 0x800CAF5C; // type:func
+RipOff_SpawnPieces = 0x800CAF64; // type:func
+RipOff_ParentBurst = 0x800CB0D0; // type:func
+RipOff_PieceSpiral = 0x800CB2AC; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 D_80078EC1 = 0x80078EC1;
 D_80078EC8 = 0x80078EC8;

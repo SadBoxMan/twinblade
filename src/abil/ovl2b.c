@@ -3,13 +3,13 @@
 
 extern AbilStep D_ovl2b_800CB610[];
 extern s32 func_80161104();
-void func_ovl2b_800CAF4C(u8 *a);
+void Acid_Start(u8 *a);
 extern void func_80154274();
 extern void func_801655E4();
 extern u8 D_800D57F4[];
 extern void func_80162CCC();
 
-extern void func_ovl2b_800CB358();
+extern void Acid_BlobFree();
 extern void QueueImage();
 extern s32 D_ovl2b_800CB6BC;
 extern s32 D_ovl2b_800CB6FC;
@@ -56,25 +56,28 @@ void Acid_QueueImages(void) {
     QueueImage(&D_ovl2b_800CB6BC);
 }
 
-void func_ovl2b_800CAEC0(u8 *a) {
+void Acid_Update(u8 *a) {
     AF(a, s32, 0x44) |= 8;
     D_ovl2b_800CB610[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl2b_800CAF04(u8 *a) {
+// step 0
+void Acid_WaitGrounded(u8 *a) {
     if (func_80161104() != 0) {
-        func_ovl2b_800CAF4C(a);
+        Acid_Start(a);
         AF(a, u8, 0x197)++;
     }
 }
 
-void func_ovl2b_800CAF4C(u8 *a) {
+// step 1
+void Acid_Start(u8 *a) {
     func_80154274(a, D_800D57F4);
     func_801655E4(a);
     AF(a, u8, 0x197)++;
 }
 
-void func_ovl2b_800CAF94(u8 *arg0) {
+// step 2
+void Acid_Throw(u8 *arg0) {
     u16 temp_a0;
 
     temp_a0 = AF(arg0, u16, 0xB8);
@@ -89,13 +92,13 @@ void func_ovl2b_800CAF94(u8 *arg0) {
     func_80161208(arg0);
 }
 
-void func_ovl2b_800CB014(u8 *a) {
+void Acid_Cleanup(u8 *a) {
     AF(a, s32, 0x44) &= ~2;
 }
 
 void Acid_BlobUpdate(u8 *arg0) {
     if ((D_80078EC1 != 0x19) || (D_ovl2b_800CB634[AF(arg0, u16, 2)](), ((AF(arg0, s16, 0xA) < 0x401) == 0))) {
-        func_ovl2b_800CB358(arg0);
+        Acid_BlobFree(arg0);
     }
 }
 
@@ -116,7 +119,7 @@ void Acid_BlobInit(u8 *arg0) {
         func_80146CA0(arg0);
         return;
     }
-    func_ovl2b_800CB358(arg0);
+    Acid_BlobFree(arg0);
 }
 
 extern u8 D_801202A0[];
@@ -174,7 +177,7 @@ void Acid_BlobFly(u8 *arg0) {
                 func_80146CA0(arg0);
                 return;
             }
-            func_ovl2b_800CB358(arg0);
+            Acid_BlobFree(arg0);
         }
     }
     func_80163408(arg0, 0x27, 0, 0x80);
@@ -196,7 +199,7 @@ void Acid_PuddleSpread(u8 *arg0) {
     Acid_PuddleHit(arg0);
 }
 
-void func_ovl2b_800CB30C(u8 *arg0) {
+void Acid_PuddleShrink(u8 *arg0) {
     u16 temp_v1;
     void *temp_v0;
 
@@ -205,11 +208,11 @@ void func_ovl2b_800CB30C(u8 *arg0) {
     AF(temp_v0, u16, 0x1A) = temp_v1;
     AF(temp_v0, u16, 0x18) = temp_v1;
     if ((s16) temp_v1 < 0) {
-        func_ovl2b_800CB358((s32) arg0);
+        Acid_BlobFree((s32) arg0);
     }
 }
 
-void func_ovl2b_800CB358(void) {
+void Acid_BlobFree(void) {
     func_80162CCC();
 }
 
@@ -241,7 +244,7 @@ extern s32 D_ovl2b_800CB664[];
 extern s32 func_801465C0();
 extern void InitSpriteKind3();
 
-void func_ovl2b_800CB480(s32 arg0) {
+void Acid_DropInit(s32 arg0) {
     s32 temp_v0;
     u16 st;
 
@@ -263,7 +266,7 @@ void func_ovl2b_800CB480(s32 arg0) {
     AF(arg0, u16, 2) = st;
 }
 
-void func_ovl2b_800CB55C(u8 *arg0) {
+void Acid_DropFall(u8 *arg0) {
     AF(arg0, s32, 4) += AF(arg0, s32, 0x10);
     AF(arg0, s32, 0xC) += AF(arg0, s32, 0x18);
     AF(arg0, s32, 8) += (AF(arg0, s32, 0x14) += 0xC000);

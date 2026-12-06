@@ -20,6 +20,94 @@ g_Player = 0x80126B58;
 g_PlayerPosX = 0x80126B5C;
 g_PlayerX = 0x80126B5E;
 g_PlayerModel = 0x80126B78;
+// ---- r869 naming batch (stage; Phase 3 name sittings of 19 Nov 2026, docs/phase3_stage_names_plan.md)
+DayNightNpcPickGoal = 0x8017D1FC; // type:func
+DayNightNpcWalk = 0x8017D400; // type:func
+DayNightNpcRunOff = 0x8017D7F4; // type:func
+DayNightNpcMain = 0x8017D974; // type:func
+DayNightNpcSetVelocity = 0x8017D9B0; // type:func
+DayNightNpcPickFleePoint = 0x8017DA24; // type:func
+DayNightNpcWallSlide = 0x8017DB00; // type:func
+DayNightNpcJump = 0x8017DDE8; // type:func
+DayNightNpcCaught = 0x8017DEB8; // type:func
+DayNightNpcDayIdle = 0x8017DF10; // type:func
+DayNightNpcDayEventEnd = 0x8017E008; // type:func
+FlowSwitchMain = 0x8017E730; // type:func
+FlowSwitchGlow = 0x8017E808; // type:func
+PlainTalkerMain = 0x8017E9DC; // type:func
+PlainTalkerInit = 0x8017EA18; // type:func
+PlainTalkerIdle = 0x8017EA7C; // type:func
+PlainTalkerStartEvent = 0x8017EA84; // type:func
+PlainTalkerWaitEvent = 0x8017EABC; // type:func
+PlainTalkerMarker = 0x8017EAFC; // type:func
+SpinEnterWaitFlag = 0x8017EB58; // type:func
+SpinEnterSlowStop = 0x8017EB78; // type:func
+SpinEnterSpeedUp = 0x8017EBA0; // type:func
+SpinPlatformUpdate = 0x8017EBC8; // type:func
+SpinArmUpdate = 0x8017EDD8; // type:func
+SpinArmInit = 0x8017F0B8; // type:func
+CureWormInit = 0x8017F210; // type:func
+CureWormSegment = 0x8017F9BC; // type:func
+CureWormChase = 0x8017FFC4; // type:func
+CureWormFallingHead = 0x801800F8; // type:func
+CureWormFallSegment = 0x801804B8; // type:func
+CureWormMain = 0x801806FC; // type:func
+CureWormReturnHome = 0x80180B50; // type:func
+CureWormLungeRise = 0x80180C3C; // type:func
+CureWormLungeDive = 0x80180CBC; // type:func
+CureWormLungeReturn = 0x80180D70; // type:func
+CureWormLungeRecover = 0x80180E50; // type:func
+CureWormShooterWait = 0x80180EB8; // type:func
+CureWormShooterRise = 0x80180F18; // type:func
+CureWormShooterFire = 0x80180FA8; // type:func
+CureWormShooterSink = 0x8018101C; // type:func
+CureWormShotFly = 0x8018106C; // type:func
+CureWormSpawner = 0x801810EC; // type:func
+CureWormBuildChain = 0x8018118C; // type:func
+CureWormBuildFallChain = 0x8018125C; // type:func
+CureWormSink = 0x801812F0; // type:func
+CureWormKeeper = 0x8018132C; // type:func
+// ---- r1027 naming batch (stage; Phase 3 pass-2 sittings of r1023, docs/phase3_pass2_approved.csv)
+SpawnEffectPairAtModelPoint = 0x8017CD9C; // type:func
+RoomEntryTask = 0x8017E048; // type:func
+RoomEntryStep_0 = 0x8017E084; // type:func
+RoomEntryStep_1 = 0x8017E0C8; // type:func
+RoomEntryStep_3 = 0x8017E12C; // type:func
+RoomExitTask = 0x8017E1C8; // type:func
+RoomCameraInit = 0x8017E2C8; // type:func
+CureWormRecover = 0x801809C4; // type:func
+CureWormHit = 0x80180AEC; // type:func
+// ---- r1035 naming batch B1 (stage; Phase 3 pass-2 r1028a sittings, docs/phase3_pass2_scene_approved.csv)
+StartRoomEntryAction = 0x8017E278; // type:func
+StartRoomTaskAction = 0x8017E2A0; // type:func
+// ---- r1035 naming batch B2 (stage; Phase 3 pass-2 r1028b sittings, docs/phase3_pass2_act_approved.csv)
+RoomExitStep_0 = 0x8017E0EC; // type:func
+RoomExitStep_2 = 0x8017E1A8; // type:func
+RoomExitStep_1 = 0x8017E204; // type:func
+// ---- r1045 naming batch B1 (stage; Phase 3 pass-2 r1028c sittings, docs/phase3_pass2_state_approved.csv)
+WallClimbFxInit = 0x8017CE68; // type:func
+WallClimbFxMain = 0x8017CFC4; // type:func
+WallClimbFxStep_1 = 0x8017D000; // type:func
+RoomCameraUpdate = 0x8017E36C; // type:func
+RoomCameraMode_0 = 0x8017E3A8; // type:func
+// ---- r1045 naming batch B2 (stage; Phase 3 pass-2 r1028g sittings, docs/phase3_pass2_dead_approved.csv)
+UnusedBE9C = 0x8017BE9C; // type:func
+UnusedBEA4 = 0x8017BEA4; // type:func
+UnusedBEAC = 0x8017BEAC; // type:func
+UnusedBEB4 = 0x8017BEB4; // type:func
+PickMusicPack_5F = 0x8017E9D4; // type:func
+// ---- r1064 naming batch B1 (stage; Phase 3 pass-2 r1028d sittings, docs/phase3_pass2_reg_approved.csv)
+DrawRoomMeshC = 0x8017BEBC; // type:func
+CureWormDefeatStart = 0x80180B1C; // type:func
+// ---- r1070 naming batch B1 (stage; Phase 3 pass-2 r1028f sittings, docs/phase3_pass2_shared_approved.csv)
+EaseCameraAroundPoint = 0x8017E440; // type:func
+SpinPlatformSpawnArms = 0x8017EC60; // type:func
+SpinPlatformPushPlayerUp = 0x8017ECC4; // type:func
+SpinPlatformInit = 0x8017EE14; // type:func
+SpinPlatformWaitFlag = 0x8017EEBC; // type:func
+SpinPlatformSlowStop = 0x8017EF0C; // type:func
+SpinPlatformSpeedUp = 0x8017EFD4; // type:func
+SpinArmStep_1 = 0x8017F188; // type:func
 // Outside symbols (the EXE and its bss: from the first splat pass, plain names)
 EaseAngle = 0x80012ABC; // type:func
 EaseValue = 0x80012C6C; // type:func
@@ -56,3 +144,7 @@ D_8012697A = 0x8012697A;
 D_80126B62 = 0x80126B62;
 D_80126B66 = 0x80126B66;
 D_80126B8C = 0x80126B8C;
+// ---- r883 naming batch (stage; Phase 3 held-names sitting of 24 Nov 2026, docs/phase3_review_rulings.csv)
+DayNightNpcHeldWait = 0x8017DD14; // type:func
+CureWormSpawnGroundProps = 0x801807AC; // type:func
+CureWormSpawnShotTrail = 0x801808CC; // type:func

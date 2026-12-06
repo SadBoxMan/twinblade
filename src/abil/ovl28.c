@@ -6,15 +6,15 @@ extern void func_80162CCC();
 extern void QueueImage();
 extern u8 D_ovl28_800CCA7C[];
 extern AbilStep Steel_StepTable[];
-void Steel_StepStart(u8 *a);
+void Steel_Start(u8 *a);
 
-extern void func_ovl28_800CC6A4();
+extern void Steel_FlashFree();
 extern void func_801466F0();
 extern void func_80147324();
 extern void func_801655E4();
 extern s32 D_80078EC8;
-extern void func_ovl28_800CC968();
-extern s32 func_ovl28_800CC9AC();
+extern void Steel_FlashFollow();
+extern s32 Steel_RingFlicker();
 extern u8 D_80078EC1;
 extern AbilStep D_ovl28_800CCA24[];
 
@@ -477,7 +477,7 @@ void Steel_AddPrim(s32 arg0, s32 arg1, s32 arg2, s32 *arg3, s32 arg4) {
     *temp_a0 = (s32) arg3 & 0xFFFFFF;
 }
 
-void func_ovl28_800CC144(void) {
+void Steel_QueueImages(void) {
     QueueImage(D_ovl28_800CCA7C);
 }
 
@@ -486,12 +486,14 @@ void Steel_Update(u8 *a) {
     Steel_StepTable[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl28_800CC1B0(u8 *a) {
-    Steel_StepStart(a);
+// step 0
+void Steel_Begin(u8 *a) {
+    Steel_Start(a);
     AF(a, u8, 0x197)++;
 }
 
-void Steel_StepStart(u8 *arg0) {
+// step 1
+void Steel_Start(u8 *arg0) {
     func_801655E4();
     D_80078EC8 = 0x1C2;
     func_801466F0(0x1A, arg0, AF(arg0, s16, 6), AF(arg0, s16, 0xA), (s32) AF(arg0, s16, 0xE), 0, 0, 1);
@@ -499,25 +501,26 @@ void Steel_StepStart(u8 *arg0) {
     AF(arg0, u8, 0x197) = (u8) (AF(arg0, u8, 0x197) + 1);
 }
 
-void func_ovl28_800CC260(s32 arg0) {
+// step 2
+void Steel_End(s32 arg0) {
     func_801599A4();
     func_80159B3C(arg0);
 }
 
-void func_ovl28_800CC290(void) {
+void Steel_Cleanup(void) {
 }
 
 void Steel_FlashUpdate(u8 *arg0) {
     if (D_80078EC1 != 0x10) {
-        func_ovl28_800CC6A4();
+        Steel_FlashFree();
         return;
     }
-    func_ovl28_800CC968(arg0);
-    func_ovl28_800CC9AC(arg0);
+    Steel_FlashFollow(arg0);
+    Steel_RingFlicker(arg0);
     D_ovl28_800CCA24[AF(arg0, u16, 2)](arg0);
 }
 
-void func_ovl28_800CC310(u8 *arg0) {
+void Steel_FlashInit(u8 *arg0) {
     u8 *o;
 
     o = (u8 *) func_80146578();
@@ -546,10 +549,10 @@ void func_ovl28_800CC310(u8 *arg0) {
         func_80146CA0(arg0);
         return;
     }
-    func_ovl28_800CC6A4(arg0);
+    Steel_FlashFree(arg0);
 }
 
-void func_ovl28_800CC424(u8 *arg0) {
+void Steel_FlashGrow(u8 *arg0) {
     u16 temp_v0;
     u16 temp_v0_2;
     void *temp_a2;
@@ -573,7 +576,7 @@ void func_ovl28_800CC424(u8 *arg0) {
     }
 }
 
-void func_ovl28_800CC4E8(u8 *arg0, s32 arg1) {
+void Steel_FlashHold(u8 *arg0, s32 arg1) {
     u16 temp_v0;
     u16 temp_v0_2;
     u16 temp_v0_3;
@@ -607,7 +610,7 @@ void func_ovl28_800CC4E8(u8 *arg0, s32 arg1) {
     Steel_DrawRays((s32) arg0, (s32) &D_ovl28_800CCB10, (s32) &D_ovl28_800CCB14, (s32) (arg0 + 0x58));
 }
 
-void func_ovl28_800CC5E4(u8 *arg0) {
+void Steel_RingExpand(u8 *arg0) {
     u8 *m;
     u16 t;
     u16 u;
@@ -626,7 +629,7 @@ void func_ovl28_800CC5E4(u8 *arg0) {
     }
 }
 
-void func_ovl28_800CC658(u8 *arg0) {
+void Steel_RingEnd(u8 *arg0) {
     u16 temp_v0;
     void *temp_v1;
 
@@ -634,11 +637,11 @@ void func_ovl28_800CC658(u8 *arg0) {
     temp_v0 = AF(temp_v1, u16, 0x1E) + 0x80;
     AF(temp_v1, u16, 0x1E) = temp_v0;
     if ((s16) temp_v0 >= 0x1000) {
-        func_ovl28_800CC6A4();
+        Steel_FlashFree();
     }
 }
 
-void func_ovl28_800CC6A4(void) {
+void Steel_FlashFree(void) {
     func_80162CCC();
 }
 
@@ -693,7 +696,7 @@ s32 Steel_DrawRay(u8 *arg0, ACol *arg1, ACol *arg2, s16 *arg3, u8 *arg4) {
     return DrawPrimG4Screen(arg4);
 }
 
-void func_ovl28_800CC968(u8 *arg0) {
+void Steel_FlashFollow(u8 *arg0) {
     void *temp_v1;
 
     temp_v1 = AF(arg0, void *, 0x4C);
@@ -705,7 +708,7 @@ void func_ovl28_800CC968(u8 *arg0) {
 extern s8 D_ovl28_800CCAD1;
 extern s8 D_ovl28_800CCAD2;
 
-s32 func_ovl28_800CC9AC() {
+s32 Steel_RingFlicker() {
     s32 v;
 
     v = D_800B99DA & 1;

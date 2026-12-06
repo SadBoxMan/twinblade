@@ -15,11 +15,11 @@ extern s32 func_8014ED28();
 extern void func_80154274();
 extern void func_8016151C();
 extern void func_801725A4();
-extern s32 func_ovl31_800CCEAC();
+extern s32 ScrollEarth_CutoffTimerTick();
 extern s32 D_800D5404;
 extern s32 rsin();
 
-extern void func_ovl31_800CCEA0();
+extern void ScrollEarth_CutoffTimerInit();
 
 extern void func_80154150();
 extern void func_801483E8();
@@ -42,25 +42,25 @@ extern s32 func_80161450();
 extern s32 ScrollEarth_SlamQuake();
 extern void func_80146E90();
 
-void func_ovl31_800CCB20(s32 arg0) {
+void ScrollEarth_SlamStartup(s32 arg0) {
     func_80154150(arg0, 0xF);
     func_801483E8(arg0);
     func_8014CBF8(arg0);
     func_801474EC(arg0);
     func_80146DE8(arg0, 0, 0, 0);
     func_801477E8(arg0, -0x120000);
-    func_ovl31_800CCEA0(arg0);
+    ScrollEarth_CutoffTimerInit(arg0);
 }
 
 extern AbilStep ScrollEarth_SlamStepTable[];
 
-void func_ovl31_800CCB8C(u8 *arg0) {
+void ScrollEarth_SlamStep(u8 *arg0) {
     s32 i = AF(arg0, u16, 2) - 2;
 
     ScrollEarth_SlamStepTable[i]();
 }
 
-void func_ovl31_800CCBCC(s32 arg0) {
+void ScrollEarth_SlamRise(s32 arg0) {
     func_80148038(arg0, 0x1A000);
     func_80147460(arg0);
     func_80147AD4(arg0, 0, 0, 0);
@@ -76,10 +76,10 @@ void func_ovl31_800CCBCC(s32 arg0) {
         func_80146CA0(arg0);
         return;
     }
-    func_ovl31_800CCEAC(arg0);
+    ScrollEarth_CutoffTimerTick(arg0);
 }
 
-void func_ovl31_800CCC88(u8 *arg0) {
+void ScrollEarth_SlamHang(u8 *arg0) {
     if (func_8014ED28() != 0) {
         func_80146D90(arg0);
     }
@@ -89,10 +89,10 @@ void func_ovl31_800CCC88(u8 *arg0) {
         func_80154274(arg0, &D_800D5404);
         func_80146CA0(arg0);
     }
-    func_ovl31_800CCEAC(arg0);
+    ScrollEarth_CutoffTimerTick(arg0);
 }
 
-void func_ovl31_800CCD04(s32 arg0) {
+void ScrollEarth_SlamDrop(s32 arg0) {
     s32 temp_v0;
 
     func_80148038(arg0, 0x1A000);
@@ -110,11 +110,11 @@ void func_ovl31_800CCD04(s32 arg0) {
     }
     if (temp_v0 == 0) {
         func_801725A4(arg0);
-        func_ovl31_800CCEAC(arg0);
+        ScrollEarth_CutoffTimerTick(arg0);
     }
 }
 
-void func_ovl31_800CCDC4(u8 *arg0) {
+void ScrollEarth_SlamRecover(u8 *arg0) {
     AF(arg0, s32, 0x44) = (s32) (AF(arg0, s32, 0x44) | 2);
     if (func_80146E98() != 0) {
         func_801599A4(arg0);
@@ -132,7 +132,7 @@ s32 ScrollEarth_SlamQuake(s32 arg0) {
     return func_80147324(0x47D);
 }
 
-void func_ovl31_800CCEA0(u8 *arg0) {
+void ScrollEarth_CutoffTimerInit(u8 *arg0) {
     AF(arg0, s32, 0x234) = 0x96;
 }
 
@@ -142,7 +142,7 @@ extern void RotateMatrixZ();
 extern void RotateMatrixY();
 extern s16 D_800B9A08;
 
-s32 func_ovl31_800CCEAC(u8 *arg0) {
+s32 ScrollEarth_CutoffTimerTick(u8 *arg0) {
     if (D_800B9A08 == 0x306F) {
         if (AF(arg0, s32, 0x234) != 0) {
             AF(arg0, s32, 0x234)--;
@@ -172,12 +172,12 @@ extern u8 D_ovl31_800CD744;
 extern s32 func_80146578();
 extern void func_8001CD50();
 extern void func_80149374();
-extern void func_ovl31_800CD1F4();
-extern void func_ovl31_800CD258();
-extern void func_ovl31_800CD27C();
-extern void func_ovl31_800CD1D4();
+extern void ScrollEarth_ShockwaveRingShape();
+extern void ScrollEarth_ShockwaveRingFade();
+extern void ScrollEarth_ShockwaveBuildMatrix();
+extern void ScrollEarth_ShockwaveFree();
 
-void func_ovl31_800CCF50(u8 *arg0) {
+void ScrollEarth_ShockwaveInit(u8 *arg0) {
     u8 *s;
     u8 *o;
     u8 *p;
@@ -198,19 +198,19 @@ void func_ovl31_800CCF50(u8 *arg0) {
         func_80146E90(arg0, 0x10);
         AF(arg0, s16, 0x60) = 0;
         AF(arg0, s16, 0x62) = 0;
-        func_ovl31_800CD1F4(arg0, p);
-        func_ovl31_800CD258(arg0, p);
-        func_ovl31_800CD27C(arg0);
+        ScrollEarth_ShockwaveRingShape(arg0, p);
+        ScrollEarth_ShockwaveRingFade(arg0, p);
+        ScrollEarth_ShockwaveBuildMatrix(arg0);
         func_80146CA0(arg0);
         return;
     }
-    func_ovl31_800CD1D4(arg0);
+    ScrollEarth_ShockwaveFree(arg0);
 }
 
 extern s32 EaseValueFracStep();
-extern void func_ovl31_800CD31C();
+extern void ScrollEarth_ShockwaveHitActors();
 
-void func_ovl31_800CD054(u8 *arg0) {
+void ScrollEarth_ShockwaveExpand(u8 *arg0) {
     u8 *m;
     u8 *p;
     s16 n;
@@ -220,8 +220,8 @@ void func_ovl31_800CD054(u8 *arg0) {
 
     p = &D_ovl31_800CD704;
     m = AF(arg0, u8 *, 0x20);
-    func_ovl31_800CD258(arg0, p);
-    func_ovl31_800CD27C(arg0);
+    ScrollEarth_ShockwaveRingFade(arg0, p);
+    ScrollEarth_ShockwaveBuildMatrix(arg0);
     if (!(AF(arg0, s32, 0x1C) & 7)) {
         func_801466F0(6, arg0, 0, 0, 0, AF(arg0, s16, 0x62), 0, 1);
         n = AF(arg0, s16, 0x62) + 1;
@@ -251,14 +251,14 @@ void func_ovl31_800CD054(u8 *arg0) {
         func_80146CA0(arg0);
         return;
     }
-    func_ovl31_800CD31C(arg0);
+    ScrollEarth_ShockwaveHitActors(arg0);
 }
 
-void func_ovl31_800CD1D4(void) {
+void ScrollEarth_ShockwaveFree(void) {
     func_80162CCC();
 }
 
-void func_ovl31_800CD1F4(u8 *arg0, u8 *arg1) {
+void ScrollEarth_ShockwaveRingShape(u8 *arg0, u8 *arg1) {
     if (AF(arg0, s32, 0x50) == 0) {
         SetShapeCircle(arg1, 0x40);
     } else {
@@ -272,7 +272,7 @@ void func_ovl31_800CD1F4(u8 *arg0, u8 *arg1) {
     AF(arg1, u8, 6) = 0;
 }
 
-void func_ovl31_800CD258(u8 *arg0, u8 *arg1) {
+void ScrollEarth_ShockwaveRingFade(u8 *arg0, u8 *arg1) {
     u8 temp_v0;
 
     AF(arg1, u8, 8) = 0;
@@ -284,7 +284,7 @@ void func_ovl31_800CD258(u8 *arg0, u8 *arg1) {
     AF(arg1, u8, 0xD) = temp_v0;
 }
 
-void func_ovl31_800CD27C(u8 *arg0) {
+void ScrollEarth_ShockwaveBuildMatrix(u8 *arg0) {
     AMtx sp10;
     s32 pad[2];
     void *temp_s0;
@@ -298,7 +298,7 @@ void func_ovl31_800CD27C(u8 *arg0) {
     *AF(temp_s0, AMtx *, 0x34) = sp10;
 }
 
-void func_ovl31_800CD31C(u8 *arg0) {
+void ScrollEarth_ShockwaveHitActors(u8 *arg0) {
     AVec v;
     u8 *p;
 
@@ -316,13 +316,13 @@ void ScrollEarth_ShockwaveRippleUpdate(u8 *a) {
 }
 
 extern u8 D_ovl31_800CD764[];
-extern void func_ovl31_800CD6D4();
+extern void ScrollEarth_ShockwaveRippleColorEmpty();
 extern u8 D_800D3428;
 extern AMtx D_ovl31_800CD964[];
-extern void func_ovl31_800CD670();
-extern void func_ovl31_800CD650();
+extern void ScrollEarth_ShockwaveRippleRingShape();
+extern void ScrollEarth_ShockwaveRippleFree();
 
-void func_ovl31_800CD404(u8 *arg0) {
+void ScrollEarth_ShockwaveRippleInit(u8 *arg0) {
     u8 *t;
     u8 *d;
     u8 *o;
@@ -347,15 +347,15 @@ void func_ovl31_800CD404(u8 *arg0) {
         AF(arg0, u16, 0xE) = AF(t, u16, 0xE);
         AF(arg0, s16, 0x62) = AF(t, s32, 0x1C);
         func_80146E90(arg0, 0x20);
-        func_ovl31_800CD670(arg0, d);
-        func_ovl31_800CD6D4(arg0, d);
+        ScrollEarth_ShockwaveRippleRingShape(arg0, d);
+        ScrollEarth_ShockwaveRippleColorEmpty(arg0, d);
         func_80146CA0(arg0);
         return;
     }
-    func_ovl31_800CD650(arg0);
+    ScrollEarth_ShockwaveRippleFree(arg0);
 }
 
-void func_ovl31_800CD57C(u8 *arg0) {
+void ScrollEarth_ShockwaveRippleSwell(u8 *arg0) {
     s32 t;
     s32 sum;
     s32 d;
@@ -363,7 +363,7 @@ void func_ovl31_800CD57C(u8 *arg0) {
     void *temp_s0;
 
     temp_s0 = AF(arg0, void *, 0x20);
-    func_ovl31_800CD6D4(arg0, &D_ovl31_800CD764[AF(arg0, s32, 0x50) << 6]);
+    ScrollEarth_ShockwaveRippleColorEmpty(arg0, &D_ovl31_800CD764[AF(arg0, s32, 0x50) << 6]);
     sum = AF(temp_s0, u16, 0x1A) + EaseValueFracStep(AF(temp_s0, s16, 0x1A), 0x5000, 0xA, 1);
     AF(temp_s0, s16, 0x1A) = sum;
     AF(temp_s0, s16, 0x18) = sum;
@@ -379,11 +379,11 @@ void func_ovl31_800CD57C(u8 *arg0) {
     }
 }
 
-void func_ovl31_800CD650(void) {
+void ScrollEarth_ShockwaveRippleFree(void) {
     func_80162CCC();
 }
 
-void func_ovl31_800CD670(u8 *arg0, u8 *arg1) {
+void ScrollEarth_ShockwaveRippleRingShape(u8 *arg0, u8 *arg1) {
     u8 t;
 
     SetShapeCircle(arg1, 0x40);
@@ -396,5 +396,5 @@ void func_ovl31_800CD670(u8 *arg0, u8 *arg1) {
     AF(arg1, u8, 4) = t;
 }
 
-void func_ovl31_800CD6D4(void) {
+void ScrollEarth_ShockwaveRippleColorEmpty(void) {
 }

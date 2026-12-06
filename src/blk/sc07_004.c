@@ -639,7 +639,7 @@ void func_sc07_004_801A115C(u8 *arg0) {
 }
 
 extern u8 D_sc07_002_80186F44;
-extern void func_sc07_002_801830D8();
+extern void SpawnShockRing();
 extern void StartCameraShake();
 
 void func_sc07_004_801A11D4(u8 *arg0) {
@@ -669,7 +669,7 @@ void func_sc07_004_801A11D4(u8 *arg0) {
         }
         AF(arg0, s16, 0xA) = -0x200;
         AF(arg0, s16, 0x52) = 0;
-        func_sc07_002_801830D8(arg0);
+        SpawnShockRing(arg0);
         StartCameraShake(&D_sc07_002_80186F44);
         AF(arg0, s32, 0x1C) = 0x40;
         AF(arg0, u16, 0x34)++;
@@ -878,14 +878,14 @@ s32 func_sc07_004_801A1984(s32 arg0) {
 extern struct_4_3 D_sc07_004_801A0168;
 extern s32 func_sc07_004_801A370C();
 extern s32 func_sc07_004_801A85A8();
-extern void func_sc07_002_80184C70();
+extern void ShardHostClearTriPool();
 extern void func_sc07_002_80184DB0();
 extern void func_sc07_004_801AAA6C();
 extern s32 func_sc07_004_801A395C();
 extern s32 func_sc07_004_801A1C38();
 extern s32 func_sc07_004_801A861C();
 extern s32 func_sc07_004_801A8DCC();
-extern void func_sc07_002_80184E20();
+extern void RayFanSetCenter_2();
 extern void func_sc07_002_80184E98();
 extern void func_sc07_004_801A3D60();
 extern void func_sc07_004_801A3EA8();
@@ -915,7 +915,7 @@ void func_sc07_004_801A19C0(u8 *arg0) {
         if (TickTimer(arg0) != 0) {
             AF(arg0, s32, 0x1C) = 0x80;
             AF(arg0, s16, 0x100) = 0;
-            func_sc07_002_80184C70();
+            ShardHostClearTriPool();
             func_sc07_002_80184DB0(0, &c, -8);
             AF(arg0, u16, 0xE4) = AF(AF(arg0, u8 *, 0x20), u16, 0x12);
             func_sc07_004_801A3B08(arg0);
@@ -941,7 +941,7 @@ void func_sc07_004_801A19C0(u8 *arg0) {
             }
             if ((u32)(AF(arg0, s32, 0x1C) - 0x19) < 0x57) {
                 func_sc07_004_801A8DCC(arg0, 0);
-                func_sc07_002_80184E20(arg0 + 4);
+                RayFanSetCenter_2(arg0 + 4);
                 func_sc07_002_80184E98(rand() & 0xFF8, 0x60);
                 func_sc07_004_801A3D60(arg0);
             }
@@ -1050,7 +1050,7 @@ extern s32 RequestBgmPack();
 extern void func_sc07_002_8017F558();
 extern s32 IsEventDone();
 extern void EndEvent();
-extern void func_sc07_002_8017BF08();
+extern void SpawnBossGauge();
 extern void func_sc07_002_8017F004();
 
 void func_sc07_004_801A1F3C(u8 *arg0) {
@@ -1071,7 +1071,7 @@ void func_sc07_004_801A1F3C(u8 *arg0) {
         func_sc07_004_801AAA6C(arg0);
         if (TickTimer(arg0) != 0) {
             func_sc07_004_801A3EEC(9);
-            func_sc07_002_80184C70();
+            ShardHostClearTriPool();
             func_sc07_002_80184DB0(0, &buf, -8);
             AF(arg0, s32, 0x1C) = 0x20;
             AF(arg0, s16, 0x34) = 1;
@@ -1116,7 +1116,7 @@ void func_sc07_004_801A1F3C(u8 *arg0) {
         }
         if (AF(arg0, s32, 0x1C) > 0x10) {
             func_sc07_004_801A8DCC(arg0, 0);
-            func_sc07_002_80184E20(arg0 + 4);
+            RayFanSetCenter_2(arg0 + 4);
             func_sc07_002_80184E98(rand() & 0xFF8, 0x60);
         }
         AF(AF(arg0, u8 *, 0x20), s16, 0x12) += 0x80;
@@ -1145,7 +1145,7 @@ void func_sc07_004_801A1F3C(u8 *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         func_sc07_004_801A3EEC(1);
-        func_sc07_002_8017BF08(&D_sc07_004_801F8714, &D_sc07_004_801F8718, 0xB, 0x120);
+        SpawnBossGauge(&D_sc07_004_801F8714, &D_sc07_004_801F8718, 0xB, 0x120);
         func_sc07_002_8017F004();
         SetScript(arg0, &D_sc07_004_801EEAC8);
         AF(arg0, s32, 0x1C) = (s16)(D_sc07_004_801F8714 / 79) + 0x18;
@@ -1351,7 +1351,7 @@ void func_sc07_004_801A2400(u8 *arg0) {
             SpawnActor(0x1FE, arg0);
             AF(arg0, s32, 0x1C) = 0x70;
             AF(arg0, u16, 0x34)++;
-            func_sc07_002_80184C70();
+            ShardHostClearTriPool();
             c = D_sc07_004_801A0168;
             func_sc07_002_80184DB0(0, &c, -8);
             PlaySoundId(0xB5A, 0);
@@ -1370,7 +1370,7 @@ void func_sc07_004_801A2400(u8 *arg0) {
         v2.vx = AF(arg0, s32, 4);
         v2.vy = AF(arg0, s32, 8) - 0x400000;
         v2.vz = AF(arg0, s32, 0xC);
-        func_sc07_002_80184E20(&v2);
+        RayFanSetCenter_2(&v2);
         func_sc07_002_80184E98(rand() & 0xFF8, 0x60);
         func_sc07_004_801ADC40(arg0);
         TickTimer(arg0);
@@ -2006,7 +2006,7 @@ extern s16 D_80126B62;
 extern s16 D_80126B66;
 extern s32 HeadingToSV();
 extern s32 GroundDistSqToPlayer();
-extern s32 PlayerFlag1000();
+extern s32 IsWindSpinActive();
 extern s32 PlayerEvent08();
 
 void func_sc07_004_801A3B18(u8 *arg0) {
@@ -2045,7 +2045,7 @@ void func_sc07_004_801A3B18(u8 *arg0) {
         b = a;
     }
     d = GroundDistSqToPlayer(arg0);
-    if (PlayerFlag1000() == 0 && d <= 0x23FFF && b < 0x200 && PlayerEvent08(q) == 0) {
+    if (IsWindSpinActive() == 0 && d <= 0x23FFF && b < 0x200 && PlayerEvent08(q) == 0) {
         if (D_sc07_004_801F8864 > -0x1E0000) {
             D_sc07_004_801F8864 += -0xC000;
         }

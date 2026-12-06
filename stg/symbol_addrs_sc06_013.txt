@@ -1,6 +1,6 @@
 // Stage SC06_013 (stg/sc06_013.yaml): names given by hand first
 // ---- r379 naming batch (stage; docs/names_merged/r379_plan.csv)
-Prop29CInit = 0x8017D784; // type:func
+WeightPlateInit = 0x8017D784; // type:func
 // r379: engine data names (symbol_addrs_stage.txt has the village's)
 g_GroundNormal = 0x801152A8;
 g_Actors = 0x801202A0;
@@ -20,6 +20,64 @@ g_SpawnListFixed = 0x801274C8;
 TouchPlayer = 0x8017D87C; // type:func
 // r379: engine data names (symbol_addrs_stage.txt has the village's)
 g_SpawnListRanged = 0x801274CC;
+// ---- r869 naming batch (stage; Phase 3 name sittings of 19 Nov 2026, docs/phase3_stage_names_plan.md)
+RestartRoomSeq = 0x8017D534; // type:func
+WeightPlateStep = 0x8017D564; // type:func
+WeightPlateMain = 0x8017D688; // type:func
+PlateSlideBlockMain = 0x8017D6C4; // type:func
+StaticHitBoxInit = 0x8017D700; // type:func
+PlateSlideBlockInit = 0x8017D804; // type:func
+AngledHitBoxMain = 0x8017D928; // type:func
+AngledHitBoxIdle = 0x8017D9E0; // type:func
+PushStartBlockInit = 0x8017E1C4; // type:func
+PushStartBlockWait = 0x8017E30C; // type:func
+PushStartBlockMain = 0x8017E4BC; // type:func
+GlowPropMain = 0x8017E4F8; // type:func
+GlowPropInit = 0x8017E5DC; // type:func
+GlowPropDraw = 0x8017E660; // type:func
+PushStartBlockStartScript = 0x8017E784; // type:func
+// ---- r1027 naming batch (stage; Phase 3 pass-2 sittings of r1023, docs/phase3_pass2_approved.csv)
+RoomEntryStep_1 = 0x8017CE70; // type:func
+RoomEntryTask = 0x8017CE94; // type:func
+RoomEntryStep_0 = 0x8017CED0; // type:func
+MapChangeFadeStart = 0x8017CF54; // type:func
+RoomExitTask = 0x8017CFF0; // type:func
+RoomCameraInit_1 = 0x8017D0F0; // type:func
+RoomCameraInit_2 = 0x8017D188; // type:func
+WindFanUpdate = 0x8017DE14; // type:func
+WindFanInit = 0x8017E534; // type:func
+// ---- r1035 naming batch B1 (stage; Phase 3 pass-2 r1028a sittings, docs/phase3_pass2_scene_approved.csv)
+StartRoomTaskAction = 0x8017D0C8; // type:func
+StartRoomEntryAction = 0x8017E698; // type:func
+// ---- r1035 naming batch B2 (stage; Phase 3 pass-2 r1028b sittings, docs/phase3_pass2_act_approved.csv)
+RoomExitStep_0 = 0x8017CF14; // type:func
+RoomExitStep_2 = 0x8017CFD0; // type:func
+RoomExitStep_1 = 0x8017D02C; // type:func
+RoomEntryActionMain = 0x8017E6C0; // type:func
+RoomEntryActionStep_0 = 0x8017E6FC; // type:func
+RoomEntryActionStep_1 = 0x8017E744; // type:func
+PushStartBlockActionMain = 0x8017E7AC; // type:func
+PushStartBlockActionStep_0 = 0x8017E7E8; // type:func
+PushStartBlockActionStep_1 = 0x8017E8F0; // type:func
+PushStartBlockActionStep_2 = 0x8017E930; // type:func
+// ---- r1045 naming batch B1 (stage; Phase 3 pass-2 r1028c sittings, docs/phase3_pass2_state_approved.csv)
+RoomCameraUpdate = 0x8017D220; // type:func
+RoomCameraMode_0 = 0x8017D25C; // type:func
+RoomCameraMode_1 = 0x8017D2FC; // type:func
+// ---- r1045 naming batch B2 (stage; Phase 3 pass-2 r1028g sittings, docs/phase3_pass2_dead_approved.csv)
+UnusedBE9C = 0x8017BE9C; // type:func
+UnusedBEA4 = 0x8017BEA4; // type:func
+UnusedBEAC = 0x8017BEAC; // type:func
+UnusedBEB4 = 0x8017BEB4; // type:func
+PickMusicPack_6E = 0x8017D9E8; // type:func
+WindFanMain = 0x8017E188; // type:func
+// ---- r1064 naming batch B1 (stage; Phase 3 pass-2 r1028d sittings, docs/phase3_pass2_reg_approved.csv)
+DrawRoomMeshC = 0x8017BEBC; // type:func
+// ---- r1070 naming batch B1 (stage; Phase 3 pass-2 r1028f sittings, docs/phase3_pass2_shared_approved.csv)
+RoomStart_1 = 0x8017CD9C; // type:func
+RoomStart_2 = 0x8017CDE4; // type:func
+StartRoomEndAction = 0x8017D0A0; // type:func
+EaseCameraAroundPoint = 0x8017D39C; // type:func
 // Outside symbols (the EXE and its bss: from the first splat pass, plain names)
 AllocPrim = 0x80010A08; // type:func
 AngleDist = 0x80012A60; // type:func
@@ -53,3 +111,6 @@ D_8012697A = 0x8012697A;
 D_80126B62 = 0x80126B62;
 D_80126B66 = 0x80126B66;
 D_80126CC8 = 0x80126CC8;
+// ---- r883 naming batch (stage; Phase 3 held-names sitting of 24 Nov 2026, docs/phase3_review_rulings.csv)
+AngledHitBoxInit = 0x8017D964; // type:func
+GlowPropDrawGlow = 0x8017D9F0; // type:func

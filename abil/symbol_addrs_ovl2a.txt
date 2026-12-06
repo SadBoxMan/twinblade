@@ -1,7 +1,7 @@
 // Package 0x2A (MAIN.CD entry 36, abil/ovl2a.yaml): ability 23, Clone
 // ---- r379 naming batch (abil; docs/names_merged/r379_plan.csv)
-Clone_StepStart = 0x800CAEE0; // type:func
-Clone_StepSpawn = 0x800CAF4C; // type:func
+Clone_Start = 0x800CAEE0; // type:func
+Clone_Spawn = 0x800CAF4C; // type:func
 Clone_DecoyUpdate = 0x800CAFD4; // type:func
 Clone_DecoyInit = 0x800CB030; // type:func
 Clone_DecoyIdle = 0x800CB218; // type:func
@@ -12,7 +12,25 @@ Clone_ShardUpdate = 0x800CB8B4; // type:func
 Clone_ShardInit = 0x800CB910; // type:func
 Clone_DrawShard4 = 0x800CBD54; // type:func
 Clone_Lifetime = 0x800CC12C;
-Clone_GlowColour = 0x800CC134;
+Clone_GlowColor = 0x800CC134;
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+Clone_QueueImages = 0x800CAE0C; // type:func
+Clone_Update = 0x800CAE54; // type:func
+Clone_WaitGrounded = 0x800CAE98; // type:func
+Clone_Cleanup = 0x800CAFCC; // type:func
+Clone_DecoyFall = 0x800CB11C; // type:func
+Clone_DecoySpringBack = 0x800CB1CC; // type:func
+Clone_DecoyWait = 0x800CB570; // type:func
+Clone_ObjUpdate_23 = 0x800CB5D8; // type:func
+Clone_ObjInit_23 = 0x800CB634; // type:func
+Clone_ObjFly_23 = 0x800CB708; // type:func
+Clone_ObjFree_23 = 0x800CB774; // type:func
+Clone_ShardFly = 0x800CBC14; // type:func
+Clone_ShardFall = 0x800CBC90; // type:func
+Clone_DrawShard = 0x800CBD2C; // type:func
+Clone_ShardMove = 0x800CBEB0; // type:func
+Clone_ShardColorInit = 0x800CBF24; // type:func
+Clone_ShardColorFade = 0x800CBF3C; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 func_8001CA1C = 0x8001CA1C; // type:func
 D_80078EC1 = 0x80078EC1;

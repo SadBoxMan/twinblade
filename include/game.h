@@ -12,19 +12,19 @@
 
 /* ---- PsyQ libgs coordinate system (as laid out in memory; 0x50 bytes) ---- */
 typedef struct {
-    s16 m[3][3];    /* rotation, 4096 = 1.0 */
-    s16 pad;
-    s32 t[3];       /* translation */
-} GameMatrix;       /* same layout as PsyQ MATRIX */
+    /* 0x00 */ s16 m[3][3];         /* rotation, 4096 = 1.0 */
+    /* 0x12 */ s16 pad;
+    /* 0x14 */ s32 t[3];            /* translation */
+} GameMatrix;                       /* same layout as PsyQ MATRIX, 0x20 bytes */
 
 typedef struct GameCoord2 {
-    u32 flg;                    /* +0x00 */
-    GameMatrix coord;           /* +0x04 local matrix */
-    GameMatrix workm;           /* +0x24 world matrix (GsGetLw) */
-    void *param;                /* +0x44 */
-    struct GameCoord2 *super;   /* +0x48 parent */
-    struct GameCoord2 *sub;     /* +0x4C */
-} GameCoord2;                   /* same layout as PsyQ GsCOORDINATE2, 0x50 bytes */
+    /* 0x00 */ u32 flg;
+    /* 0x04 */ GameMatrix coord;    /* local matrix */
+    /* 0x24 */ GameMatrix workm;    /* world matrix (GsGetLw) */
+    /* 0x44 */ void *param;
+    /* 0x48 */ struct GameCoord2 *super;  /* parent */
+    /* 0x4C */ struct GameCoord2 *sub;
+} GameCoord2;                       /* same layout as PsyQ GsCOORDINATE2, 0x50 bytes */
 
 /*
  * Model object: one drawn model instance (the live logger's object array, stride 0x84; InitNullModel family
@@ -56,7 +56,9 @@ typedef union {
 
 /* A spawn definition: what InitSpawnedActor makes an actor from (stage data, or built on the stack by SpawnActor) */
 typedef struct SpawnDef {
-    /* 0x00 */ s16 x, y, z;
+    /* 0x00 */ s16 x;
+    /* 0x02 */ s16 y;
+    /* 0x04 */ s16 z;
     /* 0x06 */ s16 kind;
     /* 0x08 */ s16 unk8;
     /* 0x0A */ u16 flags;           /* bit 15: an actor from it is out (cleared when that actor is freed in range) */
@@ -94,7 +96,8 @@ typedef struct StageActor {
     /* 0x002 */ u16 state;          /* the kind's state: its handler indexes its own table with it; 0 = set-up, run
                                        inside the spawn call; SetState sets it, NextState steps it */
     /* 0x004 */ Fixed pos[3];       /* 16.16 */
-    /* 0x010 */ s32 vel[3];         /* added to pos by MoveObject (0x8012AD80); some kinds use the halves as s16 */
+    /* 0x010 */ Fixed vel[3];       /* added to pos by MoveObject (0x8012AD80); 16.16 like pos, many kinds read the
+                                       integer halves (.h.i) as s16 (r1058: Fixed on LuciDin's yes, was s32) */
     /* 0x01C */ s32 timer;          /* a countdown: TickTimer (0x8012BEE8), TickTimerReload, SetMoverTimer */
     /* 0x020 */ ModelObj *model;    /* the drawn model; UpdateActors writes pos + ofs into it each frame */
     /* 0x024 */ s32 work24[4];      /* per kind: no engine use; nonzero on kinds 0x2F, 0x24, 0x16, 0x76, 0x15 (r286) */
@@ -215,7 +218,11 @@ typedef struct Subscreen {
 } Subscreen;                        /* 0xC0 */
 extern Subscreen g_Subscreen;
 
-typedef struct { s16 x, y, z; } Vec3s;
+typedef struct {
+    /* 0x00 */ s16 x;
+    /* 0x02 */ s16 y;
+    /* 0x04 */ s16 z;
+} Vec3s;
 
 /*
  * A camera (0xA4): the main one at 0x80126948, three alternates from 0x80126E60 (g_CameraIndex 1-3 picks one), three
@@ -256,7 +263,7 @@ typedef struct Effect {
     /* 0x00 */ u16 kind;            /* effect kind, 0 free (SpawnEffect, func_80146AFC) */
     /* 0x02 */ u16 state;           /* the handler's step */
     /* 0x04 */ Fixed pos[3];
-    /* 0x10 */ s32 vel[3];          /* also read as six s16 by some kinds */
+    /* 0x10 */ Fixed vel[3];        /* also read as six s16 by some kinds (r1058: Fixed, was s32) */
     /* 0x1C */ s32 timer;           /* the countdown */
     /* 0x20 */ ModelObj *model;
     /* 0x24 */ s16 unk24[2];        /* per kind */
@@ -272,7 +279,7 @@ typedef struct Effect68 {
     /* 0x00 */ u16 kind;
     /* 0x02 */ u16 state;
     /* 0x04 */ Fixed pos[3];
-    /* 0x10 */ s32 vel[3];
+    /* 0x10 */ Fixed vel[3];
     /* 0x1C */ s32 timer;
     /* 0x20 */ ModelObj *model;
     /* 0x24 */ u8 pad24[4];
@@ -287,26 +294,106 @@ typedef struct Effect68 {
     /* 0x66 */ u16 unk66;           /* += 0x40 (an angle; L) */
 } Effect68;                         /* 0x68; 20 at 0x8011F9D0 (include/abil.h's AObj68) */
 
+/*
+ * A prop: one entry of the stage's prop pool (g_Props, 128 x 0x38 at 0x8011DB30; UpdateProps runs g_PropHandlers[kind](e)
+ * for each live one, the room record's +0x64 table; SpawnProp 0x8012913C). Lighter than an actor: no hits, and the
+ * engine itself reads only kind, pos, vel and model (docs/actor_families.md 2.7); the handlers run their own steps on
+ * +0x02 and count down +0x1C, the header every other object has. r1058 moved engine.c's local typedef here; +0x02 /
+ * +0x1C take the shared header's names, +0x24.. offset names (LuciDin's r1058 rule: readable names in a later sitting).
+ * unk2C / unk30 / unk34 are words that handlers also read as two halves: Fixed is used as the word / halves view only.
+ */
+typedef struct Prop {
+    /* 0x00 */ u16 kind;
+    /* 0x02 */ u16 state;           /* the handler's step (r1058: 540 accesses by the prop handlers) */
+    /* 0x04 */ Fixed pos[3];
+    /* 0x10 */ Fixed vel[3];
+    /* 0x1C */ s32 timer;           /* a countdown (436 accesses) */
+    /* 0x20 */ u8 *model;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s16 unk28;
+    /* 0x2A */ u16 unk2A;
+    /* 0x2C */ Fixed unk2C;         /* per kind: a word (s32 176), a pointer, or halves */
+    /* 0x30 */ Fixed unk30;         /* per kind */
+    /* 0x34 */ Fixed unk34;         /* per kind */
+} Prop;                             /* 0x38 */
+
+/*
+ * AI- type name (placeholder, LuciDin's r1058 rule). A sprite record: one slot of the sprite pool (256 x 0x38 at
+ * Work +0x65A8 = 0x800B5BD8, drawn by DrawAllSprites; AllocSpriteInRange 0x8001D074 hands out a slot, ResetSprite
+ * 0x8001CF48 writes +0x00 = 2). Layout and roles from docs/structs_3.md 2 (r553 / r537); the field names are offset
+ * names until a naming sitting (structs_3 2's readings in brackets are Unofficial). Actor +0xCC / +0xD0 hold one for
+ * the sprite kinds (StageActor.ext0 / ext1 stay void *: other kinds keep another actor there).
+ */
+typedef struct SpriteRec {
+    /* 0x00 */ u16 unk00;           /* [type] 2 = a sprite, 0 = free */
+    /* 0x02 */ u16 unk02;           /* [kind] the drawer, g_SpriteDrawFuncs[kind] (0-10; 0xB never drawn) */
+    /* 0x04 */ u32 unk04;           /* [attr] flag word: bit 31 hidden, 30 semi-transparent, 28-29 blend, 27 rotate */
+    /* 0x08 */ s16 unk08[3];        /* [pos] world or screen position (by kind) */
+    /* 0x0E */ s16 unk0E;           /* [depth] tube depth (kind 5) */
+    /* 0x10 */ s16 unk10[3];        /* [rot] rotation */
+    /* 0x16 */ s16 unk16;
+    /* 0x18 */ s16 unk18[3];        /* [scale] 0x1000 = 1.0 */
+    /* 0x1E */ u16 unk1E;           /* [ring] ring / inner-disc ratio and flags (shapes) */
+    /* 0x20 */ void *unk20;         /* [data] frame list / shape / tile list / glyph string / prim list */
+    /* 0x24 */ u8 unk24[3];         /* [rgb] colour, 0x80 each = neutral */
+    /* 0x27 */ u8 unk27;            /* [clutRow] CLUT row */
+    /* 0x28 */ u16 unk28;           /* [texX] the picture's VRAM x (StartSpriteAnim rewrites it per frame) */
+    /* 0x2A */ u16 unk2A;           /* [texY] VRAM y */
+    /* 0x2C */ u16 unk2C;           /* [otBias] OT entry or depth bias (by kind) */
+    /* 0x2E */ s16 unk2E[3];        /* [ofs] screen / world offsets */
+    /* 0x34 */ MATRIX *unk34;       /* [follow] a matrix to follow (SetSpriteMatrixLinked) */
+} SpriteRec;                        /* 0x38 */
+
+/*
+ * AI- type name (placeholder, LuciDin's r1058 rule). The scene-task block at g_EntryPoint (0x800AE6A8): the field
+ * overlay runs its task function with it (ovl36 `t.fn[..](&g_EntryPoint)`) to enter and leave a room; each entry
+ * record's +0x04 leave / +0x08 arrive task is such a function, a step machine on +0x15 (docs/collision.md 2.4 / 6.2,
+ * docs/mode_overlays.md). Names already in matched C are kept (engine_80144B9C.c's StageReq: entry, flags, entryIdx,
+ * entries, x / y / z / dir; ovl36's FieldTask: fn, step); the rest are offset names. g_EntryPoint itself keeps its
+ * declarations in the files that use it (several local views).
+ */
+typedef struct SceneTask {
+    /* 0x00 */ s32 unk00;           /* the queued request (mode_overlays) */
+    /* 0x04 */ void *entry;         /* the "return" record (normally &D_80078E50) */
+    /* 0x08 */ s32 flags;           /* the active request; zero on a fresh load */
+    /* 0x0C */ s32 (*fn)(struct SceneTask *t);  /* the task function */
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ u8 step;             /* the task's step */
+    /* 0x15 */ u8 unk15;            /* the task function's own sub-step (1,569 accesses by the stage tasks) */
+    /* 0x16 */ u8 entryIdx;         /* 0xFF: D_80078E50 */
+    /* 0x17 */ u8 unk17;            /* the re-entry flag (mode_overlays) */
+    /* 0x18 */ u8 unk18;            /* set to 1 by StartExit */
+    /* 0x19 */ u8 pad19[3];
+    /* 0x1C */ s32 *entries;
+    /* 0x20 */ u16 x;               /* where Musashi is placed (StartExit) */
+    /* 0x22 */ u16 y;
+    /* 0x24 */ u16 z;
+    /* 0x26 */ u16 dir;
+    /* 0x28 */ s32 unk28;           /* a countdown the stage tasks set and step (666 accesses) */
+} SceneTask;                        /* 0x2C known */
+
 /* Animation script entry: value >= 0 shows `pose` for `value` frames; value < 0 is a command
    (-1 end/return, -2 stop, -3 call `pose` as a script, -4 jump, -5 replay previous, -50 marker). */
 typedef struct AnimEntry {
-    void *pose;
-    s16 value;
-    s16 extra;
+    /* 0x00 */ void *pose;
+    /* 0x04 */ s16 value;
+    /* 0x06 */ s16 extra;
 } AnimEntry;
 
 /* Pose records, one per part. 12-byte form (CalcPartMatrices): translation and three 12-bit angles. */
 typedef struct {
-    s16 t[3];
-    u16 a[3];
+    /* 0x00 */ s16 t[3];
+    /* 0x06 */ u16 a[3];
 } PoseRec12;
 
 /* 8-byte form: angles packed in nibbles of b0 plus b1/b2/a0, translation as signed bytes:
    a0 = rec.a0 & 0xFFF, a1 = (b0 & 0xF) << 8 | b1, a2 = (b0 & 0xF0) << 4 | b2. */
 typedef struct {
-    u8 b0, b1, b2;
-    s8 t[3];
-    u16 a0;
+    /* 0x00 */ u8 b0;
+    /* 0x01 */ u8 b1;
+    /* 0x02 */ u8 b2;
+    /* 0x03 */ s8 t[3];
+    /* 0x06 */ u16 a0;
 } PoseRec8;
 
 /* The movement routines' view of an object (MoveObject, MoveCollideOfs, TickTimer ...): every one of them is called with
@@ -316,7 +403,7 @@ typedef struct {
     /* 0x00 */ u16 kind;
     /* 0x02 */ u16 state;
     /* 0x04 */ Fixed pos[3];
-    /* 0x10 */ s32 vel[3];
+    /* 0x10 */ Fixed vel[3];
     /* 0x1C */ s32 timer;           /* a countdown (TickTimer) */
     /* 0x20 */ ModelObj *model;
     /* 0x24 */ u8 pad24[0x14];
@@ -338,7 +425,7 @@ typedef struct Player {
     /* 0x000 */ u16 state;          /* his state: 0 standing, 1 moving, 2 jump, 3 fall ... (docs/musashi_state.md) */
     /* 0x002 */ u16 sub;            /* the step inside the state */
     /* 0x004 */ Fixed pos[3];
-    /* 0x010 */ s32 vel[3];         /* added to pos each move (bit 31 of status set while moving) */
+    /* 0x010 */ Fixed vel[3];       /* added to pos each move (bit 31 of status set while moving) */
     /* 0x01C */ s32 timer;          /* a countdown (func_80146E90 / func_80146E98) */
     /* 0x020 */ ModelObj *model;
     /* 0x024 */ s32 push[3];        /* a second velocity, set clamped per axis (func_80146DE8) */
@@ -353,39 +440,43 @@ typedef struct Player {
     /* 0x044 */ u32 status;         /* status and display flags: 0x30000000 all parts shown, 0x20000000, 0x10000000,
                                        0x400 / 0x20000 / 0x4 weapon rules (UpdateWeaponParts), 0xC0 face distance;
                                        0x1 guarding, 0x2 attacking, 0x4 Lumina thrown, 0x10 absorb phase (r286) */
-    /* 0x048 */ s32 unk48;
-    /* 0x04C */ u8 unk4C;
+    /* 0x048 */ s32 lastStatus;     /* status saved at the end of the frame (FinishPlayerFrame); UpdatePlayerPoints tests the 0x200 rise (r1072) */
+    /* 0x04C */ u8 updateMode;       /* 0 the normal update, 1 UpdatePlayerNoVertical (RunPlayerUpdateMode; r1072) */
     /* 0x04D */ u8 updatePhase;     /* index of D_8018FB9C: 1 runs his state update, 2 stops it (BeginScene, EndScene;
                                        r286: was sceneMark) */
     /* 0x04E */ u8 state4E;         /* small state byte: RunStateHandler4E calls table[state4E - 1]; ovl36 tests it */
     /* 0x04F */ u8 handler4F;       /* index of the handler table D_8018F8A8 (func_80158880) */
     /* 0x050 */ s32 travel[3];      /* += vel each frame, cleared together (func_8015AE2C, M) */
-    /* 0x05C */ s32 unk5C;
+    /* 0x05C */ s32 gliding;        /* 1 while the Sky Scroll glide holds (technique 6, Cross held, falling; r1072) */
     /* 0x060 */ s16 scaleA[3];      /* set to 0x1000 together (a scale, M) */
     /* 0x066 */ s16 unk66;
     /* 0x068 */ s16 scaleB[3];      /* 0x1000 at stage set-up (M) */
     /* 0x06E */ u8 pad06E[2];
     /* 0x070 */ s16 scaleC[3];      /* 0x1000 at stage set-up (M) */
-    /* 0x076 */ u8 pad076[0x12];
+    /* 0x076 */ u8 pad076[2];
+    /* 0x078 */ s16 platformPos[3];  /* the point traced on the platform under him (KeepPlatformStill; r1072) */
+    /* 0x07E */ u16 flags7E;        /* bit 2: SetPlayerFlag7E2 / ClearPlayerFlag7E2 (r1072) */
+    /* 0x080 */ u8 pad080[8];
     /* 0x088 */ s16 respawn[3];     /* the position he is put back to (M) */
     /* 0x08E */ u8 pad08E[2];
     /* 0x090 */ SVECTOR respawnPrev;  /* the previous respawn point (M) */
-    /* 0x098 */ SVECTOR unk98;
-    /* 0x0A0 */ u8 pad0A0[8];
+    /* 0x098 */ SVECTOR lastPos;    /* his position at the end of the update (UpdatePlayer; r1072) */
+    /* 0x0A0 */ s16 returnPoint[3];  /* the safe spot EaseToReturnPoint eases him back to (r1072) */
+    /* 0x0A6 */ u8 pad0A6[2];
     /* 0x0A8 */ u8 blink;           /* invulnerability blink: 0x20 after a hit, odd frames hidden (M) */
-    /* 0x0A9 */ u8 unkA9;
+    /* 0x0A9 */ u8 padType;          /* GetPadTypeAlt: 0x41 digital, 0x53 / 0x73 analog (ReadObjPad; r1072) */
     /* 0x0AA */ u16 padHeld;        /* held buttons, game order (R1 0x0008, Triangle 0x0010, Cross 0x0040, Square
                                        0x0080); r286 from func_80148648 */
     /* 0x0AC */ u16 padPressed;     /* pressed buttons, same order */
-    /* 0x0AE */ u8 unkAE[2];
+    /* 0x0AE */ u8 stick[2];         /* stick x, y (pad bytes 4, 5); 0x8080 centred (r1072) */
     /* 0x0B0 */ s32 *animTable;     /* his animations by number */
     /* 0x0B4 */ s32 anim;           /* the animation playing */
     /* 0x0B8 */ u16 animStatus;     /* 0x8000: the animation has ended (M) */
     /* 0x0BA */ s16 animTimer;
     /* 0x0BC */ u8 animIndex;
     /* 0x0BD */ u8 animStart;
-    /* 0x0BE */ u8 unkBE;
-    /* 0x0BF */ u8 unkBF;
+    /* 0x0BE */ u8 abilWork0;        /* work bytes of the button-ability template, cleared with abilStep (r1072) */
+    /* 0x0BF */ u8 abilWork1;
     /* 0x0C0 */ u8 pad0C0[8];
     /* 0x0C8 */ u32 face;           /* face word (FaceSet); bit 0x40000000 = copy from the face rect table */
     /* 0x0CC */ s32 *faceTable;     /* face scripts by number (StartFace) */
@@ -394,9 +485,9 @@ typedef struct Player {
     /* 0x0D6 */ u16 faceTimer2;
     /* 0x0D8 */ u8 faceIndex;
     /* 0x0D9 */ u8 faceStart;
-    /* 0x0DA */ u8 unkDA;
+    /* 0x0DA */ u8 clankSePlayed;    /* PlayClankSeOnce (r1072) */
     /* 0x0DB */ u8 pad0DB;
-    /* 0x0DC */ u8 unkDC;           /* set when an animation starts (func_80154218) */
+    /* 0x0DC */ u8 motionBlend;      /* the blend frames a motion starts with (r1072) */
     /* 0x0DD */ u8 lastHit;         /* the low byte of the last hit code (M) */
     /* 0x0DE */ u8 prevState;       /* his state (+0x00) when the current step began (M) */
     /* 0x0DF */ u8 unkDF;
@@ -405,49 +496,77 @@ typedef struct Player {
     /* 0x0F0 */ u16 takenCode;      /* hitCode when the hit is taken (M) */
     /* 0x0F2 */ s16 takenDamage;    /* hitDamage when the hit is taken (M) */
     /* 0x0F4 */ s16 takenAngle;     /* hitAngle when the hit is taken (M) */
-    /* 0x0F6 */ s16 unkF6;
-    /* 0x0F8 */ u8 pad0F8[0x36];
-    /* 0x12E */ s16 unk12E;
-    /* 0x130 */ u8 pad130[8];
+    /* 0x0F6 */ s16 mightyStrikeScale; /* body part 25 scale: 0x19EB in Mighty Strike, else 0x1000 (r1072) */
+    /* 0x0F8 */ u8 pad0F8[8];
+    /* 0x100 */ s16 tiltRot[3];      /* the model tilt angles (SmoothTiltUpVector, BuildTiltedMatrix; r1072) */
+    /* 0x106 */ u8 pad106[2];
+    /* 0x108 */ s16 tiltRotTarget[3]; /* the angles tiltRot eases toward (r1072) */
+    /* 0x10E */ u8 pad10E[2];
+    /* 0x110 */ u8 pad110[8];
+    /* 0x118 */ s16 tiltUp[3];       /* the smoothed up vector (r1072) */
+    /* 0x11E */ u8 pad11E[2];
+    /* 0x120 */ SVECTOR tiltNormal; /* the ground / wall normal it eases toward (r1072) */
+    /* 0x128 */ s16 tiltAdd[3];      /* added to the normal while tiltAddOn is set (r1072) */
+    /* 0x12E */ s16 tiltAddOn;
+    /* 0x130 */ s16 rotOverride[3];  /* drawn pitch / yaw / roll replacing the model's (BuildTiltedMatrix; r1072) */
+    /* 0x136 */ u16 rotOverrideMask; /* 1 pitch, 2 yaw, 4 roll (r1072) */
     /* 0x138 */ s16 posOfs[4];      /* an offset added to his position (M) */
-    /* 0x140 */ SVECTOR unk140;     /* copied whole; .pad (+0x146) is a flag */
+    /* 0x140 */ SVECTOR groundPush; /* SetGroundPush; .pad (+0x146) set, cleared each frame (r1072) */
     /* 0x148 */ u8 pad148[0xC];
     /* 0x154 */ s16 focus[3];       /* the point the camera follows */
-    /* 0x15A */ u8 pad15A[2];
+    /* 0x15A */ s16 focusHold;      /* nonzero: the camera focus is not refreshed this frame (r1072) */
     /* 0x15C */ s16 point[3];       /* another point of his (objects turn to it, HeadingToTarget) */
     /* 0x162 */ s16 pointUnset;     /* nonzero: that point is not set (DistSqToTarget) */
-    /* 0x164 */ u8 pad164[8];
-    /* 0x16C */ u16 unk16C;
+    /* 0x164 */ SVECTOR lastModelRot; /* the model rotation copied each frame (UpdatePlayerPoints; r1072) */
+    /* 0x16C */ u16 surface;        /* the surface code under him (0x15 climbable wall; r1072) */
     /* 0x16E */ u16 targetClass;    /* the targeted actor's class (its +0x75; M) */
-    /* 0x170 */ s32 unk170;
-    /* 0x174 */ u8 pad174[4];
+    /* 0x170 */ s32 pushBlock;      /* the block he pushes (kind 9; r1072) */
+    /* 0x174 */ u8 *platform;       /* the actor he stands on (r1072) */
     /* 0x178 */ s32 carried;        /* a carried object (r286, docs/musashi_state.md; M) */
-    /* 0x17C */ s32 unk17C;
+    /* 0x17C */ s32 pole;           /* the pole he holds (kind 0xB; r1072) */
     /* 0x180 */ struct StageActor *target;  /* an actor whose model's facing is read (M) */
-    /* 0x184 */ s32 unk184;
+    /* 0x184 */ s32 absorbResult;   /* Assimilation: the ability won (low byte), bit 31 failed (r1072) */
     /* 0x188 */ s16 absorbCount;    /* Assimilation's absorb counter (r286: was a "squash target") */
-    /* 0x18A */ s16 unk18A;
-    /* 0x18C */ u8 *unk18C;
+    /* 0x18A */ s16 absorbTimer;    /* the Fusion throw's stuck time, ends the absorb at 0x80 (r1072) */
+    /* 0x18C */ u8 *grabbed;        /* the grabbed actor (kind 0x10; r1072) */
     /* 0x190 */ s32 unk190;
     /* 0x194 */ u16 targetId;       /* an actor's id (M) */
-    /* 0x196 */ u8 unk196;
+    /* 0x196 */ u8 loadedAbility;    /* the ability whose package is loaded (r1072) */
     /* 0x197 */ u8 abilStep;        /* the step of the button-ability template (include/abil.h; M) */
-    /* 0x198 */ s32 unk198;         /* a handle from func_8013767C, checked with func_801399F0 */
+    /* 0x198 */ s32 message;        /* the message window handle (OpenMessage; r1072) */
     /* 0x19C */ u8 pad19C[4];
-    /* 0x1A0 */ u8 unk1A0;
-    /* 0x1A1 */ u8 pad1A1[7];
+    /* 0x1A0 */ u8 newAbility;       /* the ability to load and hold next (r1072) */
+    /* 0x1A1 */ u8 pad1A1[3];
+    /* 0x1A4 */ void *exitActor;    /* TakeActorExit reads its exit record (r1072) */
     /* 0x1A8 */ u8 toggles[4];      /* +0x1A8 / +0x1AB toggled with ^= 1, +0x1AA a step (L) */
-    /* 0x1AC */ s32 unk1AC;
-    /* 0x1B0 */ s32 unk1B0;
-    /* 0x1B4 */ s32 unk1B4;         /* an animation handed to func_80154274 */
-    /* 0x1B8 */ s16 unk1B8[2];      /* 0x1000 at stage set-up */
-    /* 0x1BC */ u8 unk1BC[12];      /* small flags and timers */
-    /* 0x1C8 */ s16 unk1C8[5];
+    /* 0x1AC */ s32 sleepTimer;     /* the forced-sleep timer (StartSleepHit 0x3C0000; r1072) */
+    /* 0x1B0 */ s32 mirrorTimer;    /* updates of mirrored controls left (r549, r1072) */
+    /* 0x1B4 */ s32 mirrorMotion;   /* the motion played while mirrored (r1072) */
+    /* 0x1B8 */ s16 stunScale[2];    /* Stun's part scales: parts 22 and 8 (r755, r1072) */
+    /* 0x1BC */ u8 poleRegrabTimer;
+    /* 0x1BD */ u8 barRegrabTimer;
+    /* 0x1BE */ u8 wallClimbCooldown;
+    /* 0x1BF */ u8 areaKeep;
+    /* 0x1C0 */ u8 attackHit;        /* an attack point hit this swing (r1072) */
+    /* 0x1C1 */ u8 pad1C1;
+    /* 0x1C2 */ u8 actionSignal;     /* SetPlayerByte1C2 -> the action scripts' WaitSignal (r1072) */
+    /* 0x1C3 */ u8 unk1C3;           /* set while attacking, cleared when weakened starts (held, r1072) */
+    /* 0x1C4 */ u8 crestArmed;
+    /* 0x1C5 */ u8 talkRequest;
+    /* 0x1C6 */ u8 flightMode;
+    /* 0x1C7 */ u8 unk1C7;           /* SetObjByte1C7 / GetPlayerByte1C7 (held, r1072) */
+    /* 0x1C8 */ s16 techniqueTimer; /* the selected scroll technique runs while nonzero (r1072) */
+    /* 0x1CA */ s16 unk1CA[4];       /* only cleared (CancelTechnique; held, r1072) */
     /* 0x1D2 */ u8 pad1D2[2];
     /* 0x1D4 */ s32 unk1D4[2];
-    /* 0x1DC */ u8 pad1DC[0xC];
+    /* 0x1DC */ s32 doubleTap;      /* buttons pressed twice within the window (r1072) */
+    /* 0x1E0 */ s32 doubleTapLast;
+    /* 0x1E4 */ s16 doubleTapTimer;
+    /* 0x1E6 */ s16 doubleTapWindow;
     /* 0x1E8 */ void **unk1E8;      /* a handler table */
-    /* 0x1EC */ u8 pad1EC[0xC];
+    /* 0x1EC */ u8 pad1EC[4];
+    /* 0x1F0 */ void **hitHandlers;  /* the hit-kind handler table (RunHitHandler; r1072) */
+    /* 0x1F4 */ s32 events;         /* the PlayerEvent bits, cleared each update (r1072) */
     /* 0x1F8 */ u32 action;         /* the action handler: & 0x80FFFFFF the function; flags 0x01 / 0x02 / 0x04 / 0x08 /
                                        0x10000000 (r286) */
     /* 0x1FC */ s32 *actionScript;  /* its script (func_8016EFC8) */
@@ -464,11 +583,13 @@ typedef struct Player {
     /* 0x218 */ u8 action218;       /* the third argument of func_8016ED8C (M) */
     /* 0x219 */ u8 pad219[3];
     /* 0x21C */ s32 crestEvent;     /* the record the crest object passed (r286: was nextAction; M) */
-    /* 0x220 */ u8 pad220[3];
-    /* 0x223 */ u8 unk223;
+    /* 0x220 */ u8 hideSys;          /* the three hide bytes ApplyPlayerHidden ORs (r1072) */
+    /* 0x221 */ u8 hideScene;
+    /* 0x222 */ u8 hideHit;
+    /* 0x223 */ u8 airActionLock;    /* r549 (r1072) */
     /* 0x224 */ u8 pad224[0x10];
     /* 0x234 */ s32 abilPos[3];     /* a second position, += vel (M) */
-    /* 0x240 */ s32 unk240;
+    /* 0x240 */ s32 airJumps;       /* double jumps used this jump (r1072) */
     /* 0x244 */ u16 savedPos[3];    /* his position saved, later copied to respawn (M) */
     /* 0x24A */ s16 unk24A;
     /* 0x24C */ u8 pad24C[0xC];     /* 0 in every dump (r286); 0x80126DB0 is a separate record */

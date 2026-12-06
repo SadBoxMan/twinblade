@@ -2,16 +2,16 @@
 #include "abil.h"
 #include "gte.h"
 
-extern void func_ovl21_800CC024();
+extern void Sublime_RingFollow();
 extern void QueueImage();
 extern u8 D_ovl21_800CC22C[];
 extern u8 D_ovl21_800CC1EC[];
 extern AbilStep D_ovl21_800CC134[];
 extern AbilStep Sublime_MusashiStates[];
-void func_ovl21_800CAEC0(u8 *a);
+void Sublime_Start(u8 *a);
 extern void func_80162CCC();
 
-void func_ovl21_800CAE0C(void) {
+void Sublime_QueueImages(void) {
     QueueImage(D_ovl21_800CC22C);
     QueueImage(D_ovl21_800CC1EC);
 }
@@ -21,23 +21,24 @@ void Sublime_Update(u8 *a) {
     D_ovl21_800CC134[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl21_800CAE88(u8 *a) {
-    func_ovl21_800CAEC0(a);
+// step 0
+void Sublime_Begin(u8 *a) {
+    Sublime_Start(a);
     AF(a, u8, 0x197)++;
 }
 
-extern void func_ovl21_800CAFEC();
+extern void Sublime_StateInit();
 extern void func_801662F4();
 extern void func_80154A74();
 extern void func_801553C0();
 extern void func_801599A4();
 extern void func_801655E4();
 extern s32 func_80165910();
-extern s32 func_ovl21_800CAF5C();
-extern void func_ovl21_800CB7FC();
+extern s32 Sublime_Enter();
+extern void Sublime_SpiritPuffFree();
 extern u8 D_80078EC1;
 extern AbilStep D_ovl21_800CC180[];
-extern void func_ovl21_800CC004();
+extern void Sublime_RingFree();
 extern AbilStep D_ovl21_800CC1C4[];
 extern void func_80146CA0();
 extern void func_80154150();
@@ -53,19 +54,21 @@ extern void func_801466F0();
 extern void func_80147324();
 extern void DrawPrimGT4Screen();
 
-void func_ovl21_800CAEC0(u8 *arg0) {
+// step 1
+void Sublime_Start(u8 *arg0) {
     func_801599A4();
-    func_ovl21_800CAF5C(arg0);
+    Sublime_Enter(arg0);
     if (func_80165910(arg0) == 0) {
         func_801655E4(arg0);
     }
     AF(arg0, u8, 0x197) = (u8) (AF(arg0, u8, 0x197) + 1);
 }
 
-void func_ovl21_800CAF18(void) {
+// step 2
+void Sublime_Idle(void) {
 }
 
-void func_ovl21_800CAF20(void) {
+void Sublime_Cleanup(void) {
 }
 
 extern s32 rcos();
@@ -73,16 +76,16 @@ extern s32 rsin();
 
 extern void func_80147078();
 extern void Sublime_MusashiUpdate();
-extern s32 func_ovl21_800CB82C();
+extern s32 Sublime_DrawSpirit();
 extern s32 func_80146E98();
 extern void func_80146D90();
 
-void func_ovl21_800CAF28(s32 arg0) {
+void Sublime_EnterInit(s32 arg0) {
     func_80147078(arg0, 0x20);
-    func_ovl21_800CAFEC(arg0);
+    Sublime_StateInit(arg0);
 }
 
-s32 func_ovl21_800CAF5C(s32 arg0) {
+s32 Sublime_Enter(s32 arg0) {
     func_80147078(arg0, 0x20);
     Sublime_MusashiUpdate(arg0);
     return;
@@ -92,11 +95,11 @@ void Sublime_MusashiUpdate(u8 *a) {
     Sublime_MusashiStates[AF(a, u16, 2)](a);
 }
 
-void func_ovl21_800CAFCC(void) {
-    func_ovl21_800CAFEC();
+void Sublime_RunStateInit(void) {
+    Sublime_StateInit();
 }
 
-void func_ovl21_800CAFEC(u8 *arg0) {
+void Sublime_StateInit(u8 *arg0) {
     if (func_80161208() != 0) {
         func_80165A20(arg0);
         return;
@@ -129,7 +132,7 @@ void Sublime_StateLieDown(u8 *arg0) {
     }
 }
 
-void func_ovl21_800CB108(u8 *arg0) {
+void Sublime_StateSpawnSpirit(u8 *arg0) {
     if (func_80161208() != 0) {
         func_80165A20(arg0);
         return;
@@ -158,7 +161,7 @@ void Sublime_StateWait(u8 *arg0) {
     AF(arg0, s16, 0x15A) = 1;
 }
 
-void func_ovl21_800CB234(u8 *arg0) {
+void Sublime_StandUp(u8 *arg0) {
     AF(AF(arg0, void *, 0x20), s16, 0x10) = 0;
     func_801553C0();
     func_80154A74(arg0, 0x11);
@@ -166,7 +169,7 @@ void func_ovl21_800CB234(u8 *arg0) {
 
 void Sublime_SpiritUpdate(u8 *arg0) {
     if (D_80078EC1 != 0x18) {
-        func_ovl21_800CB7FC();
+        Sublime_SpiritPuffFree();
         return;
     }
     D_ovl21_800CC180[AF(arg0, u16, 2)]();
@@ -205,16 +208,16 @@ void Sublime_SpiritInit(u8 *arg0) {
         func_80146CA0(arg0);
         return;
     }
-    func_ovl21_800CB7FC(arg0);
+    Sublime_SpiritPuffFree(arg0);
 }
 
-void func_ovl21_800CB3E0(u8 *arg0) {
+void Sublime_SpiritRise(u8 *arg0) {
     u16 temp_v0;
     u16 temp_v0_2;
     void *temp_s0;
 
     temp_s0 = AF(arg0, void *, 0x20);
-    func_ovl21_800CB82C((s32) arg0, AF(arg0, s32, 0x58));
+    Sublime_DrawSpirit((s32) arg0, AF(arg0, s32, 0x58));
     AF(arg0, u16, 0xA) = (u16) (AF(arg0, u16, 0xA) - 1);
     temp_v0 = AF(temp_s0, u16, 0x18) + 0x100;
     AF(temp_s0, u16, 0x18) = temp_v0;
@@ -248,7 +251,7 @@ extern void func_80162FC0();
 extern s32 EaseValueFrac();
 extern void Sublime_ClampToMap(u8 *arg0);
 
-void func_ovl21_800CB4A4(u8 *arg0) {
+void Sublime_SpiritSteer(u8 *arg0) {
     ALVec v;
     ALVec w;
     u8 *s;
@@ -263,7 +266,7 @@ void func_ovl21_800CB4A4(u8 *arg0) {
         AF(m, u16, 0x18) -= 0x40;
         AF(m, u16, 0x1A) -= 0x40;
     }
-    func_ovl21_800CB82C(arg0, AF(arg0, u8 *, 0x58));
+    Sublime_DrawSpirit(arg0, AF(arg0, u8 *, 0x58));
     if (func_801488A8(s) != 0) {
         w = AF(arg0, ALVec, 0x10);
         func_80146D90(arg0);
@@ -346,7 +349,7 @@ void func_ovl21_800CB4A4(u8 *arg0) {
     AF(s, AVec, 0x154) = D_ovl21_800CC298;
 }
 
-void func_ovl21_800CB7FC(s32 arg0) {
+void Sublime_SpiritPuffFree(s32 arg0) {
     func_801662F4();
     func_80162CCC(arg0);
 }
@@ -358,10 +361,10 @@ extern u16 D_ovl21_800CC1C0[];
 extern AVec D_ovl21_800CC290;
 extern s32 func_8012EF34();
 extern void SetScaleMatrix();
-extern void func_ovl21_800CBBF8(u8 *arg0, u8 *arg1);
+extern void Sublime_DrawQuadShifted(u8 *arg0, u8 *arg1);
 extern s32 Sublime_ProjectQuad(AVec *v, u16 *a, u8 *b, u16 *c, u8 *o, s32 *z);
 
-s32 func_ovl21_800CB82C(u8 *arg0, u8 *arg1) {
+s32 Sublime_DrawSpirit(u8 *arg0, u8 *arg1) {
     s32 o[0x12];
     AVec p;
     AVec k;
@@ -401,7 +404,7 @@ s32 func_ovl21_800CB82C(u8 *arg0, u8 *arg1) {
         return;
     }
     AF(po, u16, 4) = s;
-    func_ovl21_800CBBF8(po, pk);
+    Sublime_DrawQuadShifted(po, pk);
     arg1 += 0x18;
     r.vx = rcos(AF(arg0, s16, 0x62) << 8) / 1024;
     AF(arg0, u16, 0x62) = (AF(arg0, u16, 0x62) + 1) & 0xF;
@@ -409,7 +412,7 @@ s32 func_ovl21_800CB82C(u8 *arg0, u8 *arg1) {
     if (Sublime_ProjectQuad(v, D_ovl21_800CC1A0, arg1, (u16 *) &r, po, (s32 *) D_ovl21_800CC1C0) != 0) {
         return;
     }
-    func_ovl21_800CBBF8(po, pk);
+    Sublime_DrawQuadShifted(po, pk);
 }
 
 s32 Sublime_ProjectQuad(AVec *v, u16 *a, u8 *b, u16 *c, u8 *o, s32 *z) {
@@ -444,7 +447,7 @@ s32 Sublime_ProjectQuad(AVec *v, u16 *a, u8 *b, u16 *c, u8 *o, s32 *z) {
     return 0;
 }
 
-void func_ovl21_800CBBF8(u8 *arg0, u8 *arg1) {
+void Sublime_DrawQuadShifted(u8 *arg0, u8 *arg1) {
     AF(arg0, u16, 0) = (u16) (AF(arg0, u16, 0) + AF(arg1, u16, 0));
     AF(arg0, u16, 2) = (u16) (AF(arg0, u16, 2) + AF(arg1, u16, 2));
     AF(arg0, u16, 8) = (u16) (AF(arg0, u16, 8) + AF(arg1, u16, 0));
@@ -489,9 +492,9 @@ void Sublime_ClampToMap(u8 *arg0) {
     SVecToPos(&v, arg0 + 4);
 }
 
-void func_ovl21_800CBECC(u8 *arg0) {
+void Sublime_RingUpdate(u8 *arg0) {
     if (D_80078EC1 != 0x18) {
-        func_ovl21_800CC004();
+        Sublime_RingFree();
         return;
     }
     D_ovl21_800CC1C4[AF(arg0, u16, 2)]();
@@ -503,7 +506,7 @@ extern s32 func_80146578();
 extern void func_8001CD04();
 extern void SetShapeCircle();
 
-void func_ovl21_800CBF28(u8 *arg0) {
+void Sublime_RingInit(u8 *arg0) {
     s32 temp_v0;
     u8 *o;
     u8 *p;
@@ -522,23 +525,23 @@ void func_ovl21_800CBF28(u8 *arg0) {
         }
         AF(arg0, s16, 0x60) = 0;
         AF(o, s32, 4) |= 0x50000000;
-        func_ovl21_800CC024(arg0);
+        Sublime_RingFollow(arg0);
         func_80146CA0(arg0);
         return;
     }
-    func_ovl21_800CC004(arg0);
+    Sublime_RingFree(arg0);
     temp_v0 = 1; /* MATCH-TRICK: dead store; temp_v0 referenced after the |= keeps it cse's canonical copy, so o stays apart (s2) */
 }
 
-void func_ovl21_800CBFE4(void) {
-    func_ovl21_800CC024();
+void Sublime_RunRingFollow(void) {
+    Sublime_RingFollow();
 }
 
-void func_ovl21_800CC004(void) {
+void Sublime_RingFree(void) {
     func_80162CCC();
 }
 
-void func_ovl21_800CC024(u8 *arg0) {
+void Sublime_RingFollow(u8 *arg0) {
     AVec v;
     u8 *s;
     u8 *m;

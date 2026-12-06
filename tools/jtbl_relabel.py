@@ -45,7 +45,7 @@ def original_tables(asm_dir):
 
 
 def function_address(name, symbol_files):
-    # (r148) split stages name their functions func_sc05_017_801808D4
+    # (r148) split stages name their functions PostNpcVisitDoorD_A3
     m = re.fullmatch(r'func_(?:ovl[0-9a-f]{2}_|sc\d\d_\d{3}_|main_\d\d_)?([0-9A-Fa-f]{8})', name)
     if m:
         return int(m.group(1), 16)
@@ -62,7 +62,9 @@ def main():
     symbol_files = sys.argv[4:]
     m = re.fullmatch(r'asm/stg/(\w+)/?', asm_dir.replace('\\', '/'))
     if m and os.path.exists('stg/symbol_addrs_%s.txt' % m.group(1)):   # (r148) a split stage's own names
-        symbol_files.append('stg/symbol_addrs_%s.txt' % m.group(1))
+        # (r869) looked up FIRST: a stage function may share its name with the village's copy in the top-level
+        # symbol_addrs_stage.txt (the same family's code at another address); the stage's own address is the right one
+        symbol_files.insert(0, 'stg/symbol_addrs_%s.txt' % m.group(1))
     lines =open(src, encoding='utf-8', errors='replace').read().split('\n')
     out, func, i = [], None, 0
     tables = {}                                   # function -> [(label, entry count)] in emission order

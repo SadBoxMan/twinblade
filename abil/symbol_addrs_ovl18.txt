@@ -3,6 +3,16 @@
 Satiate_SpawnIcons = 0x800CAFB4; // type:func
 Satiate_IconStart = 0x800CAFE0; // type:func
 Satiate_IconCoords = 0x800CB5F4;
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+Satiate_QueueImages = 0x800CAE0C; // type:func
+Satiate_Update = 0x800CAEB4; // type:func
+Satiate_Begin = 0x800CAEF8; // type:func
+Satiate_Start = 0x800CAF30; // type:func
+Satiate_WaitTimer = 0x800CAF80; // type:func
+Satiate_Cleanup = 0x800CAFAC; // type:func
+Satiate_IconEmit = 0x800CB168; // type:func
+Satiate_IconSpiral = 0x800CB328; // type:func
+Satiate_IconUpdate = 0x800CB5AC; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 func_8001CD9C = 0x8001CD9C; // type:func
 D_80078EC1 = 0x80078EC1;

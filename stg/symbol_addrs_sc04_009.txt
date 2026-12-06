@@ -14,6 +14,81 @@ g_PlayerModel = 0x80126B78;
 g_SpawnListFixed = 0x801274C8;
 // r379: engine data names (symbol_addrs_stage.txt has the village's)
 g_SpawnListRanged = 0x801274CC;
+// ---- r869 naming batch (stage; Phase 3 name sittings of 19 Nov 2026, docs/phase3_stage_names_plan.md)
+RestartRoomSeq = 0x8017D420; // type:func
+SwitchPairMain = 0x8017D450; // type:func
+SwitchTargetMain = 0x8017D57C; // type:func
+SwitchTargetOnHit = 0x8017D5B8; // type:func
+SwitchTargetSetStruck = 0x8017D5E4; // type:func
+SwitchTargetShowMarker = 0x8017D638; // type:func
+SwitchPairInit = 0x8017D6A8; // type:func
+SwitchTargetInit = 0x8017D808; // type:func
+SwitchTargetIdle = 0x8017D904; // type:func
+AnchorPropEmitterMain = 0x8017D914; // type:func
+AnchorPropEmitterInit = 0x8017D950; // type:func
+AnchorPropEmitterTick = 0x8017D984; // type:func
+ChestMain = 0x8017DE38; // type:func
+ChestInit = 0x8017DE74; // type:func
+ChestAlignLid = 0x8017DF48; // type:func
+ChestIdle = 0x8017DF70; // type:func
+ChestStartOpen = 0x8017DF78; // type:func
+ChestFinishOpen = 0x8017E0C4; // type:func
+ChestAllFlagsSet = 0x8017E2C8; // type:func
+ChestLidMain = 0x8017E32C; // type:func
+ChestLidInit = 0x8017E368; // type:func
+ChestLidWaitCommand = 0x8017E3F0; // type:func
+ChestLidWaitClip = 0x8017E4B0; // type:func
+ChestCanOpen = 0x8017E520; // type:func
+ContinuePointMain = 0x8017E618; // type:func
+ContinuePointInit = 0x8017E654; // type:func
+ContinuePointFaceAway = 0x8017E72C; // type:func
+ContinuePointIdle = 0x8017E754; // type:func
+ContinuePointTalk = 0x8017E75C; // type:func
+ContinuePointWaitScript = 0x8017E788; // type:func
+ContinuePointPartWait = 0x8017E7C8; // type:func
+ContinuePointPartPlay = 0x8017E888; // type:func
+ContinuePointSave = 0x8017E92C; // type:func
+ContinuePointCanTalk = 0x8017E950; // type:func
+// ---- r1027 naming batch (stage; Phase 3 pass-2 sittings of r1023, docs/phase3_pass2_approved.csv)
+RoomEntryTask = 0x8017CE0C; // type:func
+RoomEntryStep_0 = 0x8017CE48; // type:func
+RoomEntryStep_1 = 0x8017CE8C; // type:func
+RoomExitTask_1 = 0x8017CEB0; // type:func
+RoomExitStep_1_1 = 0x8017CF2C; // type:func
+RoomExitTask_2 = 0x8017CFC8; // type:func
+RoomCameraInit = 0x8017D0C8; // type:func
+// ---- r1035 naming batch B1 (stage; Phase 3 pass-2 r1028a sittings, docs/phase3_pass2_scene_approved.csv)
+StartRoomEntryAction = 0x8017D078; // type:func
+StartRoomExitAction = 0x8017D0A0; // type:func
+// ---- r1035 naming batch B2 (stage; Phase 3 pass-2 r1028b sittings, docs/phase3_pass2_act_approved.csv)
+RoomExitStep_0 = 0x8017CEEC; // type:func
+RoomExitStep_2 = 0x8017CFA8; // type:func
+RoomExitStep_2_1 = 0x8017D004; // type:func
+// ---- r1045 naming batch B1 (stage; Phase 3 pass-2 r1028c sittings, docs/phase3_pass2_state_approved.csv)
+RoomCameraUpdate = 0x8017D170; // type:func
+RoomCameraMode_0 = 0x8017D1AC; // type:func
+// ---- r1045 naming batch B2 (stage; Phase 3 pass-2 r1028g sittings, docs/phase3_pass2_dead_approved.csv)
+UnusedBE9C = 0x8017BE9C; // type:func
+UnusedBEA4 = 0x8017BEA4; // type:func
+UnusedBEAC = 0x8017BEAC; // type:func
+UnusedBEB4 = 0x8017BEB4; // type:func
+PickMusicPack_55 = 0x8017D90C; // type:func
+// ---- r1064 naming batch B1 (stage; Phase 3 pass-2 r1028d sittings, docs/phase3_pass2_reg_approved.csv)
+DrawRoomMeshC = 0x8017BEBC; // type:func
+SwitchPairWaitCall = 0x8017D48C; // type:func
+SwitchPairWaitWait = 0x8017D4AC; // type:func
+ChestSetFlag = 0x8017E230; // type:func
+ChestAddMoney = 0x8017E270; // type:func
+IsItemGetDone = 0x8017E2A4; // type:func
+ContinuePointTalkTest = 0x8017E914; // type:func
+// ---- r1064 naming batch B2 (stage; Phase 3 pass-2 r1028e sittings, docs/phase3_pass2_prop_approved.csv)
+AnchorEmitterSpriteMain = 0x8017DBC0; // type:func
+AnchorEmitterSpriteInit = 0x8017DBFC; // type:func
+AnchorEmitterSpriteStep_1 = 0x8017DCE0; // type:func
+AnchorEmitterSpriteStep_2 = 0x8017DD4C; // type:func
+// ---- r1070 naming batch B1 (stage; Phase 3 pass-2 r1028f sittings, docs/phase3_pass2_shared_approved.csv)
+RoomStart = 0x8017CD9C; // type:func
+EaseCameraAroundPoint = 0x8017D288; // type:func
 // Outside symbols (the EXE and its bss: from the first splat pass, plain names)
 EaseAngle = 0x80012ABC; // type:func
 EaseValue = 0x80012C6C; // type:func
@@ -44,3 +119,6 @@ D_8012696A = 0x8012696A;
 D_8012696C = 0x8012696C;
 D_80126978 = 0x80126978;
 D_8012697A = 0x8012697A;
+// ---- r883 naming batch (stage; Phase 3 held-names sitting of 24 Nov 2026, docs/phase3_review_rulings.csv)
+AnchorPropEmitterSpawnOne = 0x8017DAD4; // type:func
+ChestRemoveMarker = 0x8017E1E4; // type:func

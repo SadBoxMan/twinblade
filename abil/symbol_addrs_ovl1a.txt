@@ -1,9 +1,20 @@
 // Package 0x1A (MAIN.CD entry 20, abil/ovl1a.yaml): ability 12, Hop
 // ---- r379 naming batch (abil; docs/names_merged/r379_plan.csv)
 Hop_Enter = 0x800CAF6C; // type:func
-Hop_KindUpdate = 0x800CAFA0; // type:func
+Hop_PlayerUpdate = 0x800CAFA0; // type:func
 Hop_Air = 0x800CB034; // type:func
 Hop_Jump = 0x800CB17C; // type:func
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+Hop_QueueImages = 0x800CAE0C; // type:func
+Hop_Update = 0x800CAE34; // type:func
+Hop_Begin = 0x800CAE78; // type:func
+Hop_Start = 0x800CAEB0; // type:func
+Hop_Idle = 0x800CAF10; // type:func
+Hop_Cleanup = 0x800CAF18; // type:func
+Hop_EnterJump = 0x800CAF38; // type:func
+Hop_PlayerStartJump = 0x800CAFDC; // type:func
+Hop_StartJump = 0x800CAFFC; // type:func
+Hop_Exit = 0x800CB148; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 D_80062BD0 = 0x80062BD0;
 D_80078EC8 = 0x80078EC8;

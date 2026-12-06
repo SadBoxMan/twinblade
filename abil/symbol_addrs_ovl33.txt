@@ -5,6 +5,24 @@ ScrollFire_FlameHoldNotify = 0x800CCF28; // type:func
 ScrollFire_FlameCancel = 0x800CCF58; // type:func
 ScrollFire_FlameShotUpdate = 0x800CD328; // type:func
 ScrollFire_FlameStepTable = 0x800CD668;
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+ScrollFire_FlameSetupEmpty = 0x800CCB20; // type:func
+ScrollFire_FlameStep = 0x800CCB28; // type:func
+ScrollFire_FlameAuraUpdate = 0x800CCC54; // type:func
+ScrollFire_FlameAuraInit = 0x800CCD2C; // type:func
+ScrollFire_FlameAuraGrow = 0x800CCDD8; // type:func
+ScrollFire_FlameAuraFree = 0x800CCE60; // type:func
+ScrollFire_FlameAuraFollow = 0x800CCE80; // type:func
+ScrollFire_FlameStopSound = 0x800CCF84; // type:func
+ScrollFire_FlameOrbUpdate = 0x800CCFA8; // type:func
+ScrollFire_FlameOrbInit = 0x800CD010; // type:func
+ScrollFire_FlameOrbStep = 0x800CD0CC; // type:func
+ScrollFire_FlameOrbPuffFree = 0x800CD1A8; // type:func
+ScrollFire_FlameOrbPlace = 0x800CD204; // type:func
+ScrollFire_FlameShotInit = 0x800CD390; // type:func
+ScrollFire_FlameShotFlight = 0x800CD4BC; // type:func
+ScrollFire_FlameShotFree = 0x800CD5BC; // type:func
+ScrollFire_FlameShotTravelMatrix = 0x800CD5DC; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 func_8001C810 = 0x8001C810; // type:func
 func_80020F34 = 0x80020F34; // type:func

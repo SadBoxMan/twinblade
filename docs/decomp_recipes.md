@@ -59,7 +59,9 @@ python tools/regdump.py t.c func_X -O2           how GCC placed each variable: r
   data (found by its case addresses), because the original tables carry per-object 8-byte padding a merged C file
   cannot reproduce. Nothing to do in the source: write the `switch`, match the code with `cmp_func`, place it. A
   function whose table count or entry count disagrees with the data stops the build with a message. First:
-  func_8001AAD0.
+  func_8001AAD0. r869 (21 Nov): the relabel step finds the function's address by its NAME over the symbol files, first
+  match wins; a split stage's own file is now read first, because a name shared with the village's copy (top-level
+  symbol_addrs_stage.txt) at another address picked the wrong tables (12 functions after the Phase 3 names).
 
 ## 2. Symptom to source
 

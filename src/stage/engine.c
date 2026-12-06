@@ -253,17 +253,6 @@ typedef struct {
     /* 0x6 */ s16 timer;
 } AnimPlayer;
 
-/* the stage's prop pool: 128 entries of 0x38 bytes, each run by its kind's handler and drawn with its own model */
-typedef struct {
-    /* 0x00 */ u16 kind;
-    /* 0x02 */ u8 pad02[2];
-    /* 0x04 */ Fixed pos[3];
-    /* 0x10 */ s32 vel[3];
-    /* 0x1C */ u8 pad1C[4];
-    /* 0x20 */ u8 *model;
-    /* 0x24 */ u8 pad24[0x14];
-} Prop;
-
 extern s16 g_PropsActive;
 extern Prop g_Props[];
 extern void (**g_PropHandlers)(Prop *e);
@@ -296,7 +285,7 @@ void UpdateCameraShake(void);
 void UpdateMessages(void);
 void FindFloorBelowPlayer(Player *p);
 void CollectPickups(Player *p);
-void StrikeTouchedActor(Player *p);
+void StompShrunkActor(Player *p);
 void UpdateShadow(void);
 void UpdateObj68s(void);
 void UpdateEffects(void);
@@ -353,7 +342,7 @@ void func_801287B8(void) {
     UpdateActors();
     FindFloorBelowPlayer(&g_Player);
     CollectPickups(&g_Player);
-    StrikeTouchedActor(&g_Player);
+    StompShrunkActor(&g_Player);
     UpdateSwordTrails();
     UpdateShadow();
     UpdateObj68s();
@@ -689,9 +678,9 @@ void FreeProp(Prop *e) {
 }
 
 void MoveProp(Prop *e) {
-    e->pos[0].w += e->vel[0];
-    e->pos[1].w += e->vel[1];
-    e->pos[2].w += e->vel[2];
+    e->pos[0].w += e->vel[0].w;
+    e->pos[1].w += e->vel[1].w;
+    e->pos[2].w += e->vel[2].w;
 }
 
 void CopyPropPos(Prop *e, Prop *from) {
@@ -701,9 +690,9 @@ void CopyPropPos(Prop *e, Prop *from) {
 }
 
 void CopyPropVel(Prop *e, Prop *from) {
-    e->vel[0] = from->vel[0];
-    e->vel[1] = from->vel[1];
-    e->vel[2] = from->vel[2];
+    e->vel[0].w = from->vel[0].w;
+    e->vel[1].w = from->vel[1].w;
+    e->vel[2].w = from->vel[2].w;
 }
 
 void ResetBgLayers(void) {
@@ -1362,12 +1351,12 @@ void IncCounter(StageActor *a) {
 }
 
 inline void MoveObject(Mover *m) {
-    m->vel[0] += m->accel[0];
-    m->vel[1] += m->accel[1];
-    m->vel[2] += m->accel[2];
-    m->pos[0].w += m->vel[0];
-    m->pos[1].w += m->vel[1];
-    m->pos[2].w += m->vel[2];
+    m->vel[0].w += m->accel[0];
+    m->vel[1].w += m->accel[1];
+    m->vel[2].w += m->accel[2];
+    m->pos[0].w += m->vel[0].w;
+    m->pos[1].w += m->vel[1].w;
+    m->pos[2].w += m->vel[2].w;
 }
 
 void RestorePrevPos(Mover *m) {
@@ -1484,25 +1473,25 @@ void SetForwardVelocity(Mover *m, s32 speed) {
 void SetLocalVelocityXZ(Mover *m, VECTOR *v) {
     VECTOR w;
     ApplyMatrixLV((MATRIX *)&m->model->coord.coord, v, &w);
-    m->vel[0] = w.vx;
-    m->vel[2] = w.vz;
+    m->vel[0].w = w.vx;
+    m->vel[2].w = w.vz;
 }
 
 void StopMotion(Mover *m) {
-    m->vel[0] = m->vel[1] = m->vel[2] = 0;
+    m->vel[0].w = m->vel[1].w = m->vel[2].w = 0;
     m->accel[0] = m->accel[1] = m->accel[2] = 0;
 }
 
 /* stop, with gravity 0.75 */
 void StopWithHalfGravity(Mover *m) {
-    m->vel[0] = m->vel[1] = m->vel[2] = 0;
+    m->vel[0].w = m->vel[1].w = m->vel[2].w = 0;
     m->accel[0] = m->accel[2] = 0;
     m->accel[1] = 0xC000;
 }
 
 /* stop, with gravity 1.5 */
 void StopWithGravity(Mover *m) {
-    m->vel[0] = m->vel[1] = m->vel[2] = 0;
+    m->vel[0].w = m->vel[1].w = m->vel[2].w = 0;
     m->accel[0] = m->accel[2] = 0;
     m->accel[1] = 0x18000;
 }
@@ -1925,16 +1914,16 @@ inline void DespawnActor(StageActor *a) {
 }
 
 /* IsActorFar's test as DespawnIfFar has it inlined (its own copy, the test the other way round) */
-static inline s32 in_range(Mover *m) {
+static inline s32 is_far(Mover *m) {
     if (g_FarTest == NULL) {
         return PosSVecDistSq((s16 *)m->pos, g_Player.focus) >= g_FarDistSq;
     }
     return g_FarTest(m);
 }
 
-/* free the actor if it is in range of Musashi's focus */
+/* free the actor if it is out of range of Musashi's focus */
 s32 DespawnIfFar(StageActor *a) {
-    if (!in_range((Mover *)a)) {
+    if (!is_far((Mover *)a)) {
         return 0;
     }
     DespawnActor(a);
@@ -2273,7 +2262,7 @@ s32 MoveCollideOfs(Mover *m, s32 mode, SVECTOR *ofs) {
     m->pos[1].h.i = to.vy;
     m->pos[2].h.i = to.vz;
     if (r & 0x6000) {
-        m->vel[1] = 0;
+        m->vel[1].w = 0;
     }
     return r;
 }

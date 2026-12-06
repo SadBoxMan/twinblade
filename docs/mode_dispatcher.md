@@ -142,6 +142,23 @@ States seen in the RAM dumps: 0, 3, 5, 6, 7, 8, 9 (1,036 + 22 in the demo), 10, 
 2), so after a map change the next state is 13, 19, 18, or else 5 (kind 1) / 16 (kind 2); state 6 follows only the
 picture interlude.
 
+## r939: the main.c helpers no mode doc listed (Sat 21 Nov 2026)
+
+r937's gap M3: seven EXE functions of src/main.c with real names, written up so far only in docs/demos.md or nowhere
+(H from the matched C; callers by a search of src, which is all C since Phase 1):
+
+| Function | Address | What | Callers |
+|---|---|---|---|
+| GetOtDepthLimit | 0x80010B10 | returns g_OtDepthLimit (the OT depth cut, docs/draw_2d.md 10.2 / 12.1) | SC07_010 (one call) |
+| GetDemoIndex | 0x80011350 | returns g_DemoIndex, the attract demo being played (docs/demos.md) | none in src (unused getter) |
+| SetGameStateStep | 0x80011C8C | Work.stateStep = step; sub-step, step timer and both step variables = 0 | none in src |
+| SetGameStateSubStep | 0x80011D54 | Work +0xA3CC (sub-step) = n, +0xA3CE = 0 | ovl36 (three calls) |
+| DemoClearEndRequest | 0x80011DCC | clears g_DemoEndRequest | main.c (one), ovl36 (two) |
+| DemoEndRequested | 0x80011DF4 | returns g_DemoEndRequest: the field asks the running demo to end | ovl36 (one) |
+| GetDemoPad | 0x800120DC | copies the demo stream's held / pressed pad words (g_DemoHeld / g_DemoPressed) out | the stage engine (engine_801458E0.c, one call) |
+
+Proposed names: none (the matched names stand). Nothing here changes the state tables above.
+
 ## What this gives
 * A mode change is only RAM writes: `Work.mode = n` and the seven halfwords zeroed. A DuckStation cheat can do that (a manual, one-time cheat; a continuously applied one would lock the mode).
 * **Experiment not run yet:** write mode 7 in the field to load the debug overlay and see whether its SCENE / JUMP_ACT menu works in this build (strings in `main_11`: "(DISELECT)", "PLAYER DMG", "GET IN SEL", "PLAYER HP HERANAI", "SCENE", "JUMP_ACT_1..5", "LAST_SCENE").

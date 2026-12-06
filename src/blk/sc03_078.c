@@ -360,23 +360,23 @@ extern s32 D_sc03_078_801EFEB0[];
 extern s32 D_sc03_078_801EFEC4[];
 extern s32 D_sc03_078_801EFEE0[];
 extern s32 GetProgress();
-extern s32 func_801877C0();
+extern s32 GetProgressBand();
 extern s32 func_80187890();
-extern s32 func_80187904();
+extern s32 GetLateProgressBand();
 
 void func_sc03_078_801EFBC0(u8 *arg0) {
     s32 temp_v0;
 
     temp_v0 = GetProgress();
     if (temp_v0 < 0xC8) {
-        AF(arg0, s32, 0xE4) = D_sc03_078_801EFEB0[func_801877C0()];
+        AF(arg0, s32, 0xE4) = D_sc03_078_801EFEB0[GetProgressBand()];
         return;
     }
     if (temp_v0 < 0x384) {
         AF(arg0, s32, 0xE4) = D_sc03_078_801EFEC4[func_80187890()];
         return;
     }
-    AF(arg0, s32, 0xE4) = D_sc03_078_801EFEE0[func_80187904()];
+    AF(arg0, s32, 0xE4) = D_sc03_078_801EFEE0[GetLateProgressBand()];
 }
 
 extern s32 GetPoisonWord();
@@ -395,7 +395,7 @@ void func_sc03_078_801EFC80(void) {
 
 extern s32 UpdateScript();
 extern void RunScript();
-extern void func_80174438();
+extern void MapChangeAction();
 extern u8 D_sc03_078_801EFF84;
 
 void func_sc03_078_801EFCAC(u8 *o) {
@@ -408,7 +408,7 @@ void func_sc03_078_801EFCAC(u8 *o) {
         break;
     case 1:
         if (UpdateScript(o) != 0) {
-            func_80174438(D_80126B10);
+            MapChangeAction(D_80126B10);
             AF(o, u16, 0x34) = 2;
         }
         break;
@@ -421,13 +421,13 @@ extern u8 D_801C3FC8;
 extern u8 D_sc03_078_801EFE94;
 extern u8 D_sc03_078_801EFE9C;
 extern u8 D_sc03_078_801EFF1C;
-extern s32 func_8018727C();
+extern s32 VillagerAllocModel();
 extern void SetScript();
 extern void PlaceObject();
 extern void StartEvent();
 
 void func_sc03_078_801EFD40(s32 arg0) {
-    if (func_8018727C(arg0, (s32) &D_sc03_078_801EFE9C) != 0) {
+    if (VillagerAllocModel(arg0, (s32) &D_sc03_078_801EFE9C) != 0) {
         AF(arg0, s16, 2) = 1;
         SetScript(arg0, (s32) &D_801C3FC8);
         PlaceObject(arg0, (s32) &D_sc03_078_801EFE94);

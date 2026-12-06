@@ -12,7 +12,7 @@ extern void func_80146994();
 extern void func_80156648();
 extern void func_80147324();
 
-void ScrollLumina_Setup(u8 *arg0) {
+void ScrollLumina_Startup(u8 *arg0) {
     func_80154274(arg0, &D_800D5360);
     AF(arg0, s32, 0x234) = 0;
     AF(arg0, s32, 0x238) = 0;

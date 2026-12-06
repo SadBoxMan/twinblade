@@ -10,22 +10,23 @@ extern u8 D_ovl2a_800CC10C[];
 extern u8 D_ovl2a_800CC08C[];
 extern AbilStep D_ovl2a_800CBF94[];
 extern s32 func_80161104();
-void Clone_StepStart(s32 arg0);
+void Clone_Start(s32 arg0);
 
-void func_ovl2a_800CAE0C(void) {
+void Clone_QueueImages(void) {
     QueueImage(D_ovl2a_800CC0CC);
     QueueImage(D_ovl2a_800CC10C);
     QueueImage(D_ovl2a_800CC08C);
 }
 
-void func_ovl2a_800CAE54(u8 *a) {
+void Clone_Update(u8 *a) {
     AF(a, s32, 0x44) |= 8;
     D_ovl2a_800CBF94[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl2a_800CAE98(u8 *a) {
+// step 0
+void Clone_WaitGrounded(u8 *a) {
     if (func_80161104() != 0) {
-        Clone_StepStart(a);
+        Clone_Start(a);
         AF(a, u8, 0x197)++;
     }
 }
@@ -37,7 +38,7 @@ extern s32 func_80146E98();
 extern void Clone_DecoyFreeEnd();
 extern u8 D_80078EC1;
 extern AbilStep D_ovl2a_800CBFB8[];
-extern void func_ovl2a_800CB774();
+extern void Clone_ObjFree_23();
 extern AbilStep D_ovl2a_800CBFD4[];
 extern void func_80146C3C();
 extern AbilStep D_ovl2a_800CC01C[];
@@ -50,7 +51,7 @@ extern s32 D_ovl2a_800CC010;
 extern s32 rsin();
 extern s32 ApplyMatrixLV();
 extern s32 RotMatrixZYX();
-extern void func_ovl2a_800CBF24();
+extern void Clone_ShardColorInit();
 
 extern s32 func_8014C088();
 extern void func_801655E4();
@@ -64,7 +65,8 @@ extern s32 Clone_Lifetime;
 extern s32 D_ovl2a_800CC130;
 extern void func_80149374();
 
-void Clone_StepStart(s32 arg0) {
+// step 1
+void Clone_Start(s32 arg0) {
     if (func_8014C088(arg0, 0x22) != 0) {
         func_801599A4(arg0);
         func_80159B3C(arg0);
@@ -75,14 +77,15 @@ void Clone_StepStart(s32 arg0) {
     AF(arg0, u8, 0x197) = (u8) (AF(arg0, u8, 0x197) + 1);
 }
 
-void Clone_StepSpawn(s32 arg0) {
+// step 2
+void Clone_Spawn(s32 arg0) {
     func_801466F0(0x22, arg0, 0, 0, 0, 0, 0, 0);
     func_801466F0(0x22, arg0, 0, 0, 0, 1, 0, 0);
     func_801599A4(arg0);
     func_80159B3C(arg0);
 }
 
-void func_ovl2a_800CAFCC(void) {
+void Clone_Cleanup(void) {
 }
 
 void Clone_DecoyUpdate(u8 *arg0) {
@@ -119,10 +122,10 @@ void Clone_DecoyInit(u8 *arg0) {
     Clone_DecoyFreeEnd((s32) arg0);
 }
 
-extern void func_ovl2a_800CBD2C();
-extern void func_ovl2a_800CBEB0();
+extern void Clone_DrawShard();
+extern void Clone_ShardMove();
 
-void func_ovl2a_800CBF3C(void);
+void Clone_ShardColorFade(void);
 
 extern u8 D_ovl2a_800CC011;
 extern u8 D_ovl2a_800CC012;
@@ -135,7 +138,7 @@ extern void SetMatrixTrans();
 extern s32 DrawPrimFT4Mtx();
 
 extern void func_80147324();
-extern s16 Clone_GlowColour[];
+extern s16 Clone_GlowColor[];
 extern s16 D_ovl2a_800CC136;
 extern s16 D_ovl2a_800CC138;
 extern void func_801663A4();
@@ -144,7 +147,7 @@ extern void Clone_BlastHit();
 extern void func_80147364();
 extern void func_801659B8();
 
-void func_ovl2a_800CB11C(u8 *arg0) {
+void Clone_DecoyFall(u8 *arg0) {
     s32 pad;
     u8 *m;
     s32 t;
@@ -168,7 +171,7 @@ void func_ovl2a_800CB11C(u8 *arg0) {
     }
 }
 
-void func_ovl2a_800CB1CC(u8 *arg0) {
+void Clone_DecoySpringBack(u8 *arg0) {
     u16 temp_v0;
     void *temp_v1;
 
@@ -217,11 +220,11 @@ void Clone_DecoyIdle(u8 *arg0) {
         D_ovl2a_800CC130 = rand() & 1;
     }
     if (Clone_Lifetime < 0x80 || (func_80148800(&D_80126B58) & 0x20)) {
-        AF(m, s16 *, 0x80) = Clone_GlowColour;
+        AF(m, s16 *, 0x80) = Clone_GlowColor;
         AF(m, u16, 0x2C) |= 0x80;
         D_ovl2a_800CC138 = 0x80;
         D_ovl2a_800CC136 = 0x80;
-        Clone_GlowColour[0] = 0x80;
+        Clone_GlowColor[0] = 0x80;
         func_80146E90(arg0, 0);
         func_80147324(0x8ED);
         func_80146CA0(arg0);
@@ -245,11 +248,11 @@ void Clone_DecoyBurst(u8 *arg0) {
     temp_v0_3 = D_ovl2a_800CC138 + 1;
     D_ovl2a_800CC138 = (u16) temp_v0_3;
     D_ovl2a_800CC136 = temp_v0_3;
-    Clone_GlowColour[0] = temp_v0_3;
+    Clone_GlowColor[0] = temp_v0_3;
     if (temp_v0_3 >= 0xFF) {
         D_ovl2a_800CC138 = 0xFF;
         D_ovl2a_800CC136 = 0xFF;
-        Clone_GlowColour[0] = 0xFF;
+        Clone_GlowColor[0] = 0xFF;
         func_801663A4((s32) arg0);
         var_s0 = 0;
         do {
@@ -268,7 +271,7 @@ void Clone_DecoyBurst(u8 *arg0) {
     }
 }
 
-void func_ovl2a_800CB570(s32 arg0) {
+void Clone_DecoyWait(s32 arg0) {
     if (func_80146E98() != 0) {
         func_80146CA0(arg0);
     }
@@ -279,15 +282,15 @@ void Clone_DecoyFreeEnd(void) {
     func_80165A20(&D_80126B58);
 }
 
-void func_ovl2a_800CB5D8(u8 *arg0) {
+void Clone_ObjUpdate_23(u8 *arg0) {
     if (D_80078EC1 == 0x17) {
         D_ovl2a_800CBFD4[AF(arg0, u16, 2)]();
         return;
     }
-    func_ovl2a_800CB774();
+    Clone_ObjFree_23();
 }
 
-void func_ovl2a_800CB634(u8 *arg0) {
+void Clone_ObjInit_23(u8 *arg0) {
     s32 temp_s0;
     s32 temp_s1;
     s32 temp_v0;
@@ -303,7 +306,7 @@ void func_ovl2a_800CB634(u8 *arg0) {
         func_80146CA0((s32) arg0);
         return;
     }
-    func_ovl2a_800CB774((s32) arg0);
+    Clone_ObjFree_23((s32) arg0);
 }
 
 typedef struct { s32 vx, vy, vz, pad; } ALVec;
@@ -317,7 +320,7 @@ extern void SVecToPos();
 extern void func_80162F08();
 extern void func_80162FC0();
 
-void func_ovl2a_800CB708(u8 *arg0) {
+void Clone_ObjFly_23(u8 *arg0) {
     func_80162F08(arg0, 0, 0, 0);
     AF(arg0, s32, 0x10) = AF(arg0, s32, 0x24);
     AF(arg0, s32, 0x14) = AF(arg0, s32, 0x28);
@@ -328,7 +331,7 @@ void func_ovl2a_800CB708(u8 *arg0) {
     }
 }
 
-void func_ovl2a_800CB774(void) {
+void Clone_ObjFree_23(void) {
     func_80162CCC();
 }
 
@@ -383,7 +386,7 @@ void Clone_ShardInit(u8 *arg0) {
     p.vy -= 0x40;
     SVecToPos(&p, arg0 + 4);
     if (AF(arg0, s32, 0x2C) == 0) {
-        func_ovl2a_800CBF24();
+        Clone_ShardColorInit();
     }
     AF(o2, u16, 0x18) = AF(o2, u16, 0x1A) = AF(o2, u16, 0x1C) = D_ovl2a_800CC068[AF(arg0, s32, 0x30)];
     w = D_ovl2a_800CC058;
@@ -419,9 +422,9 @@ fail:
     func_80146C3C(arg0);
 }
 
-void func_ovl2a_800CBC14(s32 arg0) {
-    func_ovl2a_800CBD2C(arg0);
-    func_ovl2a_800CBEB0(arg0);
+void Clone_ShardFly(s32 arg0) {
+    Clone_DrawShard(arg0);
+    Clone_ShardMove(arg0);
     if (func_80146E98(arg0) != 0) {
         AF(arg0, s32, 0x10) = (s32) ((s32) AF(arg0, s32, 0x10) >> 2);
         AF(arg0, s32, 0x14) = (s32) ((s32) AF(arg0, s32, 0x14) >> 2);
@@ -431,7 +434,7 @@ void func_ovl2a_800CBC14(s32 arg0) {
     }
 }
 
-void func_ovl2a_800CBC90(u8 *arg0) {
+void Clone_ShardFall(u8 *arg0) {
     void *temp_a0;
 
     temp_a0 = AF(arg0, void *, 0x20);
@@ -439,17 +442,17 @@ void func_ovl2a_800CBC90(u8 *arg0) {
     AF(temp_a0, u16, 0x12) = (u16) (AF(temp_a0, u16, 0x12) + 0x2D);
     AF(temp_a0, u16, 0x14) = (u16) (AF(temp_a0, u16, 0x14) + 0x2D);
     AF(arg0, s32, 0x14) = (s32) (AF(arg0, s32, 0x14) + 0x4000);
-    func_ovl2a_800CBD2C((s32) arg0);
-    func_ovl2a_800CBEB0((s32) arg0);
+    Clone_DrawShard((s32) arg0);
+    Clone_ShardMove((s32) arg0);
     if (AF(arg0, s32, 0x2C) == 0) {
-        func_ovl2a_800CBF3C();
+        Clone_ShardColorFade();
     }
     if (func_80146E98((s32) arg0) != 0) {
         func_80146C3C((s32) arg0);
     }
 }
 
-void func_ovl2a_800CBD2C(s32 a) {
+void Clone_DrawShard(s32 a) {
     Clone_DrawShard4(a, &D_ovl2a_800CBFE0);
 }
 
@@ -481,7 +484,7 @@ void Clone_DrawShard4(u8 *arg0, u8 *arg1) {
     DrawPrimFT4Mtx(arg1, &m);
 }
 
-void func_ovl2a_800CBEB0(u8 *arg0) {
+void Clone_ShardMove(u8 *arg0) {
     void *temp_v1;
 
     AF(arg0, s32, 4) += AF(arg0, s32, 0x10);
@@ -493,11 +496,11 @@ void func_ovl2a_800CBEB0(u8 *arg0) {
     AF(temp_v1, u16, 0x14) += AF(arg0, s32, 0x54);
 }
 
-void func_ovl2a_800CBF24(void) {
+void Clone_ShardColorInit(void) {
     D_ovl2a_800CC010 = 0x40404040;
 }
 
-void func_ovl2a_800CBF3C(void) {
+void Clone_ShardColorFade(void) {
     D_ovl2a_800CC013 -= 2;
     if (D_ovl2a_800CC013 >= 0x81) {
         D_ovl2a_800CC013 = 0;

@@ -7,11 +7,11 @@ extern AbilStep Depress_StepTable[];
 extern void func_80165A20();
 extern s32 D_80078EC8;
 
-void func_ovl16_800CAE0C(void) {
+void Depress_QueueImages(void) {
     QueueImage(D_ovl16_800CB570);
 }
 
-void func_ovl16_800CAE34(u8 *a) {
+void Depress_Update(u8 *a) {
     AF(a, s32, 0x44) |= 8;
     Depress_StepTable[AF(a, u8, 0x197)](a);
 }
@@ -28,11 +28,13 @@ extern s32 rand();
 extern s32 MulMatrix();
 extern s32 RotMatrixYXZ();
 
-void func_ovl16_800CAE78(u8 *arg0) {
+// step 0
+void Depress_Advance(u8 *arg0) {
     AF(arg0, u8, 0x197) = (u8) (AF(arg0, u8, 0x197) + 1);
 }
 
-void Depress_Step1Start(u8 *arg0) {
+// step 1
+void Depress_Start(u8 *arg0) {
     if (func_80165910() == 0) {
         func_801655E4(arg0);
     }
@@ -40,13 +42,14 @@ void Depress_Step1Start(u8 *arg0) {
     AF(arg0, u8, 0x197) = (u8) (AF(arg0, u8, 0x197) + 1);
 }
 
-void Depress_Step2WaitTimer(void) {
+// step 2
+void Depress_WaitTimer(void) {
     if (D_80078EC8 == 0) {
         func_80165A20();
     }
 }
 
-void func_ovl16_800CAF20(void) {
+void Depress_Cleanup(void) {
 }
 
 void Depress_CloudUpdate(u8 *arg0) {

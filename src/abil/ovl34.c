@@ -1,23 +1,23 @@
 #include "common.h"
 #include "abil.h"
 
-void func_ovl34_800CCB20(void) {
+void ScrollWind_SpinSetupEmpty(void) {
 }
 
-extern void func_ovl34_800CCD50();
+extern void ScrollWind_SpinInit();
 extern void func_80162CCC();
 extern AbilStep ScrollWind_SpinStates[];
 
-extern void func_ovl34_800CDBF4();
-extern s32 func_ovl34_800CDCA8();
+extern void ScrollWind_SpinOrbOrbit();
+extern s32 ScrollWind_SpinOrbYawSpin();
 extern void func_801477E8();
 extern void func_80154A74();
 extern void func_801553A8();
 extern void func_801553C0();
 extern s32 func_80161A30();
-extern void func_ovl34_800CDBD4();
+extern void ScrollWind_SpinOrbFree();
 extern AbilStep D_ovl34_800CE0AC[];
-extern void func_ovl34_800CDF64();
+extern void ScrollWind_SpinShotFree();
 extern AbilStep D_ovl34_800CE0C0[];
 extern s32 rand();
 extern void RotateMatrixZ();
@@ -30,26 +30,26 @@ extern void func_80020F34();
 extern void InitModel();
 extern s32 func_8014659C();
 extern void func_80146CA0();
-extern void func_ovl34_800CD94C();
-extern void func_ovl34_800CD96C();
+extern void ScrollWind_SpinTopFree();
+extern void ScrollWind_SpinTopFollow();
 extern s32 D_ovl34_800CE8CC;
 extern s16 D_ovl34_800CE8D4;
-extern void func_ovl34_800CDF84();
+extern void ScrollWind_SpinShotTravelMatrix();
 extern s32 ApplyMatrixSV();
 extern s32 RotMatrixZYX();
 extern void func_80147460();
 extern void func_80148038();
 extern s32 func_8016151C();
-extern void func_ovl34_800CCFA8();
-extern s32 func_ovl34_800CD240();
-extern void func_ovl34_800CD288();
+extern void ScrollWind_SpinSlideStart();
+extern s32 ScrollWind_SpinCheckTimeout();
+extern void ScrollWind_SpinSteer();
 s32 ScrollWind_SpinTurn(s32 arg0);
 extern u8 * ScrollWind_SpinContactHit();
-extern void func_ovl34_800CD6A4();
+extern void ScrollWind_SpinRecoil();
 extern void func_801483E8();
 extern s32 func_801496D4();
 extern s32 func_801612B8();
-extern void func_ovl34_800CCEB8();
+extern void ScrollWind_SpinJump();
 
 extern void func_801599A4();
 extern void func_80159B3C();
@@ -63,7 +63,7 @@ extern s32 func_80146E98();
 extern void func_80146E90();
 
 extern s32 func_8014C088();
-extern void func_ovl34_800CDA14();
+extern void ScrollWind_SpinTopHoldNotify();
 
 extern AbilStep D_ovl34_800CE080[];
 extern s32 EaseAngle();
@@ -81,7 +81,7 @@ extern void func_80149374();
 extern AbilStep ScrollWind_SpinStepTable[];
 extern void func_80149020();
 
-void func_ovl34_800CCB28(u8 *arg0) {
+void ScrollWind_SpinStep(u8 *arg0) {
     s32 i;
 
     func_80149020(arg0);
@@ -102,9 +102,9 @@ void ScrollWind_SpinStart(u8 *arg0) {
     func_80159B3C(arg0);
 }
 
-void func_ovl34_800CCC8C(s32 arg0) {
+void ScrollWind_SpinEnterInit(s32 arg0) {
     func_80147078(arg0, 0x21);
-    func_ovl34_800CCD50(arg0);
+    ScrollWind_SpinInit(arg0);
 }
 
 void ScrollWind_SpinEnter(s32 arg0) {
@@ -116,8 +116,8 @@ void ScrollWind_SpinDispatch(u8 *a) {
     ScrollWind_SpinStates[AF(a, u16, 2)](a);
 }
 
-void func_ovl34_800CCD30(void) {
-    func_ovl34_800CCD50();
+void ScrollWind_SpinState0Init(void) {
+    ScrollWind_SpinInit();
 }
 
 extern void func_80163194();
@@ -129,37 +129,37 @@ extern void func_801632F0();
 extern u8 D_ovl34_800CE010;
 extern void func_80154274();
 extern void func_80146D90();
-extern void func_ovl34_800CCDB0();
+extern void ScrollWind_SpinClearMomentum();
 
-void func_ovl34_800CCD50(u8 *arg0) {
+void ScrollWind_SpinInit(u8 *arg0) {
     func_80154274(arg0, &D_ovl34_800CE010);
     AF(arg0, u16, 0x244) = AF(AF(arg0, void *, 0x20), u16, 0x12);
     AF(arg0, s16, 0x246) = 0x200;
     func_80146D90(arg0);
-    func_ovl34_800CCDB0(arg0);
+    ScrollWind_SpinClearMomentum(arg0);
     AF(arg0, s16, 0x240) = 0;
     func_80147324(0x8E4);
 }
 
-void func_ovl34_800CCDB0(u8 *a) {
+void ScrollWind_SpinClearMomentum(u8 *a) {
     *(s32 *)(a + 0x23c) = 0;
     *(s32 *)(a + 0x238) = 0;
     *(s32 *)(a + 0x234) = 0;
     *(s16 *)(a + 0x2) = 1;
 }
 
-void func_ovl34_800CCDC8(u8 *arg0) {
+void ScrollWind_SpinGround(u8 *arg0) {
     s32 temp_v0;
     s32 temp_v0_2;
 
-    if ((func_ovl34_800CD240() == 0) && (func_ovl34_800CD288(arg0), (ScrollWind_SpinTurn(arg0) == 0))) {
+    if ((ScrollWind_SpinCheckTimeout() == 0) && (ScrollWind_SpinSteer(arg0), (ScrollWind_SpinTurn(arg0) == 0))) {
         temp_v0 = ScrollWind_SpinContactHit(arg0);
         if (temp_v0 != 0) {
-            func_ovl34_800CD6A4(arg0, temp_v0);
+            ScrollWind_SpinRecoil(arg0, temp_v0);
         }
         temp_v0_2 = func_801612B8(arg0, 0);
         if (temp_v0_2 & 0x4000) {
-            func_ovl34_800CCFA8(arg0);
+            ScrollWind_SpinSlideStart(arg0);
             return;
         }
         if ((temp_v0_2 == 0) || (temp_v0_2 == 0x8000)) {
@@ -168,7 +168,7 @@ void func_ovl34_800CCDC8(u8 *arg0) {
             return;
         }
         if (func_801496D4(arg0) != 0) {
-            func_ovl34_800CCEB8(arg0);
+            ScrollWind_SpinJump(arg0);
             return;
         }
         func_801483E8(arg0);
@@ -176,25 +176,25 @@ void func_ovl34_800CCDC8(u8 *arg0) {
     }
 }
 
-void func_ovl34_800CCEB8(s32 arg0) {
+void ScrollWind_SpinJump(s32 arg0) {
     func_801477E8(arg0, -0x160000);
     AF(arg0, s16, 2) = 2;
 }
 
-void func_ovl34_800CCEEC(u8 *arg0) {
+void ScrollWind_SpinAir(u8 *arg0) {
     s32 temp_v0;
     s32 temp_v0_2;
 
-    if ((func_ovl34_800CD240() == 0) && (func_ovl34_800CD288(arg0), (ScrollWind_SpinTurn(arg0) == 0))) {
+    if ((ScrollWind_SpinCheckTimeout() == 0) && (ScrollWind_SpinSteer(arg0), (ScrollWind_SpinTurn(arg0) == 0))) {
         func_80148038(arg0, 0x1A000);
         func_80147460(arg0);
         temp_v0 = ScrollWind_SpinContactHit(arg0);
         if (temp_v0 != 0) {
-            func_ovl34_800CD6A4(arg0, temp_v0);
+            ScrollWind_SpinRecoil(arg0, temp_v0);
         }
         temp_v0_2 = func_8016151C(arg0);
         if (temp_v0_2 & 0x4000) {
-            func_ovl34_800CCFA8(arg0);
+            ScrollWind_SpinSlideStart(arg0);
             return;
         }
         if (temp_v0_2 != 0) {
@@ -214,7 +214,7 @@ extern AVec D_ovl34_800CE08C[];
 extern AVec D_801152B0;
 typedef struct { u16 id; s16 state; u8 pad4[0x230]; s32 v[3]; } Act;
 
-void func_ovl34_800CCFA8(Act *arg0) {
+void ScrollWind_SpinSlideStart(Act *arg0) {
     arg0->v[0] = D_801152B0.vx << 6;
     arg0->v[1] = 0x80000;
     arg0->v[2] = D_801152B0.vz << 6;
@@ -225,10 +225,10 @@ extern void func_80147F50();
 extern s32 func_801473EC();
 extern s32 ScrollWind_SpinTurn();
 
-void func_ovl34_800CCFDC(u8 *arg0) {
+void ScrollWind_SpinSlide(u8 *arg0) {
     s32 v;
 
-    if (func_ovl34_800CD240(arg0) != 0) {
+    if (ScrollWind_SpinCheckTimeout(arg0) != 0) {
         return;
     }
     func_80146DE8(arg0, AF(arg0, s32, 0x234), AF(arg0, s32, 0x238), AF(arg0, s32, 0x23C));
@@ -254,10 +254,10 @@ void func_ovl34_800CCFDC(u8 *arg0) {
     }
 }
 
-void func_ovl34_800CD0DC(u8 *arg0) {
+void ScrollWind_SpinState4MoveTimer(u8 *arg0) {
     s32 v;
 
-    if (func_ovl34_800CD240(arg0) != 0) {
+    if (ScrollWind_SpinCheckTimeout(arg0) != 0) {
         return;
     }
     func_80146DE8(arg0, AF(arg0, s32, 0x234), AF(arg0, s32, 0x238), AF(arg0, s32, 0x23C));
@@ -288,7 +288,7 @@ void func_ovl34_800CD0DC(u8 *arg0) {
     }
 }
 
-void func_ovl34_800CD1F4(u8 *arg0) {
+void ScrollWind_SpinExit(u8 *arg0) {
     func_801553C0();
     func_801553A8(arg0);
     func_80154A74(arg0, 0x11);
@@ -308,7 +308,7 @@ extern void func_8014C3A4();
 extern u8 D_ovl34_800CE0B8;
 extern s32 SVecToPos();
 
-s32 func_ovl34_800CD240(u8 *arg0) {
+s32 ScrollWind_SpinCheckTimeout(u8 *arg0) {
     if (AF(arg0, s16, 0x1C8) == 0) {
         func_801599A4(arg0);
         func_80159B3C(arg0);
@@ -317,7 +317,7 @@ s32 func_ovl34_800CD240(u8 *arg0) {
     return 0;
 }
 
-void func_ovl34_800CD288(u8 *arg0) {
+void ScrollWind_SpinSteer(u8 *arg0) {
     s32 pad[8];
     u8 *m;
     s32 moved;
@@ -422,7 +422,7 @@ s32 ScrollWind_SpinTurn(s32 arg0) {
         func_80147324(0x8E4);
     }
     if (func_801487F4(arg0) & 0x90) {
-        func_ovl34_800CDA14(arg0);
+        ScrollWind_SpinTopHoldNotify(arg0);
         temp_v0 = AF(arg0, u16, 0x246) + 8;
         AF(arg0, u16, 0x246) = temp_v0;
         if ((s16) temp_v0 >= 0x201) {
@@ -472,7 +472,7 @@ u8 *ScrollWind_SpinContactHit(u8 *arg0) {
     return found;
 }
 
-void func_ovl34_800CD6A4(u8 *arg0) {
+void ScrollWind_SpinRecoil(u8 *arg0) {
     s32 sp10[3];
 
     RotateVectorY((func_8014C59C(arg0) + 0x800) & 0xFFF, &D_ovl34_800CE058, sp10);
@@ -481,7 +481,7 @@ void func_ovl34_800CD6A4(u8 *arg0) {
     AF(arg0, s32, 0x23C) = sp10[2];
 }
 
-void func_ovl34_800CD708(u8 *arg0) {
+void ScrollWind_SpinTopUpdate(u8 *arg0) {
     void *temp_a0;
     void *temp_a0_2;
     void *temp_s0;
@@ -496,11 +496,11 @@ void func_ovl34_800CD708(u8 *arg0) {
     D_ovl34_800CE8D4 = EaseAngle((s32) D_ovl34_800CE8D4, (s32) AF(AF(temp_s0, void *, 0x20), s16, 0x12), 0xA);
     func_8014ACC0((s32) temp_s0, 1);
     if (func_80161A30((s32) temp_s0) == 0) {
-        func_ovl34_800CD94C((s32) arg0);
+        ScrollWind_SpinTopFree((s32) arg0);
     }
 }
 
-void func_ovl34_800CD7D8(u8 *arg0) {
+void ScrollWind_SpinTopInit(u8 *arg0) {
     void *temp_s2;
     void *temp_v0;
 
@@ -513,15 +513,15 @@ void func_ovl34_800CD7D8(u8 *arg0) {
         AF(temp_v0, s16, 0x1A) = 0;
         AF(temp_v0, s16, 0x18) = 0;
         AF(temp_v0, s32, 4) = (s32) (AF(temp_v0, s32, 4) | 0x50000000);
-        func_ovl34_800CD96C(arg0);
+        ScrollWind_SpinTopFollow(arg0);
         D_ovl34_800CE8D4 = AF(AF(temp_s2, void *, 0x20), u16, 0x12);
         func_80146CA0(arg0);
         return;
     }
-    func_ovl34_800CD94C(arg0);
+    ScrollWind_SpinTopFree(arg0);
 }
 
-void func_ovl34_800CD884(u8 *arg0) {
+void ScrollWind_SpinTopGrow(u8 *arg0) {
     u16 temp_v0;
     u16 temp_v0_2;
     u16 temp_v1;
@@ -549,14 +549,14 @@ void func_ovl34_800CD884(u8 *arg0) {
     AF(temp_s0, u16, 0x1C) = temp_v1;
     AF(temp_s0, u16, 0x1A) = temp_v1;
     AF(temp_s0, u16, 0x12) = (u16) (AF(temp_s0, u16, 0x12) + 0x1C7);
-    func_ovl34_800CD96C((s32) arg0);
+    ScrollWind_SpinTopFollow((s32) arg0);
 }
 
-void func_ovl34_800CD94C(void) {
+void ScrollWind_SpinTopFree(void) {
     func_80162CCC();
 }
 
-void func_ovl34_800CD96C(u8 *arg0) {
+void ScrollWind_SpinTopFollow(u8 *arg0) {
     s32 temp_s0;
     void *temp_a0;
     void *temp_s1;
@@ -576,7 +576,7 @@ void func_ovl34_800CD96C(u8 *arg0) {
     AF(temp_s1, u16, 0x2C) = (u16) (AF(temp_s1, u16, 0x2C) | 1);
 }
 
-void func_ovl34_800CDA14(s32 arg0) {
+void ScrollWind_SpinTopHoldNotify(s32 arg0) {
     s32 temp_v0;
 
     temp_v0 = func_8014C088(arg0, 0x13);
@@ -585,21 +585,21 @@ void func_ovl34_800CDA14(s32 arg0) {
     }
 }
 
-void func_ovl34_800CDA44(u8 *arg0) {
+void ScrollWind_SpinCancel(u8 *arg0) {
     AF(arg0, s16, 0x1C8) = 0;
 }
 
-void func_ovl34_800CDA4C(u8 *arg0) {
+void ScrollWind_SpinOrbUpdate(u8 *arg0) {
     s32 temp_s0;
 
     temp_s0 = AF(arg0, s32, 0x4C);
     D_ovl34_800CE0AC[AF(arg0, u16, 2)]();
     if (func_80161A30(temp_s0) == 0) {
-        func_ovl34_800CDBD4(arg0);
+        ScrollWind_SpinOrbFree(arg0);
     }
 }
 
-void func_ovl34_800CDAB4(u8 *arg0) {
+void ScrollWind_SpinOrbInit(u8 *arg0) {
     void *temp_v0;
 
     temp_v0 = func_80146578(arg0);
@@ -612,23 +612,23 @@ void func_ovl34_800CDAB4(u8 *arg0) {
         AF(temp_v0, s32, 4) |= 0x08000000;
         AF(arg0, AVec, 0x60) = D_ovl34_800CE08C[AF(arg0, s32, 0x50)];
         func_80146E90(arg0, 0);
-        func_ovl34_800CDBF4(arg0);
+        ScrollWind_SpinOrbOrbit(arg0);
         func_80146CA0(arg0);
         return;
     }
-    func_ovl34_800CDBD4(arg0);
+    ScrollWind_SpinOrbFree(arg0);
 }
 
-void func_ovl34_800CDBA4(s32 arg0) {
-    func_ovl34_800CDBF4();
-    func_ovl34_800CDCA8(arg0);
+void ScrollWind_SpinOrbStep(s32 arg0) {
+    ScrollWind_SpinOrbOrbit();
+    ScrollWind_SpinOrbYawSpin(arg0);
 }
 
-void func_ovl34_800CDBD4(void) {
+void ScrollWind_SpinOrbFree(void) {
     func_80162CCC();
 }
 
-void func_ovl34_800CDBF4(u8 *arg0) {
+void ScrollWind_SpinOrbOrbit(u8 *arg0) {
     AVec v;
     AMtx m;
     u8 *s;
@@ -645,7 +645,7 @@ void func_ovl34_800CDBF4(u8 *arg0) {
     SVecToPos(&v, arg0 + 4);
 }
 
-s32 func_ovl34_800CDCA8(s32 arg0) {
+s32 ScrollWind_SpinOrbYawSpin(s32 arg0) {
     s32 var_v0;
     u16 temp_v0;
     void *temp_s1;
@@ -664,17 +664,17 @@ s32 func_ovl34_800CDCA8(s32 arg0) {
     return (s32) temp_v0;
 }
 
-void func_ovl34_800CDD34(u8 *arg0) {
+void ScrollWind_SpinShotUpdate(u8 *arg0) {
     s32 temp_s0;
 
     temp_s0 = AF(arg0, s32, 0x4C);
     D_ovl34_800CE0C0[AF(arg0, u16, 2)]();
     if (func_80161A30(temp_s0) == 0) {
-        func_ovl34_800CDF64(arg0);
+        ScrollWind_SpinShotFree(arg0);
     }
 }
 
-void func_ovl34_800CDD9C(u8 *arg0, s32 arg1) {
+void ScrollWind_SpinShotInit(u8 *arg0, s32 arg1) {
     s32 temp_s2;
     AModel *temp_v0;
 
@@ -700,10 +700,10 @@ void func_ovl34_800CDD9C(u8 *arg0, s32 arg1) {
         func_8014ACC0(temp_s2, 1);
         return;
     }
-    func_ovl34_800CDF64((s32) arg0);
+    ScrollWind_SpinShotFree((s32) arg0);
 }
 
-void func_ovl34_800CDEB4(u8 *arg0) {
+void ScrollWind_SpinShotFlight(u8 *arg0) {
     s32 sp18[7];
     u16 temp_v0;
     void *temp_s1;
@@ -713,7 +713,7 @@ void func_ovl34_800CDEB4(u8 *arg0) {
         func_80146CA0(arg0);
         return;
     }
-    func_ovl34_800CDF84(arg0, sp18);
+    ScrollWind_SpinShotTravelMatrix(arg0, sp18);
     func_80163194(arg0, 0, 0, 0, sp18);
     func_80162FC0(arg0);
     temp_v0 = AF(temp_s1, u16, 0x1A) + 0x100;
@@ -724,11 +724,11 @@ void func_ovl34_800CDEB4(u8 *arg0) {
     func_801632F0(arg0);
 }
 
-void func_ovl34_800CDF64(void) {
+void ScrollWind_SpinShotFree(void) {
     func_80162CCC();
 }
 
-void func_ovl34_800CDF84(u8 *arg0, s32 arg1) {
+void ScrollWind_SpinShotTravelMatrix(u8 *arg0, s32 arg1) {
     void *temp_s2;
 
     temp_s2 = AF(arg0, void *, 0x20);

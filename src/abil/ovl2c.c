@@ -6,25 +6,26 @@ extern u8 D_ovl2c_800CCA28[];
 extern u8 D_ovl2c_800CBC18[];
 extern AbilStep D_ovl2c_800CBBA8[];
 extern s32 func_80161104();
-void func_ovl2c_800CAED0(s32 arg0);
+void ThreeWay_Start(s32 arg0);
 extern void func_80162CCC();
 extern void func_80146C3C();
 void ThreeWay_DrawFanXZ(u8 *arg0);
 void ThreeWay_DrawFanXY(u8 *arg0);
 
-void func_ovl2c_800CAE0C(void) {
+void ThreeWay_QueueImages(void) {
     QueueImage(D_ovl2c_800CCA28);
     QueueImage(D_ovl2c_800CBC18);
 }
 
-void func_ovl2c_800CAE44(u8 *a) {
+void ThreeWay_Update(u8 *a) {
     AF(a, s32, 0x44) |= 8;
     D_ovl2c_800CBBA8[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl2c_800CAE88(u8 *a) {
+// step 0
+void ThreeWay_WaitGrounded(u8 *a) {
     if (func_80161104() != 0) {
-        func_ovl2c_800CAED0(a);
+        ThreeWay_Start(a);
         AF(a, u8, 0x197)++;
     }
 }
@@ -33,7 +34,7 @@ extern void func_80154274();
 extern void func_801599A4();
 extern void func_80159B3C();
 extern s32 func_80161208();
-extern void func_ovl2c_800CB4F8();
+extern void ThreeWay_ShotFree();
 extern u8 D_80078EC1;
 extern AbilStep D_ovl2c_800CBBC8[];
 extern AbilStep D_ovl2c_800CBBE8[];
@@ -66,13 +67,15 @@ extern void func_80154A74();
 
 extern u8 D_ovl2c_800CBB44;
 
-void func_ovl2c_800CAED0(s32 arg0) {
+// step 1
+void ThreeWay_Start(s32 arg0) {
     func_80154274(arg0, (s32) &D_ovl2c_800CBB44);
     func_80154A74(arg0, 0x15);
     AF(arg0, u8, 0x197) = (u8) (AF(arg0, u8, 0x197) + 1);
 }
 
-void func_ovl2c_800CAF1C(u8 *arg0) {
+// step 2
+void ThreeWay_Raise(u8 *arg0) {
     u8 var_v0;
 
     if ((func_80161208() == 0) && (AF(arg0, u16, 0xB8) == 0x8000)) {
@@ -87,7 +90,8 @@ void func_ovl2c_800CAF1C(u8 *arg0) {
     }
 }
 
-void ThreeWay_StepFire(u8 *arg0) {
+// step 3
+void ThreeWay_Fire(u8 *arg0) {
     s16 temp_v0;
     u8 temp_v1;
     void *temp_s0;
@@ -127,24 +131,25 @@ void ThreeWay_StepFire(u8 *arg0) {
     }
 }
 
-void func_ovl2c_800CB194(u8 *arg0) {
+// step 4
+void ThreeWay_Lower(u8 *arg0) {
     if ((func_80161208() == 0) && (AF(arg0, u16, 0xB8) == 0x8000)) {
         func_801599A4(arg0);
         func_80159B3C(arg0);
     }
 }
 
-void func_ovl2c_800CB1E4(u8 *arg0) {
+void ThreeWay_Cleanup(u8 *arg0) {
     AF(arg0, s32, 0x44) = (s32) (AF(arg0, s32, 0x44) & ~2);
     func_80154A74((s32) arg0, 0x11);
 }
 
-void func_ovl2c_800CB214(u8 *arg0) {
+void ThreeWay_ShotUpdate(u8 *arg0) {
     if (D_80078EC1 == 0x1B) {
         D_ovl2c_800CBBC8[AF(arg0, u16, 2)]();
         return;
     }
-    func_ovl2c_800CB4F8();
+    ThreeWay_ShotFree();
 }
 
 void ThreeWay_ShotInit(u8 *arg0) {
@@ -236,11 +241,11 @@ void ThreeWay_ShotFly(u8 *arg0) {
     }
 }
 
-void func_ovl2c_800CB4F8(void) {
+void ThreeWay_ShotFree(void) {
     func_80162CCC();
 }
 
-void func_ovl2c_800CB518(u8 *arg0) {
+void ThreeWay_MuzzleUpdate(u8 *arg0) {
     if (D_80078EC1 == 0x1B) {
         D_ovl2c_800CBBE8[AF(arg0, u16, 2)]();
         return;
@@ -283,7 +288,7 @@ void ThreeWay_MuzzleInit(u8 *arg0) {
     func_80146C3C(arg0);
 }
 
-void func_ovl2c_800CB728(u8 *a) {
+void ThreeWay_MuzzleDim(u8 *a) {
     if (++AF(a, s32, 0x1C) < 2) {
         AF(a, u32, 0x30) >>= 1;
         ThreeWay_DrawFanXZ(a);
@@ -320,7 +325,7 @@ void ThreeWay_DrawFanXZ(u8 *arg0) {
     } while (i < 4);
 }
 
-void func_ovl2c_800CB8B4(u8 *arg0) {
+void ThreeWay_GlowUpdate(u8 *arg0) {
     if (D_80078EC1 == 0x1B) {
         D_ovl2c_800CBBF0[AF(arg0, u16, 2)]();
         return;
@@ -328,7 +333,7 @@ void func_ovl2c_800CB8B4(u8 *arg0) {
     func_80146C3C();
 }
 
-void func_ovl2c_800CB910(u8 *arg0) {
+void ThreeWay_GlowInit(u8 *arg0) {
     AVec v;
     AVec r;
 
@@ -344,7 +349,7 @@ void func_ovl2c_800CB910(u8 *arg0) {
     AF(arg0, u16, 2)++;
 }
 
-void func_ovl2c_800CB9B4(u8 *a) {
+void ThreeWay_GlowDim(u8 *a) {
     if (++AF(a, s32, 0x1C) < 2) {
         AF(a, u32, 0x30) >>= 1;
         ThreeWay_DrawFanXY(a);

@@ -20,6 +20,71 @@ g_CameraOfsTarget = 0x80126976;
 g_Player = 0x80126B58;
 g_PlayerX = 0x80126B5E;
 g_PlayerHitKind = 0x80126B96;
+// ---- r869 naming batch (stage; Phase 3 name sittings of 19 Nov 2026, docs/phase3_stage_names_plan.md)
+RuinsBarrierOpenFxHandler = 0x80180FBC; // type:func
+RuinsBarrierOpenFxInit = 0x80180FF8; // type:func
+RuinsBarrierOpenFxWait = 0x80181028; // type:func
+RuinsBarrierOpenFxGrow = 0x80181030; // type:func
+RuinsBarrierOpenFxStretch = 0x801810C8; // type:func
+RuinsBarrierOpenFxFlash = 0x8018117C; // type:func
+RuinsBarrierOpenFxFade = 0x80181204; // type:func
+DrawBarrierFanFx = 0x801812AC; // type:func
+BarrierGlowHandler = 0x801814B0; // type:func
+BarrierGlowInit = 0x801814EC; // type:func
+BarrierGlowWait = 0x80181550; // type:func
+BarrierGlowStart = 0x80181580; // type:func
+BarrierGlowGrow = 0x80181618; // type:func
+BarrierGlowHold = 0x80181674; // type:func
+BarrierGlowFade = 0x801816D8; // type:func
+BarrierGlowStartPulse = 0x8018172C; // type:func
+BarrierGlowPulse = 0x801817D8; // type:func
+BarrierGlowResetBright = 0x80181844; // type:func
+BarrierGlowStepBright = 0x80181864; // type:func
+BarrierGlowResetScale = 0x801818B8; // type:func
+BarrierGlowStepScale = 0x801818DC; // type:func
+BarrierGlowStartHook = 0x80181954; // type:func
+SwellingHandler = 0x801819F4; // type:func
+SwellingTouchHurt = 0x80181B44; // type:func
+BarrierHandler = 0x80181F6C; // type:func
+BarrierOpened = 0x80182238; // type:func
+SwellingClearSeqPoint = 0x8018232C; // type:func
+BarrierLightSpot = 0x8018234C; // type:func
+RoomLightsMain = 0x80182378; // type:func
+RoomLightsInit = 0x801823B4; // type:func
+RoomLightsSteady = 0x801827B8; // type:func
+// ---- r1027 naming batch (stage; Phase 3 pass-2 sittings of r1023, docs/phase3_pass2_approved.csv)
+RoomEntryTask = 0x80180994; // type:func
+RoomEntryStep_0 = 0x801809D0; // type:func
+RoomEntryStep_1 = 0x80180A14; // type:func
+RoomExitTask_1 = 0x80180A38; // type:func
+RoomExitStep_1_1 = 0x80180AB4; // type:func
+RoomExitTask_2 = 0x80180B50; // type:func
+RoomCameraInit = 0x80180C6C; // type:func
+// ---- r1035 naming batch B1 (stage; Phase 3 pass-2 r1028a sittings, docs/phase3_pass2_scene_approved.csv)
+StartRoomEntryAction = 0x80180C1C; // type:func
+StartRoomExitAction = 0x80180C44; // type:func
+// ---- r1035 naming batch B2 (stage; Phase 3 pass-2 r1028b sittings, docs/phase3_pass2_act_approved.csv)
+RoomExitStep_0 = 0x80180A74; // type:func
+RoomExitStep_2 = 0x80180B30; // type:func
+// ---- r1045 naming batch B1 (stage; Phase 3 pass-2 r1028c sittings, docs/phase3_pass2_state_approved.csv)
+RoomCameraUpdate = 0x80180D04; // type:func
+RoomCameraMode_0 = 0x80180D40; // type:func
+// ---- r1045 naming batch B2 (stage; Phase 3 pass-2 r1028g sittings, docs/phase3_pass2_dead_approved.csv)
+UnusedBE9C = 0x8017BE9C; // type:func
+UnusedBEA4 = 0x8017BEA4; // type:func
+UnusedBEAC = 0x8017BEAC; // type:func
+UnusedBEB4 = 0x8017BEB4; // type:func
+// ---- r1064 naming batch B1 (stage; Phase 3 pass-2 r1028d sittings, docs/phase3_pass2_reg_approved.csv)
+DrawRoomMeshK = 0x8017BEBC; // type:func
+PickModeId = 0x80182280; // type:func
+// ---- r1064 naming batch B2 (stage; Phase 3 pass-2 r1028e sittings, docs/phase3_pass2_prop_approved.csv)
+BarrierGlowIsFading = 0x801819A4; // type:func
+BarrierEventStartGlow = 0x80182240; // type:func
+BarrierEventGlowFading = 0x80182260; // type:func
+// ---- r1070 naming batch B1 (stage; Phase 3 pass-2 r1028f sittings, docs/phase3_pass2_shared_approved.csv)
+DrawRoomMeshKLitFaces = 0x8017BF14; // type:func
+RoomStart = 0x80180980; // type:func
+EaseCameraAroundPoint = 0x80180DE0; // type:func
 // Outside symbols (the EXE and its bss: from the first splat pass, plain names)
 EaseAngle = 0x80012ABC; // type:func
 EaseValue = 0x80012C6C; // type:func
@@ -58,3 +123,9 @@ D_8012697A = 0x8012697A;
 D_80126B62 = 0x80126B62;
 D_80126B66 = 0x80126B66;
 D_8012704C = 0x8012704C;
+// ---- r883 naming batch (stage; Phase 3 held-names sitting of 24 Nov 2026, docs/phase3_review_rulings.csv)
+RuinsBarrierOpenFxStart = 0x80180F78; // type:func
+RoomLightsWaverLight2Wide = 0x801825A8; // type:func
+RoomLightsWaverLight2 = 0x80182658; // type:func
+RoomLightsWaverLight0 = 0x80182708; // type:func
+RoomLightsWaverLight0Raised = 0x801827C0; // type:func

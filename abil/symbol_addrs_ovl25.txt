@@ -2,17 +2,21 @@
 // ---- r379 naming batch (abil; docs/names_merged/r379_plan.csv)
 Map_BuildPalette = 0x800CAE74; // type:func
 Map_Update = 0x800CAF58; // type:func
-Map_StepOpen = 0x800CB0B0; // type:func
-Map_StepShow = 0x800CB1CC; // type:func
-Map_StepClose = 0x800CB288; // type:func
+Map_Open = 0x800CB0B0; // type:func
+Map_Show = 0x800CB1CC; // type:func
+Map_Close = 0x800CB288; // type:func
 Map_Cleanup = 0x800CB3B4; // type:func
 Map_BlinkCurrentArea = 0x800CB428; // type:func
-Map_PulseColour = 0x800CB5C8; // type:func
+Map_PulseColor = 0x800CB5C8; // type:func
 Map_DrawLayer = 0x800CB6A0; // type:func
 Map_DrawBacking = 0x800CB964; // type:func
 Map_TrailUpdate = 0x800CBCD4; // type:func
 Map_ClampToBox = 0x800CBED8; // type:func
 Map_TrailHistory = 0x800CC13C;
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+Map_QueuePalettes = 0x800CAE0C; // type:func
+Map_WaitGrounded = 0x800CAF9C; // type:func
+Map_Start = 0x800CAFE4; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 D_80078EC1 = 0x80078EC1;
 D_8011F9D0 = 0x8011F9D0;

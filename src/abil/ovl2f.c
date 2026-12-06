@@ -5,29 +5,31 @@ extern void QueueImage();
 extern u8 D_ovl2f_800CB85C[];
 extern AbilStep D_ovl2f_800CB7D4[];
 extern s32 func_80161104();
-void func_ovl2f_800CAEC0(u8 *a);
+void Javelin_Start(u8 *a);
 extern void func_80154274();
 extern void func_801655E4();
 extern u8 D_800D57F4[];
 extern void func_80162CCC();
 
-void func_ovl2f_800CAE0C(void) {
+void Javelin_QueueImages(void) {
     QueueImage(D_ovl2f_800CB85C);
 }
 
-void func_ovl2f_800CAE34(u8 *a) {
+void Javelin_Update(u8 *a) {
     AF(a, s32, 0x44) |= 8;
     D_ovl2f_800CB7D4[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl2f_800CAE78(u8 *a) {
+// step 0
+void Javelin_WaitGrounded(u8 *a) {
     if (func_80161104() != 0) {
-        func_ovl2f_800CAEC0(a);
+        Javelin_Start(a);
         AF(a, u8, 0x197)++;
     }
 }
 
-void func_ovl2f_800CAEC0(u8 *a) {
+// step 1
+void Javelin_Start(u8 *a) {
     func_80154274(a, D_800D57F4);
     func_801655E4(a);
     AF(a, u8, 0x197)++;
@@ -39,7 +41,7 @@ extern void func_80159B3C();
 extern void func_80161208();
 extern void func_80146CA0();
 extern void func_80162D28();
-extern void func_ovl2f_800CB338();
+extern void Javelin_ObjFree();
 extern u8 D_80078EC1;
 extern AbilStep D_ovl2f_800CB7EC[];
 extern void InitModel();
@@ -51,7 +53,8 @@ extern void func_80147324();
 extern void func_80149374();
 extern s32 D_ovl2f_800CBE04;
 
-void func_ovl2f_800CAF08(u8 *arg0) {
+// step 2
+void Javelin_Throw(u8 *arg0) {
     u16 temp_a0;
 
     temp_a0 = AF(arg0, u16, 0xB8);
@@ -66,7 +69,7 @@ void func_ovl2f_800CAF08(u8 *arg0) {
     func_80161208(arg0);
 }
 
-void func_ovl2f_800CAF88(u8 *a) {
+void Javelin_Cleanup(u8 *a) {
     *(s32 *)(a + 0x44) = (*(s32 *)(a + 0x44) & -3);
 }
 
@@ -81,11 +84,11 @@ void Javelin_ObjUpdate(u8 *arg0) {
         }
     } else {
 block_4:
-        func_ovl2f_800CB338(arg0);
+        Javelin_ObjFree(arg0);
     }
 }
 
-void func_ovl2f_800CB028(u8 *arg0) {
+void Javelin_ObjInit(u8 *arg0) {
     void *temp_s2;
     void *temp_v0;
 
@@ -107,7 +110,7 @@ void func_ovl2f_800CB028(u8 *arg0) {
         func_80146CA0(arg0);
         return;
     }
-    func_ovl2f_800CB338(arg0);
+    Javelin_ObjFree(arg0);
 }
 
 extern void func_80146C3C();
@@ -168,7 +171,7 @@ void Javelin_ObjFly(u8 *arg0) {
     }
 }
 
-void func_ovl2f_800CB2B4(u8 *arg0, s32 arg1) {
+void Javelin_ObjStuck(u8 *arg0, s32 arg1) {
     s32 var_v0;
     void *temp_s1;
 
@@ -184,7 +187,7 @@ void func_ovl2f_800CB2B4(u8 *arg0, s32 arg1) {
     }
 }
 
-void func_ovl2f_800CB338(void) {
+void Javelin_ObjFree(void) {
     func_80162CCC();
 }
 
@@ -196,7 +199,7 @@ void Javelin_GlowUpdate(u8 *arg0) {
     func_80146C3C();
 }
 
-extern s32 func_ovl2f_800CB3BC();
+extern s32 Javelin_DrawGlow();
 
 extern s8 D_ovl2f_800CB820[];
 extern s16 D_ovl2f_800CB7FC[];
@@ -206,7 +209,7 @@ extern void SetMatrixTrans();
 extern void func_800D23D0();
 extern void DrawPrimG4Mtx();
 
-s32 func_ovl2f_800CB3BC(u8 *arg0, s32 x, s32 y, s32 z) {
+s32 Javelin_DrawGlow(u8 *arg0, s32 x, s32 y, s32 z) {
     AVec pos;
     AVec ang;
     s32 pad[4];
@@ -272,14 +275,14 @@ s32 func_ovl2f_800CB3BC(u8 *arg0, s32 x, s32 y, s32 z) {
     } while (++i < 4);
 }
 
-void func_ovl2f_800CB634(u8 *a) {
+void Javelin_GlowInit(u8 *a) {
     *(s32 *)(a + 0x1c) = 0x20;
     *(s16 *)(a + 0x12) = 0;
     *(s16 *)(a + 0x10) = 0x80;
     *(s16 *)(a + 0x2) = (*(u16 *)(a + 0x2) + 0x1);
 }
 
-void func_ovl2f_800CB658(u8 *arg0) {
+void Javelin_GlowStep(u8 *arg0) {
     u8 *p;
     u8 *o;
     s32 v;
@@ -299,7 +302,7 @@ void func_ovl2f_800CB658(u8 *arg0) {
     }
     AF(arg0, u16, 0x12) += AF(arg0, s32, 0x1C);
     AF(arg0, AMtx, 0x38) = AF(AF(p, u8 *, 0x20), AMtx, 0x34);
-    func_ovl2f_800CB3BC(arg0, 0, 0, -0x50);
+    Javelin_DrawGlow(arg0, 0, 0, -0x50);
     o = (u8 *) func_80146A6C(0xE, arg0, AF(arg0, s16, 6), AF(arg0, s16, 0xA), AF(arg0, s16, 0xE), 0, 0);
     if (o != NULL) {
         AF(o, AMtx, 0x38) = AF(AF(p, u8 *, 0x20), AMtx, 0x34);

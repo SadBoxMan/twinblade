@@ -171,23 +171,23 @@ typedef struct {
     struct_2_3 field_30[8];
     union { s16 m0[8]; struct_2_3 m1[8]; } field_40;
 } struct_50_2;
-extern s32 func_801858CC();
+extern s32 Npc30EnterBand3();
 
 void func_sc03_053_801EF56C(s32 arg0) {
-    func_801858CC(arg0);
+    Npc30EnterBand3(arg0);
 }
 
 extern u8 D_sc03_053_801F0900;
 extern u8 D_sc03_053_801F0D84;
 extern void PlaceObject();
 extern void ShowModel();
-extern void func_80187344();
+extern void NpcSetRecordScript();
 
 void func_sc03_053_801EF58C(u8 *arg0) {
     AF(arg0, s16, 2) = 0x15;
     PlaceObject((s32) arg0, (s32) &D_sc03_053_801F0900);
     ShowModel((s32) arg0);
-    func_80187344((s32) arg0);
+    NpcSetRecordScript((s32) arg0);
     RunScript((s32) arg0, (s32) &D_sc03_053_801F0D84);
 }
 
@@ -197,7 +197,7 @@ extern void EndEvent();
 void func_sc03_053_801EF5E4(s32 arg0, s32 arg1) {
     if (IsEventDone(arg0, arg1) != 0) {
         EndEvent(arg0);
-        func_801858CC(arg0);
+        Npc30EnterBand3(arg0);
     }
 }
 
@@ -209,7 +209,7 @@ void func_sc03_053_801EF624(u8 *arg0) {
     AF(arg0, s16, 2) = 0x1A;
     PlaceObject((s32) arg0, (s32) &D_sc03_053_801F0900);
     ShowModel((s32) arg0);
-    func_80187344((s32) arg0);
+    NpcSetRecordScript((s32) arg0);
     if (GetFlag(0xEF) & 0xFF) {
         RunScript((s32) arg0, (s32) &D_sc03_053_801F0E10);
         AF(arg0, s16, 0x34) = 1;
@@ -219,7 +219,7 @@ void func_sc03_053_801EF624(u8 *arg0) {
     AF(arg0, s16, 0x34) = 0;
 }
 
-extern void func_801858F8();
+extern void Npc30EnterBand4();
 
 void func_sc03_053_801EF6B0(u8 *arg0) {
     switch (AF(arg0, u16, 0x34)) {
@@ -227,13 +227,13 @@ void func_sc03_053_801EF6B0(u8 *arg0) {
         if (IsEventDone(arg0) != 0) {
             SetFlag(0xEF, 1);
             EndEvent(arg0);
-            func_801858F8(arg0);
+            Npc30EnterBand4(arg0);
         }
         break;
     case 1:
         if (IsEventDone(arg0) != 0) {
             EndEvent(arg0);
-            func_801858F8(arg0);
+            Npc30EnterBand4(arg0);
         }
         break;
     }
@@ -247,7 +247,7 @@ void func_sc03_053_801EF734(u8 *arg0) {
     AF(arg0, s16, 2) = 5;
     PlaceObject((s32) arg0, (s32) &D_sc03_053_801F0900);
     ShowModel((s32) arg0);
-    func_80187344((s32) arg0);
+    NpcSetRecordScript((s32) arg0);
     if (GetFlag(0xDF) & 0xFF) {
         AF(arg0, s16, 0x34) = 0;
         RunScript((s32) arg0, (s32) &D_sc03_053_801F0A6C);
@@ -264,7 +264,7 @@ extern u8 D_sc03_053_801F099C;
 extern u8 D_sc03_053_801F09D4;
 extern u8 D_sc03_053_801F0A0C;
 extern u8 D_sc03_053_801F0A3C;
-extern void func_80185874();
+extern void Npc30EnterBand0();
 
 void func_sc03_053_801EF7E4(u8 *arg0) {
     s32 temp_v0;
@@ -274,7 +274,7 @@ void func_sc03_053_801EF7E4(u8 *arg0) {
     case 3:
         if (IsEventDone((s32) arg0) != 0) {
             EndEvent((s32) arg0);
-            func_80185874((s32) arg0);
+            Npc30EnterBand0((s32) arg0);
         }
         break;
     case 1:
@@ -308,18 +308,18 @@ void func_sc03_053_801EF904(u8 *arg0) {
     AF(arg0, s16, 2) = 0xA;
     PlaceObject((s32) arg0, (s32) &D_sc03_053_801F0900);
     ShowModel((s32) arg0);
-    func_80187344((s32) arg0);
+    NpcSetRecordScript((s32) arg0);
     RunScript((s32) arg0, (s32) &D_sc03_053_801F0ACC);
 }
 
-extern void func_80185924();
+extern void Npc30EnterBand2();
 
 void func_sc03_053_801EF95C(s32 arg0) {
     if (IsEventDone(arg0) != 0) {
         SetFlag(0xE0, 1);
         SetProgress(0x1E);
         EndEvent(arg0);
-        func_80185924(arg0);
+        Npc30EnterBand2(arg0);
     }
 }
 

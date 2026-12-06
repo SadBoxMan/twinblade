@@ -699,6 +699,30 @@ it needs the room after A254's defeat (A451's own set-up).
   game cannot crash there by a door. **Unconfirmed** (needs a run to rule out): a run-time-built request record for
   map 0x3040 entrance 4 / 5 (none is known; the scan covers every static record, whoever requests it, but
   r751 did not read all 61 RequestMapChange callers for records built at run time). Labels "left-over" and the reading that SC03_103 once used SC03_116's room are **Unofficial**.
+  **r1051 (Tue 1 Dec 2026; static, the matched C): no run-time record exists; closed for every shipped route.**
+  RequestMapChange (ovl36 0x800D1724, src/ovl36/ovl36.c:1612) only stores its argument in D_800AE6B0; StartMapChange
+  (:1637) and SetNextMap (:1657) copy the 0x24-byte record the pointer names. Every call site in src (120 calls in
+  92 files of src/stg, src/blk, src/stage and src/main.c; the "61 callers" were the stage files alone) passes a pointer to a record that is already in a file on disc:
+  * a record symbol (`&D_<image>_<address>`, the large majority; ovl36's D_800D39CC = map 0x3034 entrance 0 for the
+    Game Over / Inn / pad-game blocks);
+  * a static table of record pointers: SC01_004's D_sc01_004_8018C2D4 (MenuHostChoose, sc01_004.c:1495; data words
+    in asm/stg/sc01_004/data) and PickDefaultExit (:610, returns record symbols), SC07_011's D_sc07_011_80182314
+    (ZenSkipWatch, sc07_011.c:827);
+  * an actor's `message` (+0xDC, `def.unk10 at spawn`, include/game.h:166): the spawn row's own pointer word
+    (sc02_028, sc03_003 / 089 / 090 / 091 / 092 / 097 / 101 / 104 / 126, sc04_021, sc05_019, sc06_011 / 013 / 014 /
+    015 / 016 / 030, and the engine's TakeActorExit, engine_801458E0.c:6770);
+  * a script operand: g_ActionArgs (RequestMapChangeStep, engine_801458E0.c:20576) and LeaveByRecord's D_80127508
+    (:22808-22826, scene command 24);
+  * the map's own doorway table: StartExit (:6854) reads D_800AE6C4[n + 1];
+  * the return record D_800AE6AC (with flag 0x1000000, :824 / :10649), set only by SetReturnRecord from SC02_000 /
+    SC02_003's static records (sc02_000.c:3816 / 3967, sc02_003.c:3777 / 3928).
+  No C line stores 0x3040 (no literal in src), and nothing writes into a record. Two map starts skip the records:
+  ModeDemoRun (src/main.c:443) takes map and entrance from g_DemoMaps (0x301C, 0x303B, 0x302D, 0x3050, 0x3063:
+  docs/names_r241.md; no 0x3040), and the new-game start writes map 0x3005 (main.c:345). So r751's disc scan covers
+  every way in, and no shipped route arrives at SC03_103 by entrance 4 or 5. **Fringe, not chased** (debug only,
+  AI-Unconfirmed): ovl37's DebugSceneSelect (src/ovl37/ovl37.c:467) sets the map id and leaves the entrance byte
+  (g_EntryPoint +0x16) as the last map change left it, so a debug jump to SC03_103 right after an arrival by entrance 4
+  or 5 elsewhere would run record [4] / [5]'s hook and load the 'K' block with renderer slot 0xD = 0.
 * ~~What the depth-ramp CLUTs of 'D' and 'I' look like~~: distance-fog ramps, read from VRAM by r550 ('D' and 'I'
   above). Still open: the type-3 blend of 'M' on screen, **Unconfirmed (look only; r751 checked that no file on disc
   settles it)**: the packets are read (DrawBlendQuadMesh, level D_801DCCA0 stepped 0x80 / -4 / +4), what they look
@@ -1076,7 +1100,9 @@ between copies):
 * (Closed by r554: all 13 room renderer kinds are read, section 6.2.1; SC03_116's 0x8017BEBC is the 'K' entry and
   0x8017BF14 its body.)
 * ~~SC03_103's 'K' block with a zero table slot~~: closed by r751 (6.2.3: only arrival by entrances 4 / 5 loads it, no
-  doorway record on disc leads there, and the block is a copy of SC03_116's mesh). ~~The look of the 'D' / 'I' depth
+  doorway record on disc leads there, and the block is a copy of SC03_116's mesh; r1051: no record is built at run
+  time either, every RequestMapChange argument is a record on disc; a debug scene jump is the only fringe way in).
+  ~~The look of the 'D' / 'I' depth
   CLUTs~~ (r550). Left: 'M''s type-3 blend on screen (**Unconfirmed**, needs a capture of SC06_029 entered normally);
   ~~'B' types 8-15~~: closed by r759 (6.4, `tools/draw_census.py`): no loaded 'B' block holds them; the only 574
   records are in SC01_005 / SC01_006's unreferenced grid block. ~~Which shop-room file holds which 'N' block~~ and
@@ -1086,7 +1112,8 @@ between copies):
 * ~~D_80072784[4] as the GPU type~~: closed by r751 (4.4: the word is libgpu's printf pointer, the byte read is printf's
   code byte 0x21 in every dump, so the newer-GPU branch is dead; only func_8001EFE0 has the test).
 * The packet buffer's high-water mark: measured by r550 for the scenes captured (draw_2d.md 12.2); heavy boss scenes
-  **Unconfirmed** (need a capture there).
+  were **Unconfirmed**; r940 measured them: the busiest scene (SC07_002's slam fight) peaks at 79.1% of a half, 0x4144
+  bytes free, no overrun in 39,616 dumps (draw_2d.md 12.2).
 * ~~The GTE ZSF3 / ZSF4 values~~: closed by r751 (2.3: InitGeom sets 0x155 / 0x100, the only writes on disc).
 * ~~Which models set attr 0x10000 / 0x20000~~: closed by r759 (5.2): two, both kind 5 and lit, both the same 80-
   primitive G3 / G4 mesh: the Water Scroll barrier (ovl32, 0x40010000, texture 0) and the Fire Scroll aura (ovl33,
@@ -1105,3 +1132,17 @@ between copies):
   which the map exporter should keep as a flag rather than read as semi-transparency. r759 (6.4) adds two for the
   exporter: the 'F' and 'H' blocks hold flat F3 / F4 records the game never draws (an as-shipped export drops them),
   and SC01_005 / SC01_006 hold an unused 'B' grid block with type-10 records that no room loads.
+
+## r1065 (Fri 4 Dec 2026, static): the d-draw named-only tail after r1063 / r1064
+
+Card r1065 re-measured tools/phase2_cover.py on main 38edd024 (after r1063's struct passes and r1064's 2,432 stage renames) and wrote a role line, read from the matched C, for every family of this item still "named in src only" (a Phase 3 name in src/, no line in any doc). Roles are readings of the C (AI-; no names proposed, src/ unchanged). Record: docs/r1065_repin.md.
+
+* src/abil/ovl19.c Shrink_DrawTrailQuad: Shrink package's trail segment: a gouraud quad (code 0x50) from point a to point b widened 8 units either side in x, colour c[0] at a's end and c[1] at b's; scales by the passed vector (SetScaleMatrix), runs the scale matrix's three columns through the caller's rotation (gte rtir), takes the caller's translation and draws with DrawPrimG4Mtx. Its caller draws the tail from Shrink_TrailPoints, each segment smaller (scale -0x100) and darker (ApproachValue toward 0).
+* src/abil/ovl21.c Sublime_DrawQuadShifted: Sublime package: adds the (dx, dy) pair at arg1 to the four screen xy words of a GT4 prim record (offsets 0, 8, 0x10, 0x18) and draws it with DrawPrimGT4Screen (its arguments passed on in the registers). Called twice per frame after Sublime_ProjectQuad succeeds.
+* src/abil/ovl2f.c Javelin_DrawGlow: Javelin package's glow: takes the holder model (+0x34), maps the offset (x, y, z) through func_80149350 and stores the result in +6 / +0xA / +0xE and +0x4C..+0x54; builds a matrix at that point (func_800D20C0 angles, SetMatrixTrans, RotMatrixYXZ) and draws four gouraud quads from D_ovl2f_800CB820 (centre colour (t, t, 0x70) with t = +0x12, rim black), then four flat-in-y quads from D_ovl2f_800CB7FC with the matrix at +0x38 (centre 0x10 / 0x10 / 0xA0, height 0x50). Declared s32 with no return value; its caller ignores it.
+
+## r1071 (Sat 5 Dec 2026, static): the d-draw family r1070's renames left named-only
+
+Card r1071 re-measured tools/phase2_cover.py on main fd6c5ae1 (after r1070 applied r1028f's 1,408 stage names + 48 renames) and wrote a role line, read from the matched C, for the d-draw named-only family. In each case r1070 named the helpers that some copies call (or renamed the copy itself), so the family key, which keeps callee names, split those copies off a documented family (marked [was dark] where every copy kept its func_ name). Roles are readings of the C (AI-; no names proposed, src/ unchanged). Record: docs/r1071_repin.md.
+
+* SC03_014_POST BladeTrailDrawQuad (x2; also SC03_015_POST; 0x80187EE8 in SC03_014's symbol file): the draw of the blade-trail effect's fade state (BladeTrailFade calls it each frame): one Gouraud quad (code 0x50000000) between the four stored points +0xFC, +0x104, +0xDC, +0xE4 (RTPT + RTPS, AVSZ4), colour r = b = timer x 15, g half of it, the far edge 0x10 darker; drawn with DrawPrimG4Screen when the depth is on the table. Not a split: the same 2-copy family, which docs cited by address only; r1070's name leaves _POST functions with no address in the tool (r1065 section 7), so it counted as named in src only.

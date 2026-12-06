@@ -1,13 +1,13 @@
 // Stage SC01_008 (stg/sc01_008.yaml): names given by hand first
 // ---- r379 naming batch (stage; docs/names_merged/r379_plan.csv)
-AdvisorMain = 0x8017F124; // type:func
+ShankyMain = 0x8017F124; // type:func
 AdvisorFirstTalkEnd = 0x8017F1FC; // type:func
 AdvisorMenuOpen20 = 0x8017F294; // type:func
 AdvisorMenuOpen22 = 0x8017F2B8; // type:func
 AdvisorAnswerText = 0x8017F2DC; // type:func
-AdvisorInit = 0x8017F380; // type:func
-AdvisorTalkBranch = 0x8017F470; // type:func
-AdvisorOpenMenu = 0x8017F560; // type:func
+ShankyInit = 0x8017F380; // type:func
+ShankyTalkBranch = 0x8017F470; // type:func
+ShankyBookMenu = 0x8017F560; // type:func
 AdvisorTalkEnd = 0x8017F61C; // type:func
 // r379: engine data names (symbol_addrs_stage.txt has the village's)
 g_Subscreen = 0x80115110;
@@ -18,6 +18,62 @@ g_CameraProjTarget = 0x80126954;
 g_CameraDistTarget = 0x8012695C;
 g_CameraAngleTarget = 0x80126968;
 g_CameraOfsTarget = 0x80126976;
+// ---- r869 naming batch (stage; Phase 3 name sittings of 19 Nov 2026, docs/phase3_stage_names_plan.md)
+OpenStageMenu = 0x8017D440; // type:func
+StageMenuFrame = 0x8017D4E4; // type:func
+ShankyFirstWaitTalk = 0x8017F190; // type:func
+ShankyFirstExit = 0x8017F250; // type:func
+ShankyPickGossip = 0x8017F358; // type:func
+ShankyWaitTalk = 0x8017F404; // type:func
+ShankyMenuReturn = 0x8017F5D4; // type:func
+ShankyExit = 0x8017F66C; // type:func
+ShankyDone = 0x8017F6A8; // type:func
+// ---- r1027 naming batch (stage; Phase 3 pass-2 sittings of r1023, docs/phase3_pass2_approved.csv)
+RoomEntryTask_1 = 0x8017CD7C; // type:func
+RoomEntryTask_2 = 0x8017CDB8; // type:func
+RoomEntryStep_1_0 = 0x8017CDF4; // type:func
+RoomEntryStep_2_0 = 0x8017CE38; // type:func
+RoomEntryStep_2_3 = 0x8017CEE0; // type:func
+RoomExitTask = 0x8017CF7C; // type:func
+RoomCameraInit_1 = 0x8017D0A4; // type:func
+RoomCameraInit_2 = 0x8017D168; // type:func
+CloseStageMenu = 0x8017D494; // type:func
+// ---- r1035 naming batch B1 (stage; Phase 3 pass-2 r1028a sittings, docs/phase3_pass2_scene_approved.csv)
+StartRoomEntryAction_1 = 0x8017D02C; // type:func
+StartRoomEntryAction_2 = 0x8017D054; // type:func
+StartRoomTaskAction = 0x8017D07C; // type:func
+// ---- r1035 naming batch B2 (stage; Phase 3 pass-2 r1028b sittings, docs/phase3_pass2_act_approved.csv)
+RoomExitStep_0 = 0x8017CEA0; // type:func
+RoomExitStep_2 = 0x8017CF5C; // type:func
+RoomExitStep_1 = 0x8017CFB8; // type:func
+// ---- r1045 naming batch B1 (stage; Phase 3 pass-2 r1028c sittings, docs/phase3_pass2_state_approved.csv)
+RoomCameraUpdate = 0x8017D22C; // type:func
+RoomCameraMode_0 = 0x8017D268; // type:func
+StageMenuStep_0 = 0x8017D554; // type:func
+StageMenuStep_1 = 0x8017DA80; // type:func
+StageMenuStep_2 = 0x8017DA9C; // type:func
+StageMenuStep_3 = 0x8017DBEC; // type:func
+StageMenuStep_4 = 0x8017DD18; // type:func
+ShankyIdle = 0x8017F28C; // type:func
+// ---- r1045 naming batch B2 (stage; Phase 3 pass-2 r1028g sittings, docs/phase3_pass2_dead_approved.csv)
+PickMusicPack_3D = 0x8017D428; // type:func
+// ---- r1064 naming batch B1 (stage; Phase 3 pass-2 r1028d sittings, docs/phase3_pass2_reg_approved.csv)
+DrawRoomMeshC = 0x8017BE9C; // type:func
+ShankyFirstWaitTalkTest_2 = 0x8017F6B0; // type:func
+ShankyFirstWaitTalkTest_1 = 0x8017F6C8; // type:func
+// ---- r1070 naming batch B1 (stage; Phase 3 pass-2 r1028f sittings, docs/phase3_pass2_shared_approved.csv)
+RoomFadeWait = 0x8017CE7C; // type:func
+EaseCameraAroundPoint = 0x8017D290; // type:func
+StageMenuLoadPage = 0x8017D5DC; // type:func
+StageMenuFillList = 0x8017D890; // type:func
+StageMenuInput = 0x8017DD70; // type:func
+StageMenuDraw = 0x8017E050; // type:func
+StageMenuDrawPanel = 0x8017E30C; // type:func
+StageMenuGetItemText = 0x8017E4D8; // type:func
+StageMenuGetMessage = 0x8017E6F0; // type:func
+StageMenuDrawCursor = 0x8017E93C; // type:func
+StageMenuConfirm = 0x8017EC68; // type:func
+StageMenuIsChoiceUnset = 0x8017F0C4; // type:func
 // Outside symbols (the EXE and its bss: from the first splat pass, plain names)
 EaseAngle = 0x80012ABC; // type:func
 EaseValue = 0x80012C6C; // type:func

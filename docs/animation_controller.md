@@ -119,8 +119,13 @@ carry a relocation bit in the files (0x811xxxxx = 0x801xxxxx), which the walk ma
 -1, 381 in -2, 21 in -4, 47 in -5, 184 in a 0-frame hold (122 at entry 0, 62 after frames), 8 lie outside the image
 (BSS scripts built at run time). **No script reaches a value in -49..-6, a -50 marker or a bad pose pointer.** Every odd
 value the raw data shows after a script start (SC07_006 D_801BFCB4, SC03_028 D_801AE9C4, SC01_084 D_8018A788 and 100 more)
-sits after a 0-frame hold, so `AnimStep` never reads it. Not covered: scripts reached only through data (param lists,
-spawn rows, NPC script records) rather than a SetScript constant; r561's tools/actor_live.py reads those from the dumps.
+sits after a 0-frame hold, so `AnimStep` never reads it. ~~Not covered: scripts reached only through data (param lists,
+spawn rows, NPC script records) rather than a SetScript constant; r561's tools/actor_live.py reads those from the dumps.~~
+**r1053 (Tue 1 Dec 2026): walked statically too**, with `tools/anim_data_walk.py` (`--self-test` passes): param lists
+(+0xBC script keys 4 / 8 / 0xB / 0x20), model / NPC records, spawn-row records (+0x10 -> +0xDC), code-built and loaded
+clip tables, actor script VM op 0x23 operands and their -3 / -4 targets: **1,283 scripts, 1,180 of them outside the
+constant set, none reaching -49..-6, -50 or a bad pose pointer**; it finds all 84 of r561's dump-proven table / record
+clips (docs/r1053_phase2_anim.md 2). Block code (disc/blocks) is not in the walk (A516's block script, a fringe).
 
 What each clip *looks like* (a bite, a wave) is asset work and out of scope for this document: the controller only says when a clip
 starts, loops, reverses or stops.
@@ -147,7 +152,8 @@ the exported clips; `tools/callsite_report.py` writes `docs/clip_callsites.md` (
 **62 clips for 14 models** (source `actor code call site`; skipped when the poses were implausible or the script did not start where
 the code points). Medium confidence: the model is known from the function's other, already-verified clips, and the code is what picks the
 script; the clips are not yet named (the state each represents needs the function's conditions read). Calls that load the script from
-a table (`lw a1,table(...)`) are not resolved yet, and the round enemy (`M2a5b60b6_1parts`) has no actor function in these dumps, so its clips are still missing.
+a table (`lw a1,table(...)`) ~~are not resolved yet~~ are resolved (r561: `tools/actor_live.py tables` decodes them from the dumps,
+docs/clip_callsites.md; r1053: `tools/anim_data_walk.py`'s `table` route reads them statically), and the round enemy (`M2a5b60b6_1parts`) has no actor function in these dumps, so its clips are still missing.
 
 ## Clip names (tools/name_clips.py)
 
@@ -166,5 +172,26 @@ clip, still has to add that. Existing `state` names are never overwritten.
 ## NPC animation scripts (tools/npc_export.py)
 
 NPC definition records in the stage images (`tools/npc_records.py`) hold the model's part table pointer and three animation-script pointers. The scripts are exported into the
-model's `animations.json` as `npc_slot1`, `npc_slot2`, `npc_slot3` (46 scripts, 18 models; same pose-record stride check as the part count). The model link is exact. The role of a slot is **not** known: the
+model's `animations.json` as `npc_slot1`, `npc_slot2`, `npc_slot3` (46 scripts, 18 models; same pose-record stride check as the part count). The model link is exact. ~~The role of a slot is **not** known~~ (**r539 read what the stage code does with each slot**: the record at +0xD0, the slot wrappers func_80187318 / func_80187344 / func_80187370 `SetScript(a, rec[1..3])` and which villager states call them, checked on RAM dumps: docs/npc_slot_roles.md). The older note, kept for the record: the
 10-part villager scripts are shared by six models and move a lot in slots 1 and 3 and less in slot 2, the priest barely moves in slots 1 and 2, so the slot order alone does not decide idle, walk or talk. Each clip's `note` gives its frame count, motion and how many models share it.
+
+## Musashi's motion scripts (r1053, Tue 1 Dec 2026)
+
+Musashi does not use `AnimStep`. His clips are word streams stepped by `RunPlayerMotionScript` (engine_801458E0.c
+8598-8825): a word that is not an op number is a pose pointer (shown at pose + 0x10); 27 ops (0 end, 1 loop, 2 hold, 3
+pose time, 4 / 11 / 12 skip a word, 5 / 6 go to, 7-10 pulse +0xB8 0x4000 / 0x2000 / 0x1000 / 0x800, 13 no-op, 14 / 15
+faces, 16-19 weapon-part display flags, 20 the blade-live toggle, 21 / 22 StoreImage, 23 / 24 stored-image poses, 25 /
+26 status 0x20000). They start through `SetPlayerMotionIndex(obj, n)` (slot n of `Player+0xB0`, the 40-word table at
+0x800D6078 in ovl36's data, installed by LoadRoom, r1046) or `SetPlayerMotion(obj, record)`. `python tools/anim_data_walk.py
+musashi` walks the 40 slots and the 49 direct records (81 scripts): ops 5, 9-14 and 21-26 are never used by them. Full
+table and the rip comparison: docs/r1053_phase2_anim.md 3.
+
+## r1060 (Thu 3 Dec 2026, static): the final-arena blocks SC07_003 / SC07_004
+
+The final-arena blocks' functions that use this item (docs/actor_families.md, "r1060: SC07_003 / SC07_004 function
+index", has every row; roles read from the matched block C):
+
+* SC07_004 0x801A1C7C: kind 0x306 state 12, absorb released: Mime back down, full model back (SetScriptAtEnd 0x801EF9A8) (r476).
+* SC07_004 0x801A2F34: kind 0x306 hook 2, absorb tick: the Mime follows Musashi's +0x188 / 2; swaps to M07f6be97; hook 0x39 after 0x19 frames at 0 (r476).
+* SC07_004 0x801A3114: kind 0x306 hook 0x39 -> state 12 (r476).
+* SC07_004 0x801A3798: kind 0x306 rebuild: the Mime steps back through M07f6be97 to the full model; calls 0x801A3A6C (r476).

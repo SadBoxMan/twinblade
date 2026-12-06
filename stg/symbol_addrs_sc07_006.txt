@@ -11,6 +11,99 @@ g_CameraAngleTarget = 0x80126968;
 g_CameraOfsTarget = 0x80126976;
 g_CameraVarA0 = 0x801269E8;
 g_Player = 0x80126B58;
+// ---- r869 naming batch (stage; Phase 3 name sittings of 19 Nov 2026, docs/phase3_stage_names_plan.md)
+RoomInitCamera = 0x8017CFA4; // type:func
+MorphEventCameraShot = 0x8017D040; // type:func
+VertexStreakStep = 0x8017D67C; // type:func
+VertexStreakHandler = 0x8017D868; // type:func
+LerpAnimKeys = 0x8017D8A4; // type:func
+LerpAnimKeysWave = 0x8017DA30; // type:func
+MorphFigureResetVerts = 0x8017DC1C; // type:func
+MorphFigureScript0Keys = 0x8017F3D4; // type:func
+MorphFigureModel0Verts = 0x8017F5D4; // type:func
+MorphFigureModel0VertsWave = 0x8017F9AC; // type:func
+MorphFigureClutFade1 = 0x8017FDF8; // type:func
+MorphFigureModel1Verts = 0x801802EC; // type:func
+MorphFigureModel1VertsWave = 0x801805D4; // type:func
+MorphFigureModel1VertsB = 0x80180924; // type:func
+MorphFigureModel1VertsBWave = 0x80180CFC; // type:func
+MorphFigureClutFade2 = 0x80181148; // type:func
+MorphFigureModel2Verts = 0x8018163C; // type:func
+MorphFigureModel2VertsWave = 0x80181924; // type:func
+MorphFigureScript3Keys = 0x80181C74; // type:func
+MorphFigureModel3Ripple = 0x80181E64; // type:func
+MorphFigureScript3KeysWave = 0x80182000; // type:func
+MorphFigureClutFade3 = 0x80182158; // type:func
+MorphFigureScript5KeyDust = 0x80182268; // type:func
+MorphFigureModel6Verts = 0x801823F8; // type:func
+MorphFigureScript6KeysDust = 0x801826E0; // type:func
+MorphFigureModel7Verts = 0x801828A4; // type:func
+MorphFigureScript7KeysDust = 0x80182B8C; // type:func
+MorphFigureScript7Keys = 0x80182D4C; // type:func
+MorphFigureInit = 0x80182F3C; // type:func
+MorphFigurePhases = 0x80183814; // type:func
+MorphFigureAfterglow = 0x8018881C; // type:func
+MorphFigureHandler = 0x80189098; // type:func
+MorphPieceInit = 0x801890FC; // type:func
+MorphPartFall = 0x80189708; // type:func
+MorphPartFallLines = 0x8018984C; // type:func
+MorphPieceHandler = 0x80189AC8; // type:func
+VertexStreakInit = 0x80189B40; // type:func
+MorphEventMapChange = 0x80189CF0; // type:func
+MorphPieceShrink = 0x80189DB8; // type:func
+MorphPieceSpin = 0x80189EF4; // type:func
+MorphPieceOrbit = 0x80189F70; // type:func
+BackdropScrollHandler_3CB = 0x8018A28C; // type:func
+BackdropScrollInit_3CB = 0x8018A2C8; // type:func
+BackdropScrollStep_3CB = 0x8018A2F4; // type:func
+// ---- r1027 naming batch (stage; Phase 3 pass-2 sittings of r1023, docs/phase3_pass2_approved.csv)
+RoomEntryTask = 0x8017CDBC; // type:func
+RoomEntryStep_0 = 0x8017CDF8; // type:func
+RoomEntryStep_1 = 0x8017CE3C; // type:func
+RoomExitTask = 0x8017CE60; // type:func
+// ---- r1035 naming batch B1 (stage; Phase 3 pass-2 r1028a sittings, docs/phase3_pass2_scene_approved.csv)
+StartRoomEntryAction = 0x8017CF54; // type:func
+// ---- r1035 naming batch B2 (stage; Phase 3 pass-2 r1028b sittings, docs/phase3_pass2_act_approved.csv)
+RoomExitStep_0 = 0x8017CE9C; // type:func
+RoomExitStep_1 = 0x8017CEB8; // type:func
+RoomExitStep_2 = 0x8017CF34; // type:func
+// ---- r1045 naming batch B1 (stage; Phase 3 pass-2 r1028c sittings, docs/phase3_pass2_state_approved.csv)
+RoomCameraUpdate = 0x8017D0F4; // type:func
+RoomCameraMode_0 = 0x8017D130; // type:func
+RoomCameraMode_1 = 0x8017D1D0; // type:func
+// ---- r1045 naming batch B2 (stage; Phase 3 pass-2 r1028g sittings, docs/phase3_pass2_dead_approved.csv)
+UnusedBE9C = 0x8017BE9C; // type:func
+UnusedBEA4 = 0x8017BEA4; // type:func
+UnusedBEAC = 0x8017BEAC; // type:func
+UnusedBEB4 = 0x8017BEB4; // type:func
+// ---- r1064 naming batch B1 (stage; Phase 3 pass-2 r1028d sittings, docs/phase3_pass2_reg_approved.csv)
+DrawRoomMeshC = 0x8017BEBC; // type:func
+WaitStateCount3 = 0x80189C00; // type:func
+WaitStateCount6 = 0x80189C14; // type:func
+WaitStateCount8 = 0x80189C28; // type:func
+WaitStateCountB = 0x80189C3C; // type:func
+WaitStateCountD = 0x80189C50; // type:func
+WaitStateCountF = 0x80189C64; // type:func
+WaitStateCount11 = 0x80189C78; // type:func
+WaitStateCount13 = 0x80189C8C; // type:func
+WaitStateCount14 = 0x80189CA0; // type:func
+WaitStateAtLeast2 = 0x80189CB4; // type:func
+WaitStateCount4 = 0x80189CC8; // type:func
+WaitStateCount5 = 0x80189CDC; // type:func
+EventSceneCall_1 = 0x80189D18; // type:func
+EventSceneCall_2 = 0x80189D38; // type:func
+EventSceneCall_3 = 0x80189D58; // type:func
+EventSceneCall_4 = 0x80189D78; // type:func
+EventSceneCall_5 = 0x80189D98; // type:func
+// ---- r1064 naming batch B2 (stage; Phase 3 pass-2 r1028e sittings, docs/phase3_pass2_prop_approved.csv)
+MorphFigureShapeMain = 0x80189B04; // type:func
+MorphFigureShapeInit = 0x80189FDC; // type:func
+MorphFigureShapeStep_1 = 0x8018A124; // type:func
+MorphFigureShapeStep_2 = 0x8018A150; // type:func
+MorphFigureShapeIdle = 0x8018A284; // type:func
+// ---- r1070 naming batch B1 (stage; Phase 3 pass-2 r1028f sittings, docs/phase3_pass2_shared_approved.csv)
+RoomStart = 0x8017CD9C; // type:func
+EaseCameraAroundPoint = 0x8017D4E4; // type:func
 // Outside symbols (the EXE and its bss: from the first splat pass, plain names)
 EaseAngle = 0x80012ABC; // type:func
 EaseValue = 0x80012C6C; // type:func

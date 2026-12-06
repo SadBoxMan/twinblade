@@ -5,11 +5,11 @@ extern void QueueImage();
 extern u8 D_ovl14_800CB610[];
 extern AbilStep Perfume_StepTable[];
 extern AbilStep Perfume_CloudStates[];
-void Perfume_Step1Start(u8 *a);
+void Perfume_Start(u8 *a);
 extern void func_80165A20();
 extern s32 D_80078EC8;
 
-void func_ovl14_800CAE0C(void) {
+void Perfume_QueueImages(void) {
     QueueImage(D_ovl14_800CB610);
 }
 
@@ -18,8 +18,9 @@ void Perfume_Update(u8 *a) {
     Perfume_StepTable[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl14_800CAE78(u8 *a) {
-    Perfume_Step1Start(a);
+// step 0
+void Perfume_Begin(u8 *a) {
+    Perfume_Start(a);
     AF(a, u8, 0x197)++;
 }
 
@@ -28,7 +29,8 @@ extern void func_80147324();
 extern void func_801655E4();
 extern s32 func_80165910();
 
-void Perfume_Step1Start(u8 *arg0) {
+// step 1
+void Perfume_Start(u8 *arg0) {
     if (func_80165910() == 0) {
         func_801655E4(arg0);
     }
@@ -37,13 +39,14 @@ void Perfume_Step1Start(u8 *arg0) {
     AF(arg0, u8, 0x197) = (u8) (AF(arg0, u8, 0x197) + 1);
 }
 
-void Perfume_Step2WaitTimer(void) {
+// step 2
+void Perfume_WaitTimer(void) {
     if (D_80078EC8 == 0) {
         func_80165A20();
     }
 }
 
-void func_ovl14_800CAF4C(void) {
+void Perfume_Cleanup(void) {
 }
 
 void Perfume_CloudUpdate(u8 *a) {

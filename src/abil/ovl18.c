@@ -4,7 +4,7 @@
 extern void func_80146994();
 extern AbilStep D_ovl18_800CB5E8[];
 extern AbilStep D_ovl18_800CB614[];
-void func_ovl18_800CAF30(u8 *a);
+void Satiate_Start(u8 *a);
 extern void func_80165A20();
 extern s32 D_80078EC8;
 
@@ -19,7 +19,7 @@ extern s32 D_ovl18_800CB7C0;
 extern s32 D_ovl18_800CB800;
 extern s32 D_ovl18_800CB840;
 
-void func_ovl18_800CAE0C(void) {
+void Satiate_QueueImages(void) {
     QueueImage(&D_ovl18_800CB680);
     QueueImage(&D_ovl18_800CB6C0);
     QueueImage(&D_ovl18_800CB700);
@@ -31,13 +31,14 @@ void func_ovl18_800CAE0C(void) {
     QueueImage(&D_ovl18_800CB640);
 }
 
-void func_ovl18_800CAEB4(u8 *a) {
+void Satiate_Update(u8 *a) {
     AF(a, s32, 0x44) |= 8;
     D_ovl18_800CB5E8[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl18_800CAEF8(u8 *a) {
-    func_ovl18_800CAF30(a);
+// step 0
+void Satiate_Begin(u8 *a) {
+    Satiate_Start(a);
     AF(a, u8, 0x197)++;
 }
 
@@ -47,7 +48,8 @@ extern void Satiate_SpawnIcons();
 extern s32 rand();
 extern s32 RotMatrixY();
 
-void func_ovl18_800CAF30(u8 *arg0) {
+// step 1
+void Satiate_Start(u8 *arg0) {
     if (func_80165910() == 0) {
         func_801655E4(arg0);
     }
@@ -55,13 +57,14 @@ void func_ovl18_800CAF30(u8 *arg0) {
     AF(arg0, u8, 0x197) = (u8) (AF(arg0, u8, 0x197) + 1);
 }
 
-void func_ovl18_800CAF80(void) {
+// step 2
+void Satiate_WaitTimer(void) {
     if (D_80078EC8 == 0) {
         func_80165A20();
     }
 }
 
-void func_ovl18_800CAFAC(void) {
+void Satiate_Cleanup(void) {
 }
 
 void Satiate_SpawnIcons(s32 a) {
@@ -129,7 +132,7 @@ extern u16 D_80126BCC;
 extern s32 func_80146AB4();
 extern void PlaySoundId();
 
-void func_ovl18_800CB168(u8 *arg0) {
+void Satiate_IconEmit(u8 *arg0) {
     s32 r;
     s32 n;
     u16 c;
@@ -198,7 +201,7 @@ extern s32 func_80146A6C();
 extern void func_8012F14C();
 extern void ZeroFill();
 
-void func_ovl18_800CB328(u8 *arg0) {
+void Satiate_IconSpiral(u8 *arg0) {
     AVec v;
     AMtx m;
     u8 *mo;
@@ -254,6 +257,6 @@ void func_ovl18_800CB328(u8 *arg0) {
     func_80146C3C(arg0);
 }
 
-void func_ovl18_800CB5AC(u8 *a) {
+void Satiate_IconUpdate(u8 *a) {
     D_ovl18_800CB614[AF(a, u16, 2)](a);
 }

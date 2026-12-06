@@ -4,6 +4,14 @@ ScrollSky_GlideStart = 0x800CCB28; // type:func
 ScrollSky_GlideMarkTrail = 0x800CCB78; // type:func
 ScrollSky_GlideTrailUpdate = 0x800CCB84; // type:func
 ScrollSky_GlideTrailDraw = 0x800CCBC0; // type:func
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+ScrollSky_GlideSetupEmpty = 0x800CCB20; // type:func
+ScrollSky_GlideRingPulse = 0x800CD314; // type:func
+ScrollSky_GlideRingUpdate_3C = 0x800CD458; // type:func
+ScrollSky_GlideRingUpdate_3D = 0x800CD494; // type:func
+ScrollSky_GlideTrailInit = 0x800CD4D0; // type:func
+ScrollSky_GlideTrailStep = 0x800CD58C; // type:func
+ScrollSky_GlideRingInit = 0x800CD5F8; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 func_8001CD50 = 0x8001CD50; // type:func
 D_8011D030 = 0x8011D030;

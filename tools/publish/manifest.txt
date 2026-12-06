@@ -41,6 +41,9 @@
 + tools/cmp_all.py                  # compare every function of a file
 + tools/cmp_func.py                 # compare one function
 + tools/code_refs.py                # address constants in stage code (decomp research)
++ tools/coverage.py                 # the engine identity check and byte coverage (a full `make regress` runs it)
++ tools/maspsx_tw.py                # build step: maspsx with the game assembler's sltu rule (the Makefile's MASPSX)
++ tools/stage_units.py              # build step: the stage -O0 units (gen_stage_cfgs.py and stage_progress.py import it)
 + tools/decomp_backup.py            # local F: drive backup
 + tools/diff_func.py                # one function's diff against the original
 + tools/draft.py                    # asm and m2c draft for hand work

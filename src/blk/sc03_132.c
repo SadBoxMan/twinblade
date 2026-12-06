@@ -377,21 +377,21 @@ extern s32 D_sc03_132_801E3114[];
 extern s32 D_sc03_132_801E3128[];
 extern s32 D_sc03_132_801E3144[];
 extern s32 GetProgress();
-extern s32 func_sc03_124_80184428();
-extern s32 func_sc03_124_801844F8();
-extern s32 func_sc03_124_8018456C();
-extern void func_sc03_124_801845C8();
+extern s32 GetProgressBand();
+extern s32 ProgressBucket_2();
+extern s32 GetLateProgressBand();
+extern void AdvanceProgress3A2To3AC();
 
 void func_sc03_132_801E2D84(u8 *o) {
     s32 t = GetProgress();
 
     if (t < 200) {
-        AF(o, s32, 0xE4) = D_sc03_132_801E3114[func_sc03_124_80184428()];
+        AF(o, s32, 0xE4) = D_sc03_132_801E3114[GetProgressBand()];
     } else if (t < 900) {
-        AF(o, s32, 0xE4) = D_sc03_132_801E3128[func_sc03_124_801844F8()];
+        AF(o, s32, 0xE4) = D_sc03_132_801E3128[ProgressBucket_2()];
     } else {
-        AF(o, s32, 0xE4) = D_sc03_132_801E3144[func_sc03_124_8018456C()];
-        func_sc03_124_801845C8();
+        AF(o, s32, 0xE4) = D_sc03_132_801E3144[GetLateProgressBand()];
+        AdvanceProgress3A2To3AC();
     }
 }
 
@@ -401,7 +401,7 @@ extern u8 D_sc03_132_801E3170;
 extern s32 UpdateScript();
 extern void func_sc03_124_80185B88();
 extern void RunScript();
-extern void func_80174438();
+extern void MapChangeAction();
 
 void func_sc03_132_801E2E24(u8 *o) {
     switch (AF(o, u16, 0x34)) {
@@ -429,7 +429,7 @@ void func_sc03_132_801E2E24(u8 *o) {
         break;
     case 3:
         if (UpdateScript(o) != 0) {
-            func_80174438(D_80126B10);
+            MapChangeAction(D_80126B10);
             AF(o, u16, 0x34) = 1;
         }
         break;

@@ -7,23 +7,24 @@ extern void QueueImage();
 extern u8 D_ovl15_800CBB88[];
 extern AbilStep Gunshot_StepTable[];
 extern s32 func_80161104();
-void func_ovl15_800CAEC0(s32 arg0);
+void Gunshot_Start(s32 arg0);
 extern void func_80146C3C();
 void Gunshot_DrawFlashFan(u8 *arg0);
 void Gunshot_DrawGlowFan(u8 *arg0);
 
-void func_ovl15_800CAE0C(void) {
+void Gunshot_QueueImages(void) {
     QueueImage(D_ovl15_800CBB88);
 }
 
-void func_ovl15_800CAE34(u8 *a) {
+void Gunshot_Update(u8 *a) {
     AF(a, s32, 0x44) |= 8;
     Gunshot_StepTable[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl15_800CAE78(u8 *a) {
+// step 0
+void Gunshot_WaitGrounded(u8 *a) {
     if (func_80161104() != 0) {
-        func_ovl15_800CAEC0(a);
+        Gunshot_Start(a);
         AF(a, u8, 0x197)++;
     }
 }
@@ -32,7 +33,7 @@ extern void func_80154274();
 extern void func_801599A4();
 extern void func_80159B3C();
 extern s32 func_80161208();
-extern void func_ovl15_800CB474();
+extern void Gunshot_BulletFree();
 extern u8 D_80078EC1;
 extern AbilStep D_ovl15_800CBB38[];
 extern AbilStep D_ovl15_800CBB58[];
@@ -64,13 +65,15 @@ extern s32 rand();
 
 extern u8 D_ovl15_800CBAC0;
 
-void func_ovl15_800CAEC0(s32 arg0) {
+// step 1
+void Gunshot_Start(s32 arg0) {
     func_80154274(arg0, (s32) &D_ovl15_800CBAC0);
     func_80154A74(arg0, 0x15);
     AF(arg0, u8, 0x197) = (u8) (AF(arg0, u8, 0x197) + 1);
 }
 
-void Gunshot_Step2Draw(u8 *arg0) {
+// step 2
+void Gunshot_Draw(u8 *arg0) {
     u8 var_v0;
 
     if ((func_80161208() == 0) && (AF(arg0, u16, 0xB8) == 0x8000)) {
@@ -85,7 +88,8 @@ void Gunshot_Step2Draw(u8 *arg0) {
     }
 }
 
-void Gunshot_Step3Fire(u8 *arg0) {
+// step 3
+void Gunshot_Fire(u8 *arg0) {
     s16 temp_v0;
     u8 temp_v1;
     void *temp_s0;
@@ -124,14 +128,15 @@ void Gunshot_Step3Fire(u8 *arg0) {
     }
 }
 
-void Gunshot_Step4Holster(u8 *arg0) {
+// step 4
+void Gunshot_Holster(u8 *arg0) {
     if ((func_80161208() == 0) && (AF(arg0, u16, 0xB8) == 0x8000)) {
         func_801599A4(arg0);
         func_80159B3C(arg0);
     }
 }
 
-void func_ovl15_800CB190(u8 *a) {
+void Gunshot_Cleanup(u8 *a) {
     *(s32 *)(a + 0x44) = (*(s32 *)(a + 0x44) & -3);
     func_80154A74(a, 0x11);
 }
@@ -141,7 +146,7 @@ void Gunshot_BulletUpdate(u8 *arg0) {
         D_ovl15_800CBB38[AF(arg0, u16, 2)]();
         return;
     }
-    func_ovl15_800CB474();
+    Gunshot_BulletFree();
 }
 
 void Gunshot_BulletInit(u8 *arg0) {
@@ -232,7 +237,7 @@ void Gunshot_BulletFly(u8 *arg0) {
     }
 }
 
-void func_ovl15_800CB474(void) {
+void Gunshot_BulletFree(void) {
     func_80162CCC();
 }
 
@@ -279,7 +284,7 @@ void Gunshot_FlashInit(u8 *arg0) {
     func_80146C3C(arg0);
 }
 
-void func_ovl15_800CB6A4(u8 *a) {
+void Gunshot_FlashFade(u8 *a) {
     if (++AF(a, s32, 0x1C) < 2) {
         AF(a, u32, 0x30) >>= 1;
         Gunshot_DrawFlashFan(a);
@@ -340,7 +345,7 @@ void Gunshot_GlowInit(u8 *arg0) {
     AF(arg0, u16, 2)++;
 }
 
-void func_ovl15_800CB930(u8 *a) {
+void Gunshot_GlowFade(u8 *a) {
     if (++AF(a, s32, 0x1C) < 2) {
         AF(a, u32, 0x30) >>= 1;
         Gunshot_DrawGlowFan(a);

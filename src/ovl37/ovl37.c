@@ -540,7 +540,7 @@ void DebugRowFinish(void) {
     w->done = 1;
 }
 
-void func_800D0430(void) {
+void DebugRowUenaka(void) {
 }
 
 void DebugRowDispatch(void) {
@@ -549,7 +549,7 @@ void DebugRowDispatch(void) {
     }
 }
 
-void func_800D04C4(void) {
+void DebugRowYamamoto(void) {
     func_80136EC4();
 }
 

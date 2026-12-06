@@ -9,7 +9,7 @@ extern AbilStep D_ovl24_800CB458[];
 extern AbilStep D_ovl24_800CB490[];
 void Toxin_Start(u8 *a);
 
-void func_ovl24_800CAE0C(void) {
+void Toxin_QueueImages(void) {
     QueueImage(D_ovl24_800CB4FC);
     QueueImage(D_ovl24_800CB4BC);
 }
@@ -19,7 +19,8 @@ void Toxin_Update(u8 *a) {
     D_ovl24_800CB458[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl24_800CAE88(u8 *a) {
+// step 0
+void Toxin_Begin(u8 *a) {
     Toxin_Start(a);
     AF(a, u8, 0x197)++;
 }
@@ -31,6 +32,7 @@ extern void func_801655E4();
 extern void func_801657A0();
 extern s32 func_80165910();
 
+// step 1
 void Toxin_Start(u8 *arg0) {
     func_801657A0();
     if (func_80165910(arg0) == 0) {
@@ -50,7 +52,8 @@ extern s32 D_80078EC8;
 extern s32 RotMatrixY();
 extern s32 rcos();
 
-void func_ovl24_800CAF44(s32 arg0) {
+// step 2
+void Toxin_WaitRestore(s32 arg0) {
     if (D_80078EC8 == 0) {
         func_80165840();
         func_80165A20(arg0);
@@ -70,14 +73,14 @@ extern u8 D_ovl24_800CB470;
 extern s8 D_ovl24_800CB520;
 extern s8 D_ovl24_800CB521;
 extern s8 D_ovl24_800CB522;
-extern void func_ovl24_800CB158();
+extern void Toxin_RingFadeIn();
 extern void func_80146AB4();
 extern s32 func_801465C0();
 extern void InitSpriteKind3();
 extern void func_80128EA8();
 extern void func_8001CD9C();
 
-void func_ovl24_800CAFA8(u8 *arg0) {
+void Toxin_EffectInit(u8 *arg0) {
     s32 pad[6];
     u8 *o;
     s16 i;
@@ -90,7 +93,7 @@ void func_ovl24_800CAFA8(u8 *arg0) {
         D_ovl24_800CB522 = 0;
         D_ovl24_800CB521 = 0;
         D_ovl24_800CB520 = 0;
-        func_ovl24_800CB158();
+        Toxin_RingFadeIn();
         for (i = 0; i < 4; i++) {
             func_80146AB4(0x37, arg0, 0, 0, 0, (i << 16) >> 6, 0);
         }
@@ -133,7 +136,7 @@ fail:
 extern u8 D_80078EC1;
 extern void SetShapeCircle();
 
-void func_ovl24_800CB158(u8 *arg0) {
+void Toxin_RingFadeIn(u8 *arg0) {
     u8 v;
 
     if (D_80078EC1 == 0x13) {

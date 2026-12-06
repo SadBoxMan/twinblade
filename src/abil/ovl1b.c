@@ -3,21 +3,22 @@
 
 extern s32 D_ovl1b_800CB538;
 extern void QueueImage();
-void func_ovl1b_800CAE0C(void) {
+void Mint_QueueImages(void) {
     QueueImage(&D_ovl1b_800CB538);
 }
 
 extern AbilStep D_ovl1b_800CB4FC[];
 extern AbilStep D_ovl1b_800CB508[];
-void func_ovl1b_800CAEB0(u8 *a);
+void Mint_Start(u8 *a);
 
-void func_ovl1b_800CAE34(u8 *a) {
+void Mint_Update(u8 *a) {
     AF(a, s32, 0x44) |= 8;
     D_ovl1b_800CB4FC[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl1b_800CAE78(u8 *a) {
-    func_ovl1b_800CAEB0(a);
+// step 0
+void Mint_Begin(u8 *a) {
+    Mint_Start(a);
     AF(a, u8, 0x197)++;
 }
 
@@ -30,7 +31,8 @@ extern void func_801655E4();
 extern void func_801657A0();
 extern s32 func_80165910();
 
-void func_ovl1b_800CAEB0(u8 *arg0) {
+// step 1
+void Mint_Start(u8 *arg0) {
     func_801657A0();
     if (func_80165910(arg0) == 0) {
         func_80147324(0x7A3);
@@ -50,7 +52,8 @@ extern s32 RotMatrixYXZ();
 extern s32 ApplyMatrixSV();
 extern s32 RotMatrixZ();
 
-void Mint_Step2Hold(s32 arg0) {
+// step 2
+void Mint_Hold(s32 arg0) {
     if (D_80078EC8 == 0) {
         func_80165840();
         func_80165A20(arg0);
@@ -59,7 +62,7 @@ void Mint_Step2Hold(s32 arg0) {
     D_80078EA4 = 0xA00000;
 }
 
-void func_ovl1b_800CAF8C(void) {
+void Mint_Cleanup(void) {
 }
 
 extern u8 D_ovl1b_800CB558[];
@@ -73,7 +76,7 @@ extern void func_8012F14C();
 extern void func_800D20C0();
 extern void func_800D23D0();
 
-static inline void func_ovl1b_800CAF94_rot(u8 *arg0, u8 *mat, AVec *v) {
+static inline void Mint_RingFaceCamera(u8 *arg0, u8 *mat, AVec *v) {
     AVec r;
     AMtx m;
 
@@ -87,7 +90,7 @@ static inline void func_ovl1b_800CAF94_rot(u8 *arg0, u8 *mat, AVec *v) {
     MulMatrix(mat, &m);
 }
 
-void func_ovl1b_800CAF94(u8 *arg0) {
+void Mint_RingGrow(u8 *arg0) {
     AVec v;
     void *mdl;
     u8 *mat;
@@ -107,7 +110,7 @@ void func_ovl1b_800CAF94(u8 *arg0) {
         v.vx = 0;
         v.vy = -0x2C;
         func_8012F14C(AF(o, s32, 0x20) + 0x34, &v, &v);
-        func_ovl1b_800CAF94_rot(arg0, mat, &v);
+        Mint_RingFaceCamera(arg0, mat, &v);
         if (--AF(arg0, s32, 0x1C) == -1) {
             AF(arg0, u16, 2)++;
         }
@@ -118,7 +121,7 @@ void func_ovl1b_800CAF94(u8 *arg0) {
 
 extern AMtx GsIDMATRIX;
 
-static inline void func_ovl1b_800CB0C8_inl(u8 *arg0) {
+static inline void Mint_RingPlace(u8 *arg0) {
     AVec v;
     AVec ang;
     AMtx m;
@@ -142,7 +145,7 @@ static inline void func_ovl1b_800CB0C8_inl(u8 *arg0) {
     MulMatrix(arg0 + 0x38, &m);
 }
 
-void func_ovl1b_800CB0C8(u8 *arg0) {
+void Mint_RingFX(u8 *arg0) {
     AVec w;
     AMtx n;
     u8 *mo;
@@ -155,7 +158,7 @@ void func_ovl1b_800CB0C8(u8 *arg0) {
         t = AF(mo, u16, 0x1E) + 0x100;
         AF(mo, u16, 0x1E) = t;
         if ((s16) t < 0x1000) {
-            func_ovl1b_800CB0C8_inl(arg0);
+            Mint_RingPlace(arg0);
             return;
         }
         for (i = 0; i < 0x1000; i += 0x100) {
@@ -178,11 +181,11 @@ void func_ovl1b_800CB0C8(u8 *arg0) {
     func_80146C3C(arg0);
 }
 
-void func_ovl1b_800CB33C(u8 *a) {
+void Mint_RingUpdate(u8 *a) {
     D_ovl1b_800CB508[AF(a, u16, 2)](a);
 }
 
-void func_ovl1b_800CB378(u8 *arg0) {
+void Mint_RingInit(u8 *arg0) {
     u8 *o;
 
     if (D_80078EC1 != 2) {

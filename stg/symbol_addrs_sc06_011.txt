@@ -1,8 +1,8 @@
 // Stage SC06_011 (stg/sc06_011.yaml): names given by hand first
 // ---- r379 naming batch (stage; docs/names_merged/r379_plan.csv)
 FloorSwitchUpdate = 0x8017DB30; // type:func
-Prop2BEInit = 0x8017E25C; // type:func
-Prop2BDInit = 0x8017E2F4; // type:func
+FloorSwitchInit = 0x8017E25C; // type:func
+SinkSwitchInit = 0x8017E2F4; // type:func
 // r379: engine data names (symbol_addrs_stage.txt has the village's)
 g_Actors = 0x801202A0;
 g_CameraFocus = 0x80126940;
@@ -16,6 +16,108 @@ g_Player = 0x80126B58;
 g_SpawnListFixed = 0x801274C8;
 // r379: engine data names (symbol_addrs_stage.txt has the village's)
 g_SpawnListRanged = 0x801274CC;
+// ---- r869 naming batch (stage; Phase 3 name sittings of 19 Nov 2026, docs/phase3_stage_names_plan.md)
+RestartRoomSeq = 0x8017DA88; // type:func
+SlidePlatformMain = 0x8017DAB8; // type:func
+SlidePlatformXMain = 0x8017DAF4; // type:func
+FloorSwitchMain = 0x8017DD9C; // type:func
+SinkSwitchMain = 0x8017DDD8; // type:func
+DrawScreenFlash = 0x8017DE14; // type:func
+ZPlaneFlash = 0x8017DF7C; // type:func
+SlidePlatformInit = 0x8017E0FC; // type:func
+SlidePlatformIdle = 0x8017E174; // type:func
+SlidePlatformLower = 0x8017E17C; // type:func
+SlidePlatformXInit = 0x8017E1DC; // type:func
+SlidePlatformXIdle = 0x8017E254; // type:func
+SinkSwitchWait = 0x8017E394; // type:func
+SinkSwitchPress = 0x8017E3F8; // type:func
+SinkSwitchDone = 0x8017E4A8; // type:func
+MessageSwapPointMain = 0x8017E4B0; // type:func
+LookupMessageSwap = 0x8017E4EC; // type:func
+MessageSwapPointInit = 0x8017E534; // type:func
+MessageSwapPointIdle = 0x8017E5C0; // type:func
+WindFanUpdate = 0x8017E9F4; // type:func
+WindFanMain = 0x8017ED68; // type:func
+PushStartBlockInit = 0x8017EDA4; // type:func
+PushStartBlockWait = 0x8017EEEC; // type:func
+PushStartBlockMain = 0x8017F09C; // type:func
+GlowPropMain = 0x8017F0D8; // type:func
+WindFanInit = 0x8017F114; // type:func
+GlowPropInit = 0x8017F1BC; // type:func
+GlowPropDraw = 0x8017F240; // type:func
+PushStartBlockStartScript = 0x8017F364; // type:func
+ChargeWanderEnemyFinish = 0x8017F760; // type:func
+SoldierChargeWanderWander = 0x8017F8F8; // type:func
+SoldierChargeWanderEnterLook = 0x8017FA00; // type:func
+SoldierChargeWanderEnterCharge = 0x8017FA30; // type:func
+SoldierChargeWanderCharge = 0x8017FAB4; // type:func
+SoldierChargeWanderEnterStrike = 0x8017FC7C; // type:func
+SoldierChargeWanderStrike = 0x8017FCC0; // type:func
+SoldierChargeWanderEnterLeap = 0x8017FE34; // type:func
+SoldierChargeWander = 0x8017FEB4; // type:func
+SoldierChargeWanderParamFall = 0x8017FFAC; // type:func
+SoldierChargeWanderRoam = 0x8017FFF0; // type:func
+SoldierChargeWanderLook = 0x80180098; // type:func
+SoldierChargeWanderAmbushWait = 0x8018015C; // type:func
+SoldierChargeWanderAmbushLeap = 0x801801AC; // type:func
+SoldierChargeWanderFall = 0x80180298; // type:func
+SoldierChargeWanderInit = 0x80180360; // type:func
+// ---- r1027 naming batch (stage; Phase 3 pass-2 sittings of r1023, docs/phase3_pass2_approved.csv)
+RoomEntryTask_1 = 0x8017CF60; // type:func
+RoomEntryStep_1_0 = 0x8017CF9C; // type:func
+RoomEntryTask_2 = 0x8017D004; // type:func
+RoomEntryStep_2_0 = 0x8017D040; // type:func
+RoomExitTask_1 = 0x8017D084; // type:func
+RoomExitStep_1_1 = 0x8017D100; // type:func
+RoomExitTask_2 = 0x8017D19C; // type:func
+RoomCameraInit_1 = 0x8017D29C; // type:func
+RoomCameraInit_2 = 0x8017D334; // type:func
+RoomCameraInit_3 = 0x8017D3CC; // type:func
+RoomCameraInit_4 = 0x8017D464; // type:func
+RoomCameraInit_5 = 0x8017D4FC; // type:func
+SoldierChargeWanderRecover = 0x8017F7D4; // type:func
+SoldierChargeWanderHit = 0x8017FF7C; // type:func
+// ---- r1035 naming batch B1 (stage; Phase 3 pass-2 r1028a sittings, docs/phase3_pass2_scene_approved.csv)
+StartRoomEntryAction_1 = 0x8017D24C; // type:func
+StartRoomExitAction = 0x8017D274; // type:func
+StartRoomEntryAction_2 = 0x8017F278; // type:func
+// ---- r1035 naming batch B2 (stage; Phase 3 pass-2 r1028b sittings, docs/phase3_pass2_act_approved.csv)
+RoomExitStep_0 = 0x8017D0C0; // type:func
+RoomExitStep_2 = 0x8017D17C; // type:func
+RoomExitStep_2_1 = 0x8017D1D8; // type:func
+RoomEntryActionMain = 0x8017F2A0; // type:func
+RoomEntryActionStep_0 = 0x8017F2DC; // type:func
+RoomEntryActionStep_1 = 0x8017F324; // type:func
+PushStartBlockActionMain = 0x8017F38C; // type:func
+PushStartBlockActionStep_0 = 0x8017F3C8; // type:func
+PushStartBlockActionStep_1 = 0x8017F4D0; // type:func
+PushStartBlockActionStep_2 = 0x8017F510; // type:func
+// ---- r1045 naming batch B1 (stage; Phase 3 pass-2 r1028c sittings, docs/phase3_pass2_state_approved.csv)
+RoomCameraUpdate = 0x8017D594; // type:func
+RoomCameraMode_0 = 0x8017D5D0; // type:func
+RoomCameraMode_1 = 0x8017D670; // type:func
+RoomCameraMode_2 = 0x8017D710; // type:func
+RoomCameraMode_3 = 0x8017D7B0; // type:func
+RoomCameraMode_4 = 0x8017D850; // type:func
+// ---- r1045 naming batch B2 (stage; Phase 3 pass-2 r1028g sittings, docs/phase3_pass2_dead_approved.csv)
+UnusedBE9C = 0x8017BE9C; // type:func
+UnusedBEA4 = 0x8017BEA4; // type:func
+UnusedBEAC = 0x8017BEAC; // type:func
+UnusedBEB4 = 0x8017BEB4; // type:func
+PickMusicPack_6E = 0x8017E5C8; // type:func
+// ---- r1064 naming batch B1 (stage; Phase 3 pass-2 r1028d sittings, docs/phase3_pass2_reg_approved.csv)
+DrawRoomMeshC = 0x8017BEBC; // type:func
+SoldierChargeWanderDefeatFlyStart = 0x8017FF58; // type:func
+// ---- r1070 naming batch B1 (stage; Phase 3 pass-2 r1028f sittings, docs/phase3_pass2_shared_approved.csv)
+RoomStart_1 = 0x8017CD9C; // type:func
+RoomStart_2 = 0x8017CDE4; // type:func
+RoomStart_3 = 0x8017CE2C; // type:func
+RoomStart_4 = 0x8017CE74; // type:func
+RoomStart_5 = 0x8017CEC4; // type:func
+RoomStart_6 = 0x8017CF18; // type:func
+RoomFadeWait = 0x8017CFE0; // type:func
+EaseCameraAroundPoint = 0x8017D8F0; // type:func
+SoldierSetState5 = 0x8017F8AC; // type:func
 // Outside symbols (the EXE and its bss: from the first splat pass, plain names)
 AllocPrim = 0x80010A08; // type:func
 AngleDist = 0x80012A60; // type:func
@@ -50,3 +152,5 @@ D_8012697A = 0x8012697A;
 D_80126B62 = 0x80126B62;
 D_80126B64 = 0x80126B64;
 D_80126CC8 = 0x80126CC8;
+// ---- r883 naming batch (stage; Phase 3 held-names sitting of 24 Nov 2026, docs/phase3_review_rulings.csv)
+GlowPropDrawGlow = 0x8017E5D0; // type:func

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "abil.h"
 
-void func_ovl35_800CCB20(void) {
+void ScrollSky_GlideSetupEmpty(void) {
 }
 
 extern AbilStep D_ovl35_800CD6C8[];
@@ -40,7 +40,7 @@ s16 ScrollSky_GlideTrailDraw(void);
 extern u8 D_ovl35_800CD7A4[];
 extern s32 func_801465C0();
 extern void func_8001CD50();
-extern void func_ovl35_800CD314();
+extern void ScrollSky_GlideRingPulse();
 
 extern AMtx GsIDMATRIX;
 extern void DrawPrimG4Mtx();
@@ -198,7 +198,7 @@ extern void func_80147324();
 extern void SetShapeCircle();
 extern AModel *D_8011F758[];
 
-void func_ovl35_800CD314(u8 *arg0) {
+void ScrollSky_GlideRingPulse(u8 *arg0) {
     s32 t;
     AModel *m;
 
@@ -224,15 +224,15 @@ void func_ovl35_800CD314(u8 *arg0) {
     func_80146C3C(arg0);
 }
 
-void func_ovl35_800CD458(u8 *a) {
+void ScrollSky_GlideRingUpdate_3C(u8 *a) {
     D_ovl35_800CD6D0[AF(a, u16, 2)](a);
 }
 
-void func_ovl35_800CD494(u8 *a) {
+void ScrollSky_GlideRingUpdate_3D(u8 *a) {
     D_ovl35_800CD6D8[AF(a, u16, 2)](a);
 }
 
-void func_ovl35_800CD4D0(u8 *arg0) {
+void ScrollSky_GlideTrailInit(u8 *arg0) {
     s16 i;
     u8 *p;
 
@@ -247,7 +247,7 @@ void func_ovl35_800CD4D0(u8 *arg0) {
     AF(arg0, u16, 2)++;
 }
 
-void func_ovl35_800CD58C(u8 *arg0) {
+void ScrollSky_GlideTrailStep(u8 *arg0) {
     if (AF(arg0, s32, 0x2C) != 0) {
         func_ovl35_800CCDE8((s32) arg0, 1, 0x37);
         ScrollSky_GlideTrailDraw();
@@ -258,7 +258,7 @@ void func_ovl35_800CD58C(u8 *arg0) {
     func_ovl35_800CCDE8((s32) arg0, 0, 0);
 }
 
-void func_ovl35_800CD5F8(u8 *arg0) {
+void ScrollSky_GlideRingInit(u8 *arg0) {
     u8 *o;
     u8 *p;
 
@@ -274,7 +274,7 @@ void func_ovl35_800CD5F8(u8 *arg0) {
         D_ovl35_800CD7A4[4] = D_ovl35_800CD7A4[5] = 0x40;
         D_ovl35_800CD7A4[2] = 0;
         D_ovl35_800CD7A4[6] = 0x50;
-        func_ovl35_800CD314(arg0);
+        ScrollSky_GlideRingPulse(arg0);
         AF(arg0, u16, 2)++;
         return;
     }

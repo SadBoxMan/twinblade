@@ -3,10 +3,10 @@
 Bowl_QueueImages = 0x800CAE14; // type:func
 Bowl_Update = 0x800CAE5C; // type:func
 Bowl_Start = 0x800CAED8; // type:func
-Bowl_StepCharge = 0x800CAF7C; // type:func
+Bowl_Charge = 0x800CAF7C; // type:func
 Bowl_Release = 0x800CB028; // type:func
-Bowl_StepThrow = 0x800CB068; // type:func
-Bowl_StepWaitBall = 0x800CB0E4; // type:func
+Bowl_Throw = 0x800CB068; // type:func
+Bowl_WaitBall = 0x800CB0E4; // type:func
 Bowl_BallUpdate = 0x800CB1A0; // type:func
 Bowl_BallInit = 0x800CB23C; // type:func
 Bowl_BallDelete = 0x800CB6CC; // type:func
@@ -19,6 +19,21 @@ Bowl_KillGauges = 0x800CBBF8; // type:func
 Bowl_Steps = 0x800CBE7C;
 Bowl_BallStates = 0x800CBEBC;
 Bowl_GaugeStates = 0x800CBF2C;
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+Bowl_Begin = 0x800CAEA0; // type:func
+Bowl_WaitTimer = 0x800CAF3C; // type:func
+Bowl_End = 0x800CB138; // type:func
+Bowl_Cleanup = 0x800CB180; // type:func
+Bowl_BallRoll = 0x800CB300; // type:func
+Bowl_BallSink = 0x800CB708; // type:func
+Bowl_ClearSoundLatch = 0x800CB758; // type:func
+Bowl_GaugeInit = 0x800CB8A4; // type:func
+Bowl_GaugeOpen = 0x800CB968; // type:func
+Bowl_GaugeFollowPower = 0x800CBA14; // type:func
+Bowl_GaugeCloseStart = 0x800CBA2C; // type:func
+Bowl_GaugeCloseWait = 0x800CBA60; // type:func
+Bowl_GaugeCloseShrink = 0x800CBAF4; // type:func
+Bowl_GaugeFrameSetup = 0x800CBB50; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 func_8001CA1C = 0x8001CA1C; // type:func
 D_80078EC1 = 0x80078EC1;

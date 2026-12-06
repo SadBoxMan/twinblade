@@ -2,7 +2,7 @@
 // ---- r379 naming batch (stage; docs/names_merged/r379_plan.csv)
 RoomExitAfterBoss = 0x8017DA24; // type:func
 BossHurt = 0x8017DF70; // type:func
-EventObjStart = 0x801805F8; // type:func
+BenIntro = 0x801805F8; // type:func
 // r379: engine data names (symbol_addrs_stage.txt has the village's)
 g_Actors = 0x801202A0;
 g_CameraFocus = 0x80126940;
@@ -17,6 +17,93 @@ g_PlayerX = 0x80126B5E;
 g_PlayerModel = 0x80126B78;
 g_PlayerHitKind = 0x80126B96;
 g_PlayerHitFacing = 0x80126B9A;
+// ---- r869 naming batch (stage; Phase 3 name sittings of 19 Nov 2026, docs/phase3_stage_names_plan.md)
+SpawnBossGauge = 0x8017BF08; // type:func
+SpawnGaugeFromDef = 0x8017BF34; // type:func
+FreeBossGauge = 0x8017C068; // type:func
+BossGaugeMain = 0x8017C114; // type:func
+BossGaugeInit = 0x8017C150; // type:func
+BossGaugeUpdate = 0x8017C43C; // type:func
+RoomInitCamera = 0x8017DABC; // type:func
+DrawFullScreenFade = 0x8017DE08; // type:func
+BenLeap = 0x8017E120; // type:func
+BenSpreadShot = 0x8017EEF0; // type:func
+BenTripleShot = 0x8017F0A0; // type:func
+BenLunge = 0x8017F268; // type:func
+BenDefeat = 0x8017F65C; // type:func
+BenUpdate = 0x8017F98C; // type:func
+BenLeapBombExplode = 0x8017FBA4; // type:func
+BenLeapBombUpdate = 0x8017FCF4; // type:func
+BenSpreadShotMain = 0x8017FDDC; // type:func
+BenAimedShotFly = 0x8017FE9C; // type:func
+BenAimedShotMain = 0x80180058; // type:func
+BenInit = 0x80180508; // type:func
+BenChooseAttack = 0x801806D4; // type:func
+BenLeapBombInit = 0x801807B4; // type:func
+BenLeapBombArc = 0x8018081C; // type:func
+BenLeapBombFuse = 0x801808F0; // type:func
+BenLeapBombBlink = 0x80180940; // type:func
+BenLeapBombChain = 0x801809DC; // type:func
+BenSpreadShotInit = 0x80180ABC; // type:func
+BenSpreadShotFly = 0x80180B50; // type:func
+BenAimedShotInit = 0x80180BBC; // type:func
+PushStartBlockStartScript = 0x80180D68; // type:func
+PushStartBlockInit = 0x80181938; // type:func
+PushStartBlockWait = 0x80181A80; // type:func
+PushStartBlockMain = 0x80181C30; // type:func
+// ---- r1027 naming batch (stage; Phase 3 pass-2 sittings of r1023, docs/phase3_pass2_approved.csv)
+SpawnBossGaugeDefault = 0x8017BEBC; // type:func
+SetBossGaugeValues = 0x8017BFBC; // type:func
+RoomEntryTask = 0x8017D7B0; // type:func
+RoomEntryStep_0 = 0x8017D7EC; // type:func
+RoomEntryStep_1 = 0x8017D830; // type:func
+RoomExitTask_1 = 0x8017D854; // type:func
+RoomExitStep_1_1 = 0x8017D8D0; // type:func
+RoomExitStep_1_2 = 0x8017D94C; // type:func
+RoomExitTask_2 = 0x8017D96C; // type:func
+WindFanUpdate = 0x80181588; // type:func
+WindFanInit = 0x80181CA8; // type:func
+GlowPropInit = 0x80181D50; // type:func
+GlowPropDraw = 0x80181DD4; // type:func
+// ---- r1035 naming batch B1 (stage; Phase 3 pass-2 r1028a sittings, docs/phase3_pass2_scene_approved.csv)
+StartRoomEntryAction = 0x8017DA6C; // type:func
+StartRoomExitAction = 0x8017DA94; // type:func
+// ---- r1035 naming batch B2 (stage; Phase 3 pass-2 r1028b sittings, docs/phase3_pass2_act_approved.csv)
+RoomExitStep_0 = 0x8017D890; // type:func
+RoomExitStep_2_1 = 0x8017D9A8; // type:func
+PushStartBlockActionMain = 0x80180D90; // type:func
+PushStartBlockActionStep_0 = 0x80180DCC; // type:func
+PushStartBlockActionStep_1 = 0x80180ED4; // type:func
+PushStartBlockActionStep_2 = 0x80180F14; // type:func
+// ---- r1045 naming batch B1 (stage; Phase 3 pass-2 r1028c sittings, docs/phase3_pass2_state_approved.csv)
+RoomCameraUpdate = 0x8017DB58; // type:func
+RoomCameraMode_0 = 0x8017DB94; // type:func
+// ---- r1045 naming batch B2 (stage; Phase 3 pass-2 r1028g sittings, docs/phase3_pass2_dead_approved.csv)
+UnusedBE9C = 0x8017BE9C; // type:func
+UnusedBEA4 = 0x8017BEA4; // type:func
+UnusedBEAC = 0x8017BEAC; // type:func
+UnusedBEB4 = 0x8017BEB4; // type:func
+WindFanMain = 0x801818FC; // type:func
+GlowPropMain = 0x80181C6C; // type:func
+// ---- r1064 naming batch B1 (stage; Phase 3 pass-2 r1028d sittings, docs/phase3_pass2_reg_approved.csv)
+DrawRoomMeshC = 0x8017C8D0; // type:func
+BenDefeatCall = 0x8018047C; // type:func
+PickByProgress514 = 0x80180C44; // type:func
+// ---- r1064 naming batch B2 (stage; Phase 3 pass-2 r1028e sittings, docs/phase3_pass2_prop_approved.csv)
+RepointBossGauge = 0x8017C010; // type:func
+BenLungeTrailMain = 0x801800D4; // type:func
+BenLungeTrailTakeEdgeA = 0x80180110; // type:func
+BladeTrailTakeEdgeB = 0x8018017C; // type:func
+BladeTrailFade = 0x801801E8; // type:func
+BenLungeTrailDraw = 0x80180228; // type:func
+BenIntroBgmReady = 0x80180438; // type:func
+BenTakeCue = 0x80180458; // type:func
+BenOutroBgmReady = 0x8018049C; // type:func
+BenFinish = 0x801804BC; // type:func
+// ---- r1070 naming batch B1 (stage; Phase 3 pass-2 r1028f sittings, docs/phase3_pass2_shared_approved.csv)
+EaseCameraAroundPoint = 0x8017DC70; // type:func
+RequestBgmPack6F = 0x80180C5C; // type:func
+GlowPropDrawQuads = 0x80181164; // type:func
 // Outside symbols (the EXE and its bss: from the first splat pass, plain names)
 AllocPrim = 0x80010A08; // type:func
 AngleDist = 0x80012A60; // type:func

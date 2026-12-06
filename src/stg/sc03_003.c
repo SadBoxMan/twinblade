@@ -3,16 +3,16 @@
 #include "game.h"
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
-void func_sc03_003_8017BE9C(void) {
+void UnusedBE9C(void) {
 }
 
-void func_sc03_003_8017BEA4(void) {
+void UnusedBEA4(void) {
 }
 
-void func_sc03_003_8017BEAC(void) {
+void UnusedBEAC(void) {
 }
 
-void func_sc03_003_8017BEB4(void) {
+void UnusedBEB4(void) {
 }
 
 typedef struct { s16 x, y, z, pad; } SV8;
@@ -21,7 +21,7 @@ extern void (*D_sc03_003_80182CBC[])();
 typedef struct { s16 x, y; } XY;
 typedef struct { XY p; s16 n; s16 pad; XY q; s32 pad2; s32 col; s32 z; s32 code; } L181E88;
 typedef struct { s32 x, y, z; } V3;
-void func_sc03_003_8017EDB4(void);
+void StartRoomEntryAction(void);
 extern void StartFade();
 extern s32 FadeStep();
 extern void func_800D1EBC();
@@ -34,13 +34,13 @@ extern void (*D_sc03_003_80182FB4[])();
 extern u8 D_sc03_003_80182F50;
 extern void StartPlayerActionScript();
 extern u8 D_sc03_003_80182FBC;
-extern void func_sc03_003_8017EF5C();
+extern void RoomCameraUpdate();
 extern void (*D_sc03_003_80182FC0[])();
-extern void func_sc03_003_8017EFEC();
+extern void EaseCameraAroundFocus();
 extern void (*D_sc03_003_80182FC8[])();
 
-void func_sc03_003_8017BEBC(u8 *arg0) {
-    D_sc03_003_80182CBC[AF(arg0, u16, 2)]();
+void WakeBlinkFxMain(Effect *arg0) {
+    D_sc03_003_80182CBC[arg0->state]();
 }
 
 extern void PlaySoundId();
@@ -50,7 +50,7 @@ extern void func_800D1E28();
 
 
 extern void ResetKeptCamera();
-void func_sc03_003_8017EDDC(void);
+void StartRoomExitAction_1(void);
 extern void SetPlayerMotionIndex();
 extern void BumpSub2Copy();
 extern void NextPlayerActionHandler();
@@ -108,7 +108,7 @@ extern u32 g_WorldOtTable[2][0x1000];
 typedef struct { s16 x, y, z, pad; } SV4;
 
 typedef struct { s32 x, y, z, pad; } V4;
-extern void func_sc03_003_8017C3EC();
+extern void ViewToWorld();
 
 typedef struct { s16 vx, vy, vz, pad; } SV;
 typedef struct { u16 v[6]; } U12;
@@ -162,42 +162,42 @@ extern s32 AllocSprite16To3E();
 extern void InitSpriteKind3();
 extern void SetObjTimer();
 
-void func_sc03_003_8017BEF8(u8 *arg0) {
-    u8 *o;
-    u8 *t;
+void WakeBlinkFxInit(Effect *arg0) {
+    SpriteRec *o;
+    ModelObj *t;
 
     t = (u8 *)AllocSprite16To3E();
     o = t;
-    AF(arg0, u8 *, 0x20) = t;
+    arg0->model = t;
     if (t == 0) {
         FreeEffect(arg0);
         return;
     }
     InitSpriteKind3(o, &D_sc03_003_80182CB0, 0x290, 0x100);
-    AF(o, u8, 0x27) = 0x64;
-    AF(o, s16, 0x1A) = 0x2000;
-    AF(o, s16, 0x18) = 0x2000;
-    AF(o, s16, 0x14) = -0xE3;
-    AF(o, s32, 4) |= 0x08000000;
+    o->unk27 = 0x64;
+    o->unk18[1] = 0x2000;
+    o->unk18[0] = 0x2000;
+    o->unk10[2] = -0xE3;
+    o->unk04 |= 0x08000000;
     SetObjTimer(arg0, 4);
-    AF(arg0, u16, 2)++;
+    arg0->state++;
 }
 
-void func_sc03_003_8017BFA4(u8 *arg0) {
-    void *o;
+void WakeBlinkFxStep_1(Effect *arg0) {
+    ModelObj *o;
 
-    o = AF(arg0, void *, 0x20);
-    if (AF(arg0, s32, 0x1C) & 1) {
-        AF(o, s32, 4) |= 0x80000000;
+    o = arg0->model;
+    if (arg0->timer & 1) {
+        o->unk04 |= 0x80000000;
     } else {
-        AF(o, s32, 4) &= 0x7FFFFFFF;
+        o->unk04 &= 0x7FFFFFFF;
     }
     if (TickObjTimer((s32) arg0) != 0) {
         FreeEffect((s32) arg0);
     }
 }
 
-void func_sc03_003_8017C014(SV8 *r, SV8 *out, s32 arg2) {
+void GetViewBoundsXZ(SV8 *r, SV8 *out, s32 arg2) {
     SV8 v[4];
     SV8 w4[4];
     SV8 p[4];
@@ -228,15 +228,15 @@ void func_sc03_003_8017C014(SV8 *r, SV8 *out, s32 arg2) {
     c0.x = 0;
     c0.y = 0;
     c0.z = 0;
-    func_sc03_003_8017C3EC(&c0, &c);
+    ViewToWorld(&c0, &c);
     for (i = 0; i < 4; i++) {
-        func_sc03_003_8017C3EC(&v[i], &w4[i]);
-        if (func_sc03_003_8017C490(&c, &w4[i], &p[i], arg2) != 0) {
-            func_sc03_003_8017C688(&p[i], &v[i]);
+        ViewToWorld(&v[i], &w4[i]);
+        if (IntersectPlaneY0(&c, &w4[i], &p[i], arg2) != 0) {
+            RotTransPersNoOffset(&p[i], &v[i]);
             v[i].x = v[i].x < x - d ? x - d : (v[i].x > x2 + d ? x2 + d : v[i].x);
             v[i].y = v[i].y < y - d ? y - d : (v[i].y > y2 + d ? y2 + d : v[i].y);
-            func_sc03_003_8017C3EC(&v[i], &w4[i]);
-            func_sc03_003_8017C490(&c, &w4[i], &p[i], arg2);
+            ViewToWorld(&v[i], &w4[i]);
+            IntersectPlaneY0(&c, &w4[i], &p[i], arg2);
         }
     }
     ex = ((((p[0].x) < (p[1].x) ? (p[0].x) : (p[1].x))) < (((p[2].x) < (p[3].x) ? (p[2].x) : (p[3].x))) ? (((p[0].x) < (p[1].x) ? (p[0].x) : (p[1].x))) : (((p[2].x) < (p[3].x) ? (p[2].x) : (p[3].x))));
@@ -255,7 +255,7 @@ void func_sc03_003_8017C014(SV8 *r, SV8 *out, s32 arg2) {
 
 typedef struct { s32 w[4]; } W16;
 
-void func_sc03_003_8017C3EC(SV8 *zero, SV8 *out) {
+void ViewToWorld(SV8 *zero, SV8 *out) {
     MtxDCM m;
     MtxDCM mt;
     SV8 d;
@@ -269,7 +269,7 @@ void func_sc03_003_8017C3EC(SV8 *zero, SV8 *out) {
     PopMatrix();
 }
 
-s32 func_sc03_003_8017C490(SV4 *a, SV4 *b, SV4 *o, s32 lim) {
+s32 IntersectPlaneY0(SV4 *a, SV4 *b, SV4 *o, s32 lim) {
     s32 x;
     s32 z;
     s32 c;
@@ -307,7 +307,7 @@ s32 func_sc03_003_8017C490(SV4 *a, SV4 *b, SV4 *o, s32 lim) {
     return r;
 }
 
-s32 func_sc03_003_8017C688(s32 arg0, s32 arg1) {
+s32 RotTransPersNoOffset(s32 arg0, s32 arg1) {
     s32 sp10;
     s32 sp14;
     s32 sp18;
@@ -330,7 +330,7 @@ typedef struct { u8 *verts; u32 pad; u32 x; u32 y; u32 z; u32 *start; u32 *end; 
 typedef struct { s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteC77;
 extern SV8 D_sc03_003_8018FA10;
 
-void func_sc03_003_8017C6F4(u8 *o) {
+void DrawRoomMeshB(u8 *o) {
     SV8 r;
     s32 tmp[4];
     SV8 box[8];
@@ -361,7 +361,7 @@ void func_sc03_003_8017C6F4(u8 *o) {
     ReadGeomScreen();
     GsGetLs(o + 0x10, &ls);
     GsSetLsMatrix(&ls);
-    func_sc03_003_8017C014(&D_sc03_003_8018FA10, &r, AF(o, s32, 0x60));
+    GetViewBoundsXZ(&D_sc03_003_8018FA10, &r, AF(o, s32, 0x60));
     pk = g_PrimNext;
     ot = g_WorldOtTable[D_800B9A02];
     x0 = (r.x + 0x4000) / 512;
@@ -590,7 +590,7 @@ void func_sc03_003_8017C6F4(u8 *o) {
     g_PrimNext = pk;
 }
 
-void func_sc03_003_8017D5C0(u8 *obj) {
+void DrawRoomMeshC(u8 *obj) {
     s32 tmp[3];
     SV8 box[8];
     SV8 scr[8];
@@ -847,26 +847,53 @@ void func_sc03_003_8017D5C0(u8 *obj) {
     g_PrimNext = pk;
 }
 
-s32 func_sc03_003_8017E4A0(u8 *arg0) {
-    func_sc03_003_8017EDB4();
+s32 RoomEntryStep_0(SceneTask *arg0) {
+    StartRoomEntryAction();
     StartFade(0);
-    AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
+    arg0->unk15 = (u8) (arg0->unk15 + 1);
     return 0;
 }
 
-s32 func_sc03_003_8017E4E4(void) {
+s32 RoomEntryStep_1(void) {
     return (FadeStep(0) & 0xFFFF) != 0;
 }
 
-s32 func_sc03_003_8017E508(u8 *arg0) {
+s32 RoomExitStep_1_0(SceneTask *arg0) {
     ResetKeptCamera();
-    func_sc03_003_8017EDDC();
+    StartRoomExitAction_1();
+    arg0->unk28 = 0xA;
+    arg0->unk15 = (u8) (arg0->unk15 + 1);
+    return 0;
+}
+
+s32 RoomExitStep_1_1(SceneTask *arg0) {
+    s32 temp_v0;
+
+    temp_v0 = arg0->unk28 - 1;
+    arg0->unk28 = temp_v0;
+    if (temp_v0 == -1) {
+        PlaySoundId(0x1C, 0);
+        ClearTimeChime();
+        PlaySoundId(0x1D, 0);
+        func_800D0C48(1);
+        func_800D1E28();
+        arg0->unk15 = (u8) (arg0->unk15 + 1);
+    }
+    return 0;
+}
+
+void RoomExitStep_1_2(void) {
+    func_800D1EBC();
+}
+
+s32 RoomExitStep_2_0(u8 *arg0) {
+    ResetKeptCamera();
     AF(arg0, s32, 0x28) = 0xA;
     AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
     return 0;
 }
 
-s32 func_sc03_003_8017E550(u8 *arg0) {
+s32 RoomExitStep_2_1(u8 *arg0) {
     s32 temp_v0;
 
     temp_v0 = AF(arg0, s32, 0x28) - 1;
@@ -882,54 +909,27 @@ s32 func_sc03_003_8017E550(u8 *arg0) {
     return 0;
 }
 
-void func_sc03_003_8017E5CC(void) {
+void RoomExitStep_2_2(void) {
     func_800D1EBC();
 }
 
-s32 func_sc03_003_8017E5EC(u8 *arg0) {
-    ResetKeptCamera();
-    AF(arg0, s32, 0x28) = 0xA;
-    AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
-    return 0;
+void RoomEntryTask(SceneTask *arg0) {
+    D_sc03_003_80182CC4[arg0->unk15]();
 }
 
-s32 func_sc03_003_8017E62C(u8 *arg0) {
-    s32 temp_v0;
-
-    temp_v0 = AF(arg0, s32, 0x28) - 1;
-    AF(arg0, s32, 0x28) = temp_v0;
-    if (temp_v0 == -1) {
-        PlaySoundId(0x1C, 0);
-        ClearTimeChime();
-        PlaySoundId(0x1D, 0);
-        func_800D0C48(1);
-        func_800D1E28();
-        AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
-    }
-    return 0;
+void RoomExitTask_1(SceneTask *arg0) {
+    D_sc03_003_80182CCC[arg0->unk15]();
 }
 
-void func_sc03_003_8017E6A8(void) {
-    func_800D1EBC();
-}
-
-void func_sc03_003_8017E6C8(u8 *arg0) {
-    D_sc03_003_80182CC4[AF(arg0, u8, 0x15)]();
-}
-
-void func_sc03_003_8017E704(u8 *arg0) {
-    D_sc03_003_80182CCC[AF(arg0, u8, 0x15)]();
-}
-
-void func_sc03_003_8017E740(u8 *arg0) {
+void RoomExitTask_2(u8 *arg0) {
     D_sc03_003_80182CD8[AF(arg0, u8, 0x15)]();
 }
 
-void func_sc03_003_8017E77C(u8 *arg0) {
+void RoomEntryActionMain_1(u8 *arg0) {
     D_sc03_003_80182F84[AF(arg0, u8, 0x216)]();
 }
 
-void func_sc03_003_8017E7B8(Player *arg0) {
+void RoomEntryActionStep_1_0(Player *arg0) {
     arg0->model->rot.vx = 0xC00;
     EndScene();
     SetPlayerMotionIndex((s32) arg0, 0x27);
@@ -937,7 +937,7 @@ void func_sc03_003_8017E7B8(Player *arg0) {
     BumpSub2Copy((s32) arg0);
 }
 
-void func_sc03_003_8017E808(u8 *arg0, s32 arg1) {
+void RoomEntryActionStep_1_1(u8 *arg0, s32 arg1) {
     s32 temp_v0;
 
     temp_v0 = AF(arg0, s32, 0x200) - 1;
@@ -949,7 +949,7 @@ void func_sc03_003_8017E808(u8 *arg0, s32 arg1) {
     }
 }
 
-void func_sc03_003_8017E844(u8 *arg0) {
+void RoomEntryActionStep_1_2(u8 *arg0) {
     SV_8E8A0 v;
     s32 temp_v0;
 
@@ -967,7 +967,7 @@ void func_sc03_003_8017E844(u8 *arg0) {
     }
 }
 
-void func_sc03_003_8017E8E8(u8 *arg0, s32 arg1) {
+void RoomEntryActionStep_1_3(u8 *arg0, s32 arg1) {
     AF(arg0, s16, 0x74) = 0x1000;
     AF(arg0, s16, 0x72) = 0x1000;
     AF(arg0, s16, 0x70) = 0x1000;
@@ -975,7 +975,7 @@ void func_sc03_003_8017E8E8(u8 *arg0, s32 arg1) {
     BumpSub2Copy((s32) arg0, arg1);
 }
 
-void func_sc03_003_8017E91C(u8 *arg0) {
+void RoomEntryActionStep_1_4(u8 *arg0) {
     s32 temp_v0;
 
     temp_v0 = AF(arg0, s32, 0x200) - 1;
@@ -985,18 +985,18 @@ void func_sc03_003_8017E91C(u8 *arg0) {
     }
 }
 
-void func_sc03_003_8017E950(u8 *arg0) {
+void ActionLookMessageMain(u8 *arg0) {
     D_sc03_003_80182F98[AF(arg0, u8, 0x216)]();
 }
 
-void func_sc03_003_8017E98C(u8 *arg0) {
+void ActionLookMessageStep_0(u8 *arg0) {
     func_sc03_003_8017EEB4();
     AF(arg0, s32, 0x200) = 8;
     AF(arg0, s32, 0x204) = 0x100000;
     BumpSub2Copy((s32) arg0);
 }
 
-void func_sc03_003_8017E9CC(u8 *arg0) {
+void ActionLookMessageStep_1(u8 *arg0) {
     s32 temp_v0;
 
     func_sc03_003_8017EC64();
@@ -1016,7 +1016,7 @@ void ActionLookMessage1(u8 *arg0) {
     }
 }
 
-void func_sc03_003_8017EA88(u8 *arg0) {
+void ActionLookMessageStep_3(u8 *arg0) {
     if ((func_sc03_003_8017EC64(arg0) == 0x12C) && (AF(arg0, u16, 0xB8) & 0x8000)) {
         AF(arg0, u16, 0xB8) = (u16) AF(arg0, u16, 0xBA);
         BumpSub2Copy((s32) arg0);
@@ -1064,18 +1064,18 @@ s32 func_sc03_003_8017EC64(u8 *arg0) {
     return AF(p, s32, 0x10);
 }
 
-void func_sc03_003_8017ECBC(u8 *arg0) {
+void RoomEntryActionMain_2(u8 *arg0) {
     D_sc03_003_80182FB4[AF(arg0, u8, 0x216)]();
 }
 
-void func_sc03_003_8017ECF8(u8 *arg0) {
+void RoomEntryActionStep_2_0(u8 *arg0) {
     AF(AF(arg0, void *, 0x20), s16, 0x10) = 0;
     SetPlayerMotion((s32) arg0, (s32) &D_800D4BE0);
     SetFallSpeed((s32) arg0, -0x120000);
     BumpSub2Copy((s32) arg0);
 }
 
-void ActionFallLand(s32 arg0) {
+void ActionFallLand(Player *arg0) {
     AddFallSpeedLimited(arg0, 0x1A000);
     ApplyFallSpeed(arg0);
     if (CheckLandingKeepState(arg0) & 5) {
@@ -1086,15 +1086,15 @@ void ActionFallLand(s32 arg0) {
     }
 }
 
-void func_sc03_003_8017EDB4(void) {
+void StartRoomEntryAction(void) {
     StartPlayerActionScript((s32) &D_sc03_003_80182F50, 0x01000000);
 }
 
-void func_sc03_003_8017EDDC(void) {
+void StartRoomExitAction_1(void) {
     StartPlayerActionScript((s32) &D_sc03_003_80182FBC, 0x01000000);
 }
 
-void func_sc03_003_8017EE04(void) {
+void RoomCameraInit(void) {
     g_CameraProjTarget = 0x1F4;
     g_CameraDistTarget = 0x384;
     g_CameraAngleTarget = 0x238;
@@ -1104,9 +1104,9 @@ void func_sc03_003_8017EE04(void) {
     D_80126978 = 0;
     D_8012697A = 0;
     SnapCamera((s32) &g_Camera);
-    SetCameraUpdate((s32) func_sc03_003_8017EF5C, 0);
-    func_sc03_003_8017EF5C((s32) &g_Camera);
-    SetCameraUpdate((s32) func_sc03_003_8017EF5C, 1);
+    SetCameraUpdate((s32) RoomCameraUpdate, 0);
+    RoomCameraUpdate((s32) &g_Camera);
+    SetCameraUpdate((s32) RoomCameraUpdate, 1);
 }
 
 s32 func_sc03_003_8017EEB4(void) {
@@ -1119,26 +1119,26 @@ s32 func_sc03_003_8017EEB4(void) {
     D_80126E90 = -0x32;
     D_80126E92 = 0;
     SnapCamera((s32) &g_AltCameras);
-    SetCameraUpdateOf((s32) &g_AltCameras, (s32) func_sc03_003_8017EF5C, 1);
-    func_sc03_003_8017EF5C((s32) &g_AltCameras);
+    SetCameraUpdateOf((s32) &g_AltCameras, (s32) RoomCameraUpdate, 1);
+    RoomCameraUpdate((s32) &g_AltCameras);
     return SelectCamera(1);
 }
 
-void func_sc03_003_8017EF5C(s32 arg0) {
-    D_sc03_003_80182FC0[AF(arg0, u8, 4)]();
+void RoomCameraUpdate(Camera *arg0) {
+    D_sc03_003_80182FC0[arg0->mode]();
 }
 
-void func_sc03_003_8017EF98(s32 arg0) {
-    func_sc03_003_8017EFEC(arg0);
+void RoomCameraMode_0(Camera *arg0) {
+    EaseCameraAroundFocus(arg0);
 }
 
-void func_sc03_003_8017EFB8(void) {
+void RoomCameraMode_1(void) {
     D_80126942 = -0xC1;
     D_80126944 = 0;
-    func_sc03_003_8017EFEC();
+    EaseCameraAroundFocus();
 }
 
-void func_sc03_003_8017EFEC(u8 *p) {
+void EaseCameraAroundFocus(u8 *p) {
     WMtx m;
     SV4 v;
     SV4 o;
@@ -1167,20 +1167,20 @@ void func_sc03_003_8017EFEC(u8 *p) {
     AF(p, s32, 0x44) = o.z;
 }
 
-s32 func_sc03_003_8017F198(void) {
+s32 PickMusicPack_87(void) {
     return 0x87;
 }
 
-void func_sc03_003_8017F1A0(StageActor *arg0) {
+void ButtonExitMain(StageActor *arg0) {
     D_sc03_003_80182FC8[arg0->state]();
 }
 
-void func_sc03_003_8017F1DC(StageActor *arg0) {
+void ButtonExitInit(StageActor *arg0) {
     D_sc03_003_8018FB78 = 0;
     NextState(arg0);
 }
 
-void func_sc03_003_8017F204(StageActor *arg0) {
+void ButtonExit(StageActor *arg0) {
     s32 t;
 
     if (((TestPadAll(0, 0, 0x800) << 0x10) != 0) && (func_800CF8B4() != 0)) {
@@ -1191,5 +1191,5 @@ void func_sc03_003_8017F204(StageActor *arg0) {
     }
 }
 
-void func_sc03_003_8017F270(void) {
+void ButtonExitDone(void) {
 }

@@ -9,10 +9,10 @@ extern void QueueImage();
 extern u8 D_ovl20_800CBBB8[];
 extern u8 D_ovl20_800CBB78[];
 extern AbilStep Firefly_Steps[];
-void func_ovl20_800CAEC0(u8 *a);
+void Firefly_Start(u8 *a);
 extern void func_80162CCC();
 
-void func_ovl20_800CAE0C(void) {
+void Firefly_QueueImages(void) {
     QueueImage(D_ovl20_800CBBB8);
     QueueImage(D_ovl20_800CBB78);
 }
@@ -22,8 +22,9 @@ void Firefly_Update(u8 *a) {
     Firefly_Steps[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl20_800CAE88(u8 *a) {
-    func_ovl20_800CAEC0(a);
+// step 0
+void Firefly_Begin(u8 *a) {
+    Firefly_Start(a);
     AF(a, u8, 0x197)++;
 }
 
@@ -31,14 +32,15 @@ extern void func_80147324();
 extern void func_801655E4();
 extern s32 func_80165910();
 extern void func_801466F0();
-extern void func_ovl20_800CB5D4();
+extern void Firefly_GlowFree();
 extern u8 D_80078EC1;
 extern AbilStep D_ovl20_800CBB24[];
-extern void func_ovl20_800CB8A4();
+extern void Firefly_RayFree();
 extern AbilStep D_ovl20_800CBB48[];
 extern s32 rand();
 
-void func_ovl20_800CAEC0(u8 *arg0) {
+// step 1
+void Firefly_Start(u8 *arg0) {
     if (func_80165910() == 0) {
         func_801655E4(arg0);
         func_80147324(0x7B8);
@@ -46,7 +48,8 @@ void func_ovl20_800CAEC0(u8 *arg0) {
     AF(arg0, u8, 0x197) = (u8) (AF(arg0, u8, 0x197) + 1);
 }
 
-void func_ovl20_800CAF10(u8 *arg0) {
+// step 2
+void Firefly_SpawnGlow(u8 *arg0) {
     func_801466F0(0xB, arg0, 0, 0, 0, 0, 0, 0);
     AF(arg0, s8, 0xBE) = 0;
     AF(arg0, u8, 0x197) = (u8) (AF(arg0, u8, 0x197) + 1);
@@ -62,7 +65,7 @@ extern void PosToSVec();
 extern s32 func_8012EFB8();
 extern s32 func_8014C088();
 extern void func_80165A20();
-extern s32 func_ovl20_800CB8C4();
+extern s32 Firefly_ProjectOwner();
 
 extern void Firefly_SetLightTarget();
 
@@ -72,7 +75,8 @@ extern s32 EaseValueFrac();
 
 extern u8 g_Status;
 
-void Firefly_StepActive(u8 *arg0) {
+// step 3
+void Firefly_Active(u8 *arg0) {
     u8 *p;
 
     p = &g_Status;
@@ -87,7 +91,8 @@ void Firefly_StepActive(u8 *arg0) {
     }
 }
 
-void Firefly_StepEnd(s32 arg0) {
+// step 4
+void Firefly_End(s32 arg0) {
     if (func_8014C088(arg0, 0xB) == 0) {
         AF(arg0, u8, 0x197) = (u8) (AF(arg0, u8, 0x197) + 1);
         func_80165A20(arg0);
@@ -98,7 +103,7 @@ void Firefly_StepEnd(s32 arg0) {
     }
 }
 
-void func_ovl20_800CB078(void) {
+void Firefly_Cleanup(void) {
     Firefly_ClearLightTarget();
 }
 
@@ -132,7 +137,7 @@ void Firefly_GlowUpdate(u8 *arg0) {
         D_ovl20_800CBB24[AF(arg0, u16, 2)]();
         return;
     }
-    func_ovl20_800CB5D4();
+    Firefly_GlowFree();
 }
 
 extern u16 D_800B99DA;
@@ -145,7 +150,7 @@ extern void Firefly_FollowMusashi();
 
 extern void func_80146E90();
 
-void func_ovl20_800CB190(u8 *arg0) {
+void Firefly_GlowInit(u8 *arg0) {
     s32 temp_s0;
     s32 t;
 
@@ -177,7 +182,7 @@ extern s32 func_80146578();
 extern void func_8001CD9C();
 extern void SetShapeCircle();
 
-static inline void func_ovl20_800CB278_inline(u8 *arg0, u8 *p, u8 *m) {
+static inline void Firefly_GlowSetRingColor(u8 *arg0, u8 *p, u8 *m) {
     if (AF(arg0, s32, 0x50) == 0) {
         p[0] = 0xFF;
         D_ovl20_800CBBD9 = 0xFF;
@@ -197,7 +202,7 @@ static inline void func_ovl20_800CB278_inline(u8 *arg0, u8 *p, u8 *m) {
     AF(m, s32, 4) |= 0x50000000;
 }
 
-void func_ovl20_800CB278(u8 *arg0) {
+void Firefly_GlowMakeRing(u8 *arg0) {
     u8 *p;
     u8 *o;
     u8 *t;
@@ -215,7 +220,7 @@ void func_ovl20_800CB278(u8 *arg0) {
             AF(arg0, s16, 0x60) = 0;
             D_ovl20_800CBBDB = 0;
             D_ovl20_800CBBDF = 0;
-            func_ovl20_800CB278_inline(arg0, p, o);
+            Firefly_GlowSetRingColor(arg0, p, o);
             func_80146CA0(arg0);
             return;
         }
@@ -223,7 +228,7 @@ void func_ovl20_800CB278(u8 *arg0) {
     }
 }
 
-void func_ovl20_800CB3C0(u8 *arg0) {
+void Firefly_GlowGrow(u8 *arg0) {
     s16 temp_v1;
     u16 temp_v0;
     void *temp_s0;
@@ -248,7 +253,7 @@ void func_ovl20_800CB3C0(u8 *arg0) {
     }
 }
 
-void func_ovl20_800CB470(u8 *arg0) {
+void Firefly_GlowFade(u8 *arg0) {
     u8 *p;
     u8 *m;
     u16 t;
@@ -274,7 +279,7 @@ void func_ovl20_800CB470(u8 *arg0) {
     }
 }
 
-void func_ovl20_800CB5D4(void) {
+void Firefly_GlowFree(void) {
     func_80162CCC();
 }
 
@@ -287,10 +292,10 @@ void Firefly_RayUpdate(u8 *arg0) {
         D_ovl20_800CBB48[AF(arg0, u16, 2)]();
         return;
     }
-    func_ovl20_800CB8A4();
+    Firefly_RayFree();
 }
 
-void func_ovl20_800CB688(u8 *arg0) {
+void Firefly_RayInit(u8 *arg0) {
     s32 t;
 
     t = -0x100;
@@ -311,7 +316,7 @@ void func_ovl20_800CB688(u8 *arg0) {
     func_80146CA0(arg0);
 }
 
-void func_ovl20_800CB6E8(u8 *arg0) {
+void Firefly_RayExtend(u8 *arg0) {
     s32 sp20;
     u16 temp_v0;
 
@@ -322,11 +327,11 @@ void func_ovl20_800CB6E8(u8 *arg0) {
         func_80146CA0(arg0);
     }
     AF(arg0, u16, 0x18) += 0xB;
-    func_ovl20_800CB8C4(arg0, &sp20);
+    Firefly_ProjectOwner(arg0, &sp20);
     Firefly_DrawRay(arg0, &sp20, arg0 + 0x10, arg0 + 0x14, arg0 + 0x58, arg0 + 0x5C, arg0 + 0x18);
 }
 
-void func_ovl20_800CB77C(u8 *arg0) {
+void Firefly_RayFade(u8 *arg0) {
     s32 sp20;
 
     AF(arg0, u16, 0x14) = (u16) (AF(arg0, u16, 0x14) + 8);
@@ -342,15 +347,15 @@ void func_ovl20_800CB77C(u8 *arg0) {
         }
     }
     AF(arg0, u16, 0x18) = (u16) (AF(arg0, u16, 0x18) + 0x2D);
-    func_ovl20_800CB8C4((s32) arg0, (s32) &sp20);
+    Firefly_ProjectOwner((s32) arg0, (s32) &sp20);
     Firefly_DrawRay((s32) arg0, (s32) &sp20, (s32) (arg0 + 0x10), (s32) (arg0 + 0x14), /* extra? */ (arg0 + 0x58), /* extra? */ (arg0 + 0x5C), /* extra? */ (arg0 + 0x18));
 }
 
-void func_ovl20_800CB8A4(void) {
+void Firefly_RayFree(void) {
     func_80162CCC();
 }
 
-s32 func_ovl20_800CB8C4(s32 arg0, s32 arg1) {
+s32 Firefly_ProjectOwner(s32 arg0, s32 arg1) {
     PosToSVec(AF(arg0, s32, 0x4C) + 4, arg1);
     return func_8012EFB8(arg1, arg1);
 }

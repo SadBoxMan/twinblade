@@ -31,12 +31,12 @@ extern u8 g_SoundLoadBuf[];
 
 extern SprtTpage g_BootLogoSprtA[2];
 extern SprtTpage g_BootLogoSprtB[2];
-extern void (*g_LicenceSteps[8])(void);
-extern u8 g_LicenceImageList[];
-extern SprtTpage g_LicenceSprtLeft[2];
-extern SprtTpage g_LicenceSprtRight[2];
-extern s32 g_LicenceEntry2Loaded;
-extern s32 g_LicenceBrightness;
+extern void (*g_LicenseSteps[8])(void);
+extern u8 g_LicenseImageList[];
+extern SprtTpage g_LicenseSprtLeft[2];
+extern SprtTpage g_LicenseSprtRight[2];
+extern s32 g_LicenseEntry2Loaded;
+extern s32 g_LicenseBrightness;
 
 
 extern void ApplySoundOptions(void);
@@ -49,24 +49,24 @@ extern void StartFade(s32 arg0);
 extern s32 FadeStep(s32 arg0);
 extern void QueueImage(void *arg0);
 extern s32 RequestLoad(s32 arg0, s32 arg1, s32 *arg2, s32 arg3, LoadParam *arg4);
-extern s32 LicenceShown(void);
-extern void SetLicenceShown(void);
+extern s32 LicenseShown(void);
+extern void SetLicenseShown(void);
 extern void ClearObjectPools(void);
 
-void LicenceLoadEntry2(void);
+void LicenseLoadEntry2(void);
 void DrawBootLogo(void);
-void DrawLicence(void);
+void DrawLicense(void);
 
 /* Overlay main (0x800CEDFC): run the current step of the licence screen */
-void func_800CEDFC(void)
+void LicenseMain(void)
 {
     if (WORK->step < 8) {
-        PS1_FN(g_LicenceSteps[WORK->step])();
+        PS1_FN(g_LicenseSteps[WORK->step])();
     }
 }
 
 /* Step 0: reset display state, decide whether to skip straight to the next mode */
-void LicenceInit(void)
+void LicenseInit(void)
 {
     WORK->unkA3E1 = 1;
     ClearObjectPools();
@@ -77,55 +77,55 @@ void LicenceInit(void)
     SetDispMask(1);
     WORK->vsyncMode = 0;
     StartFade(0);
-    QueueImage(g_LicenceImageList);
-    g_LicenceEntry2Loaded = 0;
-    g_LicenceBrightness = 0;
+    QueueImage(g_LicenseImageList);
+    g_LicenseEntry2Loaded = 0;
+    g_LicenseBrightness = 0;
     ApplySoundOptions();
     WORK->timer = 0;
-    if (LicenceShown() != 0) {
+    if (LicenseShown() != 0) {
         SetStep(3);
         return;
     }
-    SetLicenceShown();
+    SetLicenseShown();
     NextStep();
 }
 
 /* Step 1: fade the licence image in */
-void LicenceFadeIn(void)
+void LicenseFadeIn(void)
 {
-    g_LicenceBrightness += 16;
-    if (g_LicenceBrightness >= 0x80) {
-        g_LicenceBrightness = 0x80;
+    g_LicenseBrightness += 16;
+    if (g_LicenseBrightness >= 0x80) {
+        g_LicenseBrightness = 0x80;
         NextStep();
     }
-    DrawLicence();
+    DrawLicense();
 }
 
 /* Step 2: hold the licence image for 0x105 frames */
-void LicenceHold(void)
+void LicenseHold(void)
 {
-    DrawLicence();
+    DrawLicense();
     if (++WORK->stepTimer >= 0x105) {
         NextStep();
     }
 }
 
 /* Step 3: fade the licence image out */
-void LicenceFadeOut(void)
+void LicenseFadeOut(void)
 {
-    g_LicenceBrightness -= 4;
-    if (g_LicenceBrightness <= 0) {
-        g_LicenceBrightness = 0;
+    g_LicenseBrightness -= 4;
+    if (g_LicenseBrightness <= 0) {
+        g_LicenseBrightness = 0;
         NextStep();
     }
-    DrawLicence();
+    DrawLicense();
 }
 
 /* Step 4: wait for the screen fade, preloading the next data */
 void BootLogoFadeIn(void)
 {
     DrawBootLogo();
-    LicenceLoadEntry2();
+    LicenseLoadEntry2();
     if (FadeStep(0) & 0xFFFF) {
         NextStep();
     }
@@ -137,10 +137,10 @@ void BootLogoWait(void)
     s32 pad;
 
     DrawBootLogo();
-    LicenceLoadEntry2();
+    LicenseLoadEntry2();
     WORK->timer++;
     pad = GetPadPressedDir(0);
-    if (g_LicenceEntry2Loaded != 0 && (WORK->timer >= 0x81 || (pad & 0x840))) {
+    if (g_LicenseEntry2Loaded != 0 && (WORK->timer >= 0x81 || (pad & 0x840))) {
         StartFade(4);
         NextStep();
     }
@@ -158,13 +158,13 @@ void BootLogoFadeOut(void)
 }
 
 /* Start the background read of MAIN.CD entry 2 once */
-void LicenceLoadEntry2(void)
+void LicenseLoadEntry2(void)
 {
-    if (g_LicenceEntry2Loaded == 0) {
+    if (g_LicenseEntry2Loaded == 0) {
         g_SoundLoadTable.unk0 = 0;
         g_SoundLoadTable.unk4 = g_SoundLoadBuf;
         if (RequestLoad(0, 0, D_800AE840, 0, &g_SoundLoadTable) != 0) {
-            g_LicenceEntry2Loaded = 1;
+            g_LicenseEntry2Loaded = 1;
         }
     }
 }
@@ -178,7 +178,7 @@ void DrawBootLogo(void)
 
 /* Steps 1 to 3: build the licence image's two sprites (texture page, colour = the fade level) and link them into
  * the last entry of this frame's ordering table */
-void DrawLicence(void)
+void DrawLicense(void)
 {
     SprtTpage *p;
     SprtTpage *q;
@@ -186,12 +186,12 @@ void DrawLicence(void)
     u32 *u;
     s32 f = WORK->frame;
 
-    p = &g_LicenceSprtLeft[f];
-    t = &g_LicenceSprtLeft[f].tpage;
+    p = &g_LicenseSprtLeft[f];
+    t = &g_LicenseSprtLeft[f].tpage;
     setlen(p, 5);
     *t = 0xE100008A;
     p->code = 0x64;
-    p->r0 = p->g0 = p->b0 = g_LicenceBrightness;
+    p->r0 = p->g0 = p->b0 = g_LicenseBrightness;
     p->clut = 0x7840;
     p->x0 = -0x100;
     p->y0 = -0x1C;
@@ -199,12 +199,12 @@ void DrawLicence(void)
     p->v0 = 0x38;
     p->w = 0x100;
     p->h = 0x60;
-    q = &g_LicenceSprtRight[f];
-    u = &g_LicenceSprtRight[f].tpage;
+    q = &g_LicenseSprtRight[f];
+    u = &g_LicenseSprtRight[f].tpage;
     setlen(q, 5);
     *u = 0xE100008C;
     q->code = 0x64;
-    q->r0 = q->g0 = q->b0 = g_LicenceBrightness;
+    q->r0 = q->g0 = q->b0 = g_LicenseBrightness;
     q->clut = 0x7840;
     q->x0 = 0;
     q->y0 = -0x1C;

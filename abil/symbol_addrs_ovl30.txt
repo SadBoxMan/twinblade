@@ -1,6 +1,6 @@
 // Package 0x30 (MAIN.CD entry 42, abil/ovl30.yaml): a slot-3 package
 // ---- r379 naming batch (abil; docs/names_merged/r379_plan.csv)
-ScrollLumina_Setup = 0x800CCB20; // type:func
+ScrollLumina_Startup = 0x800CCB20; // type:func
 ScrollLumina_Step = 0x800CCBA0; // type:func
 ScrollLumina_Spin = 0x800CCBF0; // type:func
 ScrollLumina_SetBladeScale = 0x800CCD60; // type:func

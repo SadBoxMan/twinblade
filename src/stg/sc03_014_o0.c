@@ -12,7 +12,7 @@ void func_sc03_014_8017BEE4(u8 *arg0);
 extern void (*D_sc03_014_8018EF64[])();
 void func_sc03_014_8017BFC8(u8 *arg0);
 extern void (*D_sc03_014_8018F024[])();
-extern void func_sc03_014_8017C154();
+extern void ScrollGetRayFxDraw();
 extern void (*D_sc03_014_8018F064[])();
 extern void (*D_sc03_014_8018F084[])();
 extern void (*D_sc03_014_8018F094[])();
@@ -56,7 +56,7 @@ extern void func_8001C810();
 extern void SpawnObj68On();
 extern void FreeObj68();
 extern void (*D_sc03_014_8018F58C[])();
-extern void func_sc03_014_80180DB8();
+extern void CrestActionGrowFxFollowOwner();
 extern u8 D_800DF2E0;
 extern u8 D_sc03_014_8018F56C;
 extern void SetObjTimer();
@@ -75,7 +75,7 @@ extern void (*D_sc03_014_8018F6D0[])();
 extern void AddMaxBp();
 extern void AddBp();
 extern void PlaySoundId();
-extern void func_sc03_014_801811D4();
+extern void RescueSpinGlow();
 extern s16 D_80115214;
 extern u16 D_801152BA;
 extern s32 func_80128CFC();
@@ -89,30 +89,30 @@ extern s32 func_8002953C();
 extern void GiveItem();
 extern void FreeActor();
 extern void (*D_sc03_014_8018F728[])();
-extern void func_sc03_014_80182348();
+extern void WarpFxDrawRing();
 extern void (*D_sc03_014_8018F73C[])();
 extern void ShowPlayerScene();
 extern void ClearPlayerFlag7E2();
 extern void (*D_sc03_014_8018F750[])();
 extern void func_800D22E4();
-extern void func_sc03_014_80182A40();
+extern void WarpStreakFxDrawLine();
 extern void (*D_sc03_014_8018F7AC[])();
 extern void (*D_sc03_014_8018F804[])();
-void func_sc03_014_80183930(void);
+void StartRoomEntryAction(void);
 extern void StartFade();
 extern s32 FadeStep();
-void func_sc03_014_80183958(void);
+void StartRoomTaskAction(void);
 extern void func_800D1EBC();
 extern void (*D_sc03_014_8018F818[])();
 extern void (*D_sc03_014_8018F824[])();
 extern u8 D_sc03_014_8018F830;
 extern u8 D_sc03_014_8018F83C;
-extern void func_sc03_014_80183A18();
+extern void ArenaDirectorCameraUpdate();
 extern void (*D_sc03_014_8018F850[])();
 extern void (*D_sc03_014_8018FE80[])();
 extern void InitSpriteKind2();
 extern s32 AllocActorSprite();
-extern s32 func_sc03_014_80184E4C();
+extern s32 SpawnCrestSprite();
 extern void (*D_sc03_014_80190008[])();
 extern void (*D_sc03_014_801903DC[])();
 extern void (*D_sc03_014_80191890[])();
@@ -122,7 +122,7 @@ extern void (*D_sc03_014_80191B84[])();
 extern s32 func_sc03_014_8017BEBC();
 extern s32 func_sc03_014_8017BFA0();
 extern void func_sc03_014_801890F8();
-extern void func_sc03_014_80189110();
+extern void StruckCircleShapeBrighten();
 extern void (*D_sc03_014_80191C0C[])();
 extern void (*D_sc03_014_801E3298[])();
 extern s32 SetupActor();
@@ -131,7 +131,7 @@ extern u8 D_sc03_014_8018B898;
 extern s32 GetFlag();
 extern void RejectSpawn();
 extern u8 D_sc03_014_801E2F88;
-extern s32 * func_sc03_014_8018A224();
+extern s32 * ChestCanOpen();
 extern s32 D_sc03_014_801E2FF0[];
 extern s32 SpawnActorArg();
 extern void SetFlag();
@@ -146,9 +146,9 @@ extern s32 D_sc03_014_801E30B4[];
 extern s32 UpdateScript();
 extern void SetProgress();
 extern void UploadFlagImages();
-extern s32 func_sc03_014_80189FCC();
+extern s32 ChestAllFlagsSet();
 extern void AddMoney();
-extern s32 func_80174764();
+extern s32 GetItemGetResult();
 extern void (*D_sc03_014_801E32C0[])();
 extern u8 D_sc03_014_801E2FBC;
 extern u8 D_sc03_014_801E3760;
@@ -175,31 +175,31 @@ extern void StopSeqPlayer();
 extern void EnableBgLayers();
 extern s32 SetState();
 extern u8 D_sc03_014_80191908;
-extern s32 func_sc03_014_80188F18();
-extern s32 func_sc03_014_80188C60();
+extern s32 StruckEventStartBob();
+extern s32 StruckEventEnterAwaitTouch();
 extern void ResumeClockTint();
 extern void (*D_sc03_014_80191BD4[])();
-extern void func_sc03_014_801891E8();
+extern void StruckCircleShapeFollow();
 extern u8 D_sc03_014_801EAC88;
 extern void StepSpriteAnim();
 extern s32 TickTimer();
 extern void MoveObject();
-extern s32 func_sc03_014_80188B94();
-extern void func_sc03_014_80188F28();
-extern void func_sc03_014_8018B128();
-extern s32 func_sc03_014_80188FB4();
-extern void func_sc03_014_80188CB4();
+extern s32 StruckEventEnterTrail();
+extern void StruckEventBob();
+extern void StruckBurstUpdate();
+extern s32 StruckEventTestPlayerTouch();
+extern void StruckEventDropOnPlayer();
 extern u8 D_sc03_014_801EADEC;
 extern u16 D_sc03_014_801EADE4;
 extern u16 D_sc03_014_801EADE6;
 extern s16 D_sc03_014_801EADE8;
 extern s16 D_sc03_014_801EADEA;
-extern s32 func_sc03_014_8018A934();
-extern void func_sc03_014_8018A860();
+extern s32 RayFanFindFree();
+extern void RayFanSetRay();
 extern void PosToSVec();
-extern s32 func_sc03_014_8018ADA8();
+extern s32 StruckBurstStartScreen();
 extern s32 func_sc03_014_8018B0EC();
-extern void func_sc03_014_8018AFD0();
+extern void StruckBurstInitSpark();
 extern s16 D_sc03_014_801EACE4;
 extern s32 D_80126CF0;
 extern s32 D_8012750C;
@@ -217,7 +217,7 @@ extern s16 D_80126978;
 extern s16 D_8012697A;
 extern void SetCameraUpdate();
 extern void SnapCamera();
-extern s32 func_sc03_014_801847EC();
+extern s32 Crest3LoadSoundTable();
 extern s32 RequestBgmPack();
 extern void EndPlayerAction();
 extern u16 D_800B99DA;
@@ -227,32 +227,32 @@ extern s32 QueueImage();
 extern s32 D_sc03_014_801EAEE4;
 extern u8 D_sc03_014_8018FE9C;
 extern u8 D_sc03_014_8018FEAC;
-extern s32 * func_sc03_014_801859B0();
+extern s32 * ItemTradeNpcTalkCheck();
 extern void UpdateModelZYX();
-extern s32 func_sc03_014_80184868();
+extern s32 ArenaDirectorLoadSoundTable();
 extern u8 D_sc03_014_801906F8;
 extern s32 D_sc03_014_801EAC80;
 extern void (*D_sc03_014_80191848[])();
 extern s32 D_sc03_014_80190700[];
-extern void func_sc03_014_80185A0C();
-extern void func_sc03_014_80187EE8();
+extern void KojiroBladePoints();
+extern void BladeTrailDrawQuad();
 extern void SetReactionStep();
 extern s32 MoveCollide();
 extern u8 D_sc03_014_801918A0;
 extern u8 D_sc03_014_801E3F20;
 extern s32 SpawnActor();
 extern void NextState();
-extern s32 func_sc03_014_80188C0C();
-extern s32 func_sc03_014_80188D64();
+extern s32 StruckEventEnterDescend();
+extern s32 StruckEventEnterEnd();
 extern s16 D_sc03_014_801EAFC8;
 extern u8 D_sc03_014_80191BFC;
 extern u8 D_sc03_014_80191BEC;
-extern s32 func_sc03_014_801899AC();
+extern s32 MessageSwapLookup();
 extern s32 SpawnPropFrom();
 extern u8 D_sc03_014_80190468;
 extern void GainStat0FromActor();
-extern void func_sc03_014_80182D5C();
-extern void func_sc03_014_8018AE9C();
+extern void FreeBossGauge();
+extern void StruckBurstSetOrigin();
 extern u16 g_PlayerHitKind[];
 extern u8 D_sc03_014_801907E8;
 extern u8 D_sc03_014_80190FE8;
@@ -355,9 +355,9 @@ extern void ProjectPointOtz();
 extern void SVecToPos();
 extern void InitSpriteKind1();
 extern s32 D_sc03_014_8018EFFC[];
-extern void func_sc03_014_8017D318();
+extern void ScrollGetBeamFxDraw();
 extern SV D_sc03_014_8018F038[];
-extern void func_sc03_014_8017C290();
+extern void ScrollGetRayFxDrawSegment();
 extern CV4 D_sc03_014_801EA840;
 extern u8 D_sc03_014_801EA844;
 extern u8 D_sc03_014_801EA845;
@@ -458,7 +458,7 @@ typedef struct { u8 b[0x34]; } R34;
 typedef struct { u8 b[8]; } B8;
 typedef struct { s16 m[3][3]; s32 t[3]; } FeMtx;
 typedef struct { s16 x, y, z, pad; } FeSv;
-extern void func_sc03_014_80183B58();
+extern void EaseCameraAroundPoint();
 extern s32 EaseValue();
 extern s32 EaseAngle();
 extern void LocalToWorld();
@@ -469,8 +469,8 @@ extern u8 D_sc03_014_8018F77C[];
 extern s32 SpawnFromDef();
 extern s32 D_sc03_014_801EAC90;
 extern void ForceTintRow5();
-extern s32 func_sc03_014_801846E4();
-extern void func_sc03_014_80188A80();
+extern s32 StruckEventRequestLoad();
+extern void StruckEventBreakOpen();
 extern u8 g_CameraFocus;
 extern s16 D_sc03_014_8018F854[];
 extern s32 GetObjPadPressed();
@@ -506,7 +506,7 @@ extern u8 D_sc03_014_801E7BB8;
 extern u8 D_sc03_014_80191928;
 extern s32 func_8001CA1C();
 extern s32 SpawnShadow();
-extern void func_sc03_014_8018A31C();
+extern void SpawnBreakPieces();
 extern void func_sc03_014_80189104();
 extern u8 D_sc03_014_80191BAC[];
 extern u8 D_sc03_014_80191ABC;
@@ -562,8 +562,8 @@ extern void ArmCrest();
 extern s32 GetPlayerAction();
 extern void func_80175454();
 extern s32 GetPlayerByte1C7();
-extern s32 func_sc03_014_80184DF8();
-extern s32 func_sc03_014_801842E0();
+extern s32 Crest3AnimSpriteB();
+extern s32 RequestSetPieceLower();
 extern void func_8002959C();
 extern void func_80175414();
 extern u8 D_sc03_014_8018FE60;
@@ -583,7 +583,7 @@ extern s32 D_sc03_014_801EA910;
 extern s32 D_sc03_014_801EA918;
 extern s32 D_sc03_014_801EA91C;
 extern s32 D_sc03_014_801EA920;
-extern s32 func_sc03_014_80184028();
+extern s32 GetSetPieceTexFrame();
 typedef struct { unsigned lo : 31; unsigned top : 1; } TB;
 extern s32 D_sc03_014_8018EFE8[];
 extern s32 EaseValueFrac();
@@ -596,7 +596,7 @@ typedef struct { s16 x, y, z; } SV6;
 typedef struct { s32 w[4]; } W16;
 typedef struct { s16 x, y; s32 col; } Star8;
 typedef struct { SV8 p[3]; CV4 c[3]; s32 code; } TriArg;
-s32 func_sc03_014_80189050(s32 arg0, s32 arg1, s32 arg2);
+s32 StruckEventSegmentHitsPlayer(s32 arg0, s32 arg1, s32 arg2);
 extern s32 PathHitsModel();
 extern s32 g_PlayerHitData;
 extern void CopyPropPos();
@@ -656,16 +656,16 @@ extern u8 D_sc03_014_8018FEE0;
 extern u8 D_sc03_014_8018FFA0;
 extern u8 D_sc03_014_8018FF38;
 extern void TakeDamageAndRecoil();
-void func_sc03_014_80182D04(s32 arg0, s32 arg1, s16 arg2);
+void RepointBossGauge(s32 arg0, s32 arg1, s16 arg2);
 extern s32 PlayParamScript();
 extern void FreeShadow();
 extern void FreeProp();
 extern u8 D_sc03_014_8018FB40;
 extern u16 D_sc03_014_8018F250[];
-void func_sc03_014_8017BE9C(void);
-void func_sc03_014_8017BEA4(void);
-void func_sc03_014_8017BEAC(void);
-void func_sc03_014_8017BEB4(void);
+void UnusedBE9C(void);
+void UnusedBEA4(void);
+void UnusedBEAC(void);
+void UnusedBEB4(void);
 s32 func_sc03_014_8017BEBC();
 void func_sc03_014_8017BEE4(u8 *arg0);
 void func_sc03_014_8017BF20(s32 arg0);
@@ -676,41 +676,41 @@ void func_sc03_014_8017BFC8(u8 *arg0);
 void func_sc03_014_8017C004(s32 arg0);
 s32 func_sc03_014_8017C03C(s32 arg0);
 void func_sc03_014_8017C07C(void);
-void func_sc03_014_8017C084(u8 *arg0, s32 arg1, s32 arg2);
-void func_sc03_014_8017C0C8(u8 *arg0);
-void func_sc03_014_8017C104(u8 *arg0);
-void func_sc03_014_8017C12C(s32 arg0);
-void func_sc03_014_8017C14C(void);
-void func_sc03_014_8017C154(u8 *arg0);
-void func_sc03_014_8017C290(u8 *arg0, SV8 *arg1, SV8 *arg2, SV8 *arg3, SV8 *arg4, SV8 *arg5,
+void SpawnEffect_2B(u8 *arg0, s32 arg1, s32 arg2);
+void ScrollGetRayFxMain(u8 *arg0);
+void ScrollGetRayFxInit(u8 *arg0);
+void ScrollGetRayFxStep_1(s32 arg0);
+void ScrollGetRayFxStep_2(void);
+void ScrollGetRayFxDraw(u8 *arg0);
+void ScrollGetRayFxDrawSegment(u8 *arg0, SV8 *arg1, SV8 *arg2, SV8 *arg3, SV8 *arg4, SV8 *arg5,
                             s16 *arg6);
 void func_sc03_014_8017C624(u8 *arg0, s16 arg1, s32 arg2);
-void func_sc03_014_8017C664(u8 *arg0);
-void func_sc03_014_8017C6A0(u8 *arg0);
-void func_sc03_014_8017C814(u8 *arg0);
-void func_sc03_014_8017C8FC(u8 *arg0);
-void func_sc03_014_8017CC44(u8 *arg0);
-void func_sc03_014_8017CCC4(u8 *arg0);
-void func_sc03_014_8017CD10(u8 *arg0);
-s32 func_sc03_014_8017CE10(s32 arg0, s32 arg1, s32 arg2);
-void func_sc03_014_8017CE54(u8 *arg0);
-void func_sc03_014_8017CE90(u8 *arg0);
-void func_sc03_014_8017CFBC(u8 *arg0);
-s32 func_sc03_014_8017D098(s32 arg0, s32 arg1, s32 arg2);
-void func_sc03_014_8017D0DC(u8 *arg0);
-void func_sc03_014_8017D118(s32 arg0);
-void func_sc03_014_8017D194(s32 arg0);
-void func_sc03_014_8017D1E0(u8 *arg0);
-void func_sc03_014_8017D318(u8 *arg0, SV *a, SV *b, s32 ang);
-s32 func_sc03_014_8017D5F8(s32 arg0, s32 arg1, s32 arg2);
-void func_sc03_014_8017D63C(u8 *arg0);
-void func_sc03_014_8017D678(u8 *arg0);
-void func_sc03_014_8017D75C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_sc03_014_8017D804(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_sc03_014_8017D890(u8 *arg0);
-void func_sc03_014_8017D900(s32 arg0);
+void ScrollGetFxMain(u8 *arg0);
+void ScrollGetFxInit(u8 *arg0);
+void ScrollGetFxStep_1(u8 *arg0);
+void ScrollGetFxStep_2(u8 *arg0);
+void ScrollGetFxStep_3(u8 *arg0);
+void ScrollGetFxStep_4(u8 *arg0);
+void ScrollGetFxStep_5(u8 *arg0);
+s32 SpawnEffect_2D(s32 arg0, s32 arg1, s32 arg2);
+void ScrollGetFlashFxMain(u8 *arg0);
+void ScrollGetFlashFxInit(u8 *arg0);
+void ScrollGetFlashFxStep_1(u8 *arg0);
+s32 SpawnEffect_2E(s32 arg0, s32 arg1, s32 arg2);
+void ScrollGetBeamFxMain(u8 *arg0);
+void ScrollGetBeamFxInit(s32 arg0);
+void ScrollGetBeamFxStep_1(s32 arg0);
+void ScrollGetBeamFxStep_2(u8 *arg0);
+void ScrollGetBeamFxDraw(u8 *arg0, SV *a, SV *b, s32 ang);
+s32 SpawnEffect_2F(s32 arg0, s32 arg1, s32 arg2);
+void ScrollGetWhiteOutFxMain(u8 *arg0);
+void ScrollGetWhiteOutFxInit(u8 *arg0);
+void ScrollGetWhiteOutFxStep_1(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
+void ScrollGetWhiteOutFxStep_2(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
+void ScrollGetWhiteOutFxStep_3(u8 *arg0);
+void ScrollGetWhiteOutFxStep_4(s32 arg0);
 void func_sc03_014_8017D9C8(s32 arg0);
-void func_sc03_014_8017DA98(s16 arg0, B8 *arg1, s32 arg2);
+void StartItemGet(s16 arg0, B8 *arg1, s32 arg2);
 void func_sc03_014_8017DB00(u8 *arg0);
 void func_sc03_014_8017DB3C(s32 arg0);
 void func_sc03_014_8017DB74(s32 arg0);
@@ -719,103 +719,103 @@ void func_sc03_014_8017DC28(u8 *arg0, s32 arg1);
 void func_sc03_014_8017DC4C(u8 *arg0);
 void func_sc03_014_8017DCC0(u8 *arg0);
 void func_sc03_014_8017DD74(void);
-s32 func_sc03_014_8017DD7C(void);
+s32 ScrollGetFxOpenMessage(void);
 void func_sc03_014_8017DDBC(u8 *arg0);
 void func_sc03_014_8017DE24(u8 *arg0);
 void func_sc03_014_8017DE8C(u8 *arg0);
 void func_sc03_014_8017DF7C(void);
-void func_sc03_014_8017DF84(u8 *obj, u8 *hdr, s32 phase, s32 dy);
-void func_sc03_014_8017EB7C(u8 *obj);
-void func_sc03_014_8017FA5C(u8 *obj, u8 *hdr, s32 dy);
-void func_sc03_014_801805BC(u8 *arg0);
-void func_sc03_014_801805F8(s32 arg0);
-void func_sc03_014_80180638(u8 *arg0);
-void func_sc03_014_801806B4(s32 arg0);
-void func_sc03_014_80180714(void);
+void DrawWavyChunkMesh(u8 *obj, u8 *hdr, s32 phase, s32 dy);
+void DrawRoomMeshC(u8 *obj);
+void DrawChunkMesh(u8 *obj, u8 *hdr, s32 dy);
+void Crest3ActionMain(u8 *arg0);
+void Crest3ActionStep_0(s32 arg0);
+void Crest3ActionStep_1(u8 *arg0);
+void Crest3ActionStep_2(s32 arg0);
+void Crest3ActionIdle(void);
 void func_sc03_014_8018071C(void);
-s32 func_sc03_014_80180744(void);
+s32 IsWakeActionScript(void);
 s16 func_sc03_014_80180760(void);
-void func_sc03_014_80180770(u8 *arg0);
-void func_sc03_014_801807D0(u8 *arg0);
-void func_sc03_014_8018089C(u8 *arg0);
-void func_sc03_014_80180A68(s32 arg0);
-void func_sc03_014_80180AC4(s32 arg0);
-void func_sc03_014_80180B20(u8 *arg0);
-void func_sc03_014_80180B84(u8 *arg0);
-void func_sc03_014_80180C34(u8 *arg0);
-void func_sc03_014_80180CF8(u8 *arg0);
-void func_sc03_014_80180DB8(u8 *arg0);
-void func_sc03_014_80180DFC(u8 *arg0);
-void func_sc03_014_80180E38(u8 *a);
-void func_sc03_014_80180FFC(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_sc03_014_80181090(u8 *arg0);
-void func_sc03_014_801810CC(s32 arg0);
-void func_sc03_014_80181170(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_sc03_014_801811D4(u8 *arg0, s32 arg1_0);
-void func_sc03_014_80181304(u8 *arg0);
-void func_sc03_014_80181690(u8 *arg0);
-void func_sc03_014_80181908(u8 *arg0);
-void func_sc03_014_80181A50(u8 *arg0);
-void func_sc03_014_80181BD0(u8 *arg0);
-void func_sc03_014_80181C0C(void);
-void func_sc03_014_80181C58(u8 *arg0);
-void func_sc03_014_80181D4C(u8 *arg0);
-void func_sc03_014_80181DCC(u8 *arg0);
-void func_sc03_014_80181E80(u8 *arg0);
-void func_sc03_014_80181EEC(u8 *arg0, s32 arg1);
-void func_sc03_014_80181F78(s32 arg0, s32 arg1);
-void func_sc03_014_80181F98(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void CrestActionFxMain(u8 *arg0);
+void CrestActionFxInit(u8 *arg0);
+void CrestActionFxStep_1(u8 *arg0);
+void CrestActionFxStep_2(s32 arg0);
+void CrestActionFxStep_3(s32 arg0);
+void CrestActionGrowFxMain(u8 *arg0);
+void CrestActionGrowFxInit(u8 *arg0);
+void CrestActionGrowFxStep_1(u8 *arg0);
+void CrestActionGrowFxStep_2(u8 *arg0);
+void CrestActionGrowFxFollowOwner(u8 *arg0);
+void WaterSplashFxMain(u8 *arg0);
+void WaterSplashFxInit(u8 *a);
+void WaterSplashFxStep_1(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
+void RippleFxMain(u8 *arg0);
+void RippleFxInit(s32 arg0);
+void RippleFxStep_1(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
+void RescueSpinGlow(u8 *arg0, s32 arg1_0);
+void RescueInit(u8 *arg0);
+void RescueWait(u8 *arg0);
+void RescueSpawnFlash(u8 *arg0);
+void RescueShatter(u8 *arg0);
+void RescueMain(u8 *arg0);
+void RaiseMaxBp(void);
+void RescueFlash(u8 *arg0);
+void RescueWaitReady(u8 *arg0);
+void RescueShowPerson(u8 *arg0);
+void RescueFadeFlash(u8 *arg0);
+void RescueEnd(u8 *arg0, s32 arg1);
+void RescueFree(s32 arg0, s32 arg1);
+void RescueIntroWait(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_sc03_014_80181FEC(s32 arg0);
-void func_sc03_014_80182028(u8 *arg0);
-void func_sc03_014_80182064(u8 *arg0);
-void func_sc03_014_801820B4(u8 *arg0);
-void func_sc03_014_80182110(u8 *arg0);
-void func_sc03_014_80182194(u8 *arg0);
-void func_sc03_014_801822FC(u8 *arg0);
-void func_sc03_014_80182348(u8 *arg0);
+void WarpOutFxMain(u8 *arg0);
+void WarpOutFxInit(u8 *arg0);
+void WarpOutFxStep_1(u8 *arg0);
+void WarpOutFxStep_2(u8 *arg0);
+void WarpOutFxStep_3(u8 *arg0);
+void WarpOutFxStep_4(u8 *arg0);
+void WarpFxDrawRing(u8 *arg0);
 void func_sc03_014_80182654(u8 *arg0);
-void func_sc03_014_80182690(u8 *arg0);
-void func_sc03_014_801826D0(u8 *arg0);
-void func_sc03_014_80182740(u8 *arg0);
-void func_sc03_014_801827CC(u8 *arg0);
-void func_sc03_014_801828A0(u8 *arg0);
-void func_sc03_014_801828F4(u8 *arg0);
-void func_sc03_014_80182930(u8 *arg0);
-void func_sc03_014_801829E4(u8 *arg0);
-void func_sc03_014_80182A40(u8 *arg0);
-void func_sc03_014_80182BB0(s32 arg0, s32 arg1);
+void WarpInFxInit(u8 *arg0);
+void WarpInFxStep_1(u8 *arg0);
+void WarpInFxStep_2(u8 *arg0);
+void WarpInFxStep_3(u8 *arg0);
+void WarpInFxStep_4(u8 *arg0);
+void WarpStreakFxMain(u8 *arg0);
+void WarpStreakFxInit(u8 *arg0);
+void WarpStreakFxStep_1(u8 *arg0);
+void WarpStreakFxDrawLine(u8 *arg0);
+void SpawnBossGaugeDefault(s32 arg0, s32 arg1);
 void func_sc03_014_80182BD4(s32 arg0, s32 arg1, s16 arg2);
-void func_sc03_014_80182BFC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void SpawnHpGauge(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 func_sc03_014_80182C28(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_sc03_014_80182CB0(s32 arg0, s32 arg1);
-void func_sc03_014_80182D04(s32 arg0, s32 arg1, s16 arg2);
-void func_sc03_014_80182D5C(void);
-void func_sc03_014_80182E08(u8 *arg0);
-void func_sc03_014_80182E44(u8 *o);
-void func_sc03_014_80183130(u8 *arg0);
-void func_sc03_014_801835C4(u8 *arg0);
-s32 func_sc03_014_80183600(u8 *arg0);
-s32 func_sc03_014_80183644(void);
-s32 func_sc03_014_80183668(u8 *arg0);
-s32 func_sc03_014_801836A8(u8 *arg0);
-void func_sc03_014_80183724(void);
-void func_sc03_014_80183744(u8 *arg0);
-s32 func_sc03_014_80183780(u8 *arg0);
-s32 func_sc03_014_801837C0(u8 *arg0);
-void func_sc03_014_8018383C(void);
-void func_sc03_014_8018385C(u8 *arg0);
-s32 func_sc03_014_80183898(u8 *arg0);
-void func_sc03_014_80183930(void);
-void func_sc03_014_80183958(void);
-void func_sc03_014_80183980(void);
-void func_sc03_014_80183A18(s32 arg0);
-void func_sc03_014_80183A54(u8 *arg0);
-void func_sc03_014_80183B58(u8 *arg0, u8 *arg1);
+void SetBossGaugeValues(s32 arg0, s32 arg1);
+void RepointBossGauge(s32 arg0, s32 arg1, s16 arg2);
+void FreeBossGauge(void);
+void BossGaugeMain(u8 *arg0);
+void BossGaugeInit(u8 *o);
+void BossGaugeUpdate(u8 *arg0);
+void RoomEntryTask(u8 *arg0);
+s32 RoomEntryStep_0(u8 *arg0);
+s32 RoomEntryStep_1(void);
+s32 RoomExitStep_2_0(u8 *arg0);
+s32 RoomEntryStep_3(u8 *arg0);
+void RoomExitStep_2_2(void);
+void RoomExitTask_1(u8 *arg0);
+s32 RoomExitStep_1_0(u8 *arg0);
+s32 RoomExitStep_1_1(u8 *arg0);
+void RoomExitStep_1_2(void);
+void RoomExitTask_2(u8 *arg0);
+s32 RoomExitStep_2_1(u8 *arg0);
+void StartRoomEntryAction(void);
+void StartRoomTaskAction(void);
+void ArenaDirectorEndCamera(void);
+void ArenaDirectorCameraUpdate(s32 arg0);
+void ArenaDirectorCameraMode_0(u8 *arg0);
+void EaseCameraAroundPoint(u8 *arg0, u8 *arg1);
 
 typedef struct { u16 pad0; u16 st; } ObjSt;
 extern void (*D_sc03_014_8018FB30[])();
 
-void func_sc03_014_80183CF0(ObjSt *o) {
+void LowerSetPieceHandler(ObjSt *o) {
     D_sc03_014_8018FB30[o->st](o);
 }
 
@@ -826,10 +826,10 @@ extern u8 D_sc03_014_801B5864;
 extern u8 D_sc03_014_801B5E30;
 extern u8 D_sc03_014_801B75CC;
 extern void func_8013C0F8();
-extern void func_sc03_014_80184440();
+extern void ResetSetPieceTexAnim();
 extern void SelectCollisionMap();
 
-void func_sc03_014_80183D50(Obj *o) {
+void LowerSetPieceSetup(Obj *o) {
     G37 *p = &g_Status;
 
     func_8013C0F8(&D_sc03_014_801B5864);
@@ -840,7 +840,7 @@ void func_sc03_014_80183D50(Obj *o) {
     o->e8 = 1;
     o->ea = 0x3C;
     o->e2 = -0x3C0;
-    func_sc03_014_80184440();
+    ResetSetPieceTexAnim();
     o->st++;
     if (GetFlag(0xB9) & 0xFF) {
         SelectCollisionMap(1);
@@ -863,23 +863,23 @@ void func_sc03_014_80183D50(Obj *o) {
 extern u8 *D_sc03_014_8018F858[];
 extern u8 D_sc03_014_801EAFD0;
 extern s32 D_801270C8;
-extern void func_sc03_014_80184354();
+extern void CycleSetPiecePalette();
 
-void func_sc03_014_80183F28(Obj *o) {
-    func_sc03_014_8017DF84(&D_sc03_014_801EAFD0, D_sc03_014_8018F858[o->e4], o->dc, o->e2);
+void LowerSetPieceWait(Obj *o) {
+    DrawWavyChunkMesh(&D_sc03_014_801EAFD0, D_sc03_014_8018F858[o->e4], o->dc, o->e2);
     o->dc += 8;
     if ((GetFlag(0xB9) & 0xFF) == 0) {
         if (D_801270C8 != 0) {
             o->st++;
         }
         o->ea = 0x3C;
-        func_sc03_014_80184354();
+        CycleSetPiecePalette();
     }
 }
 
 extern s32 D_sc03_014_801EAC68;
 
-s32 func_sc03_014_80184028(void) {
+s32 GetSetPieceTexFrame(void) {
     return D_sc03_014_801EAC68;
 }
 
@@ -887,9 +887,9 @@ typedef struct { u8 pad[0xE0]; s32 e0; } ObjE0;
 extern u8 D_sc03_014_8018BCC8;
 extern u16 D_800B99DC;
 
-void func_sc03_014_80184058(Obj *o) {
-    func_sc03_014_8017DF84(&D_sc03_014_801EAFD0, D_sc03_014_8018F858[o->e4], o->dc, o->e2);
-    func_sc03_014_80184354();
+void LowerSetPieceMove(Obj *o) {
+    DrawWavyChunkMesh(&D_sc03_014_801EAFD0, D_sc03_014_8018F858[o->e4], o->dc, o->e2);
+    CycleSetPiecePalette();
     if (o->ea == 0) {
         ((ObjE0 *)o)->e0 += 0x5CCCC;
     } else if (--o->ea == 0) {
@@ -911,14 +911,14 @@ void func_sc03_014_80184058(Obj *o) {
 }
 
 typedef struct { u8 pad0[0xE2]; s16 e2; s16 e4; } ObjE;
-extern void func_sc03_014_80184474();
+extern void StepSetPieceTexAnim();
 
-void func_sc03_014_80184264(ObjE *o) {
-    func_sc03_014_8017FA5C(&D_sc03_014_801EAFD0, D_sc03_014_8018F858[o->e4], o->e2);
-    func_sc03_014_80184474();
+void LowerSetPieceDone(ObjE *o) {
+    DrawChunkMesh(&D_sc03_014_801EAFD0, D_sc03_014_8018F858[o->e4], o->e2);
+    StepSetPieceTexAnim();
 }
 
-s32 func_sc03_014_801842E0(void) {
+s32 RequestSetPieceLower(void) {
     if (D_801270C8 == 0) {
         D_801270C8 = 1;
     } else if (D_801270C8 == 2) {
@@ -932,7 +932,7 @@ extern u32 D_sc03_014_801EAC40;
 extern u16 D_sc03_014_8018F864[];
 extern u8 D_sc03_014_8018F884;
 
-void func_sc03_014_80184354(void) {
+void CycleSetPiecePalette(void) {
     u32 i;
 
     for (i = 0; i < 16; i++) {
@@ -944,20 +944,20 @@ void func_sc03_014_80184354(void) {
 
 extern s32 D_sc03_014_801EAC64;
 
-void func_sc03_014_80184440(void) {
+void ResetSetPieceTexAnim(void) {
     D_sc03_014_801EAC64 = 1;
     D_sc03_014_801EAC68 = 0;
 }
 
 extern u8 D_sc03_014_8018F8A4[];
-extern void func_sc03_014_80184538();
+extern void ApplySetPieceTexEntry();
 
-void func_sc03_014_80184474(void) {
+void StepSetPieceTexAnim(void) {
     s32 unused;
 
     D_sc03_014_801EAC64--;
     if (D_sc03_014_801EAC64 == 0) {
-        func_sc03_014_80184538(D_sc03_014_801EAC68);
+        ApplySetPieceTexEntry(D_sc03_014_801EAC68);
         D_sc03_014_801EAC64 = D_sc03_014_8018F8A4[D_sc03_014_801EAC68] * 2;
         if (++D_sc03_014_801EAC68 >= 0x1E) {
             D_sc03_014_801EAC68 = 0;
@@ -970,7 +970,7 @@ typedef struct { s32 a; s32 b; u16 x, y, w, h, dx, dy; } E20;
 extern E20 D_sc03_014_8018F8C4[];
 extern s32 MoveImage();
 
-void func_sc03_014_80184538(s32 i) {
+void ApplySetPieceTexEntry(s32 i) {
     R8 r;
     s32 x;
     s32 y;
@@ -991,7 +991,7 @@ void func_sc03_014_80184538(s32 i) {
 extern u8 D_800AEE50;
 extern s32 RequestLoad();
 
-s32 func_sc03_014_801846E4(void) {
+s32 StruckEventRequestLoad(void) {
     s32 r;
 
     r = RequestLoad(0, 0, &D_800AEE50, 0, 0);
@@ -1021,7 +1021,7 @@ extern u8 *D_800C7C64;
 extern u8 g_SoundLoadBuf[];
 extern u8 D_800AEE40;
 
-s32 func_sc03_014_801847EC(void) {
+s32 Crest3LoadSoundTable(void) {
     s32 r;
 
     g_SoundLoadTable = 0x41;
@@ -1032,7 +1032,7 @@ s32 func_sc03_014_801847EC(void) {
 
 extern u8 D_800AEE48;
 
-s32 func_sc03_014_80184868(void) {
+s32 ArenaDirectorLoadSoundTable(void) {
     s32 r;
 
     g_SoundLoadTable = 0x39;

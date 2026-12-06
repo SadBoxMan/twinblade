@@ -1,9 +1,39 @@
 // Package 0x1C (MAIN.CD entry 22, abil/ovl1c.yaml): ability 4, Antidote
 // ---- r379 naming batch (abil; docs/names_merged/r379_plan.csv)
 Antidote_Cure = 0x800CAEE8; // type:func
-Antidote_KindUpdate = 0x800CAFAC; // type:func
+Antidote_PlayerUpdate = 0x800CAFAC; // type:func
 Antidote_RingUpdate = 0x800CB10C; // type:func
 Antidote_DrawSparkle = 0x800CBB38; // type:func
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+Antidote_QueueImages = 0x800CAE0C; // type:func
+Antidote_Update = 0x800CAE34; // type:func
+Antidote_Begin = 0x800CAE78; // type:func
+Antidote_Start = 0x800CAEB0; // type:func
+Antidote_Cleanup = 0x800CAF3C; // type:func
+Antidote_EnterDirect = 0x800CAF44; // type:func
+Antidote_Enter = 0x800CAF78; // type:func
+Antidote_Init = 0x800CAFE8; // type:func
+Antidote_MotionStart = 0x800CB008; // type:func
+Antidote_WaitRings = 0x800CB03C; // type:func
+Antidote_WaitSparkle = 0x800CB0B8; // type:func
+Antidote_Exit = 0x800CB104; // type:func
+Antidote_RingDelay = 0x800CB184; // type:func
+Antidote_RingCreate = 0x800CB1BC; // type:func
+Antidote_RingGrow = 0x800CB2F4; // type:func
+Antidote_RingSpinShrink = 0x800CB354; // type:func
+Antidote_RingFree = 0x800CB3D0; // type:func
+Antidote_RingPlace = 0x800CB3F0; // type:func
+Antidote_RingFlicker = 0x800CB4AC; // type:func
+Antidote_RingTrailUpdate = 0x800CB4F4; // type:func
+Antidote_RingTrailInit = 0x800CB550; // type:func
+Antidote_RingTrailShrink = 0x800CB5E4; // type:func
+Antidote_SparkleUpdate = 0x800CB630; // type:func
+Antidote_SparkleInit = 0x800CB68C; // type:func
+Antidote_SparkleRingGrow = 0x800CB8A4; // type:func
+Antidote_SparkleEmit = 0x800CB944; // type:func
+Antidote_SparkleRingShrink = 0x800CB9C0; // type:func
+Antidote_SparkleRise = 0x800CBA30; // type:func
+Antidote_SparkleFollow = 0x800CBAA4; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 func_8001CD50 = 0x8001CD50; // type:func
 func_8001CD9C = 0x8001CD9C; // type:func

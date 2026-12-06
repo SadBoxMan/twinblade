@@ -8,21 +8,22 @@ extern u8 D_ovl2d_800CBF60[];
 extern u8 D_ovl2d_800CBF20[];
 extern AbilStep D_ovl2d_800CBE34[];
 extern s32 func_80161104();
-void func_ovl2d_800CAED8(u8 *arg0);
+void Homing_Start(u8 *arg0);
 
-void func_ovl2d_800CAE14(void) {
+void Homing_QueueImages(void) {
     QueueImage(D_ovl2d_800CBF60);
     QueueImage(D_ovl2d_800CBF20);
 }
 
-void func_ovl2d_800CAE4C(u8 *a) {
+void Homing_Update(u8 *a) {
     AF(a, s32, 0x44) |= 8;
     D_ovl2d_800CBE34[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl2d_800CAE90(u8 *a) {
+// step 0
+void Homing_WaitGrounded(u8 *a) {
     if (func_80161104() != 0) {
-        func_ovl2d_800CAED8(a);
+        Homing_Start(a);
         AF(a, u8, 0x197)++;
     }
 }
@@ -31,13 +32,13 @@ extern void func_80146C3C();
 extern u8 D_80078EC1;
 extern AbilStep D_ovl2d_800CBEAC[];
 extern AbilStep D_ovl2d_800CBEF8[];
-extern void func_ovl2d_800CB4AC();
+extern void Homing_MissileFree();
 extern AbilStep D_ovl2d_800CBE40[];
 extern s32 func_80146E98();
 extern s32 func_80128ED8();
-extern void func_ovl2d_800CBBDC();
-extern void func_ovl2d_800CBC10();
-extern void func_ovl2d_800CBC40();
+extern void Homing_SparkMove();
+extern void Homing_SparkDim();
+extern void Homing_SparkShrink();
 extern void func_801599A4();
 extern void func_80159B3C();
 extern void StartRumbleScript();
@@ -45,7 +46,7 @@ extern void func_801466F0();
 extern s32 func_80161208();
 extern s32 D_80062BE8;
 
-extern void func_ovl2d_800CB4CC();
+extern void Homing_ClearTarget();
 extern s32 ApplyMatrixLV();
 extern s32 RotMatrixZYX();
 extern s32 rand();
@@ -74,7 +75,8 @@ extern AObj68 D_8011F9D0[];
 extern void func_80154274();
 extern void func_801655E4();
 
-void func_ovl2d_800CAED8(u8 *arg0) {
+// step 1
+void Homing_Start(u8 *arg0) {
     s32 n;
     s32 i;
     AObj68 *p;
@@ -96,7 +98,8 @@ void func_ovl2d_800CAED8(u8 *arg0) {
     AF(arg0, u8, 0x197)++;
 }
 
-void func_ovl2d_800CAF80(u8 *arg0) {
+// step 2
+void Homing_Fire(u8 *arg0) {
     u16 temp_a0;
 
     temp_a0 = AF(arg0, u16, 0xB8);
@@ -114,13 +117,13 @@ void func_ovl2d_800CAF80(u8 *arg0) {
     }
 }
 
-void func_ovl2d_800CB02C(u8 *a) {
+void Homing_Cleanup(u8 *a) {
     AF(a, s32, 0x44) &= ~2;
 }
 
-void func_ovl2d_800CB040(u8 *arg0) {
+void Homing_MissileUpdate(u8 *arg0) {
     if ((D_80078EC1 != 0x1C) || (D_ovl2d_800CBE40[AF(arg0, u16, 2)](), ((AF(arg0, s16, 0xA) < 0x401) == 0))) {
-        func_ovl2d_800CB4AC(arg0);
+        Homing_MissileFree(arg0);
     }
 }
 
@@ -142,13 +145,13 @@ void Homing_MissileInit(u8 *arg0) {
         func_80149374(s, arg0 + 4);
         AF(AF(arg0, u8 *, 0x20), AMtx, 0x34) = AF(AF(s, u8 *, 0x20), AMtx, 0x34);
         func_80146DE8(arg0, 0, 0, -0x100000);
-        func_ovl2d_800CB4CC(arg0);
+        Homing_ClearTarget(arg0);
         func_80146E90(arg0, 0x28);
         func_80147324(0x8E8);
         func_80146CA0(arg0);
         return;
     }
-    func_ovl2d_800CB4AC(arg0);
+    Homing_MissileFree(arg0);
 }
 
 extern u8 D_801202A0[];
@@ -164,7 +167,7 @@ extern s32 EaseAngleFrac();
 extern s32 func_8014C59C();
 extern s32 func_8014C5FC();
 
-extern s32 func_ovl2d_800CB6F4();
+extern s32 Homing_MissileOnScreen();
 extern void func_80146C98();
 extern void SetIdentityRot();
 extern void RotateMatrixY();
@@ -184,7 +187,7 @@ void Homing_MissileFly(u8 *arg0) {
     u32 r;
 
     o = AF(arg0, u8 *, 0x20);
-    if (func_ovl2d_800CB6F4(arg0) == 0) {
+    if (Homing_MissileOnScreen(arg0) == 0) {
         func_80146C98(arg0, 3);
         return;
     }
@@ -235,11 +238,11 @@ void Homing_MissileBurst(u8 *arg0) {
     }
 }
 
-void func_ovl2d_800CB4AC(void) {
+void Homing_MissileFree(void) {
     func_80162CCC();
 }
 
-void func_ovl2d_800CB4CC(u8 *arg0) {
+void Homing_ClearTarget(u8 *arg0) {
     AF(arg0, s32, 0x54) = 0;
 }
 
@@ -303,7 +306,7 @@ extern ALVec D_ovl2d_800CBEE8;
 
 extern u8 D_800AF648[];
 
-s32 func_ovl2d_800CB6F4(u8 *arg0) {
+s32 Homing_MissileOnScreen(u8 *arg0) {
     s32 v[3];
     s16 s[2];
     u8 *mt;
@@ -323,7 +326,7 @@ s32 func_ovl2d_800CB6F4(u8 *arg0) {
     return 0;
 }
 
-void func_ovl2d_800CB804(u8 *arg0) {
+void Homing_SparkUpdate(u8 *arg0) {
     if (D_80078EC1 == 0x1C) {
         D_ovl2d_800CBEAC[AF(arg0, u16, 2)]();
         return;
@@ -331,7 +334,7 @@ void func_ovl2d_800CB804(u8 *arg0) {
     func_80146C3C();
 }
 
-void func_ovl2d_800CB860(u8 *arg0) {
+void Homing_SparkInit(u8 *arg0) {
     AVec r;
     AMtx m;
     ALVec w;
@@ -375,14 +378,14 @@ fail:
     func_80146C3C(arg0);
 }
 
-void func_ovl2d_800CBAAC(u8 *arg0) {
+void Homing_SparkFly(u8 *arg0) {
     u8 *o;
 
     o = AF(arg0, u8 *, 0x20);
     func_80128ED8(o, arg0 + 0x24);
     AF(o, u8, 0x27) = AF(arg0, u8, 0x28) - 0x70;
-    func_ovl2d_800CBBDC(arg0);
-    func_ovl2d_800CBC40(arg0, 0x30);
+    Homing_SparkMove(arg0);
+    Homing_SparkShrink(arg0, 0x30);
     if (func_80146E98(arg0) != 0) {
         AF(arg0, s32, 0x10) >>= 2;
         AF(arg0, s32, 0x14) >>= 2;
@@ -392,28 +395,28 @@ void func_ovl2d_800CBAAC(u8 *arg0) {
     }
 }
 
-void func_ovl2d_800CBB54(u8 *arg0) {
+void Homing_SparkFade(u8 *arg0) {
     void *temp_s0;
 
     temp_s0 = AF(arg0, void *, 0x20);
-    func_ovl2d_800CBC10();
+    Homing_SparkDim();
     func_80128ED8(temp_s0, arg0 + 0x24);
     AF(temp_s0, s8, 0x27) = (s8) (AF(arg0, u8, 0x28) - 0x70);
-    func_ovl2d_800CBC40(arg0, 0x40);
+    Homing_SparkShrink(arg0, 0x40);
     AF(arg0, s32, 0x14) = (s32) (AF(arg0, s32, 0x14) - 0x4000);
-    func_ovl2d_800CBBDC(arg0);
+    Homing_SparkMove(arg0);
     if (func_80146E98(arg0) != 0) {
         func_80146C3C(arg0);
     }
 }
 
-void func_ovl2d_800CBBDC(u8 *a) {
+void Homing_SparkMove(u8 *a) {
     *(s32 *)(a + 0x4) = (*(s32 *)(a + 0x4) + *(s32 *)(a + 0x10));
     *(s32 *)(a + 0x8) = (*(s32 *)(a + 0x8) + *(s32 *)(a + 0x14));
     *(s32 *)(a + 0xc) = (*(s32 *)(a + 0xc) + *(s32 *)(a + 0x18));
 }
 
-void func_ovl2d_800CBC10(u8 *arg0) {
+void Homing_SparkDim(u8 *arg0) {
     void *m = AF(arg0, void *, 0x20);
 
     AF(m, u8, 0x24) -= 4;
@@ -421,7 +424,7 @@ void func_ovl2d_800CBC10(u8 *arg0) {
     AF(m, u8, 0x26) -= 4;
 }
 
-void func_ovl2d_800CBC40(u8 *arg0, s32 arg1) {
+void Homing_SparkShrink(u8 *arg0, s32 arg1) {
     u16 temp_v0;
     void *temp_v1;
 
@@ -431,7 +434,7 @@ void func_ovl2d_800CBC40(u8 *arg0, s32 arg1) {
     AF(temp_v1, u16, 0x18) = temp_v0;
 }
 
-void func_ovl2d_800CBC60(u8 *arg0) {
+void Homing_TrailUpdate(u8 *arg0) {
     if (D_80078EC1 == 0x1C) {
         D_ovl2d_800CBEF8[AF(arg0, u16, 2)]();
         return;
@@ -439,7 +442,7 @@ void func_ovl2d_800CBC60(u8 *arg0) {
     func_80146C3C();
 }
 
-void func_ovl2d_800CBCBC(u8 *arg0) {
+void Homing_TrailInit(u8 *arg0) {
     s32 pad[14];
     s32 temp_s2;
     s32 temp_v0;
@@ -464,7 +467,7 @@ void func_ovl2d_800CBCBC(u8 *arg0) {
     func_80146C3C((s32) arg0);
 }
 
-void func_ovl2d_800CBD90(u8 *arg0) {
+void Homing_TrailFade(u8 *arg0) {
     u16 temp_v0_3;
     u8 temp_v0;
     u8 temp_v0_2;

@@ -40,3 +40,6 @@ g_DebugPadLastHeld = 0x800D4CA0;
 g_DebugPadRepeat = 0x800D4CA4;
 // ---- r401 naming batch (ovl; docs/names_merged/r401_plan.csv)
 g_DebugRowTable = 0x800D4C68;
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+DebugRowUenaka = 0x800D0430; // type:func
+DebugRowYamamoto = 0x800D04C4; // type:func

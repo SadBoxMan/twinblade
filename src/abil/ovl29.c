@@ -5,29 +5,31 @@ extern void QueueImage();
 extern u8 D_ovl29_800CB2C8[];
 extern AbilStep D_ovl29_800CB278[];
 extern AbilStep D_ovl29_800CB284[];
-void func_ovl29_800CAEB0(u8 *a);
+void Hurl_Start(u8 *a);
 
-void func_ovl29_800CAE0C(void) {
+void Hurl_QueueImages(void) {
     QueueImage(D_ovl29_800CB2C8);
 }
 
-void func_ovl29_800CAE34(u8 *a) {
+void Hurl_Update(u8 *a) {
     AF(a, s32, 0x44) |= 8;
     D_ovl29_800CB278[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl29_800CAE78(u8 *a) {
-    func_ovl29_800CAEB0(a);
+// step 0
+void Hurl_Begin(u8 *a) {
+    Hurl_Start(a);
     AF(a, u8, 0x197)++;
 }
 
-void func_ovl29_800CAEB0(u8 *a) {
+// step 1
+void Hurl_Start(u8 *a) {
     *(s8 *)(a + 0x197) = (*(u8 *)(a + 0x197) + 0x1);
 }
 
 extern void func_80146CA0();
 extern void func_801655E4();
-extern void func_ovl29_800CAFBC();
+extern void Hurl_ThrowPay();
 extern void Hurl_Release();
 extern s32 func_80161104();
 extern void func_801599A4();
@@ -37,11 +39,12 @@ extern s32 Hurl_HoldUpdate();
 
 extern s32 D_80078EC8;
 
-void func_ovl29_800CAEC4(void) {
+// step 2
+void Hurl_SetTimer(void) {
     D_80078EC8 = 1;
 }
 
-void func_ovl29_800CAED8(void) {
+void Hurl_Cleanup(void) {
 }
 
 extern void func_8014C1A0();
@@ -51,9 +54,9 @@ extern s32 func_80156370();
 
 extern void func_80147078();
 
-void func_ovl29_800CAEE0(s32 arg0) {
+void Hurl_EnterThrow(s32 arg0) {
     func_80147078(arg0, 0x23);
-    func_ovl29_800CAFBC(arg0);
+    Hurl_ThrowPay(arg0);
 }
 
 extern void Hurl_ThrowUpdate();
@@ -67,13 +70,13 @@ void Hurl_ThrowUpdate(u8 *a) {
     D_ovl29_800CB284[AF(a, u16, 2)](a);
 }
 
-void func_ovl29_800CAF84(s32 arg0) {
+void Hurl_TryThrowStart(s32 arg0) {
     if (func_80161104() != 0) {
-        func_ovl29_800CAFBC(arg0);
+        Hurl_ThrowPay(arg0);
     }
 }
 
-void func_ovl29_800CAFBC(s32 arg0) {
+void Hurl_ThrowPay(s32 arg0) {
     func_801655E4();
     func_80146CA0(arg0);
 }
@@ -121,7 +124,7 @@ void Hurl_ThrowStep(u8 *arg0) {
     func_80161208(arg0);
 }
 
-void func_ovl29_800CB108(s32 arg0) {
+void Hurl_ThrowExit(s32 arg0) {
     func_80154A74(arg0, 0x11);
     Hurl_Release(arg0);
 }

@@ -8,7 +8,7 @@ extern u8 D_ovl13_800CC5BC[];
 extern u8 D_ovl13_800CB93C[];
 extern AbilStep Stun_StepTable[];
 extern s32 func_80161104();
-void Stun_Step1Start(s32 arg0);
+void Stun_Start(s32 arg0);
 
 void Stun_QueueImages(void) {
     QueueImage(D_ovl13_800CC57C);
@@ -21,9 +21,10 @@ void Stun_Update(u8 *a) {
     Stun_StepTable[AF(a, u8, 0x197)](a);
 }
 
-void Stun_Step0Wait(u8 *a) {
+// step 0
+void Stun_WaitGrounded(u8 *a) {
     if (func_80161104() != 0) {
-        Stun_Step1Start(a);
+        Stun_Start(a);
         AF(a, u8, 0x197)++;
     }
 }
@@ -40,7 +41,7 @@ extern void func_80159B3C();
 extern s32 func_80161208();
 extern void Stun_RampScale();
 
-extern void func_ovl13_800CB054();
+extern void Stun_ResetRamp();
 extern void func_80146A6C();
 extern s32 ApplyMatrixSV();
 extern s32 RotMatrixYXZ();
@@ -56,7 +57,8 @@ extern void func_801655E4();
 extern void func_80156648();
 extern void StartRumbleScript();
 
-void Stun_Step1Start(s32 arg0) {
+// step 1
+void Stun_Start(s32 arg0) {
     func_80154274(arg0, (s32) &Stun_SwingAnim);
     func_80154A74(arg0, 0x15);
     func_80147324(0x477);
@@ -65,12 +67,13 @@ void Stun_Step1Start(s32 arg0) {
     AF(arg0, u8, 0xBF) = 0;
     func_80156648(arg0);
     AF(arg0, u8, 0x1AA) = 0;
-    func_ovl13_800CB054(arg0);
+    Stun_ResetRamp(arg0);
     StartRumbleScript((s32) &D_80062BD0);
     AF(arg0, u8, 0x197) = (u8) (AF(arg0, u8, 0x197) + 1);
 }
 
-void Stun_Step2Swing(u8 *arg0) {
+// step 2
+void Stun_Swing(u8 *arg0) {
     u8 temp_a1;
 
     AF(arg0, s32, 0x44) = (s32) (AF(arg0, s32, 0x44) | 2);
@@ -91,14 +94,14 @@ void Stun_Step2Swing(u8 *arg0) {
     }
 }
 
-void func_ovl13_800CB018(u8 *a) {
+void Stun_Cleanup(u8 *a) {
     *(s16 *)(a + 0x1ba) = 0x1000;
     *(s16 *)(a + 0x1b8) = 0x1000;
     *(s32 *)(a + 0x44) = (*(s32 *)(a + 0x44) & -3);
     func_80154A74(a, 0x11);
 }
 
-void func_ovl13_800CB054(u8 *arg0) {
+void Stun_ResetRamp(u8 *arg0) {
     AF(arg0, s32, 0xC0) = 0;
 }
 
@@ -151,7 +154,7 @@ extern s32 func_800D222C();
 extern void func_8012F14C();
 
 static inline void ovl13_place(u8 *arg0, u8 *q) {
-    /* the placement step, likely shared with func_ovl13_800CB56C: as an inline helper each identity copy keeps its own
+    /* the placement step, likely shared with Stun_ChildFollow_15: as an inline helper each identity copy keeps its own
        `la` inside the block move and &m is rebuilt per call (integrate substitutes the frame addresses) */
     AVec v;
     AVec w; /* unused: frame pad */
@@ -175,7 +178,7 @@ static inline void ovl13_place(u8 *arg0, u8 *q) {
     MulMatrix0(q, &m, arg0 + 0x38);
 }
 
-void func_ovl13_800CB138(u8 *arg0) {
+void Stun_EffectInit_15(u8 *arg0) {
     AVec a;
     AVec b;
     AMtx x; /* unused: frame pad */
@@ -209,7 +212,7 @@ fail:
     func_80146C3C(arg0);
 }
 
-void Stun_EffectAUpdate(u8 *arg0) {
+void Stun_EffectUpdate_15(u8 *arg0) {
     if (D_80078EC1 == 7) {
         D_ovl13_800CB908[AF(arg0, u16, 2)]();
         return;
@@ -217,7 +220,7 @@ void Stun_EffectAUpdate(u8 *arg0) {
     func_80146C3C();
 }
 
-void func_ovl13_800CB3CC(u8 *arg0) {
+void Stun_HitSparkInit(u8 *arg0) {
     AVec v;
     AVec w;
     AMtx m;
@@ -256,7 +259,7 @@ void func_ovl13_800CB3CC(u8 *arg0) {
     func_80146C3C(arg0);
 }
 
-void Stun_EffectBUpdate(u8 *arg0) {
+void Stun_HitSparkUpdate(u8 *arg0) {
     if (D_80078EC1 == 7) {
         D_ovl13_800CB914[AF(arg0, u16, 2)]();
         return;
@@ -264,7 +267,7 @@ void Stun_EffectBUpdate(u8 *arg0) {
     func_80146C3C();
 }
 
-static inline void func_ovl13_800CB56C_body(u8 *arg0) {
+static inline void Stun_ChildFollowBody(u8 *arg0) {
     /* the whole body is an inlined helper: its locals' addresses (&m, &v) and the identity matrix's address reach the
        calls and block moves as constants, so each `la GsIDMATRIX` folds into its copy and &m is recomputed per call */
     AVec v;
@@ -295,8 +298,8 @@ static inline void func_ovl13_800CB56C_body(u8 *arg0) {
     }
 }
 
-void func_ovl13_800CB56C(u8 *arg0) {
-    func_ovl13_800CB56C_body(arg0);
+void Stun_ChildFollow_15(u8 *arg0) {
+    Stun_ChildFollowBody(arg0);
 }
 
 void Stun_FollowerEmit(u8 *arg0) {

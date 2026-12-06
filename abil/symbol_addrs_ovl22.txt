@@ -9,6 +9,21 @@ BO_DrawCloud = 0x800CB8A0; // type:func
 BO_CloudUpdate = 0x800CBA74; // type:func
 BO_CloudEmitter = 0x800CBDD0; // type:func
 BO_CloudVerts = 0x800CBECC;
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+BO_QueueImages = 0x800CAE0C; // type:func
+BO_Begin = 0x800CAE88; // type:func
+BO_AddFlies = 0x800CB0D8; // type:func
+BO_FlyInit = 0x800CB3AC; // type:func
+BO_FlyOrbit = 0x800CB484; // type:func
+BO_FlyLastTurn = 0x800CB564; // type:func
+BO_FlyHover = 0x800CB59C; // type:func
+BO_FlyFree = 0x800CB600; // type:func
+BO_FlyOrbitInit = 0x800CB620; // type:func
+BO_FlySetRadii = 0x800CB684; // type:func
+BO_CloudStart = 0x800CBAD0; // type:func
+BO_PuffGrow = 0x800CBBA0; // type:func
+BO_PuffDrift = 0x800CBC7C; // type:func
+BO_PuffFade = 0x800CBD78; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 D_80078EC1 = 0x80078EC1;
 D_80078EC8 = 0x80078EC8;

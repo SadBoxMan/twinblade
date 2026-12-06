@@ -389,7 +389,7 @@ void DecDCTReset(s32 a) {
     MdecReset(a);
 }
 
-u32 *func_800D2AD8(u32 *dst) {
+u32 *DecDCTGetEnv(u32 *dst) {
     u32 *s;
     u32 *d;
     s32 n;
@@ -414,7 +414,7 @@ u32 *func_800D2AD8(u32 *dst) {
     return dst;
 }
 
-u32 *func_800D2B64(u32 *env) {
+u32 *DecDCTPutEnv(u32 *env) {
     u32 *s;
     u32 *d;
     s32 n;
@@ -435,7 +435,7 @@ u32 *func_800D2B64(u32 *env) {
     return env;
 }
 
-u16 func_800D2C00(u16 *p) {
+u16 DecDCTBufSize(u16 *p) {
     return *p;
 }
 

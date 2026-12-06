@@ -4,6 +4,27 @@ ScrollEarth_SlamQuake = 0x800CCE24; // type:func
 ScrollEarth_ShockwaveUpdate = 0x800CCF14; // type:func
 ScrollEarth_ShockwaveRippleUpdate = 0x800CD3C8; // type:func
 ScrollEarth_SlamStepTable = 0x800CD6DC;
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+ScrollEarth_SlamStartup = 0x800CCB20; // type:func
+ScrollEarth_SlamStep = 0x800CCB8C; // type:func
+ScrollEarth_SlamRise = 0x800CCBCC; // type:func
+ScrollEarth_SlamHang = 0x800CCC88; // type:func
+ScrollEarth_SlamDrop = 0x800CCD04; // type:func
+ScrollEarth_SlamRecover = 0x800CCDC4; // type:func
+ScrollEarth_CutoffTimerInit = 0x800CCEA0; // type:func
+ScrollEarth_CutoffTimerTick = 0x800CCEAC; // type:func
+ScrollEarth_ShockwaveInit = 0x800CCF50; // type:func
+ScrollEarth_ShockwaveExpand = 0x800CD054; // type:func
+ScrollEarth_ShockwaveFree = 0x800CD1D4; // type:func
+ScrollEarth_ShockwaveRingShape = 0x800CD1F4; // type:func
+ScrollEarth_ShockwaveRingFade = 0x800CD258; // type:func
+ScrollEarth_ShockwaveBuildMatrix = 0x800CD27C; // type:func
+ScrollEarth_ShockwaveHitActors = 0x800CD31C; // type:func
+ScrollEarth_ShockwaveRippleInit = 0x800CD404; // type:func
+ScrollEarth_ShockwaveRippleSwell = 0x800CD57C; // type:func
+ScrollEarth_ShockwaveRippleFree = 0x800CD650; // type:func
+ScrollEarth_ShockwaveRippleRingShape = 0x800CD670; // type:func
+ScrollEarth_ShockwaveRippleColorEmpty = 0x800CD6D4; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 func_8001CD50 = 0x8001CD50; // type:func
 D_800B9A08 = 0x800B9A08;

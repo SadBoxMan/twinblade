@@ -3,16 +3,16 @@
 #include "game.h"
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
-void func_sc03_012_8017BE9C(void) {
+void UnusedBE9C(void) {
 }
 
-void func_sc03_012_8017BEA4(void) {
+void UnusedBEA4(void) {
 }
 
-void func_sc03_012_8017BEAC(void) {
+void UnusedBEAC(void) {
 }
 
-void func_sc03_012_8017BEB4(void) {
+void UnusedBEB4(void) {
 }
 
 typedef struct { s16 x, y, z, pad; } SV8;
@@ -21,7 +21,7 @@ extern void (*D_sc03_012_80181B84[])();
 typedef struct { s16 x, y; } XY;
 typedef struct { XY p; s16 n; s16 pad; XY q; s32 pad2; s32 col; s32 z; s32 code; } L181E88;
 typedef struct { s32 x, y, z; } V3;
-void func_sc03_012_8017D664(void);
+void StartRoomEntryAction(void);
 extern void StartFade();
 extern s32 FadeStep();
 extern void (*D_sc03_012_80181B8C[])();
@@ -29,7 +29,7 @@ extern void func_800D1EBC();
 extern u8 D_sc03_012_80181B98;
 extern void StartPlayerActionScript();
 extern u8 D_sc03_012_80181BA4;
-extern void func_sc03_012_8017D84C();
+extern void QuakeCameraModeUpdate();
 extern void (*D_sc03_012_80181BB8[])();
 extern void (*D_sc03_012_80181BBC[])();
 extern void (*D_sc03_012_80181BE0[])();
@@ -52,15 +52,15 @@ extern void SetVar();
 extern s32 GetVar();
 extern u16 D_800B99DC;
 extern u8 D_sc03_012_8017E8A4;
-extern void func_sc03_012_8017D780();
+extern void QuakeCameraSetA();
 extern void StartCameraShake();
 extern u8 D_sc03_012_8018E418;
 extern u8 D_sc03_012_8018F458;
 extern void InitModel();
-extern void func_sc03_012_8017DCB4();
+extern void SpawnQuakeDust();
 extern u8 D_sc03_012_80181B58;
 extern void func_800D1724();
-extern void func_sc03_012_8017D6B4();
+extern void QuakeCameraSetB();
 extern u8 D_800D387C;
 extern u8 D_800D3888;
 extern void StartSpriteAnim();
@@ -77,9 +77,9 @@ extern s32 SpawnActorFromDef();
 typedef struct { s16 x, y, z, pad; } SV4;
 
 typedef struct { s32 x, y, z, pad; } V4;
-extern void func_sc03_012_8017C294();
+extern void ViewToWorld();
 
-void func_sc03_012_8017BEBC(SV8 *r, SV8 *out, s32 arg2) {
+void GetViewBoundsXZ(SV8 *r, SV8 *out, s32 arg2) {
     SV8 v[4];
     SV8 w4[4];
     SV8 p[4];
@@ -110,15 +110,15 @@ void func_sc03_012_8017BEBC(SV8 *r, SV8 *out, s32 arg2) {
     c0.x = 0;
     c0.y = 0;
     c0.z = 0;
-    func_sc03_012_8017C294(&c0, &c);
+    ViewToWorld(&c0, &c);
     for (i = 0; i < 4; i++) {
-        func_sc03_012_8017C294(&v[i], &w4[i]);
-        if (func_sc03_012_8017C338(&c, &w4[i], &p[i], arg2) != 0) {
-            func_sc03_012_8017C530(&p[i], &v[i]);
+        ViewToWorld(&v[i], &w4[i]);
+        if (IntersectPlaneY0(&c, &w4[i], &p[i], arg2) != 0) {
+            RotTransPersNoOffset(&p[i], &v[i]);
             v[i].x = v[i].x < x - d ? x - d : (v[i].x > x2 + d ? x2 + d : v[i].x);
             v[i].y = v[i].y < y - d ? y - d : (v[i].y > y2 + d ? y2 + d : v[i].y);
-            func_sc03_012_8017C294(&v[i], &w4[i]);
-            func_sc03_012_8017C338(&c, &w4[i], &p[i], arg2);
+            ViewToWorld(&v[i], &w4[i]);
+            IntersectPlaneY0(&c, &w4[i], &p[i], arg2);
         }
     }
     ex = ((((p[0].x) < (p[1].x) ? (p[0].x) : (p[1].x))) < (((p[2].x) < (p[3].x) ? (p[2].x) : (p[3].x))) ? (((p[0].x) < (p[1].x) ? (p[0].x) : (p[1].x))) : (((p[2].x) < (p[3].x) ? (p[2].x) : (p[3].x))));
@@ -159,7 +159,7 @@ typedef struct { s16 m[3][3]; s32 t[3]; } FeMtx;
 typedef struct { s16 x, y, z, pad; } FeSv;
 typedef struct { s32 w[4]; } W16;
 
-void func_sc03_012_8017C294(SV8 *zero, SV8 *out) {
+void ViewToWorld(SV8 *zero, SV8 *out) {
     MtxDCM m;
     MtxDCM mt;
     SV8 d;
@@ -173,7 +173,7 @@ void func_sc03_012_8017C294(SV8 *zero, SV8 *out) {
     PopMatrix();
 }
 
-s32 func_sc03_012_8017C338(SV4 *a, SV4 *b, SV4 *o, s32 lim) {
+s32 IntersectPlaneY0(SV4 *a, SV4 *b, SV4 *o, s32 lim) {
     s32 x;
     s32 z;
     s32 c;
@@ -211,7 +211,7 @@ s32 func_sc03_012_8017C338(SV4 *a, SV4 *b, SV4 *o, s32 lim) {
     return r;
 }
 
-s32 func_sc03_012_8017C530(s32 arg0, s32 arg1) {
+s32 RotTransPersNoOffset(s32 arg0, s32 arg1) {
     s32 sp10;
     s32 sp14;
     s32 sp18;
@@ -254,7 +254,7 @@ extern u8 *g_PrimNext;
 extern u32 g_WorldOtTable[2][0x1000];
 extern SV8 D_sc03_012_80194FF8;
 
-void func_sc03_012_8017C59C(u8 *o) {
+void DrawRoomMeshB(u8 *o) {
     SV8 r;
     s32 tmp[4];
     SV8 box[8];
@@ -285,7 +285,7 @@ void func_sc03_012_8017C59C(u8 *o) {
     ReadGeomScreen();
     GsGetLs(o + 0x10, &ls);
     GsSetLsMatrix(&ls);
-    func_sc03_012_8017BEBC(&D_sc03_012_80194FF8, &r, AF(o, s32, 0x60));
+    GetViewBoundsXZ(&D_sc03_012_80194FF8, &r, AF(o, s32, 0x60));
     pk = g_PrimNext;
     ot = g_WorldOtTable[D_800B9A02];
     x0 = (r.x + 0x4000) / 512;
@@ -514,26 +514,26 @@ void func_sc03_012_8017C59C(u8 *o) {
     g_PrimNext = pk;
 }
 
-void func_sc03_012_8017D468(u8 *arg0) {
-    D_sc03_012_80181B84[AF(arg0, u8, 0x15)]();
+void RoomEntryTask(SceneTask *arg0) {
+    D_sc03_012_80181B84[arg0->unk15]();
 }
 
-s32 func_sc03_012_8017D4A4(u8 *arg0) {
-    func_sc03_012_8017D664();
+s32 RoomEntryStep_0(SceneTask *arg0) {
+    StartRoomEntryAction();
     StartFade(0);
-    AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
+    arg0->unk15 = (u8) (arg0->unk15 + 1);
     return 0;
 }
 
-s32 func_sc03_012_8017D4E8(void) {
+s32 RoomEntryStep_1(void) {
     return (FadeStep(0) & 0xFFFF) != 0;
 }
 
-void func_sc03_012_8017D50C(u8 *arg0) {
-    D_sc03_012_80181B8C[AF(arg0, u8, 0x15)]();
+void RoomExitTask(SceneTask *arg0) {
+    D_sc03_012_80181B8C[arg0->unk15]();
 }
 
-s32 RoomEntrySetProgress(u8 *arg0) {
+s32 RoomEntrySetProgress(SceneTask *arg0) {
     if (GetProgress() >= 0x3D4) {
         SetProgress(0x3E8);
     } else {
@@ -541,31 +541,31 @@ s32 RoomEntrySetProgress(u8 *arg0) {
         SetFlag(0xEE, 1);
     }
     SetVar(0xCD, (GetVar(0xCD) + 1) & 0xFF);
-    AF(arg0, s32, 0x28) = 0xA;
-    AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
+    arg0->unk28 = 0xA;
+    arg0->unk15 = (u8) (arg0->unk15 + 1);
     return 0;
 }
 
-s32 func_sc03_012_8017D5D0(u8 *arg0) {
+s32 RoomExitStep_1(SceneTask *arg0) {
     s32 temp_v0;
 
-    temp_v0 = AF(arg0, s32, 0x28) - 1;
-    AF(arg0, s32, 0x28) = temp_v0;
+    temp_v0 = arg0->unk28 - 1;
+    arg0->unk28 = temp_v0;
     if (temp_v0 == -1) {
         PlaySoundId(0x1C, 0);
         ClearTimeChime();
         PlaySoundId(0x1D, 0);
         func_800D1E28();
-        AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
+        arg0->unk15 = (u8) (arg0->unk15 + 1);
     }
     return 0;
 }
 
-void func_sc03_012_8017D644(void) {
+void RoomExitStep_2(void) {
     func_800D1EBC();
 }
 
-void func_sc03_012_8017D664(void) {
+void StartRoomEntryAction(void) {
     StartPlayerActionScript((s32) &D_sc03_012_80181B98, 0x01000000);
 }
 
@@ -573,7 +573,7 @@ void func_sc03_012_8017D68C(void) {
     StartPlayerActionScript((s32) &D_sc03_012_80181BA4, 0x01000000);
 }
 
-void func_sc03_012_8017D6B4(void) {
+void QuakeCameraSetB(void) {
     SV8 a;
     SV8 b;
 
@@ -586,10 +586,10 @@ void func_sc03_012_8017D6B4(void) {
     D_80126990 = b.x;
     D_80126994 = b.y;
     D_80126998 = b.z;
-    SetCameraUpdate(func_sc03_012_8017D84C, 0);
+    SetCameraUpdate(QuakeCameraModeUpdate, 0);
 }
 
-void func_sc03_012_8017D780(void) {
+void QuakeCameraSetA(void) {
     SV8 a;
     SV8 b;
 
@@ -602,17 +602,17 @@ void func_sc03_012_8017D780(void) {
     D_80126990 = b.x;
     D_80126994 = b.y;
     D_80126998 = b.z;
-    SetCameraUpdate(func_sc03_012_8017D84C, 0);
+    SetCameraUpdate(QuakeCameraModeUpdate, 0);
 }
 
-void func_sc03_012_8017D84C(s32 arg0) {
-    D_sc03_012_80181BB8[AF(arg0, u8, 4)]();
+void QuakeCameraModeUpdate(Camera *arg0) {
+    D_sc03_012_80181BB8[arg0->mode]();
 }
 
-void func_sc03_012_8017D888(void) {
+void QuakeCameraModeMode_0(void) {
 }
 
-void func_sc03_012_8017D890(StageActor *arg0) {
+void QuakeSceneHandler(StageActor *arg0) {
     D_sc03_012_80181BBC[arg0->state]();
 }
 
@@ -663,17 +663,17 @@ void QuakeSceneInit(StageActor *arg0) {
     SetScript(arg0, &D_sc03_012_8017E474);
 }
 
-void QuakeSceneShake1(u8 *arg0) {
+void QuakeSceneShake1(StageActor *arg0) {
     u16 temp_v0;
     u16 temp_v0_2;
 
     temp_v0 = AF(arg0, u16, 0xE8) - 1;
     AF(arg0, u16, 0xE8) = temp_v0;
     if ((temp_v0 << 0x10) == 0) {
-        func_sc03_012_8017D780();
+        QuakeCameraSetA();
         AF(arg0, s16, 0xE0) = 1;
         PlaySoundId(0x555, 0);
-        AF(arg0, u16, 2) = (u16) (AF(arg0, u16, 2) + 1);
+        arg0->state = (u16) (arg0->state + 1);
     }
     temp_v0_2 = AF(arg0, u16, 0xE6) - 1;
     AF(arg0, u16, 0xE6) = temp_v0_2;
@@ -683,15 +683,15 @@ void QuakeSceneShake1(u8 *arg0) {
     }
 }
 
-void QuakeSceneShake2(u8 *arg0) {
+void QuakeSceneShake2(StageActor *arg0) {
     u16 temp_v0;
 
     if (AF(arg0, s16, 0xE0) == 2) {
-        InitModel(AF(arg0, s32, 0x20), (s32) &D_sc03_012_8018E418);
-        InitModel(AF(AF(arg0, void *, 0x6C), s32, 0x20), (s32) &D_sc03_012_8018F458);
+        InitModel(arg0->model, (s32) &D_sc03_012_8018E418);
+        InitModel(arg0->link->model, (s32) &D_sc03_012_8018F458);
         PlaySoundId(0x557, 0);
         AF(arg0, s16, 0xE2) = 0;
-        AF(arg0, u16, 2) = (u16) (AF(arg0, u16, 2) + 1);
+        arg0->state = (u16) (arg0->state + 1);
     }
     temp_v0 = AF(arg0, u16, 0xE6) - 1;
     AF(arg0, u16, 0xE6) = temp_v0;
@@ -701,7 +701,7 @@ void QuakeSceneShake2(u8 *arg0) {
     }
 }
 
-void func_sc03_012_8017DBE4(StageActor *arg0) {
+void QuakeSceneSlide(StageActor *arg0) {
     u16 temp_v0;
 
     temp_v0 = AF(arg0, u16, 0xE6) - 1;
@@ -717,10 +717,10 @@ void func_sc03_012_8017DBE4(StageActor *arg0) {
     }
     arg0->pos[0].h.i = (s16) -(s16) (u16) AF(arg0, s16, 0xDE);
     arg0->pos[1].h.i = (s16) ((rsin(AF(arg0, s16, 0xDE) * 2) / 32) - 0x490);
-    func_sc03_012_8017DCB4((s32) arg0);
+    SpawnQuakeDust((s32) arg0);
 }
 
-void func_sc03_012_8017DCB4(u8 *o) {
+void SpawnQuakeDust(StageActor *o) {
     s32 r;
     s32 inc;
     s32 h;
@@ -778,7 +778,7 @@ void func_sc03_012_8017DCB4(u8 *o) {
     }
 }
 
-void QuakeSceneEnd(u8 *arg0) {
+void QuakeSceneEnd(StageActor *arg0) {
     u16 temp_v0;
 
     temp_v0 = AF(arg0, u16, 0xE6) - 1;
@@ -787,16 +787,16 @@ void QuakeSceneEnd(u8 *arg0) {
         AF(arg0, u16, 0xE6) = (u16) ((D_800B99DC & 7) + 1);
         StartCameraShake((s32) &D_sc03_012_8017E8A4);
     }
-    func_sc03_012_8017DCB4((s32) arg0);
+    SpawnQuakeDust((s32) arg0);
     func_800D1724((s32) &D_sc03_012_80181B58);
 }
 
-void func_sc03_012_8017DE90(StageActor *arg0) {
+void QuakePartFollow(StageActor *arg0) {
     arg0->pos[0].h.i = (u16) AF(arg0->parent, u16, 0xDE);
     arg0->pos[1].h.i = (u16) (u16)arg0->parent->pos[1].h.i;
 }
 
-void func_sc03_012_8017DEB0(StageActor *arg0) {
+void QuakeTipWait(StageActor *arg0) {
     if (AF(arg0->parent, s16, 0xE0) != 0) {
         AF(arg0, s16, 0xE0) = 0x2A;
         AF(arg0, s16, 0xE2) = 0x18;
@@ -805,7 +805,7 @@ void func_sc03_012_8017DEB0(StageActor *arg0) {
     }
 }
 
-void func_sc03_012_8017DEF0(StageActor *arg0) {
+void QuakeTipFall(StageActor *arg0) {
     u16 temp_v0;
     u16 temp_v0_2;
     ModelObj *temp_a0;
@@ -813,7 +813,7 @@ void func_sc03_012_8017DEF0(StageActor *arg0) {
     temp_v0 = AF(arg0, u16, 0xE4) - 1;
     AF(arg0, u16, 0xE4) = temp_v0;
     if ((temp_v0 << 0x10) == 0) {
-        func_sc03_012_8017D6B4();
+        QuakeCameraSetB();
     }
     temp_v0_2 = AF(arg0, u16, 0xE0) - 1;
     AF(arg0, u16, 0xE0) = temp_v0_2;
@@ -830,39 +830,39 @@ void func_sc03_012_8017DEF0(StageActor *arg0) {
     }
 }
 
-void func_sc03_012_8017DFBC(StageActor *arg0) {
+void QuakeTipSignal(StageActor *arg0) {
     AF(arg0->parent, s16, 0xE0) = 2;
 }
 
-void func_sc03_012_8017DFCC(u8 *arg0) {
-    D_sc03_012_80181BE0[AF(arg0, u16, 2)]();
+void QuakeDustSpriteMain(Prop *arg0) {
+    D_sc03_012_80181BE0[arg0->state]();
 }
 
-void func_sc03_012_8017E008(u8 *arg0) {
+void QuakeDustSpriteInit(Prop *arg0) {
     void *temp_a0;
 
-    AF(AF(arg0, void *, 0x20), s32 *, 0x20) = &D_800D387C;
-    temp_a0 = AF(arg0, void *, 0x20);
+    AF(arg0->model, s32 *, 0x20) = &D_800D387C;
+    temp_a0 = arg0->model;
     AF(temp_a0, s32, 4) = (s32) (AF(temp_a0, s32, 4) | 0x50000000);
-    AF(AF(arg0, void *, 0x20), u8, 0x27) = 0x9C;
-    StartSpriteAnim((s32) AF(arg0, void *, 0x20), (s32) (arg0 + 0x24), (s32) &D_800D3888);
-    AF(arg0, s32, 0x10) = 0;
-    AF(arg0, s32, 0x14) = 0xFFA40000;
-    AF(arg0, s32, 0x18) = 0;
-    AF(arg0, u16, 2) = (u16) (AF(arg0, u16, 2) + 1);
+    AF(arg0->model, u8, 0x27) = 0x9C;
+    StartSpriteAnim((s32) arg0->model, (s32) ((u8 *)arg0 + 0x24), (s32) &D_800D3888);
+    arg0->vel[0].w = 0;
+    arg0->vel[1].w = 0xFFA40000;
+    arg0->vel[2].w = 0;
+    arg0->state = (u16) (arg0->state + 1);
 }
 
-void func_sc03_012_8017E090(s32 arg0, s32 arg1) {
+void QuakeDustSpriteStep_1(Prop *arg0, s32 arg1) {
     MoveProp(arg0, arg1);
-    if (StepSpriteAnim(AF(arg0, s32, 0x20), arg0 + 0x24) != 0) {
+    if (StepSpriteAnim(arg0->model, (u8 *)arg0 + 0x24) != 0) {
         FreeProp(arg0);
     }
 }
 
-void func_sc03_012_8017E0D4(void) {
+void RoomFrameClockTint(void) {
     UpdateClockTint();
 }
 
-s32 func_sc03_012_8017E0F4(void) {
+s32 PickMusicPack_23(void) {
     return 0x23;
 }

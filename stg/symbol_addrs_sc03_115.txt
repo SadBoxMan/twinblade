@@ -22,6 +22,103 @@ g_PlayerX = 0x80126B5E;
 g_PlayerModel = 0x80126B78;
 g_PlayerTargetOff = 0x80126CBA;
 g_PlayerAbsorbCounter = 0x80126CE0;
+// ---- r869 naming batch (stage; Phase 3 name sittings of 19 Nov 2026, docs/phase3_stage_names_plan.md)
+ItemStandMain = 0x8017D5B8; // type:func
+ItemStandIdle = 0x8017D8C0; // type:func
+ToadStoolMain = 0x8017DA3C; // type:func
+ToadStoolInit = 0x8017DAC8; // type:func
+ToadStoolEnterSleep = 0x8017DB44; // type:func
+ToadStoolSleep = 0x8017DB74; // type:func
+ToadStoolEnterPause = 0x8017DC44; // type:func
+ToadStoolPause = 0x8017DCB8; // type:func
+ToadStoolPickHeading = 0x8017DCEC; // type:func
+ToadStoolSeek = 0x8017DDB0; // type:func
+ToadStoolSeekNight = 0x8017DE88; // type:func
+ToadStoolEnterAttack = 0x8017DF68; // type:func
+ToadStoolAttack = 0x8017DFB0; // type:func
+ToadStoolEnterLook = 0x8017E0D8; // type:func
+ToadStoolLook = 0x8017E190; // type:func
+ToadStoolSegmentHit = 0x8017EA70; // type:func
+ToadStoolBurstHit = 0x8017EADC; // type:func
+ToadStoolPickNext = 0x8017EBD8; // type:func
+ToadStoolChooseAttack = 0x8017EC14; // type:func
+ToadStoolMove = 0x8017EC80; // type:func
+ToadStoolProbeSpeed = 0x8017EE7C; // type:func
+ToadStoolDespawn = 0x8017EFB8; // type:func
+SphereBatDiverMain = 0x8017F04C; // type:func
+SphereBatDiverInit = 0x8017F0C8; // type:func
+SphereBatDiverStartCruise = 0x8017F188; // type:func
+SphereBatDiverCruise = 0x8017F2B0; // type:func
+SphereBatDiverStartWander = 0x8017F420; // type:func
+SphereBatDiverWander = 0x8017F5B4; // type:func
+SphereBatDiverStartDive = 0x8017F808; // type:func
+SphereBatDiverDive = 0x8017F914; // type:func
+SphereBatDiverRespawn = 0x8017FAB0; // type:func
+SwoopFlyerRecover = 0x8017FBF8; // type:func
+SphereBatDiverTouchesPlayer = 0x8017FC30; // type:func
+SphereBatDiverAim = 0x8017FC5C; // type:func
+PlayDistanceHum = 0x8017FD20; // type:func
+BurnMain = 0x8017FD8C; // type:func
+BurnInit = 0x8017FDC8; // type:func
+BurnFadeOut = 0x80180154; // type:func
+BurnOnParentExists = 0x801802E8; // type:func
+BurnFollowPart = 0x80180340; // type:func
+BurnFree = 0x801803BC; // type:func
+// ---- r1027 naming batch (stage; Phase 3 pass-2 sittings of r1023, docs/phase3_pass2_approved.csv)
+RoomEntryTask = 0x8017CD9C; // type:func
+RoomEntryStep_0 = 0x8017CDD8; // type:func
+RoomEntryStep_1 = 0x8017CE1C; // type:func
+RoomExitTask_1 = 0x8017CE40; // type:func
+RoomExitStep_1_1 = 0x8017CEBC; // type:func
+RoomExitTask_2 = 0x8017CF58; // type:func
+RoomCameraInit = 0x8017D2D0; // type:func
+ToadStoolRecover = 0x8017E29C; // type:func
+ToadStoolHit = 0x8017E380; // type:func
+SphereBatDiverFinish = 0x8017FB6C; // type:func
+// ---- r1035 naming batch B1 (stage; Phase 3 pass-2 r1028a sittings, docs/phase3_pass2_scene_approved.csv)
+StartRoomEntryAction = 0x8017D008; // type:func
+StartRoomExitAction = 0x8017D030; // type:func
+// ---- r1035 naming batch B2 (stage; Phase 3 pass-2 r1028b sittings, docs/phase3_pass2_act_approved.csv)
+RoomExitStep_0 = 0x8017CE7C; // type:func
+RoomExitStep_2 = 0x8017CF38; // type:func
+RoomExitStep_2_1 = 0x8017CF94; // type:func
+// ---- r1045 naming batch B1 (stage; Phase 3 pass-2 r1028c sittings, docs/phase3_pass2_state_approved.csv)
+RoomCameraUpdate = 0x8017D374; // type:func
+RoomCameraMode_0 = 0x8017D3B0; // type:func
+// ---- r1045 naming batch B2 (stage; Phase 3 pass-2 r1028g sittings, docs/phase3_pass2_dead_approved.csv)
+UnusedBE9C = 0x8017BE9C; // type:func
+UnusedBEA4 = 0x8017BEA4; // type:func
+UnusedBEAC = 0x8017BEAC; // type:func
+UnusedBEB4 = 0x8017BEB4; // type:func
+PickMusicPack_59 = 0x8017DA34; // type:func
+// ---- r1064 naming batch B1 (stage; Phase 3 pass-2 r1028d sittings, docs/phase3_pass2_reg_approved.csv)
+DrawRoomMeshC = 0x8017BEBC; // type:func
+ToadStoolKnockFlying = 0x8017E2F4; // type:func
+ToadStoolAbsorbStart = 0x8017E528; // type:func
+ToadStoolAbsorb = 0x8017E580; // type:func
+ToadStoolAbsorbLostEase = 0x8017E634; // type:func
+ToadStoolDefeatStart_1 = 0x8017E71C; // type:func
+ToadStoolDefeat_1 = 0x8017E778; // type:func
+ToadStoolDefeatStart_2 = 0x8017E800; // type:func
+ToadStoolDefeat_2 = 0x8017E8D0; // type:func
+// ---- r1064 naming batch B2 (stage; Phase 3 pass-2 r1028e sittings, docs/phase3_pass2_prop_approved.csv)
+StartPickUpScene = 0x8017D058; // type:func
+PickUpSceneMain = 0x8017D09C; // type:func
+PickUpSceneRelease = 0x8017D2BC; // type:func
+ItemStandAnswerNot2 = 0x8017D5F4; // type:func
+ItemStandNoFreeSlot = 0x8017D608; // type:func
+ItemStandStartPickUp = 0x8017D710; // type:func
+ItemStandReleasePickUp = 0x8017D730; // type:func
+ItemStandOffsetToPlayer = 0x8017D750; // type:func
+ItemStandResetOffset = 0x8017D7BC; // type:func
+ToadStoolLift = 0x8017E220; // type:func
+ToadStoolCarry = 0x8017E264; // type:func
+ToadStoolThrownStart = 0x8017E2C4; // type:func
+ToadStoolRecoil = 0x8017E438; // type:func
+ToadStoolAbsorbLost = 0x8017E624; // type:func
+// ---- r1070 naming batch B1 (stage; Phase 3 pass-2 r1028f sittings, docs/phase3_pass2_shared_approved.csv)
+EaseCameraAroundPoint = 0x8017D420; // type:func
+SpawnBurn = 0x80180400; // type:func
 // Outside symbols (the EXE and its bss: from the first splat pass, plain names)
 EaseAngle = 0x80012ABC; // type:func
 EaseAngleStep = 0x80012B04; // type:func
@@ -61,3 +158,7 @@ D_80126B38 = 0x80126B38;
 D_80126B3C = 0x80126B3C;
 D_80126B62 = 0x80126B62;
 D_80126B66 = 0x80126B66;
+// ---- r883 naming batch (stage; Phase 3 held-names sitting of 24 Nov 2026, docs/phase3_review_rulings.csv)
+ToadStoolBurstEffect = 0x8017E998; // type:func
+PlayerHeldAbilityIs15 = 0x8017FD08; // type:func
+BurnTick = 0x8017FEC4; // type:func

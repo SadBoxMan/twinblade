@@ -20,6 +20,69 @@ g_Player = 0x80126B58;
 g_PlayerX = 0x80126B5E;
 g_PlayerModel = 0x80126B78;
 g_PlayerFocus = 0x80126CAC;
+// ---- r869 naming batch (stage; Phase 3 name sittings of 19 Nov 2026, docs/phase3_stage_names_plan.md)
+GetRideGate = 0x8017D000; // type:func
+RideCrashSceneMain = 0x8017D670; // type:func
+RideDespawnWait = 0x8017D8D4; // type:func
+RideTargetIdle = 0x8017D90C; // type:func
+RideStartRoll = 0x8017D914; // type:func
+WreckPieceMain = 0x8017DAB8; // type:func
+DigSpotStep = 0x8017DF5C; // type:func
+DigSpotHandler = 0x8017E0B8; // type:func
+PileChipSetup = 0x8017E0F4; // type:func
+PileChipHandler = 0x8017E280; // type:func
+PileChipPlaceOnCircle = 0x8017E2BC; // type:func
+PileChipFly = 0x8017E4A4; // type:func
+ContinuePointMain = 0x8017E55C; // type:func
+ContinuePointInit = 0x8017E598; // type:func
+ContinuePointFaceAway = 0x8017E670; // type:func
+ContinuePointIdle = 0x8017E698; // type:func
+ContinuePointTalk = 0x8017E6A0; // type:func
+ContinuePointWaitScript = 0x8017E6CC; // type:func
+ContinuePointPartWait = 0x8017E70C; // type:func
+ContinuePointPartPlay = 0x8017E7CC; // type:func
+ContinuePointSave = 0x8017E870; // type:func
+ContinuePointCanTalk = 0x8017E894; // type:func
+// ---- r1027 naming batch (stage; Phase 3 pass-2 sittings of r1023, docs/phase3_pass2_approved.csv)
+RoomEntryTask = 0x8017CDE4; // type:func
+RoomEntryStep_0 = 0x8017CE20; // type:func
+RoomEntryStep_1 = 0x8017CE64; // type:func
+RoomExitTask = 0x8017CE88; // type:func
+RoomCameraInit = 0x8017D0AC; // type:func
+// ---- r1035 naming batch B1 (stage; Phase 3 pass-2 r1028a sittings, docs/phase3_pass2_scene_approved.csv)
+StartRoomEntryAction = 0x8017CFA0; // type:func
+StartRoomExitAction = 0x8017CFC8; // type:func
+RideActionMain = 0x8017DD50; // type:func
+RideActionStep_0 = 0x8017DD8C; // type:func
+RideActionIdle_1 = 0x8017DDE0; // type:func
+RideActionStep_2 = 0x8017DDE8; // type:func
+RideActionStep_3 = 0x8017DE40; // type:func
+RideActionStep_4 = 0x8017DEB0; // type:func
+RideActionIdle_5 = 0x8017DF2C; // type:func
+// ---- r1035 naming batch B2 (stage; Phase 3 pass-2 r1028b sittings, docs/phase3_pass2_act_approved.csv)
+RoomExitStep_0 = 0x8017CEC4; // type:func
+RoomExitStep_1 = 0x8017CF04; // type:func
+RoomExitStep_2 = 0x8017CF80; // type:func
+// ---- r1045 naming batch B1 (stage; Phase 3 pass-2 r1028c sittings, docs/phase3_pass2_state_approved.csv)
+RoomCameraUpdate = 0x8017D1D4; // type:func
+RoomCameraMode_0 = 0x8017D210; // type:func
+RoomCameraMode_1 = 0x8017D2B0; // type:func
+RoomCameraMode_2 = 0x8017D2F8; // type:func
+// ---- r1045 naming batch B2 (stage; Phase 3 pass-2 r1028g sittings, docs/phase3_pass2_dead_approved.csv)
+UnusedBE9C = 0x8017BE9C; // type:func
+UnusedBEA4 = 0x8017BEA4; // type:func
+UnusedBEAC = 0x8017BEAC; // type:func
+UnusedBEB4 = 0x8017BEB4; // type:func
+PickMusicPack_6A = 0x8017DD20; // type:func
+// ---- r1064 naming batch B1 (stage; Phase 3 pass-2 r1028d sittings, docs/phase3_pass2_reg_approved.csv)
+DrawRoomMeshC = 0x8017BEBC; // type:func
+StartRideAction = 0x8017DD28; // type:func
+ContinuePointTalkTest = 0x8017E858; // type:func
+RoomSpawnRangeTest = 0x8017E9E8; // type:func
+// ---- r1070 naming batch B1 (stage; Phase 3 pass-2 r1028f sittings, docs/phase3_pass2_shared_approved.csv)
+RoomStart = 0x8017CDBC; // type:func
+EaseCameraAroundPoint_1 = 0x8017D340; // type:func
+EaseCameraAroundPoint_2 = 0x8017D4D8; // type:func
 // Outside symbols (the EXE and its bss: from the first splat pass, plain names)
 EaseAngle = 0x80012ABC; // type:func
 EaseValue = 0x80012C6C; // type:func
@@ -50,3 +113,5 @@ D_80126B62 = 0x80126B62;
 D_80126B66 = 0x80126B66;
 D_801274D8 = 0x801274D8;
 D_801274DC = 0x801274DC;
+// ---- r883 naming batch (stage; Phase 3 held-names sitting of 24 Nov 2026, docs/phase3_review_rulings.csv)
+DigSpotSetup = 0x8017E3AC; // type:func

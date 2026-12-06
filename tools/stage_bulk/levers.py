@@ -4,8 +4,8 @@ confirmed by a hand match; writes only the drafts a lever changed to <out_dir>:
            result tested and stored from v0, func_80142DC4)
     ret    `r = 0; if (c) { r = e; } return r;` -> `if (c) { return e; } return 0;` (v0 set directly, func_80161A00)
     width  a global the original loads or stores at another width than the draft's declaration: `*(T *)&D_x`
-           (the width from the cmp log's first differing line, func_80182898); for an array, m2c's byte-indexed
-           `extern u8 D_x[]; ... D_x[E]` becomes `(*(T *)((u8 *)D_x + (E) * 1))` (r133, func_80188438, func_8013B204)
+           (the width from the cmp log's first differing line, PostNpcSwapPart_A3); for an array, m2c's byte-indexed
+           `extern u8 D_x[]; ... D_x[E]` becomes `(*(T *)((u8 *)D_x + (E) * 1))` (r133, DoorEnterSwingOpen, func_8013B204)
 usage: levers.py <in_dir> <out_dir>"""
 import glob, os, re, sys
 ind, outd = sys.argv[1:3]
@@ -66,7 +66,7 @@ for f in sorted(glob.glob(os.path.join(ind, '*.c'))):
                     k = body_start.start()
                     t = t[:k] + re.sub(rf'(?<![&\w]){sym}\b', f'(*({W[op]} *)&{sym})', t[k:])
     # passthru: our `jal f` slot sets an argument the original leaves (`nop`): f is called with none, a0 is what an
-    # earlier delay slot left there (func_8017EFD4)
+    # earlier delay slot left there (Npc1Wait)
     if os.path.exists(log):
         L = open(log, encoding='utf-8', errors='replace').read().splitlines()
         for i in range(len(L) - 1):
@@ -76,7 +76,7 @@ for f in sorted(glob.glob(os.path.join(ind, '*.c'))):
                 if len(calls) == 1 and calls[0] and ',' not in calls[0]:
                     t = t.replace(f'{m[1]}({calls[0]})', f'{m[1]}()')
     # stride: m2c steps a word pointer by bytes (`s32 *p; p += 0x24;`): the original's `addiu 0x24` against our
-    # `addiu 144`; step it through a byte pointer, `p = (s32 *)((u8 *)p + 0x24);` (r133, func_8017E1B4)
+    # `addiu 144`; step it through a byte pointer, `p = (s32 *)((u8 *)p + 0x24);` (r133, DawnLightRestartFinished)
     if os.path.exists(log):
         for m in re.finditer(r'^\s+!! addiu\s+\$\w+, \$\w+, (-?0x[0-9A-Fa-f]+|-?\d+)\s+\| addiu\s+\w+,\w+,(-?\d+)', open(log, encoding='utf-8', errors='replace').read(), re.M):
             k, ours = int(m[1], 0), int(m[2])

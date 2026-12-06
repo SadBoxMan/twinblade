@@ -11,18 +11,18 @@ extern void (*D_sc01_008_801831D4[])();
 typedef struct { s16 x, y; } XY;
 typedef struct { XY p; s16 n; s16 pad; XY q; s32 pad2; s32 col; s32 z; s32 code; } L181E88;
 typedef struct { s32 x, y, z; } V3;
-void func_sc01_008_8017D02C(void);
+void StartRoomEntryAction_1(void);
 extern void StartFade();
-void func_sc01_008_8017D054(void);
+void StartRoomEntryAction_2(void);
 extern s32 FadeStep();
-void func_sc01_008_8017D07C(void);
+void StartRoomTaskAction(void);
 extern void func_800D1EBC();
 extern void (*D_sc01_008_801831E8[])();
 extern u8 D_sc01_008_801831F4;
 extern void StartPlayerActionScript();
 extern u8 D_sc01_008_80183200;
 extern u8 D_sc01_008_8018320C;
-extern void func_sc01_008_8017D22C();
+extern void RoomCameraUpdate();
 extern void (*D_sc01_008_80183220[])();
 extern s16 D_sc01_008_801A3320;
 extern u16 D_80115112;
@@ -38,14 +38,14 @@ extern void func_800D0C48();
 extern void func_800D1E28();
 
 extern s16 D_801274E8;
-extern void func_sc01_008_8017D290();
+extern void EaseCameraAroundPoint();
 extern s16 D_8011511A;
 extern s32 D_80115130;
 extern s16 D_sc01_008_801A3328;
 extern s32 D_sc01_008_801A3458;
 extern s32 D_sc01_008_801A3460;
 extern void func_800D24A0();
-extern void func_sc01_008_8017D5DC();
+extern void StageMenuLoadPage();
 extern u16 D_800B9A02;
 extern u16 D_80115114;
 extern void func_800D2624();
@@ -76,7 +76,7 @@ extern s32 D_sc01_008_8019F2E4[];
 extern s32 UpdateScript();
 extern void EndEvent();
 extern void TakePlayerControl();
-extern void func_sc01_008_8017D440();
+extern void OpenStageMenu();
 extern s32 D_sc01_008_8019F278;
 extern s32 D_sc01_008_8019F1A4[];
 extern u8 D_sc01_008_8019E198;
@@ -114,9 +114,9 @@ extern s16 D_sc01_008_801A3324;
 extern u16 D_sc01_008_801A332C;
 extern u16 D_sc01_008_801A3330;
 extern s32 GetVar();
-extern void func_sc01_008_8017D890();
+extern void StageMenuFillList();
 
-void func_sc01_008_8017BE9C(u8 *obj) {
+void DrawRoomMeshC(u8 *obj) {
     s32 tmp[3];
     SV8 box[8];
     SV8 scr[8];
@@ -373,91 +373,91 @@ void func_sc01_008_8017BE9C(u8 *obj) {
     g_PrimNext = pk;
 }
 
-void func_sc01_008_8017CD7C(u8 *arg0) {
-    D_sc01_008_801831CC[AF(arg0, u8, 0x15)]();
+void RoomEntryTask_1(SceneTask *arg0) {
+    D_sc01_008_801831CC[arg0->unk15]();
 }
 
-void func_sc01_008_8017CDB8(u8 *arg0) {
-    D_sc01_008_801831D4[AF(arg0, u8, 0x15)]();
+void RoomEntryTask_2(SceneTask *arg0) {
+    D_sc01_008_801831D4[arg0->unk15]();
 }
 
-s32 func_sc01_008_8017CDF4(u8 *arg0) {
-    func_sc01_008_8017D02C();
+s32 RoomEntryStep_1_0(SceneTask *arg0) {
+    StartRoomEntryAction_1();
     StartFade(0);
-    AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
+    arg0->unk15 = (u8) (arg0->unk15 + 1);
     return 0;
 }
 
-s32 func_sc01_008_8017CE38(u8 *arg0) {
-    func_sc01_008_8017D054();
+s32 RoomEntryStep_2_0(SceneTask *arg0) {
+    StartRoomEntryAction_2();
     StartFade(0);
-    AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
+    arg0->unk15 = (u8) (arg0->unk15 + 1);
     return 0;
 }
 
-s32 func_sc01_008_8017CE7C(void) {
+s32 RoomFadeWait(void) {
     return (FadeStep(0) & 0xFFFF) != 0;
 }
 
-s32 func_sc01_008_8017CEA0(u8 *arg0) {
-    func_sc01_008_8017D07C();
-    AF(arg0, s32, 0x28) = 0xA;
-    AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
+s32 RoomExitStep_0(SceneTask *arg0) {
+    StartRoomTaskAction();
+    arg0->unk28 = 0xA;
+    arg0->unk15 = (u8) (arg0->unk15 + 1);
     return 0;
 }
 
-s32 func_sc01_008_8017CEE0(u8 *arg0) {
+s32 RoomEntryStep_2_3(SceneTask *arg0) {
     s32 temp_v0;
 
-    temp_v0 = AF(arg0, s32, 0x28) - 1;
-    AF(arg0, s32, 0x28) = temp_v0;
+    temp_v0 = arg0->unk28 - 1;
+    arg0->unk28 = temp_v0;
     if (temp_v0 == -1) {
         PlaySoundId(0x1C, 0);
         ClearTimeChime();
         PlaySoundId(0x1D, 0);
         func_800D0C48(1);
         func_800D1E28();
-        AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
+        arg0->unk15 = (u8) (arg0->unk15 + 1);
     }
     return 0;
 }
 
-void func_sc01_008_8017CF5C(void) {
+void RoomExitStep_2(void) {
     func_800D1EBC();
 }
 
-void func_sc01_008_8017CF7C(u8 *arg0) {
-    D_sc01_008_801831E8[AF(arg0, u8, 0x15)]();
+void RoomExitTask(SceneTask *arg0) {
+    D_sc01_008_801831E8[arg0->unk15]();
 }
 
-s32 func_sc01_008_8017CFB8(u8 *arg0) {
+s32 RoomExitStep_1(SceneTask *arg0) {
     s32 temp_v0;
 
-    temp_v0 = AF(arg0, s32, 0x28) - 1;
-    AF(arg0, s32, 0x28) = temp_v0;
+    temp_v0 = arg0->unk28 - 1;
+    arg0->unk28 = temp_v0;
     if (temp_v0 == -1) {
         PlaySoundId(0x1C, 0);
         ClearTimeChime();
         PlaySoundId(0x1D, 0);
         func_800D1E28();
-        AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
+        arg0->unk15 = (u8) (arg0->unk15 + 1);
     }
     return 0;
 }
 
-void func_sc01_008_8017D02C(void) {
+void StartRoomEntryAction_1(void) {
     StartPlayerActionScript((s32) &D_sc01_008_801831F4, 0x01000000);
 }
 
-void func_sc01_008_8017D054(void) {
+void StartRoomEntryAction_2(void) {
     StartPlayerActionScript((s32) &D_sc01_008_80183200, 0x01000000);
 }
 
-void func_sc01_008_8017D07C(void) {
+void StartRoomTaskAction(void) {
     StartPlayerActionScript((s32) &D_sc01_008_8018320C, 0x01000000);
 }
 
-void func_sc01_008_8017D0A4(void) {
+void RoomCameraInit_1(void) {
     g_CameraProjTarget = 0x12C;
     g_CameraProj = 0x12C;
     g_CameraDistTarget = 0x2BC;
@@ -467,15 +467,15 @@ void func_sc01_008_8017D0A4(void) {
     g_CameraOfsTarget = 0;
     D_80126978 = -0x91;
     D_8012697A = 0;
-    SetCameraUpdate((s32) func_sc01_008_8017D22C, 0);
+    SetCameraUpdate((s32) RoomCameraUpdate, 0);
     D_801274EA = -0x82;
     D_801274E8 = 0;
     D_801274EC = -2;
-    func_sc01_008_8017D22C((s32) &g_Camera);
+    RoomCameraUpdate((s32) &g_Camera);
     SnapCamera((s32) &g_Camera);
 }
 
-void func_sc01_008_8017D168(void) {
+void RoomCameraInit_2(void) {
     g_CameraProjTarget = 0x190;
     g_CameraProj = 0x190;
     g_CameraDistTarget = 0x190;
@@ -485,20 +485,20 @@ void func_sc01_008_8017D168(void) {
     D_8012696C = 0;
     g_CameraOfsTarget = 0;
     D_8012697A = -0x180;
-    SetCameraUpdate((s32) func_sc01_008_8017D22C, 0);
+    SetCameraUpdate((s32) RoomCameraUpdate, 0);
     D_801274EA = -0x82;
     D_801274E8 = 0;
     D_801274EC = -2;
-    func_sc01_008_8017D22C((s32) &g_Camera);
+    RoomCameraUpdate((s32) &g_Camera);
     SnapCamera((s32) &g_Camera);
 }
 
-void func_sc01_008_8017D22C(s32 arg0) {
-    D_sc01_008_80183220[AF(arg0, u8, 4)]();
+void RoomCameraUpdate(Camera *arg0) {
+    D_sc01_008_80183220[arg0->mode]();
 }
 
-void func_sc01_008_8017D268(s32 arg0) {
-    func_sc01_008_8017D290(arg0, (s32) &D_801274E8);
+void RoomCameraMode_0(Camera *arg0) {
+    EaseCameraAroundPoint(arg0, (s32) &D_801274E8);
 }
 
 extern s8 D_800B9A15;
@@ -507,16 +507,16 @@ extern s32 D_sc01_008_801A345C;
 extern s32 D_801151C8[];
 extern s32 func_8014168C();
 extern void CloseMessage0();
-extern void func_sc01_008_8017E050();
+extern void StageMenuDraw();
 extern void UpdateMessage0();
 extern s16 D_80115126;
 extern u8 D_sc01_008_8019F018;
-extern s32 func_sc01_008_8017DD70();
-extern s32 func_sc01_008_8017E6F0();
+extern s32 StageMenuInput();
+extern s32 StageMenuGetMessage();
 extern s32 OpenMessageAt();
 extern s32 GetMessageAnswer();
 extern s32 GetPadPressedDirWide();
-extern s32 func_sc01_008_8017EC68();
+extern s32 StageMenuConfirm();
 
 typedef struct { s8 lo; u8 hi; } S8PE804;
 extern S8PE804 D_80115158[];
@@ -555,36 +555,36 @@ extern s32 EaseValue();
 extern s32 EaseAngle();
 extern void LocalToWorld();
 
-void func_sc01_008_8017D290(u8 *p, s16 *q) {
+void EaseCameraAroundPoint(Camera *p, s16 *q) {
     WMtx m;
     SV4 v;
     SV4 o;
 
-    AF(p, s32, 8) = (s16) EaseValue(AF(p, s16, 8), AF(p, s16, 0xC), 0xA);
-    AF(p, s32, 0x10) = (s16) EaseValue(AF(p, s16, 0x10), AF(p, s16, 0x14), 0xA);
-    AF(p, s16, 0x18) = EaseAngle(AF(p, s16, 0x18), AF(p, s16, 0x20), 0xA);
-    AF(p, s16, 0x1A) = EaseAngle(AF(p, s16, 0x1A), AF(p, s16, 0x22), 0xA);
-    AF(p, s16, 0x1C) = EaseAngle(AF(p, s16, 0x1C), AF(p, s16, 0x24), 0xA);
-    AF(p, s16, 0x28) = EaseValue(AF(p, s16, 0x28), AF(p, s16, 0x2E), 0xA);
-    AF(p, s16, 0x2A) = EaseValue(AF(p, s16, 0x2A), AF(p, s16, 0x30), 0xA);
-    AF(p, s16, 0x2C) = EaseValue(AF(p, s16, 0x2C), AF(p, s16, 0x32), 0xA);
-    AF(p, s32, 0x48) = AF(p, s16, 0x28) + q[0];
-    AF(p, s32, 0x4C) = AF(p, s16, 0x2A) + q[1];
-    AF(p, s32, 0x50) = AF(p, s16, 0x2C) + q[2];
-    RotMatrixZYX(p + 0x18, &m);
-    m.t[0] = AF(p, s16, 0x28) + q[0];
-    m.t[1] = AF(p, s16, 0x2A) + q[1];
-    m.t[2] = AF(p, s16, 0x2C) + q[2];
+    p->proj = (s16) EaseValue(AF(p, s16, 8), AF(p, s16, 0xC), 0xA);
+    p->dist = (s16) EaseValue(AF(p, s16, 0x10), AF(p, s16, 0x14), 0xA);
+    p->angle.vx = EaseAngle(p->angle.vx, p->angleTo.vx, 0xA);
+    p->angle.vy = EaseAngle(p->angle.vy, p->angleTo.vy, 0xA);
+    p->angle.vz = EaseAngle(p->angle.vz, p->angleTo.vz, 0xA);
+    p->ofs.x = EaseValue(p->ofs.x, p->ofsTo.x, 0xA);
+    p->ofs.y = EaseValue(p->ofs.y, p->ofsTo.y, 0xA);
+    p->ofs.z = EaseValue(p->ofs.z, p->ofsTo.z, 0xA);
+    p->base.vrx = p->ofs.x + q[0];
+    p->base.vry = p->ofs.y + q[1];
+    p->base.vrz = p->ofs.z + q[2];
+    RotMatrixZYX((u8 *)p + 0x18, &m);
+    m.t[0] = p->ofs.x + q[0];
+    m.t[1] = p->ofs.y + q[1];
+    m.t[2] = p->ofs.z + q[2];
     v.x = 0;
     v.y = 0;
-    v.z = AF(p, s32, 0x10);
+    v.z = p->dist;
     LocalToWorld(&m, &v, &o);
-    AF(p, s32, 0x3C) = o.x;
-    AF(p, s32, 0x40) = o.y;
-    AF(p, s32, 0x44) = o.z;
+    p->base.vpx = o.x;
+    p->base.vpy = o.y;
+    p->base.vpz = o.z;
 }
 
-s32 func_sc01_008_8017D428(void) {
+s32 PickMusicPack_3D(void) {
     return 0x3D;
 }
 
@@ -619,7 +619,7 @@ extern u8 D_sc01_008_8019F6EC;
 extern u8 D_sc01_008_8019F7E4;
 extern u8 D_sc01_008_8019F81C;
 extern u8 D_sc01_008_8019F844;
-extern s32 func_sc01_008_8017F0C4();
+extern s32 StageMenuIsChoiceUnset();
 extern s32 GetFlag();
 extern void SetMessageText();
 
@@ -629,12 +629,12 @@ extern s32 GetPadHeldDirWide();
 
 extern u8 D_800B9A13;
 extern void *g_SubscreenHook;
-extern void func_sc01_008_8017D494();
+extern void CloseStageMenu();
 void SubscreenFrame(void);
 extern u8 D_sc01_008_8018085E;
 
-void func_sc01_008_8017D440(s32 arg0, s32 arg1) {
-    extern void func_sc01_008_8017D4E4(void);
+void OpenStageMenu(s32 arg0, s32 arg1) {
+    extern void StageMenuFrame(void);
 
     D_800B9A15 = 1;
     D_800B9A13 = 4;
@@ -642,10 +642,10 @@ void func_sc01_008_8017D440(s32 arg0, s32 arg1) {
     D_80115112 = 0;
     D_80115126 = arg0;
     D_sc01_008_801A3328 = arg1;
-    g_SubscreenHook = (void *)func_sc01_008_8017D4E4;
+    g_SubscreenHook = (void *)StageMenuFrame;
 }
 
-void func_sc01_008_8017D494(s32 arg0) {
+void CloseStageMenu(s32 arg0) {
     D_800B9A15 = 1;
     D_80115112 = 7;
     D_800B9A13 = 1;
@@ -655,7 +655,7 @@ void func_sc01_008_8017D494(s32 arg0) {
     g_SubscreenHook = (void *)SubscreenFrame;
 }
 
-void func_sc01_008_8017D4E4(void) {
+void StageMenuFrame(void) {
     TickPlayTime();
     func_801754A8();
     D_sc01_008_8019F01C[D_80115112]();
@@ -663,9 +663,9 @@ void func_sc01_008_8017D4E4(void) {
     D_80115116 += 1;
 }
 
-void func_sc01_008_8017D554(void) {
+void StageMenuStep_0(void) {
     func_800D24A0(4);
-    func_sc01_008_8017D5DC();
+    StageMenuLoadPage();
     if (D_sc01_008_801A3328 == 0) {
         D_8011511A = 0;
     } else {
@@ -678,7 +678,7 @@ void func_sc01_008_8017D554(void) {
     D_80115112 += 1;
 }
 
-void func_sc01_008_8017D5DC(void) {
+void StageMenuLoadPage(void) {
     s16 i;
     s16 j;
     s16 count;
@@ -731,10 +731,10 @@ void func_sc01_008_8017D5DC(void) {
         }
         D_sc01_008_801A3324 = 0;
     }
-    func_sc01_008_8017D890();
+    StageMenuFillList();
 }
 
-void func_sc01_008_8017D890(void) {
+void StageMenuFillList(void) {
     char *e = D_sc01_008_801A1F44;
     char *b;
     s16 i;
@@ -777,14 +777,14 @@ void func_sc01_008_8017D890(void) {
     }
 }
 
-void func_sc01_008_8017DA80(void) {
+void StageMenuStep_1(void) {
     u16 *h;
 
     h = &D_80115112;
     *h += 1;
 }
 
-void func_sc01_008_8017DA9C(void) {
+void StageMenuStep_2(void) {
     u8 unused[8];
     s32 st;
     s32 r;
@@ -796,15 +796,15 @@ void func_sc01_008_8017DA9C(void) {
     s16 x;
 
     D_801151D0 = D_801151C8[D_800B9A02];
-    st = func_sc01_008_8017DD70();
-    func_sc01_008_8017E050();
+    st = StageMenuInput();
+    StageMenuDraw();
     r = func_8014168C(D_8011511A);
     c = D_80115138[(u16) D_8011511A];
     if (D_80115126 != 4) {
         if (D_sc01_008_801A3458 != 0) {
             s = D_sc01_008_801A3458;
         } else {
-            s = func_sc01_008_8017E6F0(c, (s16) r);
+            s = StageMenuGetMessage(c, (s16) r);
         }
         if (s != 0) {
             q = &D_80115130;
@@ -828,7 +828,7 @@ void func_sc01_008_8017DA9C(void) {
     }
 }
 
-void func_sc01_008_8017DBEC(void) {
+void StageMenuStep_3(void) {
     u8 unused[8];
     u16 k;
 
@@ -840,7 +840,7 @@ void func_sc01_008_8017DBEC(void) {
     } else if (GetPadPressedDirWide(0) & 0x50) {
         k = D_8011511A;
         if (D_80115138[k] == 8) {
-            func_sc01_008_8017EC68(0xF, (s16) func_8014168C((s16) k));
+            StageMenuConfirm(0xF, (s16) func_8014168C((s16) k));
         }
         if (D_sc01_008_801A3320 != 0) {
             CloseMessage0();
@@ -851,11 +851,11 @@ void func_sc01_008_8017DBEC(void) {
             D_80115112--;
         }
     }
-    func_sc01_008_8017E050();
+    StageMenuDraw();
     UpdateMessage0();
 }
 
-void func_sc01_008_8017DD18(void) {
+void StageMenuStep_4(void) {
     if (D_80115114 == (D_800B9A02 ^ 1)) {
         func_800D2624();
         return;
@@ -863,7 +863,7 @@ void func_sc01_008_8017DD18(void) {
     D_80115112 += 1;
 }
 
-s32 func_sc01_008_8017DD70(void) {
+s32 StageMenuInput(void) {
     s32 btn;
     s32 rep;
     s32 r;
@@ -887,7 +887,7 @@ s32 func_sc01_008_8017DD70(void) {
     cur = *(u16 *)D_80115118.p2;
     kind = D_80115138[cur];
     if (btn & 0x40) {
-        x = func_sc01_008_8017EC68(kind, (s16)r);
+        x = StageMenuConfirm(kind, (s16)r);
         return x != 0 ? x : ret;
     }
     if (btn & 0x10) {
@@ -956,7 +956,7 @@ s32 func_sc01_008_8017DD70(void) {
             if (kind == 9) {
                 D_80115142 = 0;
             }
-            func_sc01_008_8017D890();
+            StageMenuFillList();
         }
     }
     return 0;
@@ -1028,7 +1028,7 @@ typedef struct { s32 w[4]; } W16;
 typedef struct { unsigned lo : 31; unsigned top : 1; } TB;
 typedef void (*StepFn)(void);
 extern u8 *func_800D27DC();
-extern u8 * func_sc01_008_8017E30C();
+extern u8 * StageMenuDrawPanel();
 extern void SjisToGlyphs();
 extern u8 *func_800D2650();
 extern u8 *func_800D29F8();
@@ -1040,7 +1040,7 @@ extern u8 D_sc01_008_8019E8B8;
 extern u8 D_sc01_008_8019E8CC;
 extern u8 D_sc01_008_8019F010;
 
-void func_sc01_008_8017E050(void) {
+void StageMenuDraw(void) {
     s32 p;
     R8017D4A4 *r;
     u8 *tbl;
@@ -1061,7 +1061,7 @@ void func_sc01_008_8017E050(void) {
                 && D_sc01_008_801A3458 != (s32)D_sc01_008_8019F730
                 && D_sc01_008_801A3458 != (s32)D_sc01_008_8019F770
                 && D_sc01_008_801A3458 != (s32)D_sc01_008_8019F7BC
-                && (s16)func_sc01_008_8017F0C4() == 0) {
+                && (s16)StageMenuIsChoiceUnset() == 0) {
                 tbl = &D_sc01_008_8019E8CC;
             }
         }
@@ -1072,7 +1072,7 @@ void func_sc01_008_8017E050(void) {
     n = c;
     for (i = 0; i < n; i++, r++) {
         if (*(s16 *)((u8 *)D_80115158 + (i << 1)) != 0) {
-            p = (s32)func_sc01_008_8017E30C(p, r, i);
+            p = (s32)StageMenuDrawPanel(p, r, i);
         }
     }
     SetDrawMode(p, 0, 0, 0x15, 0);
@@ -1082,7 +1082,7 @@ void func_sc01_008_8017E050(void) {
     ((S32R *)&D_801151D0)->v = p;
 }
 
-u8 *func_sc01_008_8017E30C(u8 *p, u8 *t, s32 id0) {
+u8 *StageMenuDrawPanel(u8 *p, u8 *t, s32 id0) {
     s16 id = id0;
     u8 buf[0x48];
     u32 col;
@@ -1100,10 +1100,10 @@ u8 *func_sc01_008_8017E30C(u8 *p, u8 *t, s32 id0) {
     f = a;
     p = func_800D2650(p, buf, AF(t, s16, 0x10), AF(t, s16, 0x12), 1, (u8)a ? 0x585858 : 0x808080);
     
-    p = (u8 *)func_sc01_008_8017E93C((Sprt *)p, AF(t, u16 *, 0x18), id, AF(t, u8 *, 8), f ? 0x585858 : 0x808080);
+    p = (u8 *)StageMenuDrawCursor((Sprt *)p, AF(t, u16 *, 0x18), id, AF(t, u8 *, 8), f ? 0x585858 : 0x808080);
     i = 0; c = f; xy = AF(t, s16 *, 0x18);
     for (; ; xy += 2) {
-        r = func_sc01_008_8017E4D8(AF(t, s32 *, 0x1C), AF(t, s16, 0), id, i++, &col);
+        r = StageMenuGetItemText(AF(t, s32 *, 0x1C), AF(t, s16, 0), id, i++, &col);
         if (r == 0) break;
         if (r < 0) {
             SjisToGlyphs(r, buf);
@@ -1116,7 +1116,7 @@ u8 *func_sc01_008_8017E30C(u8 *p, u8 *t, s32 id0) {
     return func_800D29F8(d, p, AF(t, u8 *, 8), AF(t, s16, 0xE), 0);
 }
 
-s32 func_sc01_008_8017E4D8(s32 *tbl, s16 kind, s16 id, s16 i, s32 *col) {
+s32 StageMenuGetItemText(s32 *tbl, s16 kind, s16 id, s16 i, s32 *col) {
     s32 r;
     s16 n;
     s16 j;
@@ -1180,7 +1180,7 @@ s32 func_sc01_008_8017E4D8(s32 *tbl, s16 kind, s16 id, s16 i, s32 *col) {
     return r;
 }
 
-s32 func_sc01_008_8017E6F0(s32 kind, s32 id) {
+s32 StageMenuGetMessage(s32 kind, s32 id) {
     u8 unused[8];
     u8 *r;
     s16 j;
@@ -1194,7 +1194,7 @@ s32 func_sc01_008_8017E6F0(s32 kind, s32 id) {
     r = &D_801117EC;
     switch ((s16) kind) {
     case 6:
-        if ((s16) func_sc01_008_8017F0C4() != 0) {
+        if ((s16) StageMenuIsChoiceUnset() != 0) {
             v = GetProgress();
             j = D_sc01_008_8019EEFC[(s16) id];
             t = (s32) D_sc01_008_8019EF24; x = D_sc01_008_8019EF24[j].a; if (v < x && (n = -(j * 4), (t = ((S16x2 *) (t - n))->b) == 0 || !(GetFlag(t) & 0xFF))) {
@@ -1255,7 +1255,7 @@ s32 func_sc01_008_8017E6F0(s32 kind, s32 id) {
     return (s32) r;
 }
 
-SprtE804 *func_sc01_008_8017E93C(SprtE804 *p, u16 *tbl, s16 id, u8 *obj, s32 col) {
+SprtE804 *StageMenuDrawCursor(SprtE804 *p, u16 *tbl, s16 id, u8 *obj, s32 col) {
     s32 kind;
     s16 k;
     u16 *uv;
@@ -1312,7 +1312,7 @@ SprtE804 *func_sc01_008_8017E93C(SprtE804 *p, u16 *tbl, s16 id, u8 *obj, s32 col
     return p;
 }
 
-s32 func_sc01_008_8017EC68(s32 arg0, s32 arg1) {
+s32 StageMenuConfirm(s32 arg0, s32 arg1) {
     s32 v;
     s32 t;
     s32 u;
@@ -1460,7 +1460,7 @@ s32 func_sc01_008_8017EC68(s32 arg0, s32 arg1) {
     return 0;
 }
 
-s32 func_sc01_008_8017F0C4(void) {
+s32 StageMenuIsChoiceUnset(void) {
     s32 r;
     if (GetVar(D_sc01_008_8018085E) & 0xFF) {
         r = !(GetVar(D_sc01_008_80180858[(s16) func_8014168C(1)]) & 0xFF);
@@ -1470,28 +1470,28 @@ s32 func_sc01_008_8017F0C4(void) {
     return r;
 }
 
-void AdvisorMain(u8 *arg0) {
+void ShankyMain(StageActor *arg0) {
     s32 (*var_v0)();
 
-    if (AF(arg0, s16, 0x70) == 0) {
-        var_v0 = D_sc01_008_8019F2C4[AF(arg0, u16, 2)];
+    if (arg0->param == 0) {
+        var_v0 = D_sc01_008_8019F2C4[arg0->state];
     } else {
-        var_v0 = D_sc01_008_8019F2E4[AF(arg0, u16, 2)];
+        var_v0 = D_sc01_008_8019F2E4[arg0->state];
     }
     var_v0();
 }
 
-void func_sc01_008_8017F190(u8 *arg0) {
+void ShankyFirstWaitTalk(StageActor *arg0) {
     s32 temp_v0;
 
-    temp_v0 = AF(arg0, s32, 0x1C);
+    temp_v0 = arg0->timer;
     if (temp_v0 != 0) {
-        AF(arg0, s32, 0x1C) = (s32) (temp_v0 - 1);
+        arg0->timer = (s32) (temp_v0 - 1);
         return;
     }
     if (GetPlayerAction() == 0) {
         StartEvent((s32) arg0, (s32) &D_sc01_008_8019F498);
-        AF(arg0, u16, 2) = (u16) (AF(arg0, u16, 2) + 1);
+        arg0->state = (u16) (arg0->state + 1);
     }
 }
 
@@ -1504,7 +1504,7 @@ void AdvisorFirstTalkEnd(s32 arg0) {
     }
 }
 
-void func_sc01_008_8017F250(u8 *arg0) {
+void ShankyFirstExit(u8 *arg0) {
     s32 temp_v0;
 
     temp_v0 = AF(arg0, s32, 0x1C) - 1;
@@ -1514,25 +1514,25 @@ void func_sc01_008_8017F250(u8 *arg0) {
     }
 }
 
-void func_sc01_008_8017F28C(void) {
+void ShankyIdle(void) {
 }
 
 void AdvisorMenuOpen20(void) {
-    func_sc01_008_8017D440(2, 0);
+    OpenStageMenu(2, 0);
 }
 
 void AdvisorMenuOpen22(void) {
-    func_sc01_008_8017D440(2, 2);
+    OpenStageMenu(2, 2);
 }
 
 extern s32 D_sc01_008_8019F144[];
 
-s32 AdvisorAnswerText(u8 *o) {
+s32 AdvisorAnswerText(StageActor *o) {
     s16 r;
     s16 i;
 
     r = func_sc01_008_8017D430();
-    AF(o, s16, 0x10A) = r;
+    o->work10A = r;
     if (r == 0) {
         return 0;
     }
@@ -1542,11 +1542,11 @@ s32 AdvisorAnswerText(u8 *o) {
     return 1;
 }
 
-void func_sc01_008_8017F358(u8 *arg0) {
-    D_sc01_008_8019F278 = D_sc01_008_8019F1A4[AF(arg0, s16, 0x108)];
+void ShankyPickGossip(StageActor *arg0) {
+    D_sc01_008_8019F278 = D_sc01_008_8019F1A4[arg0->work108];
 }
 
-void AdvisorInit(StageActor *arg0) {
+void ShankyInit(StageActor *arg0) {
     ModelObj *temp_v0;
 
     temp_v0 = AllocActorModel();
@@ -1563,7 +1563,7 @@ void AdvisorInit(StageActor *arg0) {
     }
 }
 
-void func_sc01_008_8017F404(StageActor *arg0) {
+void ShankyWaitTalk(StageActor *arg0) {
     s32 temp_v0;
 
     temp_v0 = arg0->timer;
@@ -1583,7 +1583,7 @@ extern u8 D_sc01_008_8019F264;
 extern u8 D_sc01_008_8019F284;
 extern void SetVar();
 
-void AdvisorTalkBranch(u8 *arg0) {
+void ShankyTalkBranch(StageActor *arg0) {
     s16 a;
     s32 t;
     switch ((s16) UpdateScript()) {
@@ -1591,13 +1591,13 @@ void AdvisorTalkBranch(u8 *arg0) {
         break;
     case 1:
         RunScript((s32) arg0, (s32) &D_sc01_008_8019F234);
-        AF(arg0, u16, 2) = (u16) (AF(arg0, u16, 2) + 1);
+        arg0->state = (u16) (arg0->state + 1);
         break;
     case 2:
-        if (AF(arg0, s16, 0x108) == 0) {
+        if (arg0->work108 == 0) {
             a = (u8) GetVar(0xDF);
             t = (s16)(a + 1);
-            AF(arg0, s16, 0x108) = t;
+            arg0->work108 = t;
             a = t;
             if (t >= 13) {
                 a = 0;
@@ -1605,44 +1605,44 @@ void AdvisorTalkBranch(u8 *arg0) {
             SetVar(0xDF, a & 0xFF);
         }
         RunScript((s32) arg0, (s32) &D_sc01_008_8019F264);
-        AF(arg0, s16, 2) = 4;
+        arg0->state = 4;
         break;
     case 3:
         RunScript((s32) arg0, (s32) &D_sc01_008_8019F284);
-        AF(arg0, s16, 2) = 5;
+        arg0->state = 5;
         break;
     }
 }
 
-void AdvisorOpenMenu(u8 *arg0) {
+void ShankyBookMenu(StageActor *arg0) {
     if (UpdateScript() != 0) {
-        if (AF(arg0, s16, 0x10A) == 0) {
+        if (arg0->work10A == 0) {
             RunScript((s32) arg0, (s32) &D_sc01_008_8019F2A4);
-            AF(arg0, s16, 2) = 2;
+            arg0->state = 2;
             return;
         }
-        func_sc01_008_8017D440(2, 2);
+        OpenStageMenu(2, 2);
         RunScript((s32) arg0, (s32) &D_sc01_008_8019F23C);
     }
 }
 
-void func_sc01_008_8017F5D4(StageActor *arg0) {
+void ShankyMenuReturn(StageActor *arg0) {
     if (UpdateScript() != 0) {
         RunScript(arg0, (s32) &D_sc01_008_8019F2A4);
         arg0->state = 2;
     }
 }
 
-void AdvisorTalkEnd(s32 arg0) {
+void AdvisorTalkEnd(StageActor *arg0) {
     if (UpdateScript() != 0) {
         EndEvent(arg0);
         TakePlayerControl();
-        AF(arg0, s32, 0x1C) = 0x10;
-        AF(arg0, s16, 2) = 6;
+        arg0->timer = 0x10;
+        arg0->state = 6;
     }
 }
 
-void func_sc01_008_8017F66C(StageActor *arg0) {
+void ShankyExit(StageActor *arg0) {
     s32 temp_v0;
 
     temp_v0 = arg0->timer - 1;
@@ -1652,19 +1652,19 @@ void func_sc01_008_8017F66C(StageActor *arg0) {
     }
 }
 
-void func_sc01_008_8017F6A8(void) {
+void ShankyDone(void) {
 }
 
-s32 func_sc01_008_8017F6B0(void) {
+s32 ShankyFirstWaitTalkTest_2(void) {
     return D_sc01_008_801A3484 != 1;
 }
 
-s32 func_sc01_008_8017F6C8(u8 *o) {
+s32 ShankyFirstWaitTalkTest_1(StageActor *o) {
     s16 r;
     s16 i;
 
     r = func_sc01_008_8017D430();
-    AF(o, s16, 0x10A) = r;
+    o->work10A = r;
     if (r == 0) {
         return 0;
     }

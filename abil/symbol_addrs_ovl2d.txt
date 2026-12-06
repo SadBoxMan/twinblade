@@ -7,6 +7,27 @@ Homing_MissileBurst = 0x800CB424; // type:func
 Homing_FindTarget = 0x800CB4D4; // type:func
 Homing_SteerIfValid = 0x800CB5CC; // type:func
 Homing_SteerToward = 0x800CB61C; // type:func
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+Homing_QueueImages = 0x800CAE14; // type:func
+Homing_Update = 0x800CAE4C; // type:func
+Homing_WaitGrounded = 0x800CAE90; // type:func
+Homing_Start = 0x800CAED8; // type:func
+Homing_Fire = 0x800CAF80; // type:func
+Homing_Cleanup = 0x800CB02C; // type:func
+Homing_MissileUpdate = 0x800CB040; // type:func
+Homing_MissileFree = 0x800CB4AC; // type:func
+Homing_ClearTarget = 0x800CB4CC; // type:func
+Homing_MissileOnScreen = 0x800CB6F4; // type:func
+Homing_SparkUpdate = 0x800CB804; // type:func
+Homing_SparkInit = 0x800CB860; // type:func
+Homing_SparkFly = 0x800CBAAC; // type:func
+Homing_SparkFade = 0x800CBB54; // type:func
+Homing_SparkMove = 0x800CBBDC; // type:func
+Homing_SparkDim = 0x800CBC10; // type:func
+Homing_SparkShrink = 0x800CBC40; // type:func
+Homing_TrailUpdate = 0x800CBC60; // type:func
+Homing_TrailInit = 0x800CBCBC; // type:func
+Homing_TrailFade = 0x800CBD90; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 D_80062BE8 = 0x80062BE8;
 D_80078EC1 = 0x80078EC1;

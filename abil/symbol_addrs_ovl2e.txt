@@ -5,6 +5,21 @@ Grenade_ObjUpdate = 0x800CAFC4; // type:func
 Grenade_ObjFly = 0x800CB114; // type:func
 Grenade_ObjExplode = 0x800CB304; // type:func
 Grenade_FlameUpdate = 0x800CB488; // type:func
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+Grenade_QueueImages = 0x800CAE0C; // type:func
+Grenade_WaitGrounded = 0x800CAE88; // type:func
+Grenade_Start = 0x800CAED0; // type:func
+Grenade_Throw = 0x800CAF18; // type:func
+Grenade_Cleanup = 0x800CAFB0; // type:func
+Grenade_ObjInit = 0x800CB038; // type:func
+Grenade_ObjFree = 0x800CB3BC; // type:func
+Grenade_BlastHit = 0x800CB3DC; // type:func
+Grenade_FlameInit = 0x800CB4E4; // type:func
+Grenade_FlameBurst = 0x800CB710; // type:func
+Grenade_FlameFade = 0x800CB7B8; // type:func
+Grenade_FlameMove = 0x800CB840; // type:func
+Grenade_FlameDim = 0x800CB874; // type:func
+Grenade_FlameShrink = 0x800CB8A8; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 D_80078EC1 = 0x80078EC1;
 D_800D57F4 = 0x800D57F4;

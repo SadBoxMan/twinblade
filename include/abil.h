@@ -27,7 +27,7 @@ typedef struct { u16 type; u8 pad02[0x66]; } AObj68;
 typedef struct { s16 m[3][3]; s32 t[3]; } AMtx;
 
 /* game.h's ModelObj (the drawn model an actor keeps at +0x20), cut at +0x30. Its stores must be struct stores:
-   GCC 2.7.2 then lets loads from other pointers move above them (r127, func_ovl34_800CDD9C) */
+   GCC 2.7.2 then lets loads from other pointers move above them (r127, ScrollWind_SpinShotInit) */
 typedef struct {
     /* 0x00 */ u16 type;
     /* 0x02 */ s16 kind;

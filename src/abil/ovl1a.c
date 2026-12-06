@@ -5,24 +5,25 @@ extern void QueueImage();
 extern u8 D_ovl1a_800CB294[];
 extern AbilStep D_ovl1a_800CB260[];
 extern AbilStep D_ovl1a_800CB26C[];
-void func_ovl1a_800CAEB0(u8 *a);
+void Hop_Start(u8 *a);
 
-void func_ovl1a_800CAE0C(void) {
+void Hop_QueueImages(void) {
     QueueImage(D_ovl1a_800CB294);
 }
 
-void func_ovl1a_800CAE34(u8 *a) {
+void Hop_Update(u8 *a) {
     AF(a, s32, 0x44) |= 8;
     D_ovl1a_800CB260[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl1a_800CAE78(u8 *a) {
-    func_ovl1a_800CAEB0(a);
+// step 0
+void Hop_Begin(u8 *a) {
+    Hop_Start(a);
     AF(a, u8, 0x197)++;
 }
 
 extern void func_80154A74();
-extern void func_ovl1a_800CAFFC();
+extern void Hop_StartJump();
 extern void func_8012A2F4();
 extern void func_80146CA0();
 extern void func_801474EC();
@@ -42,7 +43,8 @@ extern void func_80154274();
 extern s32 D_80062BD0;
 extern s32 D_ovl1a_800CB1F4;
 
-void func_ovl1a_800CAEB0(u8 *arg0) {
+// step 1
+void Hop_Start(u8 *arg0) {
     func_801599A4();
     Hop_Enter(arg0);
     if (func_80165910(arg0) == 0) {
@@ -52,36 +54,37 @@ void func_ovl1a_800CAEB0(u8 *arg0) {
     AF(arg0, u8, 0x197) = (u8) (AF(arg0, u8, 0x197) + 1);
 }
 
-void func_ovl1a_800CAF10(void) {
+// step 2
+void Hop_Idle(void) {
 }
 
 extern void func_80147078();
-extern void Hop_KindUpdate();
+extern void Hop_PlayerUpdate();
 
-void func_ovl1a_800CAF18(s32 arg0) {
+void Hop_Cleanup(s32 arg0) {
     func_80154A74(arg0, 0x11);
 }
 
-void func_ovl1a_800CAF38(s32 arg0) {
+void Hop_EnterJump(s32 arg0) {
     func_80147078(arg0, 0x1F);
-    func_ovl1a_800CAFFC(arg0);
+    Hop_StartJump(arg0);
 }
 
 s32 Hop_Enter(s32 arg0) {
     func_80147078(arg0, 0x1F);
-    Hop_KindUpdate(arg0);
+    Hop_PlayerUpdate(arg0);
     return;
 }
 
-void Hop_KindUpdate(u8 *a) {
+void Hop_PlayerUpdate(u8 *a) {
     D_ovl1a_800CB26C[AF(a, u16, 2)](a);
 }
 
-void func_ovl1a_800CAFDC(void) {
-    func_ovl1a_800CAFFC();
+void Hop_PlayerStartJump(void) {
+    Hop_StartJump();
 }
 
-void func_ovl1a_800CAFFC(s32 arg0) {
+void Hop_StartJump(s32 arg0) {
     func_801474EC();
     Hop_Jump(arg0);
     func_80146CA0(arg0);
@@ -129,7 +132,7 @@ void Hop_Air(s32 arg0) {
     }
 }
 
-void func_ovl1a_800CB148(s32 arg0) {
+void Hop_Exit(s32 arg0) {
     func_8012A2F4();
     func_80154A74(arg0, 0x11);
 }

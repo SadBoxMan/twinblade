@@ -2,9 +2,9 @@
 // ---- r379 naming batch (abil; docs/names_merged/r379_plan.csv)
 Fence_QueueImages = 0x800CAE0C; // type:func
 Fence_Update = 0x800CAE44; // type:func
-Fence_StepWait = 0x800CAE88; // type:func
-Fence_StepStart = 0x800CAED0; // type:func
-Fence_StepThrust = 0x800CAF24; // type:func
+Fence_WaitGrounded = 0x800CAE88; // type:func
+Fence_Start = 0x800CAED0; // type:func
+Fence_Thrust = 0x800CAF24; // type:func
 Fence_ProjUpdate = 0x800CAFE8; // type:func
 Fence_ProjInit = 0x800CB058; // type:func
 Fence_ProjFly = 0x800CB190; // type:func
@@ -17,6 +17,12 @@ Fence_GlowFollow = 0x800CB76C; // type:func
 Fence_StepTable = 0x800CB8A4;
 Fence_ProjCount = 0x800CB984;
 Fence_ProjMatrices = 0x800CB988;
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+Fence_Cleanup = 0x800CAFD4; // type:func
+Fence_ProjFree = 0x800CB384; // type:func
+Fence_ProjBuildMatrix = 0x800CB3A4; // type:func
+Fence_GlowTrackProj = 0x800CB6D4; // type:func
+Fence_GlowShrink = 0x800CB720; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 func_8001CD50 = 0x8001CD50; // type:func
 D_80078EC1 = 0x80078EC1;

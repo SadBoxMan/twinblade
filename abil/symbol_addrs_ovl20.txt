@@ -1,8 +1,8 @@
 // Package 0x20 (MAIN.CD entry 26, abil/ovl20.yaml): ability 22, Firefly
 // ---- r379 naming batch (abil; docs/names_merged/r379_plan.csv)
 Firefly_Update = 0x800CAE44; // type:func
-Firefly_StepActive = 0x800CAF68; // type:func
-Firefly_StepEnd = 0x800CB010; // type:func
+Firefly_Active = 0x800CAF68; // type:func
+Firefly_End = 0x800CB010; // type:func
 Firefly_SetLightTarget = 0x800CB098; // type:func
 Firefly_ClearLightTarget = 0x800CB108; // type:func
 Firefly_GlowUpdate = 0x800CB134; // type:func
@@ -10,6 +10,22 @@ Firefly_FollowMusashi = 0x800CB5F4; // type:func
 Firefly_RayUpdate = 0x800CB62C; // type:func
 Firefly_DrawRay = 0x800CB900; // type:func
 Firefly_Steps = 0x800CBB10;
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+Firefly_QueueImages = 0x800CAE0C; // type:func
+Firefly_Begin = 0x800CAE88; // type:func
+Firefly_Start = 0x800CAEC0; // type:func
+Firefly_SpawnGlow = 0x800CAF10; // type:func
+Firefly_Cleanup = 0x800CB078; // type:func
+Firefly_GlowInit = 0x800CB190; // type:func
+Firefly_GlowMakeRing = 0x800CB278; // type:func
+Firefly_GlowGrow = 0x800CB3C0; // type:func
+Firefly_GlowFade = 0x800CB470; // type:func
+Firefly_GlowFree = 0x800CB5D4; // type:func
+Firefly_RayInit = 0x800CB688; // type:func
+Firefly_RayExtend = 0x800CB6E8; // type:func
+Firefly_RayFade = 0x800CB77C; // type:func
+Firefly_RayFree = 0x800CB8A4; // type:func
+Firefly_ProjectOwner = 0x800CB8C4; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 func_8001CD9C = 0x8001CD9C; // type:func
 D_80078EC1 = 0x80078EC1;

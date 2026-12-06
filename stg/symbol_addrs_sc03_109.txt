@@ -13,6 +13,66 @@ g_CameraOfsTarget = 0x80126976;
 g_Player = 0x80126B58;
 g_PlayerX = 0x80126B5E;
 g_PlayerModel = 0x80126B78;
+// ---- r869 naming batch (stage; Phase 3 name sittings of 19 Nov 2026, docs/phase3_stage_names_plan.md)
+SpinEnterWaitFlag = 0x8017D624; // type:func
+SpinEnterSlowStop = 0x8017D644; // type:func
+SpinEnterSpeedUp = 0x8017D66C; // type:func
+SpinPlatformUpdate = 0x8017D694; // type:func
+SpinArmUpdate = 0x8017D8A4; // type:func
+PlainTalkerMain = 0x8017DCE4; // type:func
+PlainTalkerInit = 0x8017DD20; // type:func
+PlainTalkerIdle = 0x8017DD84; // type:func
+PlainTalkerWaitEvent = 0x8017DDD8; // type:func
+PlainTalkerMarker = 0x8017DE18; // type:func
+ContinuePointMain = 0x8017DE74; // type:func
+ContinuePointInit = 0x8017DEB0; // type:func
+ContinuePointFaceAway = 0x8017DF88; // type:func
+ContinuePointIdle = 0x8017DFB0; // type:func
+ContinuePointTalk = 0x8017DFB8; // type:func
+ContinuePointWaitScript = 0x8017DFE4; // type:func
+ContinuePointPartWait = 0x8017E024; // type:func
+ContinuePointPartPlay = 0x8017E0E4; // type:func
+ContinuePointSave = 0x8017E188; // type:func
+ContinuePointCanTalk = 0x8017E1AC; // type:func
+// ---- r1027 naming batch (stage; Phase 3 pass-2 sittings of r1023, docs/phase3_pass2_approved.csv)
+SpawnEffectPairAtModelPoint = 0x8017BEBC; // type:func
+RoomEntryTask = 0x8017D060; // type:func
+RoomEntryStep_0 = 0x8017D09C; // type:func
+RoomEntryStep_1 = 0x8017D0E0; // type:func
+RoomEntryStep_3 = 0x8017D144; // type:func
+RoomExitTask = 0x8017D1E0; // type:func
+RoomCameraInit = 0x8017D2E0; // type:func
+CameraClampByMain = 0x8017D384; // type:func
+// ---- r1035 naming batch B1 (stage; Phase 3 pass-2 r1028a sittings, docs/phase3_pass2_scene_approved.csv)
+StartRoomEntryAction = 0x8017D290; // type:func
+StartRoomTaskAction = 0x8017D2B8; // type:func
+// ---- r1035 naming batch B2 (stage; Phase 3 pass-2 r1028b sittings, docs/phase3_pass2_act_approved.csv)
+RoomExitStep_0 = 0x8017D104; // type:func
+RoomExitStep_2 = 0x8017D1C0; // type:func
+RoomExitStep_1 = 0x8017D21C; // type:func
+// ---- r1045 naming batch B1 (stage; Phase 3 pass-2 r1028c sittings, docs/phase3_pass2_state_approved.csv)
+WallClimbFxInit = 0x8017BF88; // type:func
+WallClimbFxMain = 0x8017C0E4; // type:func
+WallClimbFxStep_1 = 0x8017C120; // type:func
+// ---- r1045 naming batch B2 (stage; Phase 3 pass-2 r1028g sittings, docs/phase3_pass2_dead_approved.csv)
+UnusedBE9C = 0x8017BE9C; // type:func
+UnusedBEA4 = 0x8017BEA4; // type:func
+UnusedBEAC = 0x8017BEAC; // type:func
+UnusedBEB4 = 0x8017BEB4; // type:func
+PickMusicPack_49 = 0x8017DCDC; // type:func
+// ---- r1064 naming batch B1 (stage; Phase 3 pass-2 r1028d sittings, docs/phase3_pass2_reg_approved.csv)
+DrawRoomMeshC = 0x8017C180; // type:func
+ContinuePointTalkTest = 0x8017E170; // type:func
+// ---- r1070 naming batch B1 (stage; Phase 3 pass-2 r1028f sittings, docs/phase3_pass2_shared_approved.csv)
+EaseCameraAroundPoint = 0x8017D48C; // type:func
+SpinPlatformSpawnArms = 0x8017D72C; // type:func
+SpinPlatformPushPlayerUp = 0x8017D790; // type:func
+SpinPlatformInit = 0x8017D8E0; // type:func
+SpinPlatformWaitFlag = 0x8017D988; // type:func
+SpinPlatformSlowStop = 0x8017D9D8; // type:func
+SpinPlatformSpeedUp = 0x8017DAA0; // type:func
+SpinArmStep_1 = 0x8017DC54; // type:func
+PlainTalkerStartEvent = 0x8017DD8C; // type:func
 // Outside symbols (the EXE and its bss: from the first splat pass, plain names)
 EaseAngle = 0x80012ABC; // type:func
 EaseValue = 0x80012C6C; // type:func

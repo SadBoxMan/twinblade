@@ -4,7 +4,7 @@
 extern void func_80146994();
 extern AbilStep D_ovl23_800CB49C[];
 extern AbilStep D_ovl23_800CB4BC[];
-void func_ovl23_800CAEE0(u8 *a);
+void RipOff_Start(u8 *a);
 extern void func_80165A20();
 extern s32 D_80078EC8;
 
@@ -14,7 +14,7 @@ extern s32 D_ovl23_800CB528;
 extern s32 D_ovl23_800CB568;
 extern s32 D_ovl23_800CB5A8;
 
-void func_ovl23_800CAE0C(void) {
+void RipOff_QueueImages(void) {
     QueueImage(&D_ovl23_800CB528);
     QueueImage(&D_ovl23_800CB568);
     QueueImage(&D_ovl23_800CB5A8);
@@ -26,35 +26,38 @@ void RipOff_Update(u8 *a) {
     D_ovl23_800CB49C[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl23_800CAEA8(u8 *a) {
-    func_ovl23_800CAEE0(a);
+// step 0
+void RipOff_Begin(u8 *a) {
+    RipOff_Start(a);
     AF(a, u8, 0x197)++;
 }
 
 extern void func_801655E4();
 extern s32 func_80165910();
-extern void func_ovl23_800CAF64();
+extern void RipOff_SpawnPieces();
 extern s32 RotMatrixY();
 extern s32 rand();
 
-void func_ovl23_800CAEE0(u8 *arg0) {
+// step 1
+void RipOff_Start(u8 *arg0) {
     if (func_80165910() == 0) {
         func_801655E4(arg0);
     }
-    func_ovl23_800CAF64(arg0);
+    RipOff_SpawnPieces(arg0);
     AF(arg0, u8, 0x197) = (u8) (AF(arg0, u8, 0x197) + 1);
 }
 
-void func_ovl23_800CAF30(void) {
+// step 2
+void RipOff_WaitTimer(void) {
     if (D_80078EC8 == 0) {
         func_80165A20();
     }
 }
 
-void func_ovl23_800CAF5C(void) {
+void RipOff_Cleanup(void) {
 }
 
-void func_ovl23_800CAF64(s32 a) {
+void RipOff_SpawnPieces(s32 a) {
     func_80146994(0x38, a, 0x8000, 0);
 }
 
@@ -65,7 +68,7 @@ extern u16 D_80126BCC;
 extern s16 D_ovl23_800CB4A8[];
 extern s32 func_801465C0();
 extern void InitSpriteKind3();
-extern s32 func_ovl23_800CB2AC();
+extern s32 RipOff_PieceSpiral();
 extern void func_80146A6C();
 extern void func_80147324();
 
@@ -89,7 +92,7 @@ void RipOff_PieceInit(u8 *arg0) {
         AF(arg0, u8 *, 0x20) = o;
         AF(arg0, s16, 2) = 2;
         AF(arg0, u32, 0x30) = AF(arg0, u16, 0x30);
-        func_ovl23_800CB2AC(arg0);
+        RipOff_PieceSpiral(arg0);
         func_80146A6C(3, arg0, AF(arg0, s16, 6), AF(arg0, s16, 0xA), AF(arg0, s16, 0xE), 0x0CCCFFFC, 0xE0009C00);
         t = D_80126BCC - 0x300;
         D_80126BCC = t;
@@ -105,7 +108,7 @@ extern s32 func_80146AB4();
 extern void PlaySoundId();
 extern void func_80146C3C();
 
-void func_ovl23_800CB0D0(u8 *arg0) {
+void RipOff_ParentBurst(u8 *arg0) {
     s32 r;
     s32 n;
     s16 h;
@@ -168,7 +171,7 @@ extern s16 D_80126B66;
 extern u16 D_ovl23_800CB4B4[];
 extern void func_8012F14C();
 
-s32 func_ovl23_800CB2AC(u8 *arg0) {
+s32 RipOff_PieceSpiral(u8 *arg0) {
     AVec v;
     AMtx m;
     u8 *o;

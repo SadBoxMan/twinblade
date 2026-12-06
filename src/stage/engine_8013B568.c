@@ -5,6 +5,7 @@
  */
 #include "common.h"
 #include "psyq.h"
+#include "game.h"
 
 /* 0x1C-byte records at D_801EF328 */
 typedef struct {

@@ -9,7 +9,7 @@ extern u8 D_ovl22_800CBF14[];
 extern AbilStep D_ovl22_800CBE94[];
 void BO_Start(u8 *a);
 
-void func_ovl22_800CAE0C(void) {
+void BO_QueueImages(void) {
     QueueImage(D_ovl22_800CBF54);
     QueueImage(D_ovl22_800CBF14);
 }
@@ -19,25 +19,26 @@ void BO_Update(u8 *a) {
     D_ovl22_800CBE94[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl22_800CAE88(u8 *a) {
+// step 0
+void BO_Begin(u8 *a) {
     BO_Start(a);
     AF(a, u8, 0x197)++;
 }
 
-extern void func_ovl22_800CB600();
+extern void BO_FlyFree();
 extern s32 rand();
 extern void func_80146C3C();
 extern s32 BO_DrawCloud();
 extern u8 D_80078EC1;
 extern AbilStep D_ovl22_800CBEE0[];
-extern void func_ovl22_800CB684();
+extern void BO_FlySetRadii();
 extern void InitSpriteKind1();
 extern void InitSpriteKind3();
 extern s32 func_80146578();
 extern void func_80146CA0();
 extern void func_80149374();
 extern void func_8014964C();
-extern void func_ovl22_800CB620();
+extern void BO_FlyOrbitInit();
 extern s32 D_ovl22_800CBEA0;
 extern s32 D_ovl22_800CBEAC;
 
@@ -53,6 +54,7 @@ extern void func_80147324();
 extern void func_801655E4();
 extern s32 func_80165910();
 
+// step 1
 void BO_Start(u8 *arg0) {
     s32 temp_v0;
     s32 temp_v0_2;
@@ -105,7 +107,8 @@ extern s32 D_80078EC8;
 extern u8 g_Status;
 extern void func_80165A20();
 
-void func_ovl22_800CB0D8(u8 *arg0) {
+// step 2
+void BO_AddFlies(u8 *arg0) {
     u8 *g;
 
     g = &g_Status;
@@ -132,13 +135,13 @@ void BO_StopSound(void) {
 void BO_FlyUpdate(s32 arg0) {
     s32 pad[2];
     if (D_80078EC1 != 0x15) {
-        func_ovl22_800CB600(arg0);
+        BO_FlyFree(arg0);
         return;
     }
     D_ovl22_800CBEB8[AF(arg0, u16, 2)]();
 }
 
-void func_ovl22_800CB3AC(u8 *arg0) {
+void BO_FlyInit(u8 *arg0) {
     s32 temp_s2;
     void *temp_v0;
 
@@ -156,11 +159,11 @@ void func_ovl22_800CB3AC(u8 *arg0) {
         }
         AF(temp_v0, s8, 0x27) = 0x19;
         AF(arg0, s16, 0x18) = 0;
-        func_ovl22_800CB620(arg0);
+        BO_FlyOrbitInit(arg0);
         func_80146CA0(arg0);
         return;
     }
-    func_ovl22_800CB600(arg0);
+    BO_FlyFree(arg0);
 }
 
 extern u16 D_800B99DA;
@@ -168,7 +171,7 @@ extern s32 func_80146E98();
 
 extern void func_80146E90();
 
-void func_ovl22_800CB484(u8 *arg0) {
+void BO_FlyOrbit(u8 *arg0) {
     u8 *m;
     s32 v;
     u16 n;
@@ -187,7 +190,7 @@ void func_ovl22_800CB484(u8 *arg0) {
         n = AF(arg0, u16, 0x18);
         AF(arg0, u16, 0x18) = n + 1;
         if ((s16) n >= 4) {
-            func_ovl22_800CB684(arg0, 0x200);
+            BO_FlySetRadii(arg0, 0x200);
             func_80146CA0(arg0);
             return;
         }
@@ -196,17 +199,17 @@ void func_ovl22_800CB484(u8 *arg0) {
             AF(arg0, s16, 2) = 3;
             return;
         }
-        func_ovl22_800CB684(arg0, 0x80);
+        BO_FlySetRadii(arg0, 0x80);
     }
 }
 
-void func_ovl22_800CB564(s32 arg0) {
+void BO_FlyLastTurn(s32 arg0) {
     if (BO_FlyOrbitStep() != 0) {
-        func_ovl22_800CB600(arg0);
+        BO_FlyFree(arg0);
     }
 }
 
-void func_ovl22_800CB59C(u8 *arg0) {
+void BO_FlyHover(u8 *arg0) {
     s32 v;
     u8 *m = AF(arg0, u8 *, 0x20);
 
@@ -218,16 +221,16 @@ void func_ovl22_800CB59C(u8 *arg0) {
     }
     AF(m, s16, 0x2A) = v;
     if (func_80146E98(arg0) != 0) {
-        func_ovl22_800CB684(arg0, 0x100);
+        BO_FlySetRadii(arg0, 0x100);
         AF(arg0, s16, 2) = 1;
     }
 }
 
-void func_ovl22_800CB600(void) {
+void BO_FlyFree(void) {
     func_80162CCC();
 }
 
-void func_ovl22_800CB620(u8 *arg0) {
+void BO_FlyOrbitInit(u8 *arg0) {
     s16 v;
 
     AF(arg0, u16, 0x10) = AF(arg0, u16, 6);
@@ -236,11 +239,11 @@ void func_ovl22_800CB620(u8 *arg0) {
     v = (rand() & 0x1F) << 7;
     AF(arg0, s16, 0x64) = v;
     AF(arg0, s16, 0x66) = v;
-    func_ovl22_800CB684(arg0, 0x200);
+    BO_FlySetRadii(arg0, 0x200);
     BO_FlyOrbitStep(arg0);
 }
 
-void func_ovl22_800CB684(u8 *arg0, s32 arg1) {
+void BO_FlySetRadii(u8 *arg0, s32 arg1) {
     AF(arg0, s16, 0x60) = (s16) (arg1 + (rand() & 0x7F));
     AF(arg0, s16, 0x62) = (s16) (arg1 + (rand() & 0x7F));
 }
@@ -335,7 +338,7 @@ void BO_CloudUpdate(u8 *arg0) {
     D_ovl22_800CBEE0[AF(arg0, u16, 2)]();
 }
 
-void func_ovl22_800CBAD0(u8 *arg0) {
+void BO_CloudStart(u8 *arg0) {
     u8 *s;
     s32 n;
 
@@ -356,7 +359,7 @@ void func_ovl22_800CBAD0(u8 *arg0) {
     AF(arg0, u16, 2)++;
 }
 
-void func_ovl22_800CBBA0(u8 *arg0) {
+void BO_PuffGrow(u8 *arg0) {
     u8 *s;
     s32 n;
 
@@ -378,7 +381,7 @@ void func_ovl22_800CBBA0(u8 *arg0) {
     }
 }
 
-void func_ovl22_800CBC7C(u8 *arg0) {
+void BO_PuffDrift(u8 *arg0) {
     s32 r;
     s32 t;
 
@@ -404,7 +407,7 @@ void func_ovl22_800CBC7C(u8 *arg0) {
     }
 }
 
-void func_ovl22_800CBD78(u8 *arg0) {
+void BO_PuffFade(u8 *arg0) {
     u16 temp_v0;
 
     temp_v0 = AF(arg0, u16, 0x28) - 0x100;

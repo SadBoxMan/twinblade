@@ -3,11 +3,11 @@
 RewardGiveItem4D = 0x8017D828; // type:func
 RewardEnd = 0x8017D8AC; // type:func
 RoomInitCamera = 0x8017D8CC; // type:func
-Spawner88Update = 0x8017E414; // type:func
-TimerSetFlag8F = 0x8017E524; // type:func
-ChaseRunnerInit = 0x8017E614; // type:func
-ChaseRunnerFace = 0x8017E834; // type:func
-ChaseRunnerCaught = 0x8017E988; // type:func
+ChasePushBlockWait = 0x8017E414; // type:func
+ChasePushBlockSlide = 0x8017E524; // type:func
+FollowLenoInit = 0x8017E614; // type:func
+FollowLenoFace = 0x8017E834; // type:func
+FollowLenoCaught = 0x8017E988; // type:func
 // r379: engine data names (symbol_addrs_stage.txt has the village's)
 g_CameraFocus = 0x80126940;
 g_Camera = 0x80126948;
@@ -18,6 +18,59 @@ g_CameraOfsTarget = 0x80126976;
 g_Player = 0x80126B58;
 g_PlayerPosX = 0x80126B5C;
 g_PlayerModel = 0x80126B78;
+// ---- r869 naming batch (stage; Phase 3 name sittings of 19 Nov 2026, docs/phase3_stage_names_plan.md)
+ChasePushBlockStartPush = 0x8017D6C0; // type:func
+ChasePushBlockEndPush = 0x8017D6E8; // type:func
+PushRevealStartAction = 0x8017D884; // type:func
+ChasePushBlockHandler = 0x8017DDBC; // type:func
+FollowLenoHit = 0x8017DDF8; // type:func
+FollowLenoRecover = 0x8017DECC; // type:func
+FollowLenoSquash = 0x8017DFA0; // type:func
+FollowLenoSquashStep = 0x8017E014; // type:func
+PushRevealHandler = 0x8017E1F4; // type:func
+PerchFlyerWait = 0x8017E230; // type:func
+PerchFlyerHandler = 0x8017E36C; // type:func
+ChasePushBlockInit = 0x8017E3A8; // type:func
+ChasePushBlockDone = 0x8017E60C; // type:func
+FollowLenoRunPath = 0x8017E70C; // type:func
+FollowLenoRunToSpot = 0x8017E79C; // type:func
+FollowLenoSidestep = 0x8017E8E4; // type:func
+FollowLenoWaitVarF = 0x8017E948; // type:func
+FollowLenoCaughtStep = 0x8017EA40; // type:func
+FollowLenoCaughtLeave = 0x8017EB2C; // type:func
+PushRevealTouch = 0x8017EC30; // type:func
+PushRevealWait = 0x8017EC84; // type:func
+PushRevealInit = 0x8017ECC8; // type:func
+PerchFlyerFly = 0x8017ED30; // type:func
+PerchFlyerInit = 0x8017EDAC; // type:func
+// ---- r1035 naming batch B2 (stage; Phase 3 pass-2 r1028b sittings, docs/phase3_pass2_act_approved.csv)
+PushRevealActionMain = 0x8017D7BC; // type:func
+PushRevealActionStep_0 = 0x8017D7F8; // type:func
+// ---- r1045 naming batch B1 (stage; Phase 3 pass-2 r1028c sittings, docs/phase3_pass2_state_approved.csv)
+RoomCameraUpdate = 0x8017DB48; // type:func
+RoomCameraMode_0 = 0x8017DB84; // type:func
+RoomCameraMode_1 = 0x8017DBA4; // type:func
+// ---- r1045 naming batch B2 (stage; Phase 3 pass-2 r1028g sittings, docs/phase3_pass2_dead_approved.csv)
+UnusedBE9C = 0x8017BE9C; // type:func
+UnusedBEA4 = 0x8017BEA4; // type:func
+UnusedBEAC = 0x8017BEAC; // type:func
+UnusedBEB4 = 0x8017BEB4; // type:func
+PickMusicPack_C = 0x8017EE74; // type:func
+// ---- r1064 naming batch B1 (stage; Phase 3 pass-2 r1028d sittings, docs/phase3_pass2_reg_approved.csv)
+DrawRoomMeshB = 0x8017C59C; // type:func
+MapChangeFadeStep = 0x8017D604; // type:func
+HasFreeItemSlot = 0x8017D774; // type:func
+RoomCameraPreset_1 = 0x8017D964; // type:func
+RoomCameraPreset_2 = 0x8017D9DC; // type:func
+RoomCameraPreset_3 = 0x8017DA54; // type:func
+RoomCameraPreset_4 = 0x8017DAD0; // type:func
+RoomFrameClockTint = 0x8017EE7C; // type:func
+// ---- r1070 naming batch B1 (stage; Phase 3 pass-2 r1028f sittings, docs/phase3_pass2_shared_approved.csv)
+GetViewBoundsXZ = 0x8017BEBC; // type:func
+ViewToWorld = 0x8017C294; // type:func
+IntersectPlaneY0 = 0x8017C338; // type:func
+RotTransPersNoOffset = 0x8017C530; // type:func
+RoomCameraFollowFocus = 0x8017DBC4; // type:func
 // Outside symbols (the EXE and its bss: from the first splat pass, plain names)
 EaseAngle = 0x80012ABC; // type:func
 EaseValue = 0x80012C6C; // type:func
@@ -46,3 +99,5 @@ D_80126978 = 0x80126978;
 D_8012697A = 0x8012697A;
 D_80126B64 = 0x80126B64;
 D_801270C8 = 0x801270C8;
+// ---- r883 naming batch (stage; Phase 3 held-names sitting of 24 Nov 2026, docs/phase3_review_rulings.csv)
+FollowLenoHandler = 0x8017DF1C; // type:func

@@ -359,23 +359,23 @@ extern s32 D_sc03_137_801E3018[];
 extern s32 D_sc03_137_801E302C[];
 extern s32 D_sc03_137_801E3048[];
 extern s32 GetProgress();
-extern s32 func_sc03_124_80184428();
-extern s32 func_sc03_124_801844F8();
-extern s32 func_sc03_124_8018456C();
+extern s32 GetProgressBand();
+extern s32 ProgressBucket_2();
+extern s32 GetLateProgressBand();
 
 void func_sc03_137_801E2D58(u8 *arg0) {
     s32 temp_v0;
 
     temp_v0 = GetProgress();
     if (temp_v0 < 0xC8) {
-        AF(arg0, s32, 0xE4) = D_sc03_137_801E3018[func_sc03_124_80184428()];
+        AF(arg0, s32, 0xE4) = D_sc03_137_801E3018[GetProgressBand()];
         return;
     }
     if (temp_v0 < 0x384) {
-        AF(arg0, s32, 0xE4) = D_sc03_137_801E302C[func_sc03_124_801844F8()];
+        AF(arg0, s32, 0xE4) = D_sc03_137_801E302C[ProgressBucket_2()];
         return;
     }
-    AF(arg0, s32, 0xE4) = D_sc03_137_801E3048[func_sc03_124_8018456C()];
+    AF(arg0, s32, 0xE4) = D_sc03_137_801E3048[GetLateProgressBand()];
 }
 
 extern s32 GetPoisonWord();
@@ -394,7 +394,7 @@ void func_sc03_137_801E2E18(void) {
 
 extern s32 UpdateScript();
 extern void RunScript();
-extern void func_80174438();
+extern void MapChangeAction();
 extern u8 D_sc03_137_801E30EC;
 
 void func_sc03_137_801E2E44(u8 *o) {
@@ -407,7 +407,7 @@ void func_sc03_137_801E2E44(u8 *o) {
         break;
     case 1:
         if (UpdateScript(o) != 0) {
-            func_80174438(D_80126B10);
+            MapChangeAction(D_80126B10);
             AF(o, u16, 0x34) = 2;
         }
         break;
@@ -420,13 +420,13 @@ extern u8 D_sc03_124_801BF330;
 extern u8 D_sc03_137_801E2FFC;
 extern u8 D_sc03_137_801E3004;
 extern u8 D_sc03_137_801E3084;
-extern s32 func_sc03_124_80183EE4();
+extern s32 VillagerAllocModel();
 extern void SetScript();
 extern void PlaceObject();
 extern void StartEvent();
 
 void func_sc03_137_801E2ED8(s32 arg0) {
-    if (func_sc03_124_80183EE4(arg0, (s32) &D_sc03_137_801E3004) != 0) {
+    if (VillagerAllocModel(arg0, (s32) &D_sc03_137_801E3004) != 0) {
         AF(arg0, s16, 2) = 1;
         SetScript(arg0, (s32) &D_sc03_124_801BF330);
         PlaceObject(arg0, (s32) &D_sc03_137_801E2FFC);

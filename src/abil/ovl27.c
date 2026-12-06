@@ -6,7 +6,7 @@ extern u8 D_ovl27_800CB964[];
 extern u8 D_ovl27_800CB924[];
 extern AbilStep Fence_StepTable[];
 extern s32 func_80161104();
-void Fence_StepStart(s32 arg0);
+void Fence_Start(s32 arg0);
 extern void func_80162CCC();
 
 void Fence_QueueImages(void) {
@@ -19,9 +19,10 @@ void Fence_Update(u8 *a) {
     Fence_StepTable[AF(a, u8, 0x197)](a);
 }
 
-void Fence_StepWait(u8 *a) {
+// step 0
+void Fence_WaitGrounded(u8 *a) {
     if (func_80161104() != 0) {
-        Fence_StepStart(a);
+        Fence_Start(a);
         AF(a, u8, 0x197)++;
     }
 }
@@ -31,8 +32,8 @@ extern void Fence_GlowFollow();
 extern void func_80146C3C();
 extern u8 D_80078EC1;
 extern AbilStep D_ovl27_800CB8F0[];
-extern void func_ovl27_800CB384();
-extern void func_ovl27_800CB3A4();
+extern void Fence_ProjFree();
+extern void Fence_ProjBuildMatrix();
 extern AbilStep D_ovl27_800CB8BC[];
 extern void func_80146608();
 extern void func_80155FF8();
@@ -45,7 +46,8 @@ extern void func_80154274();
 extern void func_801655E4();
 extern void func_80156648();
 
-void Fence_StepStart(s32 arg0) {
+// step 1
+void Fence_Start(s32 arg0) {
     func_80154274(arg0, (s32) &D_ovl27_800CB858);
     func_801655E4(arg0);
     func_80156648(arg0);
@@ -53,7 +55,8 @@ void Fence_StepStart(s32 arg0) {
     AF(arg0, u8, 0x197) = (u8) (AF(arg0, u8, 0x197) + 1);
 }
 
-void Fence_StepThrust(u8 *arg0) {
+// step 2
+void Fence_Thrust(u8 *arg0) {
     u16 temp_v1;
 
     temp_v1 = AF(arg0, u16, 0xB8);
@@ -73,17 +76,17 @@ block_4:
     }
 }
 
-void func_ovl27_800CAFD4(u8 *a) {
+void Fence_Cleanup(u8 *a) {
     *(s32 *)(a + 0x44) = (*(s32 *)(a + 0x44) & -3);
 }
 
 void Fence_ProjUpdate(u8 *arg0) {
     if (D_80078EC1 == 0xB) {
         D_ovl27_800CB8BC[AF(arg0, u16, 2)]();
-        func_ovl27_800CB3A4(arg0);
+        Fence_ProjBuildMatrix(arg0);
         return;
     }
-    func_ovl27_800CB384(arg0);
+    Fence_ProjFree(arg0);
 }
 
 extern u8 D_80114EB0;
@@ -156,7 +159,7 @@ void Fence_ProjInit(u8 *arg0) {
         func_80147324(0x8EF);
         return;
     }
-    func_ovl27_800CB384(arg0);
+    Fence_ProjFree(arg0);
 }
 
 void Fence_ProjFly(u8 *arg0) {
@@ -233,11 +236,11 @@ void Fence_ProjFade(u8 *arg0) {
     func_80162FC0(arg0);
 }
 
-void func_ovl27_800CB384(void) {
+void Fence_ProjFree(void) {
     func_80162CCC();
 }
 
-void func_ovl27_800CB3A4(u8 *arg0) {
+void Fence_ProjBuildMatrix(u8 *arg0) {
     void *temp_a0;
 
     temp_a0 = AF(arg0, void *, 0x20);
@@ -321,7 +324,7 @@ void Fence_GlowInit(u8 *arg0) {
     func_80146C3C(arg0);
 }
 
-void func_ovl27_800CB6D4(u8 *arg0) {
+void Fence_GlowTrackProj(u8 *arg0) {
     if (*AF(arg0, u16 *, 0x34) == 0) {
         AF(arg0, u16, 2) = (u16) (AF(arg0, u16, 2) + 1);
         return;
@@ -329,7 +332,7 @@ void func_ovl27_800CB6D4(u8 *arg0) {
     Fence_GlowFollow();
 }
 
-void func_ovl27_800CB720(u8 *arg0) {
+void Fence_GlowShrink(u8 *arg0) {
     u16 temp_v1;
     void *temp_v0;
 

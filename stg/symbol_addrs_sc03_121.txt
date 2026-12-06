@@ -21,6 +21,94 @@ g_PlayerHitKind = 0x80126B96;
 g_PlayerHitDamage = 0x80126B98;
 g_PlayerTarget = 0x80126CB4;
 g_PlayerAttacker = 0x80127078;
+// ---- r869 naming batch (stage; Phase 3 name sittings of 19 Nov 2026, docs/phase3_stage_names_plan.md)
+WaveSoldierPathBlocked = 0x8017D65C; // type:func
+WaveSoldierIdle = 0x8017DC24; // type:func
+WaveSoldierAdvance = 0x8017DDB4; // type:func
+WaveSoldierGrab = 0x8017DF2C; // type:func
+WaveSoldierRetreat = 0x8017E1D0; // type:func
+WaveSoldierPileOn = 0x8017E710; // type:func
+WaveSoldierGoHome = 0x8017E880; // type:func
+WaveSoldierDissolve = 0x8017EFFC; // type:func
+WaveSoldierHandler = 0x8017F174; // type:func
+SoldierThrowInit = 0x8017F234; // type:func
+SoldierThrowFly = 0x8017F374; // type:func
+SoldierThrowHandler = 0x8017F4C8; // type:func
+SoldierDebrisInit = 0x8017F578; // type:func
+SoldierDebrisMain = 0x8017F69C; // type:func
+BattleHelperFall_1F7 = 0x8017F6D8; // type:func
+BattleHelperHandler_1F7 = 0x8017F840; // type:func
+WaveSoldierInit = 0x8017FB28; // type:func
+WaveSoldierThrow = 0x8017FBD8; // type:func
+WaveSoldierStartDissolve = 0x8017FC50; // type:func
+WaveSoldierDropDelay = 0x8017FCB8; // type:func
+WaveSoldierDropIn = 0x8017FD14; // type:func
+WaveSoldierLandedIdle = 0x8017FD88; // type:func
+SoldierThrowExpire = 0x8017FDC4; // type:func
+SoldierDebrisBounce = 0x8017FE6C; // type:func
+BattleHelperInit_1F7 = 0x8017FF8C; // type:func
+BattleHelperWalkIn_1F7 = 0x80180038; // type:func
+BattleHelperWait_1F7 = 0x801800A8; // type:func
+BattleHelperStepBack_1F7 = 0x801800B0; // type:func
+BattleHelperRoundPose_1F7 = 0x801801DC; // type:func
+BattleHelperFinishPose_1F7 = 0x80180214; // type:func
+WaveSummonerHandler = 0x801811DC; // type:func
+ShrinkingBitSetup = 0x80181218; // type:func
+ShrinkingBitHandler = 0x801813AC; // type:func
+DrawBattleEndBeam = 0x801813E8; // type:func
+BattleEndBeamInit = 0x801816C0; // type:func
+BattleEndBeamHandler = 0x80181868; // type:func
+WaveSummonerInit = 0x80181908; // type:func
+WaveSummonerFlyIn = 0x801819B8; // type:func
+ShrinkingBitStep = 0x80181AA0; // type:func
+BattleEndBeamStep = 0x80181B34; // type:func
+SpawnFlashArg = 0x80181BE8; // type:func
+PointFlashDraw = 0x80181E5C; // type:func
+PointFlashMain = 0x801820FC; // type:func
+// ---- r1027 naming batch (stage; Phase 3 pass-2 sittings of r1023, docs/phase3_pass2_approved.csv)
+GrabMain = 0x8017CD9C; // type:func
+GrabTimeoutMain = 0x8017D064; // type:func
+RoomEntryTask = 0x8017D1DC; // type:func
+RoomEntryStep_0 = 0x8017D218; // type:func
+RoomEntryStep_1 = 0x8017D25C; // type:func
+RoomExitTask = 0x8017D280; // type:func
+RoomCameraInit = 0x8017D3C4; // type:func
+WaveSoldierRecover = 0x8017F87C; // type:func
+WaveSoldierFinish = 0x8017F91C; // type:func
+WaveSoldierHit = 0x8017F998; // type:func
+// ---- r1035 naming batch B1 (stage; Phase 3 pass-2 r1028a sittings, docs/phase3_pass2_scene_approved.csv)
+StartRoomEntryAction = 0x8017D374; // type:func
+// ---- r1035 naming batch B2 (stage; Phase 3 pass-2 r1028b sittings, docs/phase3_pass2_act_approved.csv)
+RoomExitStep_0 = 0x8017D2BC; // type:func
+RoomExitStep_1 = 0x8017D2D8; // type:func
+RoomExitStep_2 = 0x8017D354; // type:func
+// ---- r1045 naming batch B1 (stage; Phase 3 pass-2 r1028c sittings, docs/phase3_pass2_state_approved.csv)
+GrabStep_0 = 0x8017CDF4; // type:func
+GrabStep_1 = 0x8017CE3C; // type:func
+GrabTimeoutStep_0 = 0x8017D0BC; // type:func
+GrabTimeoutStep_1 = 0x8017D104; // type:func
+GrabTimeoutStep_3 = 0x8017D1B4; // type:func
+RoomCameraUpdate = 0x8017D460; // type:func
+RoomCameraMode_0 = 0x8017D49C; // type:func
+// ---- r1045 naming batch B2 (stage; Phase 3 pass-2 r1028g sittings, docs/phase3_pass2_dead_approved.csv)
+UnusedBE9C = 0x8017BE9C; // type:func
+UnusedBEA4 = 0x8017BEA4; // type:func
+UnusedBEAC = 0x8017BEAC; // type:func
+UnusedBEB4 = 0x8017BEB4; // type:func
+PickMusicPack_40 = 0x8018024C; // type:func
+// ---- r1064 naming batch B1 (stage; Phase 3 pass-2 r1028d sittings, docs/phase3_pass2_reg_approved.csv)
+DrawRoomMeshC = 0x8017BEBC; // type:func
+WaveSoldierAbsorbGet = 0x8017F978; // type:func
+WaveSoldierPushBackFallStart = 0x8017FA64; // type:func
+PlaySound79E = 0x801818E4; // type:func
+// ---- r1064 naming batch B2 (stage; Phase 3 pass-2 r1028e sittings, docs/phase3_pass2_prop_approved.csv)
+WaveSoldierThrownFly = 0x8017D8D4; // type:func
+WaveSoldierRecoil = 0x8017FA84; // type:func
+WaveSoldierThrownStart = 0x8017FAC8; // type:func
+// ---- r1070 naming batch B1 (stage; Phase 3 pass-2 r1028f sittings, docs/phase3_pass2_shared_approved.csv)
+DamagePlayerAndReset = 0x8017D024; // type:func
+RoomStart = 0x8017D1BC; // type:func
+EaseCameraAroundPoint = 0x8017D4C4; // type:func
 // Outside symbols (the EXE and its bss: from the first splat pass, plain names)
 AllocPrim = 0x80010A08; // type:func
 EaseAngle = 0x80012ABC; // type:func
@@ -57,3 +145,6 @@ D_8012696C = 0x8012696C;
 D_80126978 = 0x80126978;
 D_8012697A = 0x8012697A;
 D_80126CB8 = 0x80126CB8;
+// ---- r883 naming batch (stage; Phase 3 held-names sitting of 24 Nov 2026, docs/phase3_review_rulings.csv)
+WaveSummonerIdle = 0x80181A98; // type:func
+PointFlashInit = 0x80181C18; // type:func

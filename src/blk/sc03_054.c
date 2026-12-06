@@ -63,7 +63,7 @@ extern void RunScript();
 extern void SetProgress();
 extern void SetFlag();
 extern s32 GetFlag();
-extern s32 func_8018766C();
+extern s32 IsHourBetween();
 extern void TakeItem();
 
 void func_sc03_054_801EF558(u8 *arg0) {
@@ -92,7 +92,7 @@ void func_sc03_054_801EF558(u8 *arg0) {
         RunScript((s32) arg0, (s32) &D_sc03_054_801F1118);
         AF(arg0, s16, 0x34) = 2;
     } else if (temp_v0 < 0x46) {
-        if (func_8018766C(0, 5) != 0) {
+        if (IsHourBetween(0, 5) != 0) {
             PlaySoundId(0x12, 0);
             RunScript((s32) arg0, (s32) &D_sc03_054_801F1158);
             TakeItem(0x4D);
@@ -122,7 +122,7 @@ extern void FreeActor();
 extern s32 IsEventDone();
 extern s32 UpdateScript();
 extern void EndEvent();
-extern void func_80186890();
+extern void Npc36SetLate();
 
 void func_sc03_054_801EF6D8(u8 *arg0) {
     s32 s;
@@ -200,7 +200,7 @@ void func_sc03_054_801EF6D8(u8 *arg0) {
         if (IsEventDone(arg0) != 0) {
             EndEvent(arg0);
             PlaySoundId(0x13, 0);
-            func_80186890(arg0);
+            Npc36SetLate(arg0);
         }
         break;
     case 3:

@@ -387,7 +387,7 @@ s32 func_sc03_138_801E2DE8(arg0)
 }
 
 extern s32 UpdateScript();
-extern void func_80174438();
+extern void MapChangeAction();
 extern void SetFlag();
 extern u8 D_800D39CC;
 
@@ -395,7 +395,7 @@ void func_sc03_138_801E2E00(u8 *o) {
     switch (AF(o, u16, 0x34)) {
     case 0:
         if (UpdateScript() != 0) {
-            func_80174438(D_80126B10);
+            MapChangeAction(D_80126B10);
             AF(o, u16, 0x34) = 2;
         }
         break;
@@ -407,7 +407,7 @@ void func_sc03_138_801E2E00(u8 *o) {
             AF(o, u16, 0x34) = 2;
             break;
         case 2:
-            func_80174438(D_80126B10);
+            MapChangeAction(D_80126B10);
             AF(o, u16, 0x34) = 2;
             break;
         }
@@ -501,7 +501,7 @@ void func_sc03_138_801E2FB0(u8 *o) {
         break;
     case 3:
         if (UpdateScript(o) != 0) {
-            func_80174438(D_80126B10);
+            MapChangeAction(D_80126B10);
             AF(o, u16, 0x34) = 1;
         }
         break;
@@ -549,21 +549,21 @@ extern s32 D_sc03_138_801E351C[];
 extern s32 D_sc03_138_801E3530[];
 extern s32 D_sc03_138_801E354C[];
 extern s32 GetProgress();
-extern s32 func_sc03_124_80184428();
-extern s32 func_sc03_124_801844F8();
-extern s32 func_sc03_124_8018456C();
-extern void func_sc03_124_801845C8();
+extern s32 GetProgressBand();
+extern s32 ProgressBucket_2();
+extern s32 GetLateProgressBand();
+extern void AdvanceProgress3A2To3AC();
 
 void func_sc03_138_801E31B8(u8 *o) {
     s32 t = GetProgress();
 
     if (t < 200) {
-        AF(o, s32, 0xE4) = D_sc03_138_801E351C[func_sc03_124_80184428()];
+        AF(o, s32, 0xE4) = D_sc03_138_801E351C[GetProgressBand()];
     } else if (t < 900) {
-        AF(o, s32, 0xE4) = D_sc03_138_801E3530[func_sc03_124_801844F8()];
+        AF(o, s32, 0xE4) = D_sc03_138_801E3530[ProgressBucket_2()];
     } else {
-        AF(o, s32, 0xE4) = D_sc03_138_801E354C[func_sc03_124_8018456C()];
-        func_sc03_124_801845C8();
+        AF(o, s32, 0xE4) = D_sc03_138_801E354C[GetLateProgressBand()];
+        AdvanceProgress3A2To3AC();
     }
 }
 

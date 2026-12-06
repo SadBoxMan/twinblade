@@ -245,7 +245,7 @@ extern s32 D_sc07_003_801F4324;
 extern s32 D_sc07_003_801F4358;
 extern s32 UpdateScript();
 extern void EndEvent();
-extern void func_sc07_002_8017BF08();
+extern void SpawnBossGauge();
 extern s32 FreeActor();
 extern s32 AllocActorSprite();
 extern void SetShapeCircle();
@@ -258,7 +258,7 @@ void func_sc07_003_801A0524(s32 arg0) {
 
     if (UpdateScript() == 1) {
         EndEvent(arg0);
-        func_sc07_002_8017BF08(arg0 + 0x76, AF(arg0, s32, 0x78), 0xA, 0x120);
+        SpawnBossGauge(arg0 + 0x76, AF(arg0, s32, 0x78), 0xA, 0x120);
         AF(arg0, s16, 2) = 3;
         FreeActor(AF(arg0, s32, 0xD8));
         AF(arg0, s32, 0xD8) = 0;
@@ -415,7 +415,7 @@ extern void func_sc07_003_801A27A4();
 extern s32 func_sc07_003_801A19C8();
 extern s32 IsPlayerHitBy();
 extern void func_sc07_003_801A1924();
-extern void func_80153C44();
+extern void SetGrabReactionEx();
 
 void func_sc07_003_801A09C8(u8 *arg0) {
     u8 unused[0x28]; /* MATCH-TRICK: frame (unused 0x28 slot, recipes func_80129CF8) */
@@ -492,7 +492,7 @@ void func_sc07_003_801A09C8(u8 *arg0) {
             PlaySoundId(0xC18, 0);
         }
         if (AF(arg0, s32, 0x94) == 0x86) {
-            func_80153C44(1, 0x50, AF(AF(arg0, u8 *, 0x20), s16, 0x12));
+            SetGrabReactionEx(1, 0x50, AF(AF(arg0, u8 *, 0x20), s16, 0x12));
             PlaySoundId(0xC17, 0);
             PlaySoundId(0xC7B, 0);
         }
@@ -510,7 +510,7 @@ void func_sc07_003_801A09C8(u8 *arg0) {
 extern u8 D_sc07_003_801A6544;
 extern u8 D_sc07_003_801A6B90;
 extern void func_sc07_003_801A28AC();
-extern void func_sc07_002_80184C70();
+extern void ShardHostClearTriPool();
 extern void func_sc07_002_80184DB0();
 extern s32 PlaySoundId();
 
@@ -520,7 +520,7 @@ void func_sc07_003_801A0DA4(u8 *arg0) {
     AF(arg0, s16, 0x34) = 0;
     AF(arg0, s32, 0xE4) = 0x50;
     SetScript((s32) arg0, (s32) &D_sc07_003_801A6544);
-    func_sc07_002_80184C70();
+    ShardHostClearTriPool();
     func_sc07_002_80184DB0(0, (s32) &D_sc07_003_801A6B90, -8);
     AF(arg0, s32, 0xE0) = (s32) (AF(arg0, s32, 0xE0) & ~4);
     PlaySoundId(0xC35, 0);
@@ -533,7 +533,7 @@ extern u8 D_sc07_003_801A68D4;
 extern SVECTOR D_sc07_003_801F4310;
 extern void GetPartWorldMatrix();
 extern void LocalToWorld();
-extern s32 func_sc07_002_80184E20();
+extern s32 RayFanSetCenter_2();
 extern s32 func_sc07_002_80184E98();
 extern s32 func_sc07_002_8018503C();
 extern s32 FaceHelper();
@@ -553,7 +553,7 @@ void func_sc07_003_801A0E28(u8 *arg0) {
         v.field_2 = sv.vx;
         v.field_6 = sv.vy;
         v.field_A = sv.vz;
-        func_sc07_002_80184E20(&v);
+        RayFanSetCenter_2(&v);
         if (!(AF(arg0, s32, 0x94) & 1)) {
             func_sc07_002_80184E98(rand() & 0xFF0, 0x40);
         }
@@ -634,7 +634,7 @@ extern u8 D_800D3918;
 extern u8 D_sc07_003_801A68F4;
 extern s32 PathHitsModel();
 extern void AnimStepNow();
-extern void func_sc07_002_801830D8();
+extern void SpawnShockRing();
 
 void func_sc07_003_801A1120(u8 *arg0) {
     SVECTOR a;
@@ -670,7 +670,7 @@ void func_sc07_003_801A1120(u8 *arg0) {
             AF(AF(AF(arg0, u8 *, 0xD0), u8 *, 0x20), s16, 0x1A) += 0x12C;
         }
         if (MoveCollide(arg0) & 0x2000) {
-            func_sc07_002_801830D8(arg0);
+            SpawnShockRing(arg0);
             StartCameraShake(&D_sc07_002_80186F44);
             func_sc07_003_801A2658(arg0, &D_sc07_003_801A68BC);
             func_sc07_003_801A2658(arg0, &D_sc07_003_801A68BC + 8);
@@ -823,7 +823,7 @@ void func_sc07_003_801A1724(u8 *arg0) {
             PlaySoundId(0xC18, 0);
         }
         if (AF(arg0, s32, 0x94) == 0x86) {
-            func_80153C44(1, 0x50, AF(AF(arg0, u8 *, 0x20), s16, 0x12));
+            SetGrabReactionEx(1, 0x50, AF(AF(arg0, u8 *, 0x20), s16, 0x12));
             PlaySoundId(0xC17, 0);
             PlaySoundId(0xC7B, 0);
         }
@@ -1058,7 +1058,7 @@ extern u8 *SpawnPropFrom();
 extern s32 IsEventDone();
 extern s32 func_sc07_003_801A227C();
 extern void SetProgress();
-extern void func_sc07_002_80181A00();
+extern void ArmShardHostEvent();
 extern u8 D_sc07_003_801A6BB8[];
 extern u8 D_sc07_003_801A6BBE[];
 
@@ -1117,7 +1117,7 @@ void func_sc07_003_801A2014(u8 *arg0) {
         EndEvent(arg0);
         func_sc07_003_801A227C(arg0);
         SetProgress(0x640);
-        func_sc07_002_80181A00();
+        ArmShardHostEvent();
     }
 }
 
@@ -1593,10 +1593,10 @@ s32 func_sc07_003_801A3054(s32 arg0, s32 arg1, s32 arg2) {
     return (0x1000 - temp_a0) < (s16) arg2;
 }
 
-extern void func_sc07_002_8018672C();
+extern void ShowBossNameSC7002();
 
 void func_sc07_003_801A30EC(void) {
-    func_sc07_002_8018672C(9);
+    ShowBossNameSC7002(9);
 }
 
 extern s32 func_sc07_002_80186758();

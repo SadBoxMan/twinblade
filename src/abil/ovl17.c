@@ -7,20 +7,21 @@ extern u8 D_ovl17_800CB3BC[];
 extern u8 D_ovl17_800CB37C[];
 extern AbilStep D_ovl17_800CB318[];
 extern AbilStep D_ovl17_800CB350[];
-void Sleepy_Step1Start(u8 *a);
+void Sleepy_Start(u8 *a);
 
-void func_ovl17_800CAE0C(void) {
+void Sleepy_QueueImages(void) {
     QueueImage(D_ovl17_800CB3BC);
     QueueImage(D_ovl17_800CB37C);
 }
 
-void func_ovl17_800CAE44(u8 *a) {
+void Sleepy_Update(u8 *a) {
     AF(a, s32, 0x44) |= 8;
     D_ovl17_800CB318[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl17_800CAE88(u8 *a) {
-    Sleepy_Step1Start(a);
+// step 0
+void Sleepy_Begin(u8 *a) {
+    Sleepy_Start(a);
     AF(a, u8, 0x197)++;
 }
 
@@ -34,7 +35,8 @@ extern void func_801655E4();
 extern void func_801657A0();
 extern s32 func_80165910();
 
-void Sleepy_Step1Start(u8 *arg0) {
+// step 1
+void Sleepy_Start(u8 *arg0) {
     func_801657A0();
     if (func_80165910(arg0) == 0) {
         func_801655E4(arg0);
@@ -44,7 +46,8 @@ void Sleepy_Step1Start(u8 *arg0) {
     AF(arg0, u8, 0x197) = (u8) (AF(arg0, u8, 0x197) + 1);
 }
 
-void Sleepy_Step2Hold(s32 arg0) {
+// step 2
+void Sleepy_Hold(s32 arg0) {
     if (D_80078EC8 == 0) {
         func_80165840();
         func_80165A20(arg0);
@@ -53,7 +56,7 @@ void Sleepy_Step2Hold(s32 arg0) {
     D_80078EA4 = 0;
 }
 
-void func_ovl17_800CAF7C(void) {
+void Sleepy_StopSound(void) {
     func_80147364(4, 0x47c);
 }
 
@@ -107,7 +110,7 @@ void Sleepy_MarkOrbit(u8 *arg0) {
     AF(arg0, s32, 0x1C)++;
 }
 
-void func_ovl17_800CB190(u8 *a) {
+void Sleepy_MarksUpdate(u8 *a) {
     D_ovl17_800CB350[AF(a, u16, 2)](a);
 }
 

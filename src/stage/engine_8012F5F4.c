@@ -285,7 +285,6 @@ extern void *memcpy(void *dst, const void *src, u32 n);
 extern void gteMIMefunc(SVECTOR *otp, SVECTOR *dfp, s32 n, s32 p);
 void MimeRebuild(TmdHead *dst, TmdHead *src, s32 *vd, s32 *nd, s32 w);
 
-typedef struct Prop Prop;
 Prop *SpawnProp(u16 kind);
 void CopyPropPos(Prop *e, Prop *from);
 extern void Square0(VECTOR *in, VECTOR *out);
@@ -771,9 +770,9 @@ void func_8012F968(StageActor *a) {
         } else {
             a->heightAdd = 0;
         }
-        a->vel[0] = ((cam[23] - a->pos[0].h.i) << 16) / 30;
-        a->vel[1] = ((cam[24] - a->pos[1].h.i - a->heightAdd) << 16) / 30;
-        a->vel[2] = ((cam[25] - a->pos[2].h.i) << 16) / 30;
+        a->vel[0].w = ((cam[23] - a->pos[0].h.i) << 16) / 30;
+        a->vel[1].w = ((cam[24] - a->pos[1].h.i - a->heightAdd) << 16) / 30;
+        a->vel[2].w = ((cam[25] - a->pos[2].h.i) << 16) / 30;
         a->animTimer = 0;
         if (PlayParamScript(a, 0x24) == 0) {
             a->reactOpts &= ~4;
@@ -793,9 +792,9 @@ void func_8012F968(StageActor *a) {
 void TimedGlide(StageActor *a) {
     StageActor *o;
     if (a->reactMask & 0x10000) {
-        a->pos[0].w += a->vel[0];
-        a->pos[1].w += a->vel[1];
-        a->pos[2].w += a->vel[2];
+        a->pos[0].w += a->vel[0].w;
+        a->pos[1].w += a->vel[1].w;
+        a->pos[2].w += a->vel[2].w;
         if (--a->timer == 0) {
             FinishEnemy(a);
         } else {
@@ -1141,8 +1140,8 @@ void func_801307B0(StageActor *a) {
     GetBodyCentre(a, &v);
     func_80130740(a, &v);
     a->timer = 0x1E;
-    a->vel[2] = 0;
-    a->vel[0] = 0;
+    a->vel[2].w = 0;
+    a->vel[0].w = 0;
     PlaySoundId(0x531, 0);
 }
 
@@ -1455,7 +1454,7 @@ void KnockFlying(StageActor *a) {
         return;
     }
     GetBodyCentre(a, &ofs);
-    if (a->vel[0] != 0 || a->vel[2] != 0) {
+    if (a->vel[0].w != 0 || a->vel[2].w != 0) {
         k = FindParam(a->params, 0x19);
         if (k == 0) {
             k = 0x50;
@@ -1495,8 +1494,8 @@ void KnockFlying(StageActor *a) {
         }
         D_801ED368 = MoveCollidePassableAt((void *)a, &ofs);
         if (D_801ED368 & 0x8000) {
-            a->vel[2] = 0;
-            a->vel[0] = 0;
+            a->vel[2].w = 0;
+            a->vel[0].w = 0;
         }
         if (D_801ED368 & 0x4000) {
             StopWithGravity((void *)a);
@@ -1507,13 +1506,13 @@ void KnockFlying(StageActor *a) {
             }
             a->reactMode = 2;
             SpawnKind1C(a, 1);
-            a->vel[1] = 0xFFF30000;
+            a->vel[1].w = 0xFFF30000;
             a->timer = 0;
         } else if (D_801ED368 & 0x8000) {
             a->reactMode = 2;
             a->timer = 0;
-            a->vel[2] = 0;
-            a->vel[0] = 0;
+            a->vel[2].w = 0;
+            a->vel[0].w = 0;
         }
         break;
     case 2:
@@ -1524,11 +1523,11 @@ void KnockFlying(StageActor *a) {
             SetReactionStep(a, 0xD);
             return;
         }
-        D_801ED36C = a->vel[1];
+        D_801ED36C = a->vel[1].w;
         D_801ED368 = MoveCollidePassableAt((void *)a, &ofs);
         if (D_801ED368 & 0x8000) {
-            a->vel[2] = 0;
-            a->vel[0] = 0;
+            a->vel[2].w = 0;
+            a->vel[0].w = 0;
         }
         if (D_801ED368 & 0x4000) {
             StopWithGravity((void *)a);
@@ -1539,25 +1538,25 @@ void KnockFlying(StageActor *a) {
             }
             SpawnKind1C(a, 1);
             a->timer = 0;
-            a->vel[1] = -D_801ED36C / 3;
+            a->vel[1].w = -D_801ED36C / 3;
             a->reactMode = 3;
             a->model->rot.vx = 0;
         } else if (D_801ED368 & 0x8000) {
             a->reactMode = 3;
             a->timer = 0;
             a->model->rot.vx = 0;
-            a->vel[2] = 0;
-            a->vel[0] = 0;
+            a->vel[2].w = 0;
+            a->vel[0].w = 0;
         }
         break;
     case 3:
-        a->vel[0] = a->vel[0] * 15 / 16;
-        a->vel[2] = a->vel[2] * 15 / 16;
+        a->vel[0].w = a->vel[0].w * 15 / 16;
+        a->vel[2].w = a->vel[2].w * 15 / 16;
         if (a->reactBits & 1) {
             D_801ED368 = MoveOnGround((void *)a);
             if (D_801ED368 & 0x8000) {
-                a->vel[2] = 0;
-                a->vel[0] = 0;
+                a->vel[2].w = 0;
+                a->vel[0].w = 0;
             }
             if (ReactToSurface(a, D_801ED368) == 1) {
                 return;
@@ -1569,8 +1568,8 @@ void KnockFlying(StageActor *a) {
         } else {
             D_801ED368 = MoveCollidePassable((void *)a);
             if (D_801ED368 & 0x8000) {
-                a->vel[2] = 0;
-                a->vel[0] = 0;
+                a->vel[2].w = 0;
+                a->vel[0].w = 0;
             }
             if (D_801ED368 & 0x4000) {
                 StopWithGravity((void *)a);
@@ -1583,8 +1582,8 @@ void KnockFlying(StageActor *a) {
                 }
                 a->reactBits |= 1;
             } else if (D_801ED368 & 0x8000) {
-                a->vel[2] = 0;
-                a->vel[0] = 0;
+                a->vel[2].w = 0;
+                a->vel[0].w = 0;
             }
         }
         if ((a->timer & 3) == 3) {
@@ -1605,8 +1604,8 @@ void KnockFlying(StageActor *a) {
     case 4:
         D_801ED368 = MoveOnGround((void *)a);
         if (D_801ED368 & 0x8000) {
-            a->vel[2] = 0;
-            a->vel[0] = 0;
+            a->vel[2].w = 0;
+            a->vel[0].w = 0;
         }
         if (D_801ED368 & 0x2000) {
             if (ReactToSurface(a, D_801ED368) == 1) {
@@ -2071,9 +2070,9 @@ void SetVelocityToward(Mover *m, SVECTOR *to, s32 speed) {
     d.vy = to->vy - m->pos[1].h.i;
     d.vz = to->vz - m->pos[2].h.i;
     VectorNormalSS(&d, &n);
-    m->vel[0] = n.vx * speed;
-    m->vel[1] = n.vy * speed;
-    m->vel[2] = n.vz * speed;
+    m->vel[0].w = n.vx * speed;
+    m->vel[1].w = n.vy * speed;
+    m->vel[2].w = n.vz * speed;
 }
 
 /* the squared ground distance from the camera's focus */

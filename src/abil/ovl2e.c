@@ -7,12 +7,12 @@ extern u8 D_ovl2e_800CB9F4[];
 extern u8 D_ovl2e_800CB9B4[];
 extern AbilStep D_ovl2e_800CB8C8[];
 extern s32 func_80161104();
-void func_ovl2e_800CAED0(u8 *a);
+void Grenade_Start(u8 *a);
 extern void func_80154274();
 extern void func_801655E4();
 extern u8 D_800D57F4[];
 
-void func_ovl2e_800CAE0C(void) {
+void Grenade_QueueImages(void) {
     QueueImage(D_ovl2e_800CB9F4);
     QueueImage(D_ovl2e_800CB9B4);
 }
@@ -22,14 +22,16 @@ void Grenade_Update(u8 *a) {
     D_ovl2e_800CB8C8[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl2e_800CAE88(u8 *a) {
+// step 0
+void Grenade_WaitGrounded(u8 *a) {
     if (func_80161104() != 0) {
-        func_ovl2e_800CAED0(a);
+        Grenade_Start(a);
         AF(a, u8, 0x197)++;
     }
 }
 
-void func_ovl2e_800CAED0(u8 *a) {
+// step 1
+void Grenade_Start(u8 *a) {
     func_80154274(a, D_800D57F4);
     func_801655E4(a);
     AF(a, u8, 0x197)++;
@@ -38,19 +40,20 @@ void func_ovl2e_800CAED0(u8 *a) {
 extern void func_80146C3C();
 extern u8 D_80078EC1;
 extern AbilStep D_ovl2e_800CB948[];
-extern void func_ovl2e_800CB3BC();
+extern void Grenade_ObjFree();
 extern AbilStep D_ovl2e_800CB8D4[];
 extern s32 func_80128ED8();
 extern s32 func_80146E98();
-extern void func_ovl2e_800CB840();
-extern void func_ovl2e_800CB874();
-extern void func_ovl2e_800CB8A8();
+extern void Grenade_FlameMove();
+extern void Grenade_FlameDim();
+extern void Grenade_FlameShrink();
 extern void func_801466F0();
 extern void func_801599A4();
 extern void func_80159B3C();
 extern s32 func_80161208();
 
-void func_ovl2e_800CAF18(u8 *arg0) {
+// step 2
+void Grenade_Throw(u8 *arg0) {
     u16 temp_a0;
 
     temp_a0 = AF(arg0, u16, 0xB8);
@@ -67,13 +70,13 @@ void func_ovl2e_800CAF18(u8 *arg0) {
     }
 }
 
-void func_ovl2e_800CAFB0(u8 *a) {
+void Grenade_Cleanup(u8 *a) {
     AF(a, s32, 0x44) &= ~2;
 }
 
 void Grenade_ObjUpdate(u8 *arg0) {
     if ((D_80078EC1 != 0x1D) || (D_ovl2e_800CB8D4[AF(arg0, u16, 2)](), ((AF(arg0, s16, 0xA) < 0x401) == 0))) {
-        func_ovl2e_800CB3BC(arg0);
+        Grenade_ObjFree(arg0);
     }
 }
 
@@ -90,7 +93,7 @@ extern void func_80149374();
 extern void func_80146DE8();
 extern void func_80147324();
 
-void func_ovl2e_800CB038(u8 *arg0) {
+void Grenade_ObjInit(u8 *arg0) {
     s32 temp_v0;
     void *temp_s2;
 
@@ -109,7 +112,7 @@ void func_ovl2e_800CB038(u8 *arg0) {
         func_80146CA0((s32) arg0);
         return;
     }
-    func_ovl2e_800CB3BC((s32) arg0);
+    Grenade_ObjFree((s32) arg0);
 }
 
 extern u8 D_801202A0[];
@@ -119,7 +122,7 @@ extern void PosToSVec();
 extern void func_8014C3A4();
 
 extern void func_80146A6C();
-extern void func_ovl2e_800CB3DC();
+extern void Grenade_BlastHit();
 
 extern void func_80162FF4();
 extern void func_80162FC0();
@@ -145,7 +148,7 @@ void Grenade_ObjFly(u8 *arg0) {
     s.vz += 0x71;
     AF(m, AVec, 0x10) = s;
     if (func_80146E98(arg0) != 0) {
-        func_ovl2e_800CB3BC(arg0);
+        Grenade_ObjFree(arg0);
         return;
     }
     f = (func_80163950(arg0) != 0) << 13;
@@ -197,14 +200,14 @@ void Grenade_ObjExplode(u8 *arg0) {
     AF(m, u16, 0x1C) = t;
     AF(m, u16, 0x1A) = t;
     AF(m, u16, 0x18) = t;
-    func_ovl2e_800CB3DC(arg0);
+    Grenade_BlastHit(arg0);
 }
 
-void func_ovl2e_800CB3BC(void) {
+void Grenade_ObjFree(void) {
     func_80162CCC();
 }
 
-void func_ovl2e_800CB3DC(u8 *arg0) {
+void Grenade_BlastHit(u8 *arg0) {
     AVec v;
     u8 *p;
 
@@ -234,7 +237,7 @@ extern s32 func_801465C0();
 extern void InitSpriteKind3();
 extern void func_80128EA8();
 
-void func_ovl2e_800CB4E4(u8 *arg0) {
+void Grenade_FlameInit(u8 *arg0) {
     AVec r;
     AMtx m;
     ALVec w;
@@ -273,14 +276,14 @@ fail:
     func_80146C3C(arg0);
 }
 
-void func_ovl2e_800CB710(u8 *arg0) {
+void Grenade_FlameBurst(u8 *arg0) {
     u8 *o;
 
     o = AF(arg0, u8 *, 0x20);
     func_80128ED8(o, arg0 + 0x24);
     AF(o, u8, 0x27) = AF(arg0, u8, 0x28) - 0x70;
-    func_ovl2e_800CB840(arg0);
-    func_ovl2e_800CB8A8(arg0, 0x30);
+    Grenade_FlameMove(arg0);
+    Grenade_FlameShrink(arg0, 0x30);
     if (func_80146E98(arg0) != 0) {
         AF(arg0, s32, 0x10) >>= 2;
         AF(arg0, s32, 0x14) >>= 2;
@@ -290,28 +293,28 @@ void func_ovl2e_800CB710(u8 *arg0) {
     }
 }
 
-void func_ovl2e_800CB7B8(u8 *arg0) {
+void Grenade_FlameFade(u8 *arg0) {
     void *temp_s0;
 
     temp_s0 = AF(arg0, void *, 0x20);
-    func_ovl2e_800CB874();
+    Grenade_FlameDim();
     func_80128ED8(temp_s0, arg0 + 0x24);
     AF(temp_s0, s8, 0x27) = (s8) (AF(arg0, u8, 0x28) - 0x70);
-    func_ovl2e_800CB8A8(arg0, 0x40);
+    Grenade_FlameShrink(arg0, 0x40);
     AF(arg0, s32, 0x14) = (s32) (AF(arg0, s32, 0x14) - 0x4000);
-    func_ovl2e_800CB840(arg0);
+    Grenade_FlameMove(arg0);
     if (func_80146E98(arg0) != 0) {
         func_80146C3C(arg0);
     }
 }
 
-void func_ovl2e_800CB840(u8 *a) {
+void Grenade_FlameMove(u8 *a) {
     *(s32 *)(a + 0x4) = (*(s32 *)(a + 0x4) + *(s32 *)(a + 0x10));
     *(s32 *)(a + 0x8) = (*(s32 *)(a + 0x8) + *(s32 *)(a + 0x14));
     *(s32 *)(a + 0xc) = (*(s32 *)(a + 0xc) + *(s32 *)(a + 0x18));
 }
 
-void func_ovl2e_800CB874(u8 *arg0) {
+void Grenade_FlameDim(u8 *arg0) {
     u8 *m;
     s16 v;
 
@@ -324,7 +327,7 @@ void func_ovl2e_800CB874(u8 *arg0) {
     AF(m, u8, 0x24) = AF(m, u8, 0x25) = AF(m, u8, 0x26) = v;
 }
 
-void func_ovl2e_800CB8A8(u8 *arg0, s32 arg1) {
+void Grenade_FlameShrink(u8 *arg0, s32 arg1) {
     u16 temp_v0;
     void *temp_v1;
 

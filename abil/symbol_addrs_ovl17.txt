@@ -1,10 +1,16 @@
 // Package 0x17 (MAIN.CD entry 17, abil/ovl17.yaml): ability 17, Sleepy
 // ---- r379 naming batch (abil; docs/names_merged/r379_plan.csv)
-Sleepy_Step1Start = 0x800CAEC0; // type:func
-Sleepy_Step2Hold = 0x800CAF2C; // type:func
+Sleepy_Start = 0x800CAEC0; // type:func
+Sleepy_Hold = 0x800CAF2C; // type:func
 Sleepy_MarkOrbit = 0x800CAFA0; // type:func
 Sleepy_MarksStart = 0x800CB1CC; // type:func
 Sleepy_MarksFollow = 0x800CB2CC; // type:func
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+Sleepy_QueueImages = 0x800CAE0C; // type:func
+Sleepy_Update = 0x800CAE44; // type:func
+Sleepy_Begin = 0x800CAE88; // type:func
+Sleepy_StopSound = 0x800CAF7C; // type:func
+Sleepy_MarksUpdate = 0x800CB190; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 D_80078EA4 = 0x80078EA4;
 D_80078EC1 = 0x80078EC1;

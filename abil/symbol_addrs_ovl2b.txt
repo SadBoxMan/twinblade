@@ -10,6 +10,16 @@ Acid_PuddleHit = 0x800CB378; // type:func
 Acid_DropUpdate = 0x800CB424; // type:func
 Acid_ImageCycle = 0x800CB5D4;
 Acid_ImageCycleIndex = 0x800CB95C;
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+Acid_Update = 0x800CAEC0; // type:func
+Acid_WaitGrounded = 0x800CAF04; // type:func
+Acid_Start = 0x800CAF4C; // type:func
+Acid_Throw = 0x800CAF94; // type:func
+Acid_Cleanup = 0x800CB014; // type:func
+Acid_PuddleShrink = 0x800CB30C; // type:func
+Acid_BlobFree = 0x800CB358; // type:func
+Acid_DropInit = 0x800CB480; // type:func
+Acid_DropFall = 0x800CB55C; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 func_8001CA1C = 0x8001CA1C; // type:func
 D_80078EC1 = 0x80078EC1;

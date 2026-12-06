@@ -12,6 +12,63 @@ g_Player = 0x80126B58;
 g_SpawnListFixed = 0x801274C8;
 // r379: engine data names (symbol_addrs_stage.txt has the village's)
 g_SpawnListRanged = 0x801274CC;
+// ---- r869 naming batch (stage; Phase 3 name sittings of 19 Nov 2026, docs/phase3_stage_names_plan.md)
+RestartRoomSeq = 0x8017D7C8; // type:func
+PushStartBlockInit = 0x8017E080; // type:func
+PushStartBlockWait = 0x8017E1C8; // type:func
+PushStartBlockMain = 0x8017E378; // type:func
+GlowPropMain = 0x8017E3B4; // type:func
+GlowPropInit = 0x8017E498; // type:func
+GlowPropDraw = 0x8017E51C; // type:func
+PushStartBlockStartScript = 0x8017E640; // type:func
+// ---- r1027 naming batch (stage; Phase 3 pass-2 sittings of r1023, docs/phase3_pass2_approved.csv)
+RoomEntryStep_1 = 0x8017D200; // type:func
+RoomEntryTask = 0x8017D224; // type:func
+RoomEntryStep_0 = 0x8017D260; // type:func
+RoomExitTask_1 = 0x8017D2A4; // type:func
+RoomExitStep_1_1 = 0x8017D320; // type:func
+RoomExitTask_2 = 0x8017D3BC; // type:func
+RoomCameraInit = 0x8017D4BC; // type:func
+WindFanUpdate = 0x8017DCD0; // type:func
+WindFanInit = 0x8017E3F0; // type:func
+// ---- r1035 naming batch B1 (stage; Phase 3 pass-2 r1028a sittings, docs/phase3_pass2_scene_approved.csv)
+StartRoomExitAction = 0x8017D494; // type:func
+StartRoomEntryAction = 0x8017E554; // type:func
+// ---- r1035 naming batch B2 (stage; Phase 3 pass-2 r1028b sittings, docs/phase3_pass2_act_approved.csv)
+RoomExitStep_0 = 0x8017D2E0; // type:func
+RoomExitStep_2 = 0x8017D39C; // type:func
+RoomExitStep_2_1 = 0x8017D3F8; // type:func
+RoomEntryActionMain = 0x8017E57C; // type:func
+RoomEntryActionStep_0 = 0x8017E5B8; // type:func
+RoomEntryActionStep_1 = 0x8017E600; // type:func
+PushStartBlockActionMain = 0x8017E668; // type:func
+PushStartBlockActionStep_0 = 0x8017E6A4; // type:func
+PushStartBlockActionStep_1 = 0x8017E7AC; // type:func
+PushStartBlockActionStep_2 = 0x8017E7EC; // type:func
+// ---- r1045 naming batch B1 (stage; Phase 3 pass-2 r1028c sittings, docs/phase3_pass2_state_approved.csv)
+WaterSplashFxMain = 0x8017CD9C; // type:func
+WaterSplashFxInit = 0x8017CDD8; // type:func
+WaterSplashFxStep_1 = 0x8017CF9C; // type:func
+RippleFxMain = 0x8017D030; // type:func
+RippleFxInit = 0x8017D06C; // type:func
+RippleFxStep_1 = 0x8017D110; // type:func
+RoomCameraUpdate = 0x8017D554; // type:func
+RoomCameraMode_0 = 0x8017D590; // type:func
+// ---- r1045 naming batch B2 (stage; Phase 3 pass-2 r1028g sittings, docs/phase3_pass2_dead_approved.csv)
+UnusedBE9C = 0x8017BE9C; // type:func
+UnusedBEA4 = 0x8017BEA4; // type:func
+UnusedBEAC = 0x8017BEAC; // type:func
+UnusedBEB4 = 0x8017BEB4; // type:func
+PickMusicPack_6E = 0x8017D8A4; // type:func
+WindFanMain = 0x8017E044; // type:func
+// ---- r1064 naming batch B1 (stage; Phase 3 pass-2 r1028d sittings, docs/phase3_pass2_reg_approved.csv)
+DrawRoomMeshC = 0x8017BEBC; // type:func
+RoomFrame = 0x8017D7F8; // type:func
+// ---- r1070 naming batch B1 (stage; Phase 3 pass-2 r1028f sittings, docs/phase3_pass2_shared_approved.csv)
+RoomStart = 0x8017D174; // type:func
+StartRoomEndAction = 0x8017D46C; // type:func
+EaseCameraAroundPoint = 0x8017D630; // type:func
+CycleClutColors = 0x8017D818; // type:func
 // Outside symbols (the EXE and its bss: from the first splat pass, plain names)
 AllocPrim = 0x80010A08; // type:func
 AngleDist = 0x80012A60; // type:func
@@ -48,3 +105,5 @@ D_8012697A = 0x8012697A;
 D_80126B62 = 0x80126B62;
 D_80126B66 = 0x80126B66;
 D_80126CC8 = 0x80126CC8;
+// ---- r883 naming batch (stage; Phase 3 held-names sitting of 24 Nov 2026, docs/phase3_review_rulings.csv)
+GlowPropDrawGlow = 0x8017D8AC; // type:func

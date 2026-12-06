@@ -90,3 +90,7 @@ g_StrNearEnd = 0x800EC9F8;
 g_TitleMovieFile = 0x800EC9FC;
 // ---- r401 naming batch (ovl; docs/names_merged/r401_plan.csv)
 TitleLoadPicture1 = 0x800CEFBC; // type:func
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+DecDCTGetEnv = 0x800D2AD8; // type:func
+DecDCTPutEnv = 0x800D2B64; // type:func
+DecDCTBufSize = 0x800D2C00; // type:func

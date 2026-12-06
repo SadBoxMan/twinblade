@@ -3,35 +3,38 @@
 
 extern s32 D_ovl1e_800CAF34;
 extern void QueueImage();
-void func_ovl1e_800CAE0C(void) {
+void Abil18_QueueImages(void) {
     QueueImage(&D_ovl1e_800CAF34);
 }
 
 extern AbilStep D_ovl1e_800CAF08[];
-void func_ovl1e_800CAEB0(u8 *a);
+void Abil18_Start(u8 *a);
 
-void func_ovl1e_800CAE34(u8 *a) {
+void Abil18_Update(u8 *a) {
     AF(a, s32, 0x44) |= 8;
     D_ovl1e_800CAF08[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl1e_800CAE78(u8 *a) {
-    func_ovl1e_800CAEB0(a);
+// step 0
+void Abil18_Begin(u8 *a) {
+    Abil18_Start(a);
     AF(a, u8, 0x197)++;
 }
 
 extern void func_801655E4();
 extern s32 func_80165910();
 
-void func_ovl1e_800CAEB0(u8 *arg0) {
+// step 1
+void Abil18_Start(u8 *arg0) {
     if (func_80165910() == 0) {
         func_801655E4(arg0);
     }
     AF(arg0, u8, 0x197) = (u8) (AF(arg0, u8, 0x197) + 1);
 }
 
-void func_ovl1e_800CAEF8(void) {
+// step 2
+void Abil18_Idle(void) {
 }
 
-void func_ovl1e_800CAF00(void) {
+void Abil18_Cleanup(void) {
 }

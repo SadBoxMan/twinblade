@@ -7,38 +7,39 @@ extern void QueueImage();
 extern u8 D_ovl19_800CC160[];
 extern AbilStep D_ovl19_800CC104[];
 extern s32 func_80161104();
-void func_ovl19_800CAEC0(s32 arg0);
+void Shrink_Start(s32 arg0);
 
-void func_ovl19_800CAE0C(void) {
+void Shrink_QueueImages(void) {
     QueueImage(D_ovl19_800CC160);
 }
 
-void func_ovl19_800CAE34(u8 *a) {
+void Shrink_Update(u8 *a) {
     AF(a, s32, 0x44) |= 8;
     D_ovl19_800CC104[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl19_800CAE78(u8 *a) {
+// step 0
+void Shrink_WaitGrounded(u8 *a) {
     if (func_80161104() != 0) {
-        func_ovl19_800CAEC0(a);
+        Shrink_Start(a);
         AF(a, u8, 0x197)++;
     }
 }
 
-extern void func_ovl19_800CB4A8();
+extern void Shrink_ShotFree();
 extern u8 D_80078EC1;
 extern AbilStep D_ovl19_800CC124[];
 extern AbilStep D_ovl19_800CC130[];
 extern void func_80159B3C();
 extern s32 func_80161208();
 extern void func_80165A78();
-extern s32 func_ovl19_800CB170();
+extern s32 Shrink_Cleanup();
 void Shrink_UpdateLights(void);
 extern s32 D_ovl19_800CC580;
 
 extern u16 D_800B99DA;
 extern s32 D_ovl19_800CC830;
-extern void func_ovl19_800CBF80();
+extern void Shrink_RingFlickerColor();
 extern s32 rcos();
 extern s32 rsin();
 extern s32 RotMatrixZ();
@@ -49,7 +50,8 @@ extern u8 D_ovl19_800CC01C;
 extern void func_80154274();
 extern void func_801655E4();
 
-void func_ovl19_800CAEC0(s32 arg0) {
+// step 1
+void Shrink_Start(s32 arg0) {
     func_80154274(arg0, (s32) &D_ovl19_800CC01C);
     func_801655E4(arg0);
     AF(arg0, u8, 0x197) = (u8) (AF(arg0, u8, 0x197) + 1);
@@ -62,7 +64,7 @@ extern void Shrink_TrailInit();
 
 extern void func_80146CA0();
 extern s32 func_80146E98();
-extern s32 func_ovl19_800CB578();
+extern s32 Shrink_DrawTrail();
 extern s32 SVecToPos();
 extern void func_80146A6C();
 extern void Shrink_ShotHit();
@@ -72,11 +74,12 @@ extern u8 D_ovl19_800CC0D8;
 extern void func_80147324();
 extern void func_801466F0();
 
-void Shrink_Step2Fire(u8 *arg0) {
+// step 2
+void Shrink_Fire(u8 *arg0) {
     u8 *p;
 
     if (func_80161208(arg0) != 0) {
-        func_ovl19_800CB170(arg0);
+        Shrink_Cleanup(arg0);
         return;
     }
     if (AF(arg0, u16, 0xB8) == 0x8000) {
@@ -100,7 +103,8 @@ void Shrink_Step2Fire(u8 *arg0) {
     }
 }
 
-void Shrink_Step3Flash(u8 *arg0) {
+// step 3
+void Shrink_Flash(u8 *arg0) {
     u8 temp_v1_2;
     void *temp_v1;
 
@@ -110,19 +114,19 @@ void Shrink_Step3Flash(u8 *arg0) {
     Shrink_UpdateLights();
     AF(arg0, s32, 0x44) = (s32) (AF(arg0, s32, 0x44) | 2);
     if (func_80161208(arg0) != 0) {
-        func_ovl19_800CB170(arg0);
+        Shrink_Cleanup(arg0);
         return;
     }
     temp_v1_2 = AF(arg0, u8, 0xBE);
     AF(arg0, u8, 0xBE) = (u8) (temp_v1_2 + 0xFF);
     if (temp_v1_2 == 0) {
-        func_ovl19_800CB170(arg0);
+        Shrink_Cleanup(arg0);
         func_80165A78(arg0);
         func_80159B3C(arg0);
     }
 }
 
-s32 func_ovl19_800CB170(s32 arg0) {
+s32 Shrink_Cleanup(s32 arg0) {
     AF(arg0, s32, 0x44) = (s32) (AF(arg0, s32, 0x44) & ~2);
     return func_80154A74(arg0, 0x11);
 }
@@ -192,10 +196,10 @@ void Shrink_ShotUpdate(u8 *arg0) {
         D_ovl19_800CC124[AF(arg0, u16, 2)]();
         return;
     }
-    func_ovl19_800CB4A8();
+    Shrink_ShotFree();
 }
 
-void func_ovl19_800CB324(u8 *arg0) {
+void Shrink_ShotInit(u8 *arg0) {
     void *temp_s2;
     void *temp_v0;
 
@@ -211,15 +215,15 @@ void func_ovl19_800CB324(u8 *arg0) {
         func_80146CA0(arg0);
         return;
     }
-    func_ovl19_800CB4A8(arg0);
+    Shrink_ShotFree(arg0);
 }
 
-void func_ovl19_800CB3FC(u8 *arg0) {
+void Shrink_ShotFly(u8 *arg0) {
     s32 pad[8];
     void *temp_s0;
 
     AF(arg0, u16, 0x14) = (u16) (AF(arg0, u16, 0x14) - 6);
-    func_ovl19_800CB578();
+    Shrink_DrawTrail();
     if (func_80146E98((s32) arg0) != 0) {
         temp_s0 = arg0 + 4;
         SVecToPos((s32) (arg0 + 0x10), (s32) temp_s0);
@@ -231,7 +235,7 @@ void func_ovl19_800CB3FC(u8 *arg0) {
     Shrink_ShotHit((s32) arg0);
 }
 
-void func_ovl19_800CB4A8(void) {
+void Shrink_ShotFree(void) {
     func_80162CCC();
 }
 
@@ -254,14 +258,14 @@ void Shrink_TrailInit(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     AF(arg0, s16, 0x64) = (s16) (AF(arg0, s32, 0x50) << 0xA);
 }
 
-extern void func_ovl19_800CBF60();
+extern void Shrink_RingFree();
 
 extern ACol D_ovl19_800CC114[];
 extern void SetIdentityRot();
 extern s32 ApproachValue();
-extern void func_ovl19_800CB9F8();
+extern void Shrink_DrawTrailQuad();
 
-s32 func_ovl19_800CB578(u8 *arg0) {
+s32 Shrink_DrawTrail(u8 *arg0) {
     AVec pos;
     AMtx m;
     AVec sc;
@@ -303,7 +307,7 @@ s32 func_ovl19_800CB578(u8 *arg0) {
     c[0] = D_ovl19_800CC114[k];
     c[1] = D_ovl19_800CC114[AF(arg0, s32, 0x50)];
     sc.vx = sc.vy = sc.vz = 0x1000;
-    func_ovl19_800CB9F8(&pos, p, &m, c, &sc);
+    Shrink_DrawTrailQuad(&pos, p, &m, c, &sc);
     p = ((AVec (*)[20]) &Shrink_TrailPoints)[AF(arg0, s32, 0x50)];
     for (i = 0; i < 0x12; i += 2) {
         c[0] = c[1];
@@ -311,7 +315,7 @@ s32 func_ovl19_800CB578(u8 *arg0) {
         c[1].g = ApproachValue(c[1].g, 0, 0xC);
         c[1].b = ApproachValue(c[1].b, 0, 0xC);
         sc.vx = sc.vy = sc.vz = sc.vz - 0x100;
-        func_ovl19_800CB9F8(p, p + 2, &m, c, &sc);
+        Shrink_DrawTrailQuad(p, p + 2, &m, c, &sc);
         p += 2;
     }
     p = &((AVec (*)[20]) &Shrink_TrailPoints)[AF(arg0, s32, 0x50)][17];
@@ -320,7 +324,7 @@ s32 func_ovl19_800CB578(u8 *arg0) {
     c[1].g = ApproachValue(c[1].g, 0, 0xA);
     c[1].b = ApproachValue(c[1].b, 0, 0xA);
     sc.vx = sc.vy = sc.vz = sc.vz - 0x100;
-    func_ovl19_800CB9F8(p, p + 2, &m, c, &sc);
+    Shrink_DrawTrailQuad(p, p + 2, &m, c, &sc);
     p = &((AVec (*)[20]) &Shrink_TrailPoints)[AF(arg0, s32, 0x50)][19];
     for (i = 0; i < 0x13; i++) {
         p[0] = p[-1];
@@ -333,7 +337,7 @@ typedef struct { AVec v[4]; s32 c[4]; s32 code; } APrimW;
 extern void SetScaleMatrix();
 extern void DrawPrimG4Mtx();
 
-void func_ovl19_800CB9F8(u16 *a, u16 *b, AMtx *mt, s32 *c, AVec * volatile rot) {
+void Shrink_DrawTrailQuad(u16 *a, u16 *b, AMtx *mt, s32 *c, AVec * volatile rot) {
     APrimW s;
     AMtx m;
     u16 *q;
@@ -405,7 +409,7 @@ void Shrink_RingUpdate(u8 *arg0) {
     func_80162CCC();
 }
 
-void func_ovl19_800CBD68(u8 *arg0) {
+void Shrink_RingInit(u8 *arg0) {
     void *temp_s3;
     void *temp_v0;
     u8 *p;
@@ -420,7 +424,7 @@ void func_ovl19_800CBD68(u8 *arg0) {
         AF(temp_v0, s16, 0x1A) = 0x3000;
         AF(temp_v0, s16, 0x18) = 0x3000;
         D_ovl19_800CC834 = 0;
-        func_ovl19_800CBF80(arg0);
+        Shrink_RingFlickerColor(arg0);
         AF(temp_v0, s32, 4) |= 0x50000000;
         func_80149374(temp_s3, arg0 + 4);
         func_800D1FC8(arg0, 6);
@@ -430,13 +434,13 @@ void func_ovl19_800CBD68(u8 *arg0) {
     func_80162CCC(arg0);
 }
 
-void func_ovl19_800CBE38(u8 *arg0) {
+void Shrink_RingScaleDown(u8 *arg0) {
     s32 t;
     s16 v;
     void *temp_s1;
 
     temp_s1 = AF(arg0, void *, 0x20);
-    func_ovl19_800CBF80(arg0);
+    Shrink_RingFlickerColor(arg0);
     t = AF(temp_s1, u16, 0x18) - 0x600;
     v = t;
     if (v < 0x1000) {
@@ -449,17 +453,17 @@ void func_ovl19_800CBE38(u8 *arg0) {
     AF(temp_s1, s16, 0x18) = v;
 }
 
-void func_ovl19_800CBEC0(u8 *arg0) {
+void Shrink_RingScaleOut(u8 *arg0) {
     s32 t;
     s16 v;
     void *temp_s1;
 
     temp_s1 = AF(arg0, void *, 0x20);
     if (func_80146E98(arg0) != 0) {
-        func_ovl19_800CBF60(arg0);
+        Shrink_RingFree(arg0);
         return;
     }
-    func_ovl19_800CBF80(arg0);
+    Shrink_RingFlickerColor(arg0);
     t = AF(arg0, u16, 0x60) - 0x100;
     AF(arg0, s16, 0x60) = t;
     if (D_800B99DA & 1) {
@@ -471,11 +475,11 @@ void func_ovl19_800CBEC0(u8 *arg0) {
     AF(temp_s1, s16, 0x18) = v;
 }
 
-void func_ovl19_800CBF60(void) {
+void Shrink_RingFree(void) {
     func_80162CCC();
 }
 
-void func_ovl19_800CBF80(void) {
+void Shrink_RingFlickerColor(void) {
     s32 var_v1;
 
     var_v1 = 0xFF0000;

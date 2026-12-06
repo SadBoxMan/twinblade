@@ -365,23 +365,23 @@ extern s32 D_sc04_029_801E8580[];
 extern s32 D_sc04_029_801E8594[];
 extern s32 D_sc04_029_801E85B0[];
 extern s32 GetProgress();
-extern s32 func_sc04_018_80184D00();
+extern s32 GetProgressBand();
 extern s32 func_sc04_018_80184DD0();
-extern s32 func_sc04_018_80184E44();
+extern s32 GetLateProgressBand();
 
 void func_sc04_029_801E82C0(u8 *arg0) {
     s32 temp_v0;
 
     temp_v0 = GetProgress();
     if (temp_v0 < 0xC8) {
-        AF(arg0, s32, 0xE4) = D_sc04_029_801E8580[func_sc04_018_80184D00()];
+        AF(arg0, s32, 0xE4) = D_sc04_029_801E8580[GetProgressBand()];
         return;
     }
     if (temp_v0 < 0x384) {
         AF(arg0, s32, 0xE4) = D_sc04_029_801E8594[func_sc04_018_80184DD0()];
         return;
     }
-    AF(arg0, s32, 0xE4) = D_sc04_029_801E85B0[func_sc04_018_80184E44()];
+    AF(arg0, s32, 0xE4) = D_sc04_029_801E85B0[GetLateProgressBand()];
 }
 
 extern s32 GetPoisonWord();
@@ -400,7 +400,7 @@ void func_sc04_029_801E8380(void) {
 
 extern s32 UpdateScript();
 extern void RunScript();
-extern void func_80174438();
+extern void MapChangeAction();
 extern u8 D_sc04_029_801E8654;
 
 void func_sc04_029_801E83AC(u8 *o) {
@@ -413,7 +413,7 @@ void func_sc04_029_801E83AC(u8 *o) {
         break;
     case 1:
         if (UpdateScript(o) != 0) {
-            func_80174438(D_80126B10);
+            MapChangeAction(D_80126B10);
             AF(o, u16, 0x34) = 2;
         }
         break;
@@ -426,13 +426,13 @@ extern u8 D_sc04_018_801BA288;
 extern u8 D_sc04_029_801E8564;
 extern u8 D_sc04_029_801E856C;
 extern u8 D_sc04_029_801E85EC;
-extern s32 func_sc04_018_801847BC();
+extern s32 VillagerAllocModel();
 extern void SetScript();
 extern void PlaceObject();
 extern void StartEvent();
 
 void func_sc04_029_801E8440(s32 arg0) {
-    if (func_sc04_018_801847BC(arg0, (s32) &D_sc04_029_801E856C) != 0) {
+    if (VillagerAllocModel(arg0, (s32) &D_sc04_029_801E856C) != 0) {
         AF(arg0, s16, 2) = 1;
         SetScript(arg0, (s32) &D_sc04_018_801BA288);
         PlaceObject(arg0, (s32) &D_sc04_029_801E8564);

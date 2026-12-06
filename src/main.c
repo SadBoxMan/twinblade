@@ -162,7 +162,7 @@ extern s32 LoadFileStep(u8 *p, s32 a, s32 b, s32 c);
 extern void PlaySoundId(s32 a, s32 b);
 
 extern void (*g_ModeTable[])(void);
-extern u8 g_FileLocLicence[];
+extern u8 g_FileLocLicense[];
 extern s32 g_DemoIndex;
 
 extern s32 g_DemoStream;
@@ -261,9 +261,9 @@ void ModeReset(void) {
 }
 
 /* Mode 1: load the licence screen overlay (MAIN.CD entry 1, ovl38), then mode 2 */
-void ModeLicenceLoad(void) {
+void ModeLicenseLoad(void) {
     s32 done;
-    done = LoadFileStep(g_FileLocLicence, g_LoadAddr, 0, 0);
+    done = LoadFileStep(g_FileLocLicense, g_LoadAddr, 0, 0);
     if (done != 0) {
         SetOtDepthLimit(0x3E0);
         NextMode();
@@ -271,7 +271,7 @@ void ModeLicenceLoad(void) {
 }
 
 /* Mode 2: run the licence screen each frame; when it sets done, free records and go to mode 3 */
-void ModeLicenceRun(void) {
+void ModeLicenseRun(void) {
     register Work *w = &D_800AF630;
     func_800CEDFC();
     if (w->done != 0) {
@@ -282,7 +282,7 @@ void ModeLicenceRun(void) {
 }
 
 /* Mode 3: after the licence screen, reset the 2D OT depth and go to the title load (mode 5) */
-void ModeLicenceExit(void) {
+void ModeLicenseExit(void) {
     SetOtDepthLimit(0x3E0);
     SetMode(5);
 }

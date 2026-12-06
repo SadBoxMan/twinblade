@@ -4,7 +4,7 @@
 
 extern AbilStep D_ovl25_800CBFE4[];
 extern s32 func_80161104();
-void func_ovl25_800CAFE4(s32 arg0);
+void Map_Start(s32 arg0);
 extern void func_80162CCC();
 
 extern void QueueImage();
@@ -17,7 +17,7 @@ extern s32 D_ovl25_800CC05C;
 extern s32 D_ovl25_800CC09C;
 extern s32 D_ovl25_800CC0DC;
 
-void func_ovl25_800CAE0C(void) {
+void Map_QueuePalettes(void) {
     Map_BuildPalette(&D_ovl25_800CC09C, &D_ovl25_800CBF3C, &D_ovl25_800CBF7C);
     Map_BuildPalette(&D_ovl25_800CC0DC, &D_ovl25_800CBF5C, &D_ovl25_800CBFA8);
     QueueImage(&D_ovl25_800CC05C);
@@ -91,14 +91,16 @@ void Map_Update(u8 *a) {
     D_ovl25_800CBFE4[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl25_800CAF9C(u8 *a) {
+// step 0
+void Map_WaitGrounded(u8 *a) {
     if (func_80161104() != 0) {
-        func_ovl25_800CAFE4(a);
+        Map_Start(a);
         AF(a, u8, 0x197)++;
     }
 }
 
-void func_ovl25_800CAFE4(s32 arg0) {
+// step 1
+void Map_Start(s32 arg0) {
     D_801270C0 = 2;
     func_80154150(arg0, 3);
     func_801655E4(arg0);
@@ -118,7 +120,7 @@ void func_ovl25_800CAFE4(s32 arg0) {
 extern u16 D_ovl25_800CC0FC[];
 extern u16 D_ovl25_800CC11C[];
 extern s32 GetVar32();
-extern void Map_PulseColour(s16 *a, u8 *b);
+extern void Map_PulseColor(s16 *a, u8 *b);
 
 extern AVec Map_TrailHistory[];
 extern s32 EaseAngle();
@@ -140,7 +142,8 @@ extern s32 func_80146E98();
 extern void func_80165A78();
 extern void func_80159B3C();
 
-void Map_StepOpen(u8 *arg0) {
+// step 2
+void Map_Open(u8 *arg0) {
     AVec v;
     AVec b;
     u16 t;
@@ -176,7 +179,8 @@ void Map_StepOpen(u8 *arg0) {
     }
 }
 
-void Map_StepShow(u8 *arg0) {
+// step 3
+void Map_Show(u8 *arg0) {
     AVec a;
     AVec b;
 
@@ -196,7 +200,8 @@ void Map_StepShow(u8 *arg0) {
     Map_DrawBacking(arg0, &a, &b);
 }
 
-void Map_StepClose(u8 *arg0) {
+// step 4
+void Map_Close(u8 *arg0) {
     AVec v;
     AVec b;
     u16 t;
@@ -267,7 +272,7 @@ loop1:
             v.vx = *c & 0x1F;
             v.vy = (*c >> 5) & 0x1F;
             v.vz = (*c >> 10) & 0x1F;
-            Map_PulseColour(&v.vx, arg0 + 0xBE);
+            Map_PulseColor(&v.vx, arg0 + 0xBE);
             f = 1;
             *c = v.vx | ((v.vz << 10) | (v.vy << 5)) | 0x8000;
         }
@@ -284,7 +289,7 @@ loop2:
             v.vx = *c & 0x1F;
             v.vy = (*c >> 5) & 0x1F;
             v.vz = (*c >> 10) & 0x1F;
-            Map_PulseColour(&v.vx, arg0 + 0xBF);
+            Map_PulseColor(&v.vx, arg0 + 0xBF);
             f = 1;
             *c = v.vx | ((v.vz << 10) | (v.vy << 5)) | 0x8000;
         }
@@ -296,7 +301,7 @@ loop2:
     QueueImage(&D_ovl25_800CBF5C);
 }
 
-void Map_PulseColour(s16 *a, u8 *b) {
+void Map_PulseColor(s16 *a, u8 *b) {
     s32 n = 0;
 
     if (*b == 0) {

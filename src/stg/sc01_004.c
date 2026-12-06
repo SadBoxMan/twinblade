@@ -10,21 +10,21 @@ extern void (*D_sc01_004_80182CF8[])();
 typedef struct { s16 x, y; } XY;
 typedef struct { XY p; s16 n; s16 pad; XY q; s32 pad2; s32 col; s32 z; s32 code; } L181E88;
 typedef struct { s32 x, y, z; } V3;
-void func_sc01_004_8017D13C(void);
+void StartRoomEntryAction(void);
 extern void StartFade();
 extern s32 FadeStep();
-void func_sc01_004_8017D164(void);
+void StartRoomTaskAction(void);
 extern void func_800D1EBC();
 extern void (*D_sc01_004_80182D0C[])();
 extern void (*D_sc01_004_80182D18[])();
-void func_sc01_004_8017D18C(void);
+void StartRoomExitAction_2(void);
 extern u8 D_sc01_004_80182DD8;
 extern void StartPlayerActionScript();
 extern u8 D_sc01_004_80182DE4;
 extern u8 D_sc01_004_80182DF8;
-extern void func_sc01_004_8017D1F8();
+extern void RoomCameraUpdate();
 extern void (*D_sc01_004_80182E0C[])();
-extern void func_sc01_004_8017D254();
+extern void RoomCameraFixed();
 extern s16 D_sc01_004_80190110;
 extern u16 D_80115112;
 extern u16 D_80115116;
@@ -45,7 +45,7 @@ extern s16 D_sc01_004_80190118;
 extern s32 D_sc01_004_80190248;
 extern s32 D_sc01_004_80190250;
 extern void func_800D24A0();
-extern void func_sc01_004_8017D4A4();
+extern void StageMenuLoadPage();
 extern u16 D_800B9A02;
 extern u16 D_80115114;
 extern void func_800D2624();
@@ -59,10 +59,10 @@ extern s32 g_CameraDist;
 extern void SetCameraUpdate();
 extern s32 GetPlayerAction();
 extern void TakePlayerControl();
-extern void func_sc01_004_8017D308();
+extern void OpenStageMenu();
 extern s32 D_sc01_004_8018C2D4[];
-s16 func_sc01_004_8017D2F8(void);
-extern void func_sc01_004_8017D35C();
+s16 GetStageMenuChoice(void);
+extern void CloseStageMenu();
 extern s32 PickDefaultExit();
 extern void func_800D1724();
 
@@ -86,7 +86,7 @@ extern s16 D_sc01_004_80190114;
 extern u16 D_sc01_004_8019011C;
 extern u16 D_sc01_004_80190120;
 extern s32 GetVar();
-extern void func_sc01_004_8017D758();
+extern void StageMenuFillList();
 
 typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
 typedef struct { u32 x; u32 y; u32 z; u32 n; u32 *poly; } ChunkDCM;
@@ -94,7 +94,7 @@ typedef struct { s32 zbox; s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; 
 extern u8 *g_PrimNext;
 extern u32 g_WorldOtTable[2][0x1000];
 
-void func_sc01_004_8017BE9C(u8 *obj) {
+void DrawRoomMeshC(u8 *obj) {
     s32 tmp[3];
     SV8 box[8];
     SV8 scr[8];
@@ -357,75 +357,75 @@ void RoomBumpProgress488(void) {
     }
 }
 
-void func_sc01_004_8017CDB4(u8 *arg0) {
-    D_sc01_004_80182CF8[AF(arg0, u8, 0x15)]();
+void RoomEntryTask(SceneTask *arg0) {
+    D_sc01_004_80182CF8[arg0->unk15]();
 }
 
-s32 func_sc01_004_8017CDF0(u8 *arg0) {
-    func_sc01_004_8017D13C();
+s32 RoomEntryStep_0(SceneTask *arg0) {
+    StartRoomEntryAction();
     StartFade(0);
-    AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
+    arg0->unk15 = (u8) (arg0->unk15 + 1);
     return 0;
 }
 
-s32 func_sc01_004_8017CE34(void) {
+s32 RoomEntryStep_1(void) {
     return (FadeStep(0) & 0xFFFF) != 0;
 }
 
-s32 func_sc01_004_8017CE58(u8 *arg0) {
-    func_sc01_004_8017D164();
-    AF(arg0, s32, 0x28) = 0xA;
-    AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
+s32 RoomTaskStartAction(SceneTask *arg0) {
+    StartRoomTaskAction();
+    arg0->unk28 = 0xA;
+    arg0->unk15 = (u8) (arg0->unk15 + 1);
     return 0;
 }
 
-s32 func_sc01_004_8017CE98(u8 *arg0) {
+s32 MapChangeFadeStart(SceneTask *arg0) {
     s32 temp_v0;
 
-    temp_v0 = AF(arg0, s32, 0x28) - 1;
-    AF(arg0, s32, 0x28) = temp_v0;
+    temp_v0 = arg0->unk28 - 1;
+    arg0->unk28 = temp_v0;
     if (temp_v0 == -1) {
         PlaySoundId(0x1C, 0);
         ClearTimeChime();
         PlaySoundId(0x1D, 0);
         func_800D0C48(1);
         func_800D1E28();
-        AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
+        arg0->unk15 = (u8) (arg0->unk15 + 1);
     }
     return 0;
 }
 
-void func_sc01_004_8017CF14(void) {
+void MapChangeFadeStep(void) {
     func_800D1EBC();
 }
 
-void func_sc01_004_8017CF34(u8 *arg0) {
-    D_sc01_004_80182D0C[AF(arg0, u8, 0x15)]();
+void RoomExitTask_1(SceneTask *arg0) {
+    D_sc01_004_80182D0C[arg0->unk15]();
 }
 
-s32 func_sc01_004_8017CF70(u8 *arg0) {
+s32 RoomExitStep_1_1(SceneTask *arg0) {
     s32 temp_v0;
 
-    temp_v0 = AF(arg0, s32, 0x28) - 1;
-    AF(arg0, s32, 0x28) = temp_v0;
+    temp_v0 = arg0->unk28 - 1;
+    arg0->unk28 = temp_v0;
     if (temp_v0 == -1) {
         PlaySoundId(0x1C, 0);
         ClearTimeChime();
         PlaySoundId(0x1D, 0);
         func_800D1E28();
-        AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
+        arg0->unk15 = (u8) (arg0->unk15 + 1);
     }
     return 0;
 }
 
-void func_sc01_004_8017CFE4(u8 *arg0) {
-    D_sc01_004_80182D18[AF(arg0, u8, 0x15)]();
+void RoomExitTask_2(SceneTask *arg0) {
+    D_sc01_004_80182D18[arg0->unk15]();
 }
 
-s32 func_sc01_004_8017D020(u8 *arg0) {
-    func_sc01_004_8017D18C();
-    AF(arg0, s32, 0x28) = 0xA;
-    AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
+s32 RoomExitStep_2_0(SceneTask *arg0) {
+    StartRoomExitAction_2();
+    arg0->unk28 = 0xA;
+    arg0->unk15 = (u8) (arg0->unk15 + 1);
     return 0;
 }
 
@@ -436,14 +436,14 @@ extern s32 D_801151C8[];
 extern s32 GetMessageAnswer();
 extern s32 GetPadPressedDirWide();
 extern s32 func_8014168C();
-extern s32 func_sc01_004_8017EB30();
+extern s32 StageMenuConfirm();
 extern void CloseMessage0();
-extern void func_sc01_004_8017DF18();
+extern void StageMenuDraw();
 extern void UpdateMessage0();
 extern s16 D_80115126;
 extern u8 D_sc01_004_8018C2B8;
-extern s32 func_sc01_004_8017DC38();
-extern s32 func_sc01_004_8017E5B8();
+extern s32 StageMenuInput();
+extern s32 StageMenuGetMessage();
 extern s32 OpenMessageAt();
 
 typedef struct { s8 lo; u8 hi; } S8PE804;
@@ -494,7 +494,7 @@ extern u8 D_sc01_004_8018C4DC;
 extern u8 D_sc01_004_8018C5D4;
 extern u8 D_sc01_004_8018C60C;
 extern u8 D_sc01_004_8018C634;
-extern s32 func_sc01_004_8017EF8C();
+extern s32 StageMenuIsChoiceUnset();
 extern s32 GetFlag();
 extern void SetMessageText();
 typedef struct { char *name; s32 x; } NameEnt;
@@ -585,7 +585,7 @@ typedef struct { s32 w[4]; } W16;
 typedef struct { unsigned lo : 31; unsigned top : 1; } TB;
 typedef void (*StepFn)(void);
 extern u8 *func_800D27DC();
-extern u8 * func_sc01_004_8017E1D4();
+extern u8 * StageMenuDrawPanel();
 extern void SjisToGlyphs();
 extern u8 *func_800D2650();
 extern u8 *func_800D29F8();
@@ -632,15 +632,15 @@ s32 PickDefaultExit(void) {
     return (s32) &D_sc01_004_80182C74;
 }
 
-void func_sc01_004_8017D13C(void) {
+void StartRoomEntryAction(void) {
     StartPlayerActionScript((s32) &D_sc01_004_80182DD8, 0x01000000);
 }
 
-void func_sc01_004_8017D164(void) {
+void StartRoomTaskAction(void) {
     StartPlayerActionScript((s32) &D_sc01_004_80182DE4, 0x01000000);
 }
 
-void func_sc01_004_8017D18C(void) {
+void StartRoomExitAction_2(void) {
     StartPlayerActionScript((s32) &D_sc01_004_80182DF8, 0x01000000);
 }
 
@@ -648,42 +648,42 @@ void RoomCameraInit(void) {
     g_CameraProjTarget = 0x12C;
     g_CameraProj = 0x12C;
     g_CameraDist = 0x12C;
-    SetCameraUpdate((s32) func_sc01_004_8017D1F8, 0);
+    SetCameraUpdate((s32) RoomCameraUpdate, 0);
 }
 
-void func_sc01_004_8017D1F8(s32 arg0) {
-    D_sc01_004_80182E0C[AF(arg0, u8, 4)]();
+void RoomCameraUpdate(Camera *arg0) {
+    D_sc01_004_80182E0C[arg0->mode]();
 }
 
-void func_sc01_004_8017D234(s32 arg0) {
-    func_sc01_004_8017D254(arg0);
+void RoomCameraMode_0(Camera *arg0) {
+    RoomCameraFixed(arg0);
 }
 
-void func_sc01_004_8017D254(u8 *o) {
+void RoomCameraFixed(Camera *o) {
     u8 unused[0x30];
 
     if (GetObjPadPressed(&g_Player) & 3) {
-        AF(o, u8, 5) = (AF(o, u8, 5) + 1) & 1;
-        AF(o, s32, 0x14) = D_sc01_004_80182E10[AF(o, u8, 5)];
+        o->pad05[0] = (o->pad05[0] + 1) & 1;
+        o->distTo = D_sc01_004_80182E10[o->pad05[0]];
     }
-    AF(o, s32, 0x3C) = -0xBE;
-    AF(o, s32, 0x40) = -0xB0;
-    AF(o, s32, 0x44) = 0x644;
-    AF(o, s32, 0x48) = -0x82;
-    AF(o, s32, 0x4C) = -0xE8;
-    AF(o, s32, 0x50) = 0x51A;
+    o->base.vpx = -0xBE;
+    o->base.vpy = -0xB0;
+    o->base.vpz = 0x644;
+    o->base.vrx = -0x82;
+    o->base.vry = -0xE8;
+    o->base.vrz = 0x51A;
 }
 
-s32 func_sc01_004_8017D2F0(void) {
+s32 PickMusicPack_3D(void) {
     return 0x3D;
 }
 
-s16 func_sc01_004_8017D2F8(void) {
+s16 GetStageMenuChoice(void) {
     return D_sc01_004_80190110;
 }
 
-void func_sc01_004_8017D308(s32 arg0, s32 arg1) {
-    extern void func_sc01_004_8017D3AC(void);
+void OpenStageMenu(s32 arg0, s32 arg1) {
+    extern void StageMenuFrame(void);
 
     D_800B9A15 = 1;
     D_800B9A13 = 4;
@@ -691,10 +691,10 @@ void func_sc01_004_8017D308(s32 arg0, s32 arg1) {
     D_80115112 = 0;
     D_80115126 = arg0;
     D_sc01_004_80190118 = arg1;
-    g_SubscreenHook = (void *)func_sc01_004_8017D3AC;
+    g_SubscreenHook = (void *)StageMenuFrame;
 }
 
-void func_sc01_004_8017D35C(s32 arg0) {
+void CloseStageMenu(s32 arg0) {
     D_800B9A15 = 1;
     D_80115112 = 7;
     D_800B9A13 = 1;
@@ -704,7 +704,7 @@ void func_sc01_004_8017D35C(s32 arg0) {
     g_SubscreenHook = (void *)SubscreenFrame;
 }
 
-void func_sc01_004_8017D3AC(void) {
+void StageMenuFrame(void) {
     TickPlayTime();
     func_801754A8();
     D_sc01_004_8018C2BC[D_80115112]();
@@ -712,9 +712,9 @@ void func_sc01_004_8017D3AC(void) {
     D_80115116 += 1;
 }
 
-void func_sc01_004_8017D41C(void) {
+void StageMenuStep_0(void) {
     func_800D24A0(4);
-    func_sc01_004_8017D4A4();
+    StageMenuLoadPage();
     if (D_sc01_004_80190118 == 0) {
         D_8011511A = 0;
     } else {
@@ -727,7 +727,7 @@ void func_sc01_004_8017D41C(void) {
     D_80115112 += 1;
 }
 
-void func_sc01_004_8017D4A4(void) {
+void StageMenuLoadPage(void) {
     s16 i;
     s16 j;
     s16 count;
@@ -780,10 +780,10 @@ void func_sc01_004_8017D4A4(void) {
         }
         D_sc01_004_80190114 = 0;
     }
-    func_sc01_004_8017D758();
+    StageMenuFillList();
 }
 
-void func_sc01_004_8017D758(void) {
+void StageMenuFillList(void) {
     char *e = D_sc01_004_8018ED34;
     char *b;
     s16 i;
@@ -826,14 +826,14 @@ void func_sc01_004_8017D758(void) {
     }
 }
 
-void func_sc01_004_8017D948(void) {
+void StageMenuStep_1(void) {
     u16 *h;
 
     h = &D_80115112;
     *h += 1;
 }
 
-void func_sc01_004_8017D964(void) {
+void StageMenuStep_2(void) {
     u8 unused[8];
     s32 st;
     s32 r;
@@ -845,15 +845,15 @@ void func_sc01_004_8017D964(void) {
     s16 x;
 
     D_801151D0 = D_801151C8[D_800B9A02];
-    st = func_sc01_004_8017DC38();
-    func_sc01_004_8017DF18();
+    st = StageMenuInput();
+    StageMenuDraw();
     r = func_8014168C(D_8011511A);
     c = D_80115138[(u16) D_8011511A];
     if (D_80115126 != 4) {
         if (D_sc01_004_80190248 != 0) {
             s = D_sc01_004_80190248;
         } else {
-            s = func_sc01_004_8017E5B8(c, (s16) r);
+            s = StageMenuGetMessage(c, (s16) r);
         }
         if (s != 0) {
             q = &D_80115130;
@@ -877,7 +877,7 @@ void func_sc01_004_8017D964(void) {
     }
 }
 
-void func_sc01_004_8017DAB4(void) {
+void StageMenuStep_3(void) {
     u8 unused[8];
     u16 k;
 
@@ -889,7 +889,7 @@ void func_sc01_004_8017DAB4(void) {
     } else if (GetPadPressedDirWide(0) & 0x50) {
         k = D_8011511A;
         if (D_80115138[k] == 8) {
-            func_sc01_004_8017EB30(0xF, (s16) func_8014168C((s16) k));
+            StageMenuConfirm(0xF, (s16) func_8014168C((s16) k));
         }
         if (D_sc01_004_80190110 != 0) {
             CloseMessage0();
@@ -900,11 +900,11 @@ void func_sc01_004_8017DAB4(void) {
             D_80115112--;
         }
     }
-    func_sc01_004_8017DF18();
+    StageMenuDraw();
     UpdateMessage0();
 }
 
-void func_sc01_004_8017DBE0(void) {
+void StageMenuStep_4(void) {
     if (D_80115114 == (D_800B9A02 ^ 1)) {
         func_800D2624();
         return;
@@ -912,7 +912,7 @@ void func_sc01_004_8017DBE0(void) {
     D_80115112 += 1;
 }
 
-s32 func_sc01_004_8017DC38(void) {
+s32 StageMenuInput(void) {
     s32 btn;
     s32 rep;
     s32 r;
@@ -936,7 +936,7 @@ s32 func_sc01_004_8017DC38(void) {
     cur = *(u16 *)D_80115118.p2;
     kind = D_80115138[cur];
     if (btn & 0x40) {
-        x = func_sc01_004_8017EB30(kind, (s16)r);
+        x = StageMenuConfirm(kind, (s16)r);
         return x != 0 ? x : ret;
     }
     if (btn & 0x10) {
@@ -1005,7 +1005,7 @@ s32 func_sc01_004_8017DC38(void) {
             if (kind == 9) {
                 D_80115142 = 0;
             }
-            func_sc01_004_8017D758();
+            StageMenuFillList();
         }
     }
     return 0;
@@ -1017,7 +1017,7 @@ static inline s32 count(void) {
     return n;
 }
 
-void func_sc01_004_8017DF18(void) {
+void StageMenuDraw(void) {
     s32 p;
     R8017D4A4 *r;
     u8 *tbl;
@@ -1038,7 +1038,7 @@ void func_sc01_004_8017DF18(void) {
                 && D_sc01_004_80190248 != (s32)D_sc01_004_8018C520
                 && D_sc01_004_80190248 != (s32)D_sc01_004_8018C560
                 && D_sc01_004_80190248 != (s32)D_sc01_004_8018C5AC
-                && (s16)func_sc01_004_8017EF8C() == 0) {
+                && (s16)StageMenuIsChoiceUnset() == 0) {
                 tbl = &D_sc01_004_8018BB6C;
             }
         }
@@ -1049,7 +1049,7 @@ void func_sc01_004_8017DF18(void) {
     n = c;
     for (i = 0; i < n; i++, r++) {
         if (*(s16 *)((u8 *)D_80115158 + (i << 1)) != 0) {
-            p = (s32)func_sc01_004_8017E1D4(p, r, i);
+            p = (s32)StageMenuDrawPanel(p, r, i);
         }
     }
     SetDrawMode(p, 0, 0, 0x15, 0);
@@ -1059,7 +1059,7 @@ void func_sc01_004_8017DF18(void) {
     ((S32R *)&D_801151D0)->v = p;
 }
 
-u8 *func_sc01_004_8017E1D4(u8 *p, u8 *t, s32 id0) {
+u8 *StageMenuDrawPanel(u8 *p, u8 *t, s32 id0) {
     s16 id = id0;
     u8 buf[0x48];
     u32 col;
@@ -1077,10 +1077,10 @@ u8 *func_sc01_004_8017E1D4(u8 *p, u8 *t, s32 id0) {
     f = a;
     p = func_800D2650(p, buf, AF(t, s16, 0x10), AF(t, s16, 0x12), 1, (u8)a ? 0x585858 : 0x808080);
     
-    p = (u8 *)func_sc01_004_8017E804((Sprt *)p, AF(t, u16 *, 0x18), id, AF(t, u8 *, 8), f ? 0x585858 : 0x808080);
+    p = (u8 *)StageMenuDrawCursor((Sprt *)p, AF(t, u16 *, 0x18), id, AF(t, u8 *, 8), f ? 0x585858 : 0x808080);
     i = 0; c = f; xy = AF(t, s16 *, 0x18);
     for (; ; xy += 2) {
-        r = func_sc01_004_8017E3A0(AF(t, s32 *, 0x1C), AF(t, s16, 0), id, i++, &col);
+        r = StageMenuGetItemText(AF(t, s32 *, 0x1C), AF(t, s16, 0), id, i++, &col);
         if (r == 0) break;
         if (r < 0) {
             SjisToGlyphs(r, buf);
@@ -1093,7 +1093,7 @@ u8 *func_sc01_004_8017E1D4(u8 *p, u8 *t, s32 id0) {
     return func_800D29F8(d, p, AF(t, u8 *, 8), AF(t, s16, 0xE), 0);
 }
 
-s32 func_sc01_004_8017E3A0(s32 *tbl, s16 kind, s16 id, s16 i, s32 *col) {
+s32 StageMenuGetItemText(s32 *tbl, s16 kind, s16 id, s16 i, s32 *col) {
     s32 r;
     s16 n;
     s16 j;
@@ -1157,7 +1157,7 @@ s32 func_sc01_004_8017E3A0(s32 *tbl, s16 kind, s16 id, s16 i, s32 *col) {
     return r;
 }
 
-s32 func_sc01_004_8017E5B8(s32 kind, s32 id) {
+s32 StageMenuGetMessage(s32 kind, s32 id) {
     u8 unused[8];
     u8 *r;
     s16 j;
@@ -1171,7 +1171,7 @@ s32 func_sc01_004_8017E5B8(s32 kind, s32 id) {
     r = &D_801117EC;
     switch ((s16) kind) {
     case 6:
-        if ((s16) func_sc01_004_8017EF8C() != 0) {
+        if ((s16) StageMenuIsChoiceUnset() != 0) {
             v = GetProgress();
             j = D_sc01_004_8018C19C[(s16) id];
             t = (s32) D_sc01_004_8018C1C4; x = D_sc01_004_8018C1C4[j].a; if (v < x && (n = -(j * 4), (t = ((S16x2 *) (t - n))->b) == 0 || !(GetFlag(t) & 0xFF))) {
@@ -1232,7 +1232,7 @@ s32 func_sc01_004_8017E5B8(s32 kind, s32 id) {
     return (s32) r;
 }
 
-SprtE804 *func_sc01_004_8017E804(SprtE804 *p, u16 *tbl, s16 id, u8 *obj, s32 col) {
+SprtE804 *StageMenuDrawCursor(SprtE804 *p, u16 *tbl, s16 id, u8 *obj, s32 col) {
     s32 kind;
     s16 k;
     u16 *uv;
@@ -1289,7 +1289,7 @@ SprtE804 *func_sc01_004_8017E804(SprtE804 *p, u16 *tbl, s16 id, u8 *obj, s32 col
     return p;
 }
 
-s32 func_sc01_004_8017EB30(s32 arg0, s32 arg1) {
+s32 StageMenuConfirm(s32 arg0, s32 arg1) {
     s32 v;
     s32 t;
     s32 u;
@@ -1437,7 +1437,7 @@ s32 func_sc01_004_8017EB30(s32 arg0, s32 arg1) {
     return 0;
 }
 
-s32 func_sc01_004_8017EF8C(void) {
+s32 StageMenuIsChoiceUnset(void) {
     s32 r;
     if (GetVar(D_sc01_004_801802EA) & 0xFF) {
         r = !(GetVar(D_sc01_004_801802E4[(s16) func_8014168C(1)]) & 0xFF);
@@ -1447,57 +1447,57 @@ s32 func_sc01_004_8017EF8C(void) {
     return r;
 }
 
-void func_sc01_004_8017EFEC(StageActor *arg0) {
+void MenuHostMain(StageActor *arg0) {
     D_sc01_004_8018C2EC[arg0->state]();
 }
 
-void MenuHostInit(u8 *arg0) {
+void MenuHostInit(StageActor *arg0) {
     if (GetProgress() < 5U) {
         SetProgress(5);
     }
-    AF(arg0, s32, 0x1C) = 4;
-    AF(arg0, u16, 2) = (u16) (AF(arg0, u16, 2) + 1);
+    arg0->timer = 4;
+    arg0->state = (u16) (arg0->state + 1);
 }
 
-void MenuHostTakeControl(u8 *arg0) {
+void MenuHostTakeControl(StageActor *arg0) {
     s32 temp_v0;
 
-    temp_v0 = AF(arg0, s32, 0x1C);
+    temp_v0 = arg0->timer;
     if (temp_v0 != 0) {
-        AF(arg0, s32, 0x1C) = (s32) (temp_v0 - 1);
+        arg0->timer = (s32) (temp_v0 - 1);
         return;
     }
     if (GetPlayerAction() == 0) {
         TakePlayerControl();
-        AF(arg0, s32, 0x1C) = 0xC;
-        AF(arg0, u16, 2) = (u16) (AF(arg0, u16, 2) + 1);
+        arg0->timer = 0xC;
+        arg0->state = (u16) (arg0->state + 1);
     }
 }
 
-void MenuHostOpen(u8 *arg0) {
+void MenuHostOpen(StageActor *arg0) {
     s32 temp_v0;
 
-    temp_v0 = AF(arg0, s32, 0x1C);
+    temp_v0 = arg0->timer;
     if (temp_v0 != 0) {
-        AF(arg0, s32, 0x1C) = (s32) (temp_v0 - 1);
+        arg0->timer = (s32) (temp_v0 - 1);
         return;
     }
-    func_sc01_004_8017D308(0, 0);
-    AF(arg0, u16, 2) = (u16) (AF(arg0, u16, 2) + 1);
+    OpenStageMenu(0, 0);
+    arg0->state = (u16) (arg0->state + 1);
 }
 
-void MenuHostChoose(u8 *arg0) {
+void MenuHostChoose(StageActor *arg0) {
     s16 temp_v0;
     s32 var_v0;
     u16 var_v0_2;
 
-    temp_v0 = func_sc01_004_8017D2F8();
+    temp_v0 = GetStageMenuChoice();
     var_v0 = D_sc01_004_8018C2D4[temp_v0];
     if (var_v0 == 0) {
         if (temp_v0 == 3) {
-            func_sc01_004_8017D35C(0);
-            AF(arg0, s32, 0x1C) = 0;
-            var_v0_2 = AF(arg0, u16, 2) - 1;
+            CloseStageMenu(0);
+            arg0->timer = 0;
+            var_v0_2 = arg0->state - 1;
         } else {
             var_v0 = PickDefaultExit();
             goto block_4;
@@ -1505,10 +1505,10 @@ void MenuHostChoose(u8 *arg0) {
     } else {
 block_4:
         func_800D1724(var_v0);
-        var_v0_2 = AF(arg0, u16, 2) + 1;
+        var_v0_2 = arg0->state + 1;
     }
-    AF(arg0, u16, 2) = var_v0_2;
+    arg0->state = var_v0_2;
 }
 
-void func_sc01_004_8017F1C8(void) {
+void MenuHostDone(void) {
 }

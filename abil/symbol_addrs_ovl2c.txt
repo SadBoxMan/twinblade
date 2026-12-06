@@ -1,11 +1,26 @@
 // Package 0x2C (MAIN.CD entry 38, abil/ovl2c.yaml): ability 27, 3-Way
 // ---- r379 naming batch (abil; docs/names_merged/r379_plan.csv)
-ThreeWay_StepFire = 0x800CAFAC; // type:func
+ThreeWay_Fire = 0x800CAFAC; // type:func
 ThreeWay_ShotInit = 0x800CB270; // type:func
 ThreeWay_ShotFly = 0x800CB360; // type:func
 ThreeWay_MuzzleInit = 0x800CB574; // type:func
 ThreeWay_DrawFanXZ = 0x800CB780; // type:func
 ThreeWay_DrawFanXY = 0x800CBA0C; // type:func
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+ThreeWay_QueueImages = 0x800CAE0C; // type:func
+ThreeWay_Update = 0x800CAE44; // type:func
+ThreeWay_WaitGrounded = 0x800CAE88; // type:func
+ThreeWay_Start = 0x800CAED0; // type:func
+ThreeWay_Raise = 0x800CAF1C; // type:func
+ThreeWay_Lower = 0x800CB194; // type:func
+ThreeWay_Cleanup = 0x800CB1E4; // type:func
+ThreeWay_ShotUpdate = 0x800CB214; // type:func
+ThreeWay_ShotFree = 0x800CB4F8; // type:func
+ThreeWay_MuzzleUpdate = 0x800CB518; // type:func
+ThreeWay_MuzzleDim = 0x800CB728; // type:func
+ThreeWay_GlowUpdate = 0x800CB8B4; // type:func
+ThreeWay_GlowInit = 0x800CB910; // type:func
+ThreeWay_GlowDim = 0x800CB9B4; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 func_8001C810 = 0x8001C810; // type:func
 func_8001CA1C = 0x8001CA1C; // type:func

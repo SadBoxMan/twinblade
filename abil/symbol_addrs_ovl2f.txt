@@ -3,6 +3,19 @@
 Javelin_ObjUpdate = 0x800CAF9C; // type:func
 Javelin_ObjFly = 0x800CB118; // type:func
 Javelin_GlowUpdate = 0x800CB358; // type:func
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+Javelin_QueueImages = 0x800CAE0C; // type:func
+Javelin_Update = 0x800CAE34; // type:func
+Javelin_WaitGrounded = 0x800CAE78; // type:func
+Javelin_Start = 0x800CAEC0; // type:func
+Javelin_Throw = 0x800CAF08; // type:func
+Javelin_Cleanup = 0x800CAF88; // type:func
+Javelin_ObjInit = 0x800CB028; // type:func
+Javelin_ObjStuck = 0x800CB2B4; // type:func
+Javelin_ObjFree = 0x800CB338; // type:func
+Javelin_DrawGlow = 0x800CB3BC; // type:func
+Javelin_GlowInit = 0x800CB634; // type:func
+Javelin_GlowStep = 0x800CB658; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 D_80078EC1 = 0x80078EC1;
 func_800D20C0 = 0x800D20C0; // type:func

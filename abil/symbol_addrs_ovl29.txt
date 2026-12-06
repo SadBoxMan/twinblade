@@ -7,6 +7,17 @@ Hurl_ThrowStep = 0x800CB080; // type:func
 Hurl_HoldUpdate = 0x800CB13C; // type:func
 Hurl_Release = 0x800CB1F8; // type:func
 Hurl_LiftPath = 0x800CB290;
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+Hurl_QueueImages = 0x800CAE0C; // type:func
+Hurl_Update = 0x800CAE34; // type:func
+Hurl_Begin = 0x800CAE78; // type:func
+Hurl_Start = 0x800CAEB0; // type:func
+Hurl_SetTimer = 0x800CAEC4; // type:func
+Hurl_Cleanup = 0x800CAED8; // type:func
+Hurl_EnterThrow = 0x800CAEE0; // type:func
+Hurl_TryThrowStart = 0x800CAF84; // type:func
+Hurl_ThrowPay = 0x800CAFBC; // type:func
+Hurl_ThrowExit = 0x800CB108; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 D_80078EC8 = 0x80078EC8;
 D_801151D4 = 0x801151D4;

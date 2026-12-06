@@ -7,6 +7,74 @@ g_CameraDistTarget = 0x8012695C;
 g_CameraAngleTarget = 0x80126968;
 g_CameraOfsTarget = 0x80126976;
 g_Player = 0x80126B58;
+// ---- r869 naming batch (stage; Phase 3 name sittings of 19 Nov 2026, docs/phase3_stage_names_plan.md)
+AdvancePlayerScene = 0x8017D178; // type:func
+EndPictureFadesHandler = 0x8017D3EC; // type:func
+EndPicturesStart = 0x8017D4AC; // type:func
+EndPicture1Begin = 0x8017D4CC; // type:func
+EndPicture1FadeIn = 0x8017D508; // type:func
+EndPicture1Hold = 0x8017D554; // type:func
+EndPicture1FadeOut = 0x8017D5A0; // type:func
+EndPicture2Begin = 0x8017D5EC; // type:func
+EndPicture2FadeIn = 0x8017D634; // type:func
+EndPicture2Hold = 0x8017D680; // type:func
+EndPicture2FadeOut = 0x8017D6CC; // type:func
+EndPicture3Begin = 0x8017D718; // type:func
+EndPicture3FadeIn = 0x8017D760; // type:func
+EndPicture3Hold = 0x8017D7AC; // type:func
+EndPicture3FadeOut = 0x8017D7F8; // type:func
+EndPicture4Begin = 0x8017D844; // type:func
+EndPicture4FadeIn = 0x8017D88C; // type:func
+EndPicture4Hold = 0x8017D8D8; // type:func
+EndPicturesFinish = 0x8017D924; // type:func
+EndPicturesDone = 0x8017D978; // type:func
+PictureReset = 0x8017D980; // type:func
+PictureFadeIn = 0x8017D994; // type:func
+PictureFadeOut = 0x8017DA0C; // type:func
+PictureDraw = 0x8017DA7C; // type:func
+BackdropScrollHandler_226 = 0x8017DACC; // type:func
+BackdropScrollInit_226 = 0x8017DB08; // type:func
+BackdropScrollStep_226 = 0x8017DB34; // type:func
+AnimTexSpriteHandler = 0x8017DB80; // type:func
+AnimTexSpriteInit = 0x8017DBCC; // type:func
+AnimTexSpriteStep = 0x8017DC40; // type:func
+WhiteFadeOnceHandler = 0x8017DCA8; // type:func
+WhiteFadeOnceInit = 0x8017DCE4; // type:func
+WhiteFadeOnceWait = 0x8017DD18; // type:func
+// ---- r1027 naming batch (stage; Phase 3 pass-2 sittings of r1023, docs/phase3_pass2_approved.csv)
+RoomEntryTask = 0x8017CD9C; // type:func
+RoomEntryStep_0 = 0x8017CDD8; // type:func
+RoomEntryStep_1 = 0x8017CE14; // type:func
+RoomExitTask_1 = 0x8017CE1C; // type:func
+RoomExitStep_1_0 = 0x8017CE58; // type:func
+RoomExitStep_1_1 = 0x8017CE74; // type:func
+RoomExitStep_1_2 = 0x8017CEC8; // type:func
+RoomExitTask_2 = 0x8017CEEC; // type:func
+RoomCameraInit = 0x8017D1C8; // type:func
+// ---- r1035 naming batch B1 (stage; Phase 3 pass-2 r1028a sittings, docs/phase3_pass2_scene_approved.csv)
+StartRoomEntryAction = 0x8017D150; // type:func
+// ---- r1035 naming batch B2 (stage; Phase 3 pass-2 r1028b sittings, docs/phase3_pass2_act_approved.csv)
+RoomExitStep_2_0 = 0x8017CF28; // type:func
+RoomExitStep_2_1 = 0x8017CF44; // type:func
+RoomExitStep_2_2 = 0x8017CFC0; // type:func
+RoomEntryActionMain = 0x8017D024; // type:func
+RoomEntryActionStep_0 = 0x8017D060; // type:func
+RoomEntryActionIdle = 0x8017D0CC; // type:func
+RoomEntryActionStep_2 = 0x8017D0D4; // type:func
+// ---- r1045 naming batch B1 (stage; Phase 3 pass-2 r1028c sittings, docs/phase3_pass2_state_approved.csv)
+RoomCameraUpdate = 0x8017D338; // type:func
+RoomCameraMode_0 = 0x8017D374; // type:func
+// ---- r1045 naming batch B2 (stage; Phase 3 pass-2 r1028g sittings, docs/phase3_pass2_dead_approved.csv)
+UnusedBE9C = 0x8017BE9C; // type:func
+UnusedBEA4 = 0x8017BEA4; // type:func
+UnusedBEAC = 0x8017BEAC; // type:func
+UnusedBEB4 = 0x8017BEB4; // type:func
+PickMusicPack_91 = 0x8017D3E4; // type:func
+// ---- r1064 naming batch B1 (stage; Phase 3 pass-2 r1028d sittings, docs/phase3_pass2_reg_approved.csv)
+DrawRoomMeshC = 0x8017BEBC; // type:func
+RoomCameraPan = 0x8017D304; // type:func
+// ---- r1070 naming batch B1 (stage; Phase 3 pass-2 r1028f sittings, docs/phase3_pass2_shared_approved.csv)
+RoomCameraSetView = 0x8017D39C; // type:func
 // Outside symbols (the EXE and its bss: from the first splat pass, plain names)
 TestPadAll = 0x80014C54; // type:func
 StartFade = 0x800167B8; // type:func

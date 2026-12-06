@@ -12,11 +12,24 @@ Steel_SortGT4 = 0x800CBE28; // type:func
 Steel_InGlintBand = 0x800CC0A0; // type:func
 Steel_AddPrim = 0x800CC110; // type:func
 Steel_Update = 0x800CC16C; // type:func
-Steel_StepStart = 0x800CC1E8; // type:func
+Steel_Start = 0x800CC1E8; // type:func
 Steel_FlashUpdate = 0x800CC298; // type:func
 Steel_DrawRays = 0x800CC6C4; // type:func
 Steel_DrawRay = 0x800CC7FC; // type:func
 Steel_StepTable = 0x800CCA18;
+// ---- r959 naming batch (Phase 3 sitting 9; docs/phase3_abil_ovl_names.csv)
+Steel_QueueImages = 0x800CC144; // type:func
+Steel_Begin = 0x800CC1B0; // type:func
+Steel_End = 0x800CC260; // type:func
+Steel_Cleanup = 0x800CC290; // type:func
+Steel_FlashInit = 0x800CC310; // type:func
+Steel_FlashGrow = 0x800CC424; // type:func
+Steel_FlashHold = 0x800CC4E8; // type:func
+Steel_RingExpand = 0x800CC5E4; // type:func
+Steel_RingEnd = 0x800CC658; // type:func
+Steel_FlashFree = 0x800CC6A4; // type:func
+Steel_FlashFollow = 0x800CC968; // type:func
+Steel_RingFlicker = 0x800CC9AC; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 D_80000000 = 0x80000000;
 D_80000004 = 0x80000004;

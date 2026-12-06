@@ -46,7 +46,7 @@ extern CdFileLoc g_ArchiveFileLoc[];
 extern s32 D_800747D0;
 extern s32 D_800747D4;
 extern s32 g_TitleMovieCount;
-extern s32 g_LicenceShown;
+extern s32 g_LicenseShown;
 
 extern void ResetLoader(void);
 extern s32 LoadFileStep(CdlFILE *file, void *dest, s32 arg2, s32 arg3);
@@ -3575,7 +3575,7 @@ void InitCdFilesAtLba(s32 lba) {
     lba++;
     D_800747D0 = 0;
     g_TitleMovieCount = 0;
-    g_LicenceShown = 0;
+    g_LicenseShown = 0;
     CdIntToPos(lba, &loc.pos);
     while (!LoadFileStep((CdlFILE *)&loc, LIST_BUF, 0x800, 0)) {
         VSync(0);
@@ -3640,7 +3640,7 @@ void InitCdFiles(void)
     D_800747D0 = found != NULL;
     D_800747D4 = 1;
     g_TitleMovieCount = 0;
-    g_LicenceShown = 0;
+    g_LicenseShown = 0;
 
     for (i = 0; i < sizeof(g_FileTable) / sizeof(g_FileTable[0]) - 1; i++) {
         while ((u32)CdSearchFile(&g_FileTable[i].file, g_FileTable[i].name) + 1 < 2) {
@@ -4891,12 +4891,12 @@ void ClearTimeChime(void) {
     g_TimeChimeTimer = 0;
 }
 
-s32 LicenceShown(void) {
-    return g_LicenceShown;
+s32 LicenseShown(void) {
+    return g_LicenseShown;
 }
 
-void SetLicenceShown(void) {
-    g_LicenceShown = 1;
+void SetLicenseShown(void) {
+    g_LicenseShown = 1;
 }
 
 void DrawModelsAndSprites(void) {

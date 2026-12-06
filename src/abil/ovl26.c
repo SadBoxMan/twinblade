@@ -8,7 +8,7 @@ extern AbilStep D_ovl26_800CB29C[];
 extern s32 func_80161104();
 void DKick_Start(s32 arg0);
 
-void func_ovl26_800CAE0C(void) {
+void DKick_QueueImages(void) {
     QueueImage(D_ovl26_800CB2D4);
 }
 
@@ -17,7 +17,8 @@ void DKick_Update(u8 *a) {
     D_ovl26_800CB29C[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl26_800CAE78(u8 *a) {
+// step 0
+void DKick_WaitGrounded(u8 *a) {
     if (func_80161104() != 0) {
         DKick_Start(a);
         AF(a, u8, 0x197)++;
@@ -31,7 +32,7 @@ extern void func_80148038();
 extern void func_80155FD4();
 extern s32 func_80161418();
 
-extern void func_ovl26_800CB24C();
+extern void DKick_AfterImageFree();
 extern u8 D_80078EC1;
 extern AbilStep D_ovl26_800CB2A8[];
 
@@ -43,6 +44,7 @@ extern void func_801655E4();
 extern void func_80156648();
 extern void func_801466F0();
 
+// step 1
 void DKick_Start(s32 arg0) {
     func_80154274(arg0, (s32) &D_ovl26_800CB26C);
     func_80146DE8(arg0, 0, 0, -0x120000);
@@ -54,7 +56,8 @@ void DKick_Start(s32 arg0) {
     AF(arg0, u8, 0x197) = (u8) (AF(arg0, u8, 0x197) + 1);
 }
 
-void DKick_StepAir(u8 *arg0) {
+// step 2
+void DKick_Air(u8 *arg0) {
     AF(arg0, s32, 0x44) = (s32) (AF(arg0, s32, 0x44) | 2);
     func_80147A84();
     func_801473EC(arg0);
@@ -90,10 +93,10 @@ void DKick_AfterImageUpdate(u8 *arg0) {
         D_ovl26_800CB2A8[AF(arg0, u16, 2)]();
         return;
     }
-    func_ovl26_800CB24C();
+    DKick_AfterImageFree();
 }
 
-void func_ovl26_800CB0B0(u8 *arg0) {
+void DKick_AfterImageInit(u8 *arg0) {
     void *temp_s2;
     void *temp_v0;
 
@@ -108,12 +111,12 @@ void func_ovl26_800CB0B0(u8 *arg0) {
         func_80146CA0(arg0);
         return;
     }
-    func_ovl26_800CB24C(arg0);
+    DKick_AfterImageFree(arg0);
 }
 
 extern u16 D_800B99DA;
 
-void func_ovl26_800CB188(u8 *arg0) {
+void DKick_AfterImageFollow(u8 *arg0) {
     u8 *s;
     u8 *m;
 
@@ -130,6 +133,6 @@ void func_ovl26_800CB188(u8 *arg0) {
     }
 }
 
-void func_ovl26_800CB24C(void) {
+void DKick_AfterImageFree(void) {
     func_80162CCC();
 }

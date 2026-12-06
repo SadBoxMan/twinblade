@@ -1,25 +1,26 @@
 #include "common.h"
 #include "abil.h"
 
-extern s32 func_ovl1c_800CB008();
+extern s32 Antidote_MotionStart();
 extern s32 D_ovl1c_800CBD48;
 extern void QueueImage();
-void func_ovl1c_800CAE0C(void) {
+void Antidote_QueueImages(void) {
     QueueImage(&D_ovl1c_800CBD48);
 }
 
 extern AbilStep D_ovl1c_800CBC90[];
 extern AbilStep D_ovl1c_800CBC9C[];
-void func_ovl1c_800CAEB0(u8 *a);
+void Antidote_Start(u8 *a);
 extern void func_80162CCC();
 
-void func_ovl1c_800CAE34(u8 *a) {
+void Antidote_Update(u8 *a) {
     AF(a, s32, 0x44) |= 8;
     D_ovl1c_800CBC90[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl1c_800CAE78(u8 *a) {
-    func_ovl1c_800CAEB0(a);
+// step 0
+void Antidote_Begin(u8 *a) {
+    Antidote_Start(a);
     AF(a, u8, 0x197)++;
 }
 
@@ -34,20 +35,22 @@ extern void func_8014B2F8();
 extern u8 D_80078EC1;
 extern AbilStep D_ovl1c_800CBD0C[];
 extern AbilStep D_ovl1c_800CBD14[];
-extern void func_ovl1c_800CBAA4();
+extern void Antidote_SparkleFollow();
 extern void func_800D22E4();
 extern void Antidote_DrawSparkle();
-extern void func_ovl1c_800CB3D0();
-extern void func_ovl1c_800CB3F0();
-extern void func_ovl1c_800CB4AC();
+extern void Antidote_RingFree();
+extern void Antidote_RingPlace();
+extern void Antidote_RingFlicker();
 extern AbilStep D_ovl1c_800CBCA8[];
 extern s32 RotMatrixYXZ();
 
-void func_ovl1c_800CAEB0(u8 *arg0) {
+// step 1
+void Antidote_Start(u8 *arg0) {
     func_801655E4();
     AF(arg0, u8, 0x197) = (u8) (AF(arg0, u8, 0x197) + 1);
 }
 
+// step 2
 void Antidote_Cure(s32 arg0) {
     func_8014B2F8();
     func_80146994(0x41, arg0, 0, 0);
@@ -56,11 +59,11 @@ void Antidote_Cure(s32 arg0) {
     func_80159B3C(arg0);
 }
 
-void func_ovl1c_800CAF3C(void) {
+void Antidote_Cleanup(void) {
 }
 
 extern void func_80147078();
-extern void Antidote_KindUpdate();
+extern void Antidote_PlayerUpdate();
 extern void func_80154150();
 extern s32 func_80146CA0();
 extern void func_80146E90();
@@ -70,25 +73,25 @@ extern s32 D_ovl1c_800CBCCC;
 extern s32 func_800D2294();
 extern void SetShapeCircle();
 
-void func_ovl1c_800CAF44(s32 arg0) {
+void Antidote_EnterDirect(s32 arg0) {
     func_80147078(arg0, 0x22);
-    func_ovl1c_800CB008(arg0);
+    Antidote_MotionStart(arg0);
 }
 
-void func_ovl1c_800CAF78(s32 arg0) {
+void Antidote_Enter(s32 arg0) {
     func_80147078(arg0, 0x22);
-    Antidote_KindUpdate(arg0);
+    Antidote_PlayerUpdate(arg0);
 }
 
-void Antidote_KindUpdate(u8 *a) {
+void Antidote_PlayerUpdate(u8 *a) {
     D_ovl1c_800CBC9C[AF(a, u16, 2)](a);
 }
 
-void func_ovl1c_800CAFE8(void) {
-    func_ovl1c_800CB008();
+void Antidote_Init(void) {
+    Antidote_MotionStart();
 }
 
-s32 func_ovl1c_800CB008(s32 arg0, s32 arg1) {
+s32 Antidote_MotionStart(s32 arg0, s32 arg1) {
     func_80154150(arg0, 0);
     return func_80146CA0(arg0);
 }
@@ -137,7 +140,7 @@ extern void MulMatrix2();
 
 extern s32 func_8014C088();
 
-void func_ovl1c_800CB03C(s32 arg0) {
+void Antidote_WaitRings(s32 arg0) {
     s32 var_s0;
 
     var_s0 = 0;
@@ -153,7 +156,7 @@ void func_ovl1c_800CB03C(s32 arg0) {
     }
 }
 
-void func_ovl1c_800CB0B8(s32 arg0) {
+void Antidote_WaitSparkle(s32 arg0) {
     if (func_8014C050(arg0, 0x41) == 0) {
         func_80165A20(arg0);
         func_801599A4(arg0);
@@ -161,25 +164,25 @@ void func_ovl1c_800CB0B8(s32 arg0) {
     }
 }
 
-void func_ovl1c_800CB104(void) {
+void Antidote_Exit(void) {
 }
 
 void Antidote_RingUpdate(u8 *arg0) {
     if (D_80078EC1 != 4) {
-        func_ovl1c_800CB3D0();
+        Antidote_RingFree();
         return;
     }
-    func_ovl1c_800CB3F0(arg0);
-    func_ovl1c_800CB4AC(arg0);
+    Antidote_RingPlace(arg0);
+    Antidote_RingFlicker(arg0);
     D_ovl1c_800CBCA8[AF(arg0, u16, 2)](arg0);
 }
 
-void func_ovl1c_800CB184(u8 *arg0) {
+void Antidote_RingDelay(u8 *arg0) {
     func_80146E90(arg0, AF(arg0, s32, 0x50) * 4);
     func_80146CA0(arg0);
 }
 
-void func_ovl1c_800CB1BC(u8 *arg0) {
+void Antidote_RingCreate(u8 *arg0) {
     u8 *o;
 
     if (func_80146E98(arg0) != 0) {
@@ -206,11 +209,11 @@ void func_ovl1c_800CB1BC(u8 *arg0) {
             func_80146CA0(arg0);
             return;
         }
-        func_ovl1c_800CB3D0(arg0);
+        Antidote_RingFree(arg0);
     }
 }
 
-void func_ovl1c_800CB2F4(u8 *arg0) {
+void Antidote_RingGrow(u8 *arg0) {
     s16 v;
     u8 *m;
 
@@ -226,7 +229,7 @@ void func_ovl1c_800CB2F4(u8 *arg0) {
     }
 }
 
-void func_ovl1c_800CB354(u8 *arg0) {
+void Antidote_RingSpinShrink(u8 *arg0) {
     u8 *m;
     u16 v;
 
@@ -241,11 +244,11 @@ void func_ovl1c_800CB354(u8 *arg0) {
     func_80146A6C(0x3E, arg0, AF(arg0, s16, 6), AF(arg0, s16, 0xA), AF(arg0, s16, 0xE), 0, 0);
 }
 
-void func_ovl1c_800CB3D0(void) {
+void Antidote_RingFree(void) {
     func_80162CCC();
 }
 
-void func_ovl1c_800CB3F0(u8 *arg0) {
+void Antidote_RingPlace(u8 *arg0) {
     AMtx m;
     AVec v;
     u8 *s;
@@ -264,7 +267,7 @@ void func_ovl1c_800CB3F0(u8 *arg0) {
     SVecToPos(&v, arg0 + 4);
 }
 
-void func_ovl1c_800CB4AC() {
+void Antidote_RingFlicker() {
     u8 var_v0;
     u8 var_v1;
 
@@ -280,7 +283,7 @@ void func_ovl1c_800CB4AC() {
     D_ovl1c_800CBD6A = var_v1;
 }
 
-void func_ovl1c_800CB4F4(u8 *arg0) {
+void Antidote_RingTrailUpdate(u8 *arg0) {
     if (D_80078EC1 != 4) {
         func_80146C3C();
         return;
@@ -288,7 +291,7 @@ void func_ovl1c_800CB4F4(u8 *arg0) {
     D_ovl1c_800CBD0C[AF(arg0, u16, 2)]();
 }
 
-void func_ovl1c_800CB550(s32 arg0) {
+void Antidote_RingTrailInit(s32 arg0) {
     s32 temp_v0;
 
     temp_v0 = func_800D2294(arg0, (s32) &D_ovl1c_800CBCCC);
@@ -303,7 +306,7 @@ void func_ovl1c_800CB550(s32 arg0) {
     func_80146C3C(arg0);
 }
 
-void func_ovl1c_800CB5E4(u8 *arg0) {
+void Antidote_RingTrailShrink(u8 *arg0) {
     s16 temp_v0;
     void *temp_v1;
 
@@ -316,7 +319,7 @@ void func_ovl1c_800CB5E4(u8 *arg0) {
     }
 }
 
-void func_ovl1c_800CB630(u8 *arg0) {
+void Antidote_SparkleUpdate(u8 *arg0) {
     if (D_80078EC1 == 4) {
         D_ovl1c_800CBD14[AF(arg0, u16, 2)]();
         return;
@@ -324,7 +327,7 @@ void func_ovl1c_800CB630(u8 *arg0) {
     func_80146C3C();
 }
 
-void func_ovl1c_800CB68C(u8 *arg0) {
+void Antidote_SparkleInit(u8 *arg0) {
     AVec v;
     s32 pad[8];
     AMtx m;
@@ -348,7 +351,7 @@ void func_ovl1c_800CB68C(u8 *arg0) {
             AF(o, s16, 0x1A) = 0;
             AF(o, s16, 0x18) = 0;
             AF(o, s32, 4) |= 0x50000000;
-            func_ovl1c_800CBAA4(arg0);
+            Antidote_SparkleFollow(arg0);
             AF(arg0, u8 *, 0x20) = o;
             AF(arg0, s32, 0x1C) = 0x10;
             AF(arg0, u16, 2)++;
@@ -372,10 +375,10 @@ void func_ovl1c_800CB68C(u8 *arg0) {
     }
 }
 
-void func_ovl1c_800CB8A4(u8 *arg0) {
+void Antidote_SparkleRingGrow(u8 *arg0) {
     u8 *m = AF(arg0, u8 *, 0x20);
 
-    func_ovl1c_800CBAA4(arg0);
+    Antidote_SparkleFollow(arg0);
     if (--AF(arg0, s32, 0x1C) != 0) {
         func_80146A6C(0x41, arg0, 0, 0, 0, 0x8000, 0);
         AF(m, u16, 0x18) += 0x100;
@@ -386,8 +389,8 @@ void func_ovl1c_800CB8A4(u8 *arg0) {
     AF(arg0, u16, 2)++;
 }
 
-void func_ovl1c_800CB944(u8 *arg0) {
-    func_ovl1c_800CBAA4(arg0);
+void Antidote_SparkleEmit(u8 *arg0) {
+    Antidote_SparkleFollow(arg0);
     if (--AF(arg0, s32, 0x1C) != 0) {
         func_80146A6C(0x41, arg0, 0, 0, 0, 0x8000, 0);
     } else {
@@ -396,12 +399,12 @@ void func_ovl1c_800CB944(u8 *arg0) {
     }
 }
 
-void func_ovl1c_800CB9C0(u8 *arg0) {
+void Antidote_SparkleRingShrink(u8 *arg0) {
     s32 temp_v0;
     void *temp_s1;
 
     temp_s1 = AF(arg0, void *, 0x20);
-    func_ovl1c_800CBAA4();
+    Antidote_SparkleFollow();
     temp_v0 = AF(arg0, s32, 0x1C) - 1;
     AF(arg0, s32, 0x1C) = temp_v0;
     if (temp_v0 != 0) {
@@ -412,7 +415,7 @@ void func_ovl1c_800CB9C0(u8 *arg0) {
     func_80146C3C(arg0);
 }
 
-void func_ovl1c_800CBA30(u8 *arg0) {
+void Antidote_SparkleRise(u8 *arg0) {
     s32 temp_v0;
 
     temp_v0 = AF(arg0, s32, 0x1C) - 1;
@@ -427,7 +430,7 @@ void func_ovl1c_800CBA30(u8 *arg0) {
     func_80146C3C(arg0);
 }
 
-void func_ovl1c_800CBAA4(u8 *arg0) {
+void Antidote_SparkleFollow(u8 *arg0) {
     AVec v;
     AVec r;
     u8 *o;

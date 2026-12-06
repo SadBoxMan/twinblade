@@ -21,7 +21,8 @@ void Bowl_Update(u8 *a) {
     Bowl_Steps[AF(a, u8, 0x197)](a);
 }
 
-void func_ovl1f_800CAEA0(u8 *a) {
+// step 0
+void Bowl_Begin(u8 *a) {
     Bowl_Start(a);
     AF(a, u8, 0x197)++;
 }
@@ -40,7 +41,7 @@ extern u8 D_80078EC1;
 extern AbilStep Bowl_GaugeStates[];
 extern void func_801466F0();
 extern void InitSpriteKind1();
-extern void func_ovl1f_800CBB50();
+extern void Bowl_GaugeFrameSetup();
 extern s32 D_ovl1f_800CBF20;
 extern void Bowl_BallDelete();
 extern void Bowl_Release();
@@ -49,7 +50,7 @@ extern void func_8001CA1C();
 extern s32 func_8014659C();
 extern void func_80146DE8();
 extern void func_80149374();
-extern void func_ovl1f_800CB758();
+extern void Bowl_ClearSoundLatch();
 extern s32 D_ovl1f_800CBE98;
 extern void InitSpriteKindA();
 extern s32 func_80146578();
@@ -71,6 +72,7 @@ extern u8 D_ovl1f_800CBD2C;
 extern void func_80154274();
 extern void func_801655E4();
 
+// step 1
 void Bowl_Start(u8 *arg0) {
     func_80154274(arg0, &D_ovl1f_800CBD2C);
     Bowl_SpawnGauge(arg0);
@@ -81,13 +83,15 @@ void Bowl_Start(u8 *arg0) {
     AF(arg0, u8, 0x197)++;
 }
 
-void func_ovl1f_800CAF3C(u8 *arg0) {
+// step 2
+void Bowl_WaitTimer(u8 *arg0) {
     if (func_80146E98() != 0) {
         AF(arg0, u8, 0x197) = (u8) (AF(arg0, u8, 0x197) + 1);
     }
 }
 
-void Bowl_StepCharge(u8 *arg0) {
+// step 3
+void Bowl_Charge(u8 *arg0) {
     if (func_80148800(arg0) & 0x20) {
         goto call;
     }
@@ -115,7 +119,8 @@ void Bowl_Release(u8 *arg0) {
     AF(arg0, u8, 0x197) = (u8) (AF(arg0, u8, 0x197) + 1);
 }
 
-void Bowl_StepThrow(u8 *arg0) {
+// step 4
+void Bowl_Throw(u8 *arg0) {
     u16 temp_v1;
 
     temp_v1 = AF(arg0, u16, 0xB8);
@@ -129,7 +134,8 @@ void Bowl_StepThrow(u8 *arg0) {
     }
 }
 
-void Bowl_StepWaitBall(u8 *arg0) {
+// step 5
+void Bowl_WaitBall(u8 *arg0) {
     u8 *p;
 
     for (p = D_8011F9D0; p < D_8011F9D0 + 0x820; p += 0x68) {
@@ -141,14 +147,15 @@ void Bowl_StepWaitBall(u8 *arg0) {
     AF(arg0, u8, 0x197)++;
 }
 
-void func_ovl1f_800CB138(u8 *arg0) {
+// step 6
+void Bowl_End(u8 *arg0) {
     if (AF(arg0, u16, 0xB8) & 0x8000) {
         func_801599A4();
         func_80159B3C(arg0);
     }
 }
 
-void func_ovl1f_800CB180(void) {
+void Bowl_Cleanup(void) {
     Bowl_KillGauges();
 }
 
@@ -186,7 +193,7 @@ void Bowl_BallInit(u8 *arg0) {
         AF(AF(arg0, void *, 0x20), u16, 0x12) = (u16) AF(AF(temp_s1, void *, 0x20), u16, 0x12);
         func_80146DE8(arg0, 0, 0x80000, 0xFFF00000);
         func_80146E90(arg0, 0x60);
-        func_ovl1f_800CB758(arg0);
+        Bowl_ClearSoundLatch(arg0);
         func_80146CA0(arg0);
         return;
     }
@@ -224,7 +231,7 @@ extern s32 func_801632E0();
 extern void Bowl_PlaySoundOnce();
 extern s32 func_8016380C();
 
-void func_ovl1f_800CB300(u8 *arg0) {
+void Bowl_BallRoll(u8 *arg0) {
     AMtx m;
     AVec k;
     AVec b;
@@ -322,7 +329,7 @@ void Bowl_BallDelete(s32 arg0) {
     func_80162CCC(arg0);
 }
 
-void func_ovl1f_800CB708(u8 *arg0) {
+void Bowl_BallSink(u8 *arg0) {
     if (func_80146E98() != 0) {
         func_80162CCC(arg0);
         return;
@@ -330,7 +337,7 @@ void func_ovl1f_800CB708(u8 *arg0) {
     AF(arg0, u16, 0xA) = (u16) (AF(arg0, u16, 0xA) + 2);
 }
 
-void func_ovl1f_800CB758(u8 *a) {
+void Bowl_ClearSoundLatch(u8 *a) {
     *(s16 *)(a + 0x60) = 0;
 }
 
@@ -381,7 +388,7 @@ void Bowl_GaugeUpdate(u8 *arg0) {
     Bowl_GaugeStates[AF(arg0, u16, 2)]();
 }
 
-void func_ovl1f_800CB8A4(u8 *arg0) {
+void Bowl_GaugeInit(u8 *arg0) {
     void *temp_v0;
     void *temp_v0_2;
 
@@ -399,7 +406,7 @@ void func_ovl1f_800CB8A4(u8 *arg0) {
         if (temp_v0_2 != NULL) {
             AF(arg0, void *, 0x10) = temp_v0_2;
             InitSpriteKind1(temp_v0_2, &D_ovl1f_800CBF20, 0x1A0, 0x170);
-            func_ovl1f_800CBB50(temp_v0_2);
+            Bowl_GaugeFrameSetup(temp_v0_2);
             AF(temp_v0_2, s16, 0x18) = 0;
             func_80146E90(arg0, 6);
             func_80146CA0(arg0);
@@ -407,7 +414,7 @@ void func_ovl1f_800CB8A4(u8 *arg0) {
     }
 }
 
-void func_ovl1f_800CB968(u8 *arg0) {
+void Bowl_GaugeOpen(u8 *arg0) {
     void *temp_s0;
     void *temp_s2;
 
@@ -416,7 +423,7 @@ void func_ovl1f_800CB968(u8 *arg0) {
     if (func_80146E98() != 0) {
         if (temp_s0 != NULL) {
             InitSpriteKind0(temp_s0, &D_ovl1f_800CBF20, 0x1A0, 0x170);
-            func_ovl1f_800CBB50(temp_s0);
+            Bowl_GaugeFrameSetup(temp_s0);
             AF(temp_s2, s32, 4) = (s32) (AF(temp_s2, s32, 4) & 0x7FFFFFFF);
         }
         func_80146CA0(arg0);
@@ -427,16 +434,16 @@ void func_ovl1f_800CB968(u8 *arg0) {
     }
 }
 
-void func_ovl1f_800CBA14(u8 *a) {
+void Bowl_GaugeFollowPower(u8 *a) {
     *(s16 *)(a + 0x6) = (D_80126C16 + -40);
 }
 
-void func_ovl1f_800CBA2C(u8 *arg0) {
+void Bowl_GaugeCloseStart(u8 *arg0) {
     func_80146E90(arg0, 8);
     func_80146CA0(arg0);
 }
 
-void func_ovl1f_800CBA60(u8 *arg0) {
+void Bowl_GaugeCloseWait(u8 *arg0) {
     s32 temp_s0;
     void *temp_s2;
 
@@ -445,7 +452,7 @@ void func_ovl1f_800CBA60(u8 *arg0) {
     if (func_80146E98() != 0) {
         if (temp_s0 != 0) {
             InitSpriteKind1(temp_s0, &D_ovl1f_800CBF20, 0x1A0, 0x170);
-            func_ovl1f_800CBB50(temp_s0);
+            Bowl_GaugeFrameSetup(temp_s0);
         }
         AF(temp_s2, s32, 4) = (s32) (AF(temp_s2, s32, 4) | 0x80000000);
         func_80146E90(arg0, 4);
@@ -453,7 +460,7 @@ void func_ovl1f_800CBA60(u8 *arg0) {
     }
 }
 
-void func_ovl1f_800CBAF4(u8 *arg0) {
+void Bowl_GaugeCloseShrink(u8 *arg0) {
     void *temp_s0;
 
     temp_s0 = AF(arg0, void *, 0x10);
@@ -466,7 +473,7 @@ void func_ovl1f_800CBAF4(u8 *arg0) {
     }
 }
 
-void func_ovl1f_800CBB50(u8 *a) {
+void Bowl_GaugeFrameSetup(u8 *a) {
     *(s8 *)(a + 0x27) = 0x1a;
     *(s16 *)(a + 0x2c) = 1;
     *(s16 *)(a + 0x8) = 0;

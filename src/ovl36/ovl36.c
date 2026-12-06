@@ -79,7 +79,7 @@ void FieldStateSoundReset(void) {
     NextGameState();
 }
 
-void func_800CEF5C(void) {
+void FieldStateMapReset(void) {
     s32 pad[2];
 
     ResetBgmPacks();
@@ -91,7 +91,7 @@ void func_800CEF5C(void) {
     NextGameState();
 }
 
-void func_800CEFB0(void) {
+void FieldState3Pass(void) {
     NextGameState();
 }
 
@@ -212,8 +212,8 @@ extern void StartMapChangeFade(void);
 extern s32 StepMapChangeFade(void);
 extern void MessageEvent();
 extern void NullEvent();
-extern void func_800D33B8(void);
-extern void func_800D33E0(void);
+extern void MemoryBoxStartAction(void);
+extern void DoorwayStartHoldAction(void);
 extern s32 (*D_800D3920[])(FieldStep *p);
 extern s32 (*D_800D3928[])(FieldStep *p);
 extern s32 (*D_800D39C4[])(FieldStep *p);
@@ -335,7 +335,7 @@ void FieldStateNowLoading(void) {
     SetGameState(0xF);
 }
 
-void func_800CF398(void) {
+void FieldState15Pass(void) {
     NextGameState();
 }
 
@@ -462,19 +462,19 @@ void RequestExtraLoad(void) {
     D_80114E78 = 1;
 }
 
-void func_800CF82C(void) {
+void SetBoulderRestartVariant1(void) {
     D_800B9A0E = 1;
 }
 
-void func_800CF840(void) {
+void SetMapLoadVariant2(void) {
     D_800B9A0E = 2;
 }
 
-s32 func_800CF854(void) {
+s32 IsMapReentry(void) {
     return D_800AE6BF != 0;
 }
 
-s32 func_800CF864(void) {
+s32 IsFieldPlayingOrExempt(void) {
     if (D_800B9A08 != 0x3069) {
         if (D_80126B58 != 0x1A) {
             return IsFieldPlaying();
@@ -1009,7 +1009,7 @@ void ClearSoundStates(void) {
     D_80127050 = 0;
 }
 
-void func_800D0694(void) {
+void ClearSoundStatesB(void) {
     D_801151F8 = 0;
     D_80126AE8 = 0;
     D_80127500 = 0;
@@ -1199,7 +1199,7 @@ void SoundCmd1(u16 a) {
     g_BgmPackPlaying = 0;
 }
 
-void func_800D0C74(u16 a) {
+void SoundCmd1ResetIds(u16 a) {
     PlaySoundId(1, a);
     ForgetBgmPack();
 }
@@ -1316,7 +1316,7 @@ s16 GetItemSlotDay(s32 i) {
     return GetVar16(i * 2 - 0x4A);
 }
 
-s16 func_800D1028(void) {
+s16 GetItemPriceRaw(void) {
     return GetItemPrice(GetVar());
 }
 
@@ -1328,7 +1328,7 @@ s16 GetItemPrice(u8 a) {
     return D_8010EDE8[a].unk4;
 }
 
-s16 func_800D109C(void) {
+s16 GetItemSellValueRaw(void) {
     return GetItemSellValue(GetVar());
 }
 
@@ -1583,7 +1583,7 @@ s16 ApplyItemEffect(s32 k, s16 n) {
     return r;
 }
 
-s16 func_800D1658(u8 a) {
+s16 DiscardItemSlot(u8 a) {
     s32 j = a + 0x2F;
     u8 k = GetVar(j);
     s32 t;
@@ -1617,7 +1617,7 @@ void QueueMapChange(s32 a) {
     g_EntryPoint.next = a;
 }
 
-void func_800D1744(s32 a) {
+void SetReturnRecord(s32 a) {
     D_800AE6AC = a;
 }
 
@@ -1978,7 +1978,7 @@ void AnglesFromVector(FieldAngle *v) {
     v->vz = 0;
 }
 
-void func_800D2460(void) {
+void FieldUnusedNop(void) {
 }
 
 void ClearSubscreen(void) {
@@ -2214,25 +2214,25 @@ void BcdToGlyphs(u32 n, s16 len, u16 *out, s16 pad) {
     }
 }
 
-s32 func_800D2DAC(FieldStep *p) {
+s32 RestartArriveStart(FieldStep *p) {
     func_8016EDEC(MessageEvent, 0x01000000);
     StartFade(0);
     p->step++;
     return 0;
 }
 
-s32 func_800D2DFC(void) {
+s32 RestartArriveFadeWait(void) {
     return (FadeStep(0) & 0xFFFF) != 0;
 }
 
-s32 func_800D2E20(FieldStep *p) {
+s32 RestartLeaveStart(FieldStep *p) {
     func_8016EDEC(NullEvent, 0x01000000);
     p->cnt = 10;
     p->step++;
     return 0;
 }
 
-s32 func_800D2E6C(FieldStep *p) {
+s32 RestartLeaveFadeOut(FieldStep *p) {
     if (p->cnt-- == 0) {
         PlaySoundId(0x1C, 0);
         ClearTimeChime();
@@ -2244,37 +2244,37 @@ s32 func_800D2E6C(FieldStep *p) {
     return 0;
 }
 
-s32 func_800D2EE8(void) {
+s32 RestartLeaveFadeWait(void) {
     return (FadeStep(4) & 0xFFFF) != 0;
 }
 
-void func_800D2F0C(FieldStep *p) {
+void MemoryBoxArriveTask(FieldStep *p) {
     D_800D39C4[p->step](p);
 }
 
-s32 func_800D2F48(FieldStep *p) {
-    func_800D33B8();
+s32 MemoryBoxArriveStart(FieldStep *p) {
+    MemoryBoxStartAction();
     StartFade(0);
     p->step++;
     return 0;
 }
 
-s32 func_800D2F8C(void) {
+s32 MemoryBoxArriveFadeWait(void) {
     return (FadeStep(0) & 0xFFFF) != 0;
 }
 
-void func_800D2FB0(FieldStep *p) {
+void DoorwayLeaveTask(FieldStep *p) {
     D_800D39F0[p->step](p);
 }
 
-s32 func_800D2FEC(FieldStep *p) {
-    func_800D33E0();
+s32 DoorwayLeaveStart(FieldStep *p) {
+    DoorwayStartHoldAction();
     p->timer = 10;
     p->step++;
     return 0;
 }
 
-s32 func_800D302C(FieldStep *p) {
+s32 DoorwayLeaveFadeOut(FieldStep *p) {
     if (--p->timer == -1) {
         PlaySoundId(0x1C, 0);
         ClearTimeChime();
@@ -2286,21 +2286,21 @@ s32 func_800D302C(FieldStep *p) {
     return 0;
 }
 
-void func_800D30A8(void) {
+void DoorwayLeaveFadeStep(void) {
     StepMapChangeFade();
 }
 
-void func_800D30C8(FieldStep *p) {
+void DemoEndTask(FieldStep *p) {
     D_800D3A8C[p->step](p);
 }
 
-s32 func_800D3104(FieldStep *p) {
+s32 DemoEndWait(FieldStep *p) {
     p->cnt = 10;
     p->step++;
     return 0;
 }
 
-s32 func_800D3120(FieldStep *p) {
+s32 DemoEndFadeOut(FieldStep *p) {
     if (p->cnt-- == 0) {
         PlaySoundId(0x1C, 0);
         ClearTimeChime();
@@ -2312,15 +2312,15 @@ s32 func_800D3120(FieldStep *p) {
     return 0;
 }
 
-s32 func_800D319C(void) {
+s32 DemoEndFadeWait(void) {
     return (FadeStep(4) & 0xFFFF) != 0;
 }
 
-void func_800D31C0(FieldStep *p) {
+void RestartArriveTask(FieldStep *p) {
     D_800D3920[p->step](p);
 }
 
-void func_800D31FC(FieldStep *p) {
+void RestartLeaveTask(FieldStep *p) {
     D_800D3928[p->step](p);
 }
 
@@ -2344,7 +2344,7 @@ void MessageEventWait(FieldSeq *p) {
     }
 }
 
-void func_800D3328(void) {
+void MessageEventEnd(void) {
     func_8016F0E4();
 }
 
@@ -2352,18 +2352,18 @@ void NullEvent(FieldSeq *p) {
     D_800D3AA4[p->step](p);
 }
 
-void func_800D3384(FieldSeq *p) {
+void NullEventNext(FieldSeq *p) {
     p->step++;
 }
 
-void func_800D3398(void) {
+void NullEventEnd(void) {
     func_8016F0E4();
 }
 
-void func_800D33B8(void) {
+void MemoryBoxStartAction(void) {
     func_8016EE40(&D_800D3AAC, 0x1000000);
 }
 
-void func_800D33E0(void) {
+void DoorwayStartHoldAction(void) {
     func_8016EE40(&D_800D3AB0, 0x1000000);
 }
