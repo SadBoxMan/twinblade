@@ -99,13 +99,13 @@ typedef struct { char *field_0; s32 field_4; } struct_8_19;
 typedef struct { u32 field_0, field_4, field_8, field_C; u32 *field_10; } struct_14_12;
 extern u8 D_sc03_132_801E304C;
 extern void StartFade();
-extern void func_80175414();
+extern void HudShow();
 extern s32 D_80126B10;
 
 s32 func_sc03_132_801E25F4(u8 *arg0) {
     D_80126B10 = (s32) &D_sc03_132_801E304C;
     StartFade(0);
-    func_80175414();
+    HudShow();
     AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
     return 0;
 }
@@ -199,11 +199,11 @@ void func_sc03_132_801E27F4(u8 *arg0) {
 }
 
 extern void NextPhase();
-extern void func_80175414();
+extern void HudShow();
 
 void func_sc03_132_801E2830(s32 arg0) {
     NextPhase(arg0);
-    func_80175414();
+    HudShow();
 }
 
 extern u8 D_sc03_132_801E25EC;
@@ -399,7 +399,7 @@ extern u8 D_sc03_132_801E30F4;
 extern u8 D_sc03_132_801E3158;
 extern u8 D_sc03_132_801E3170;
 extern s32 UpdateScript();
-extern void func_sc03_124_80185B88();
+extern void OpenStageMenu();
 extern void RunScript();
 extern void MapChangeAction();
 
@@ -409,7 +409,7 @@ void func_sc03_132_801E2E24(u8 *o) {
         switch (UpdateScript(o)) {
         case 1:
             AF(o, u16, 0x34) = 2;
-            func_sc03_124_80185B88(3);
+            OpenStageMenu(3);
             break;
         case 2:
             RunScript(o, &D_sc03_132_801E3158);

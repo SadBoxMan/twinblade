@@ -2,6 +2,7 @@
 #include "gte.h"
 #include "psyq.h"
 #include "game.h"
+#include "actor_kinds.h"
 extern s32 GetRideGate();
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
@@ -62,7 +63,7 @@ extern s32 UpdateScript();
 extern s32 D_sc05_009_80196AEC;
 extern void SaveContinuePoint();
 
-extern void func_sc05_009_8017CFF0();
+extern void SetRideGate();
 extern s32 D_sc05_009_80196A90;
 extern u8 D_sc05_009_80191A54;
 extern void SetPlayerMotion();
@@ -77,7 +78,7 @@ extern void SpawnEffect2();
 extern s32 RequestBgmPack();
 extern void SetPlayerMotionIndex();
 
-extern void func_sc05_009_8017CFF0();
+extern void SetRideGate();
 extern u8 g_Camera;
 extern s32 g_CameraProjTarget;
 extern s32 g_CameraDistTarget;
@@ -107,7 +108,7 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
 typedef struct { u32 x; u32 y; u32 z; u32 n; u32 *poly; } ChunkDCM;
 typedef struct { s32 zbox; s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteDCM;
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
 void DrawRoomMeshC(u8 *obj) {
@@ -142,7 +143,7 @@ void DrawRoomMeshC(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -367,13 +368,13 @@ void DrawRoomMeshC(u8 *obj) {
     g_PrimNext = pk;
 }
 
-void func_sc05_009_8017CD9C(void) {
-    func_sc05_009_8017CFF0(1);
+void RoomStart_2(void) {
+    SetRideGate(1);
 }
 
 void RoomStart(void) {
     RequestBgmPack(0x6B);
-    func_sc05_009_8017CFF0(0);
+    SetRideGate(0);
 }
 
 void RoomEntryTask(SceneTask *arg0) {
@@ -430,7 +431,7 @@ void StartRoomExitAction(void) {
     StartPlayerActionScript((s32) &D_sc05_009_8018253C, 0x01000000);
 }
 
-void func_sc05_009_8017CFF0(s32 arg0) {
+void SetRideGate(s32 arg0) {
     D_sc05_009_80196A90 = arg0;
 }
 
@@ -561,47 +562,47 @@ typedef struct { u32 tag; u32 code; } PMODE;
 typedef struct { u8 pad[0x10]; XY t[13]; } FANUV;
 extern void EaseCameraAroundPoint_2();
 
-void RoomCameraMode_1(s32 arg0) {
+void RoomCameraMode_1(Camera *arg0) {
     B8 v;
 
     v = *(B8 *)&g_CameraFocus;
     EaseCameraAroundPoint_1(arg0, (s32) &v);
 }
 
-void RoomCameraMode_2(s32 arg0) {
+void RoomCameraMode_2(Camera *arg0) {
     B8 v;
 
     v = *(B8 *)&g_CameraFocus;
     EaseCameraAroundPoint_2(arg0, (s32) &v);
 }
 
-void EaseCameraAroundPoint_1(u8 *arg0, u8 *arg1) {
+void EaseCameraAroundPoint_1(Camera *arg0, Vec3s *arg1) {
     FeMtx m;
     FeSv v;
     FeSv o;
 
-    AF(arg0, s32, 8) = (s16) EaseValue(AF(arg0, s16, 8), AF(arg0, s16, 0xC), 4);
-    AF(arg0, s32, 0x10) = (s16) EaseValue(AF(arg0, s16, 0x10), AF(arg0, s16, 0x14), 4);
-    AF(arg0, s16, 0x18) = EaseAngle(AF(arg0, s16, 0x18), AF(arg0, s16, 0x20), 4);
-    AF(arg0, s16, 0x1A) = EaseAngle(AF(arg0, s16, 0x1A), AF(arg0, s16, 0x22), 4);
-    AF(arg0, s16, 0x1C) = EaseAngle(AF(arg0, s16, 0x1C), AF(arg0, s16, 0x24), 4);
-    AF(arg0, s16, 0x28) = EaseValue(AF(arg0, s16, 0x28), AF(arg0, s16, 0x2E), 0x10);
-    AF(arg0, s16, 0x2A) = EaseValue(AF(arg0, s16, 0x2A), AF(arg0, s16, 0x30), 0x10);
-    AF(arg0, s16, 0x2C) = EaseValue(AF(arg0, s16, 0x2C), AF(arg0, s16, 0x32), 0x10);
-    AF(arg0, s32, 0x48) = AF(arg0, s16, 0x28) + AF(arg1, s16, 0);
-    AF(arg0, s32, 0x4C) = AF(arg0, s16, 0x2A) + AF(arg1, s16, 2);
-    AF(arg0, s32, 0x50) = AF(arg0, s16, 0x2C) + AF(arg1, s16, 4);
-    RotMatrixZYX(arg0 + 0x18, &m);
-    m.t[0] = AF(arg0, s16, 0x28) + AF(arg1, s16, 0);
-    m.t[1] = AF(arg0, s16, 0x2A) + AF(arg1, s16, 2);
-    m.t[2] = AF(arg0, s16, 0x2C) + AF(arg1, s16, 4);
+    arg0->proj = (s16) EaseValue((s16)arg0->proj, (s16)arg0->projTo, 4);
+    arg0->dist = (s16) EaseValue((s16)arg0->dist, (s16)arg0->distTo, 4);
+    arg0->angle.vx = EaseAngle(arg0->angle.vx, arg0->angleTo.vx, 4);
+    arg0->angle.vy = EaseAngle(arg0->angle.vy, arg0->angleTo.vy, 4);
+    arg0->angle.vz = EaseAngle(arg0->angle.vz, arg0->angleTo.vz, 4);
+    arg0->ofs.x = EaseValue(arg0->ofs.x, arg0->ofsTo.x, 0x10);
+    arg0->ofs.y = EaseValue(arg0->ofs.y, arg0->ofsTo.y, 0x10);
+    arg0->ofs.z = EaseValue(arg0->ofs.z, arg0->ofsTo.z, 0x10);
+    arg0->base.vrx = arg0->ofs.x + arg1->x;
+    arg0->base.vry = arg0->ofs.y + arg1->y;
+    arg0->base.vrz = arg0->ofs.z + arg1->z;
+    RotMatrixZYX((u8 *)arg0 + 0x18, &m);
+    m.t[0] = arg0->ofs.x + arg1->x;
+    m.t[1] = arg0->ofs.y + arg1->y;
+    m.t[2] = arg0->ofs.z + arg1->z;
     v.x = 0;
     v.y = 0;
-    v.z = AF(arg0, s32, 0x10);
+    v.z = arg0->dist;
     LocalToWorld(&m, &v, &o);
-    AF(arg0, s32, 0x3C) = o.x;
-    AF(arg0, s32, 0x40) = o.y;
-    AF(arg0, s32, 0x44) = o.z;
+    arg0->base.vpx = o.x;
+    arg0->base.vpy = o.y;
+    arg0->base.vpz = o.z;
 }
 
 extern u8 D_sc05_009_80182554;
@@ -622,33 +623,33 @@ extern s32 GetVarD0();
 extern void InitNullModel();
 extern void SetState();
 
-void EaseCameraAroundPoint_2(u8 *arg0, u8 *arg1) {
+void EaseCameraAroundPoint_2(Camera *arg0, Vec3s *arg1) {
     FeMtx m;
     FeSv v;
     FeSv o;
 
-    AF(arg0, s32, 8) = (s16) EaseValue(AF(arg0, s16, 8), AF(arg0, s16, 0xC), 0x10);
-    AF(arg0, s32, 0x10) = (s16) EaseValue(AF(arg0, s16, 0x10), AF(arg0, s16, 0x14), 0x10);
-    AF(arg0, s16, 0x18) = EaseAngle(AF(arg0, s16, 0x18), AF(arg0, s16, 0x20), 0x10);
-    AF(arg0, s16, 0x1A) = EaseAngle(AF(arg0, s16, 0x1A), AF(arg0, s16, 0x22), 0x10);
-    AF(arg0, s16, 0x1C) = EaseAngle(AF(arg0, s16, 0x1C), AF(arg0, s16, 0x24), 0x10);
-    AF(arg0, s16, 0x28) = EaseValue(AF(arg0, s16, 0x28), AF(arg0, s16, 0x2E), 0x10);
-    AF(arg0, s16, 0x2A) = EaseValue(AF(arg0, s16, 0x2A), AF(arg0, s16, 0x30), 0x10);
-    AF(arg0, s16, 0x2C) = EaseValue(AF(arg0, s16, 0x2C), AF(arg0, s16, 0x32), 0x10);
-    AF(arg0, s32, 0x48) = AF(arg0, s16, 0x28) + AF(arg1, s16, 0);
-    AF(arg0, s32, 0x4C) = AF(arg0, s16, 0x2A) + AF(arg1, s16, 2);
-    AF(arg0, s32, 0x50) = AF(arg0, s16, 0x2C) + AF(arg1, s16, 4);
-    RotMatrixZYX(arg0 + 0x18, &m);
-    m.t[0] = AF(arg0, s16, 0x28) + AF(arg1, s16, 0);
-    m.t[1] = AF(arg0, s16, 0x2A) + AF(arg1, s16, 2);
-    m.t[2] = AF(arg0, s16, 0x2C) + AF(arg1, s16, 4);
+    arg0->proj = (s16) EaseValue((s16)arg0->proj, (s16)arg0->projTo, 0x10);
+    arg0->dist = (s16) EaseValue((s16)arg0->dist, (s16)arg0->distTo, 0x10);
+    arg0->angle.vx = EaseAngle(arg0->angle.vx, arg0->angleTo.vx, 0x10);
+    arg0->angle.vy = EaseAngle(arg0->angle.vy, arg0->angleTo.vy, 0x10);
+    arg0->angle.vz = EaseAngle(arg0->angle.vz, arg0->angleTo.vz, 0x10);
+    arg0->ofs.x = EaseValue(arg0->ofs.x, arg0->ofsTo.x, 0x10);
+    arg0->ofs.y = EaseValue(arg0->ofs.y, arg0->ofsTo.y, 0x10);
+    arg0->ofs.z = EaseValue(arg0->ofs.z, arg0->ofsTo.z, 0x10);
+    arg0->base.vrx = arg0->ofs.x + arg1->x;
+    arg0->base.vry = arg0->ofs.y + arg1->y;
+    arg0->base.vrz = arg0->ofs.z + arg1->z;
+    RotMatrixZYX((u8 *)arg0 + 0x18, &m);
+    m.t[0] = arg0->ofs.x + arg1->x;
+    m.t[1] = arg0->ofs.y + arg1->y;
+    m.t[2] = arg0->ofs.z + arg1->z;
     v.x = 0;
     v.y = 0;
-    v.z = AF(arg0, s32, 0x10);
+    v.z = arg0->dist;
     LocalToWorld(&m, &v, &o);
-    AF(arg0, s32, 0x3C) = o.x;
-    AF(arg0, s32, 0x40) = o.y;
-    AF(arg0, s32, 0x44) = o.z;
+    arg0->base.vpx = o.x;
+    arg0->base.vpy = o.y;
+    arg0->base.vpz = o.z;
 }
 
 void RideCrashSceneMain(StageActor *arg0) {
@@ -776,7 +777,7 @@ extern WMtx GsIDMATRIX;
 extern s32 GetRumbleScript();
 extern u8 D_sc05_009_80182578;
 extern void PlacePlayer();
-extern void func_sc05_009_8017DF34();
+extern void PlayerNextPhase();
 s32 RideCarryPlayer(StageActor *o) {
     SV8 v;
 
@@ -790,7 +791,7 @@ s32 RideCarryPlayer(StageActor *o) {
     v.pad = 0xC00;
     PlacePlayer(&v);
     if (o->pos[0].h.i >= 0x121) {
-        func_sc05_009_8017DF34();
+        PlayerNextPhase();
         return 1;
     }
     return 0;
@@ -918,7 +919,7 @@ void RideActionStep_4(Player *arg0) {
 void RideActionIdle_5(void) {
 }
 
-void func_sc05_009_8017DF34(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void PlayerNextPhase(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     NextPhase((s32) &g_Player, arg1, arg2, arg3);
 }
 
@@ -960,12 +961,12 @@ void DigSpotHandler(StageActor *arg0) {
     D_sc05_009_80193894[arg0->state]();
 }
 
-void PileChipSetup(StageActor *o) {
+void PileChipSetup(PileChipActor *o) {
     s16 n;
     s32 *tbl;
     ModelObj *e;
     ModelObj *p;
-    u8 *q;
+    Prop *q;
     s16 v;
 
     tbl = (s32 *)o->parent->message;
@@ -985,7 +986,7 @@ void PileChipSetup(StageActor *o) {
     AF(o, s16, 6) = AF(o, s16, 0xFE) = g_PlayerX;
     AF(o, s16, 0xA) = D_80126B62;
     o->pos[2].h.i = o->work100 = D_80126B66;
-    AF(o, s16, 0xE2) = (rand() & 0x1C) + 0x18;
+    o->workE0.h.hi = (rand() & 0x1C) + 0x18;
     o->vel[1].w = 0xFFE80000;
     o->accel[1] = 0x8000;
     o->vel[2].w = 0x50000;
@@ -995,18 +996,18 @@ void PileChipSetup(StageActor *o) {
     if (n != 1) {
         q = (u8 *) SpawnPropFrom(o, 0x22);
         if (q != 0) {
-            AF(q, s16, 0x34) = 0x3001;
-            AF(q, s32, 0x14) = 0xFFFC0000;
+            q->unk34.h.frac = 0x3001;
+            q->vel[1].w = 0xFFFC0000;
         }
     }
     NextState(o);
 }
 
-void PileChipHandler(StageActor *arg0) {
+void PileChipHandler(PileChipActor *arg0) {
     D_sc05_009_8019389C[arg0->state]();
 }
 
-void PileChipPlaceOnCircle(StageActor *o) {
+void PileChipPlaceOnCircle(PileChipActor *o) {
     WMtx m;
     SV8 v;
     s32 flag;
@@ -1020,7 +1021,7 @@ void PileChipPlaceOnCircle(StageActor *o) {
     SetTransMatrix(&m);
     v.x = 0;
     v.y = 0;
-    v.z = AF(o, s16, 0xE2);
+    v.z = o->workE0.h.hi;
     RotTransSV(&v, &v, &flag);
     o->pos[0].h.i = v.x;
     o->pos[2].h.i = v.z;
@@ -1055,7 +1056,7 @@ void DigSpotSetup(StageActor *arg0) {
     NextState((s32) arg0);
 }
 
-void PileChipFly(StageActor *arg0) {
+void PileChipFly(PileChipActor *arg0) {
     arg0->pos[1].w += arg0->vel[1].w;
     arg0->vel[1].w += arg0->accel[1];
     if (arg0->vel[1].w > -0x20000) {
@@ -1065,15 +1066,15 @@ void PileChipFly(StageActor *arg0) {
     arg0->model->rot.vy += 0x30;
     arg0->model->rot.vx += (u16)arg0->work106;
     arg0->model->rot.vz += (u16)arg0->work108;
-    arg0->workE0 += arg0->vel[2].w;
+    arg0->workE0.w += arg0->vel[2].w;
     PileChipPlaceOnCircle(arg0);
 }
 
-void ContinuePointMain(StageActor *arg0) {
+void ContinuePointMain(ContinuePointActor *arg0) {
     D_sc05_009_801939C4[arg0->state]();
 }
 
-void ContinuePointInit(StageActor *arg0) {
+void ContinuePointInit(ContinuePointActor *arg0) {
     StageActor *temp_v0;
 
     if (SetupActor((s32) arg0, (s32) ((((u16)arg0->param & 0xF) * 0x34) + &D_sc05_009_801938C4)) != 0) {
@@ -1094,7 +1095,7 @@ void ContinuePointInit(StageActor *arg0) {
     }
 }
 
-void ContinuePointFaceAway(StageActor *arg0) {
+void ContinuePointFaceAway(ContinuePointActor *arg0) {
     arg0->link->model->rot.vy = (s16) (((u16)arg0->model->rot.vy + 0x800) & 0xFFF);
     arg0->state = 2;
 }
@@ -1102,19 +1103,19 @@ void ContinuePointFaceAway(StageActor *arg0) {
 void ContinuePointIdle(void) {
 }
 
-void ContinuePointTalk(StageActor *arg0) {
+void ContinuePointTalk(ContinuePointActor *arg0) {
     arg0->state = 4;
     RunScript((s32) arg0, (s32) &D_sc05_009_80193974);
 }
 
-void ContinuePointWaitScript(StageActor *arg0) {
+void ContinuePointWaitScript(ContinuePointActor *arg0) {
     if (UpdateScript(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 2;
     }
 }
 
-void ContinuePointPartWait(StageActor *arg0, s32 arg1) {
+void ContinuePointPartWait(ContinuePointActor *arg0, s32 arg1) {
     s16 temp_v1;
 
     if (arg0->work100 != (s16)arg0->parent->id) {
@@ -1136,7 +1137,7 @@ void ContinuePointPartWait(StageActor *arg0, s32 arg1) {
     }
 }
 
-void ContinuePointPartPlay(StageActor *arg0, s32 arg1, s32 arg2) {
+void ContinuePointPartPlay(ContinuePointActor *arg0, s32 arg1, s32 arg2) {
     if (arg0->animTimer == 0) {
         if (arg0->workFE == 2) {
             PlaySoundId(0x888, 0, arg2);
@@ -1147,11 +1148,11 @@ void ContinuePointPartPlay(StageActor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void func_sc05_009_8017E838(StageActor *arg0) {
+void ContinuePointOpenPart(ContinuePointActor *arg0) {
     arg0->link->workFE = 1;
 }
 
-void func_sc05_009_8017E848(StageActor *arg0) {
+void ContinuePointClosePart(ContinuePointActor *arg0) {
     arg0->link->workFE = 2;
 }
 

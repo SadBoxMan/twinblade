@@ -15,7 +15,6 @@ RipOff_PieceSpiral = 0x800CB2AC; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 D_80078EC1 = 0x80078EC1;
 D_80078EC8 = 0x80078EC8;
-D_800B99DA = 0x800B99DA;
 D_800D387C = 0x800D387C;
 D_80126B5E = 0x80126B5E;
 D_80126B62 = 0x80126B62;

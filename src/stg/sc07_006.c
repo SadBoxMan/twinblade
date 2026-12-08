@@ -1,6 +1,7 @@
 #include "common.h"
 #include "gte.h"
 #include "game.h"
+#include "actor_kinds.h"
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
 void UnusedBE9C(void) {
@@ -86,7 +87,7 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
 typedef struct { u32 x; u32 y; u32 z; u32 n; u32 *poly; } ChunkDCM;
 typedef struct { s32 zbox; s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteDCM;
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
 void DrawRoomMeshC(u8 *obj) {
@@ -121,7 +122,7 @@ void DrawRoomMeshC(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -399,7 +400,7 @@ void StartRoomEntryAction(void) {
     StartPlayerActionScript((s32) &D_sc07_006_8018DE5C, 0x01000000);
 }
 
-void func_sc07_006_8017CF7C(void) {
+void StartRoomExitAction(void) {
     StartPlayerActionScript((s32) &D_sc07_006_8018DE60, 0x01000000);
 }
 
@@ -510,7 +511,7 @@ extern u8 D_sc07_006_8018EAA0;
 extern u8 D_sc07_006_8018EAE8;
 extern s32 AllocActorModel();
 extern void RejectSpawn();
-extern void func_8001CA1C();
+extern void InitModelKind3();
 extern void StopWithGravity();
 extern void UpdateModelZYX();
 extern void InitModel();
@@ -523,7 +524,7 @@ extern void MorphFigureClutFade2();
 extern void MorphFigureResetVerts();
 extern u8 D_sc07_006_8018E61C;
 extern s32 SetupActor();
-extern void func_80143994();
+extern void SpawnShadowSized();
 extern u8 *D_sc07_006_801BFCB4;
 extern void MorphFigureScript0Keys();
 extern void MorphFigureScript7Keys();
@@ -547,7 +548,7 @@ extern u8 D_sc07_006_8018E294;
 extern u8 D_sc07_006_8018E2A0;
 extern s32 SpawnProp();
 extern void SetShapeCircle();
-extern void func_8001CD50();
+extern void InitSpriteKind5();
 static inline void sc07_006_80182F3C_tbl(u8 *b, u8 *t) {
     LerpAnimKeys(b, t, t + 0x30, 0, 1);
 }
@@ -707,26 +708,26 @@ void RoomCameraMode_1(Camera *o) {
     EaseCameraAroundPoint(o, &v);
 }
 
-void EaseCameraAroundPoint(Camera *arg0, u8 *arg1) {
+void EaseCameraAroundPoint(Camera *arg0, Vec3s *arg1) {
     FeMtx m;
     FeSv v;
     FeSv o;
 
-    arg0->proj = (s16) EaseValue(AF(arg0, s16, 8), AF(arg0, s16, 0xC), 4);
-    arg0->dist = (s16) EaseValue(AF(arg0, s16, 0x10), AF(arg0, s16, 0x14), 4);
+    arg0->proj = (s16) EaseValue((s16)arg0->proj, (s16)arg0->projTo, 4);
+    arg0->dist = (s16) EaseValue((s16)arg0->dist, (s16)arg0->distTo, 4);
     arg0->angle.vx = EaseAngle(arg0->angle.vx, arg0->angleTo.vx, 4);
     arg0->angle.vy = EaseAngle(arg0->angle.vy, arg0->angleTo.vy, 4);
     arg0->angle.vz = EaseAngle(arg0->angle.vz, arg0->angleTo.vz, 4);
     arg0->ofs.x = EaseValue(arg0->ofs.x, arg0->ofsTo.x, 0x10);
     arg0->ofs.y = EaseValue(arg0->ofs.y, arg0->ofsTo.y, 0x10);
     arg0->ofs.z = EaseValue(arg0->ofs.z, arg0->ofsTo.z, 0x10);
-    arg0->base.vrx = arg0->ofs.x + AF(arg1, s16, 0);
-    arg0->base.vry = arg0->ofs.y + AF(arg1, s16, 2);
-    arg0->base.vrz = arg0->ofs.z + AF(arg1, s16, 4);
+    arg0->base.vrx = arg0->ofs.x + arg1->x;
+    arg0->base.vry = arg0->ofs.y + arg1->y;
+    arg0->base.vrz = arg0->ofs.z + arg1->z;
     RotMatrixZYX((u8 *)arg0 + 0x18, &m);
-    m.t[0] = arg0->ofs.x + AF(arg1, s16, 0);
-    m.t[1] = arg0->ofs.y + AF(arg1, s16, 2);
-    m.t[2] = arg0->ofs.z + AF(arg1, s16, 4);
+    m.t[0] = arg0->ofs.x + arg1->x;
+    m.t[1] = arg0->ofs.y + arg1->y;
+    m.t[2] = arg0->ofs.z + arg1->z;
     v.x = 0;
     v.y = 0;
     v.z = arg0->dist;
@@ -928,7 +929,7 @@ void MorphFigureResetVerts(s32 t) {
     lerpv(t, D_sc07_006_801BF6AC, D_sc07_006_801C1E74, D_sc07_006_801C1EB0);
 }
 
-void MorphFigureScript0Keys(StageActor *o, s32 n) {
+void MorphFigureScript0Keys(MorphFigureActor *o, s32 n) {
     LerpAnimKeys(AF((u8 *)o->script + o->index * 8, u8 *, 0), D_sc07_006_8018E33C, D_sc07_006_8018E33C + 0x120, n, 1);
     LerpAnimKeys(AF((u8 *)o->script + o->index * 8, u8 *, 0) + 0xCC, D_sc07_006_8018E33C + 0x60, D_sc07_006_8018E33C + 0xCC, n, 1);
     LerpAnimKeys(AF((u8 *)o->script + o->index * 8, u8 *, 0) + 0x3C, D_sc07_006_8018E33C - 0xC0, D_sc07_006_8018E33C - 0x90, n, 1);
@@ -1035,7 +1036,7 @@ void MorphFigureModel2VertsWave(s32 t, StageActor *o) {
     lerpv(s, D_sc07_006_801BF5BC, D_sc07_006_801C1E88, D_sc07_006_801C1E98);
 }
 
-void MorphFigureScript3Keys(StageActor *o, s32 n) {
+void MorphFigureScript3Keys(MorphFigureActor *o, s32 n) {
     u8 **p = &D_sc07_006_801BFCCC;
 
     LerpAnimKeys(*p, D_sc07_006_8018E33C, D_sc07_006_8018E33C + 0x6C, n, 1);
@@ -1096,7 +1097,7 @@ void MorphFigureModel3Ripple(s32 amp, StageActor *o) {
     }
 }
 
-void MorphFigureScript3KeysWave(StageActor *o, s32 t) {
+void MorphFigureScript3KeysWave(MorphFigureActor *o, s32 t) {
     u8 **p = &D_sc07_006_801BFCCC;
 
     LerpAnimKeys(*p, &D_sc07_006_8018E3A8, &D_sc07_006_8018E3A8 + 0xB4, t, 1);
@@ -1113,7 +1114,7 @@ void MorphFigureClutFade3(s32 t) {
     LoadImage(&D_sc07_006_8018DFB0, D_sc07_006_801F60A0);
 }
 
-void MorphFigureScript5KeyDust(StageActor *o, s32 n) {
+void MorphFigureScript5KeyDust(MorphFigureActor *o, s32 n) {
     StageActor *e;
     s32 r;
     s32 q;
@@ -1145,7 +1146,7 @@ void MorphFigureModel6Verts(s32 t) {
     lerpv(t, D_sc07_006_801BF684, D_sc07_006_801C1EAC, D_sc07_006_801C1E34);
 }
 
-void MorphFigureScript6KeysDust(StageActor *o, s32 n) {
+void MorphFigureScript6KeysDust(MorphFigureActor *o, s32 n) {
     u8 **p = &D_sc07_006_801BFCE4;
     StageActor *e;
 
@@ -1174,7 +1175,7 @@ void MorphFigureModel7Verts(s32 t) {
     lerpv(t, D_sc07_006_801BF6AC, D_sc07_006_801C1E74, D_sc07_006_801C1EB0);
 }
 
-void MorphFigureScript7KeysDust(StageActor *o, s32 n) {
+void MorphFigureScript7KeysDust(MorphFigureActor *o, s32 n) {
     u8 **p = &D_sc07_006_801BFCEC;
     StageActor *e;
 
@@ -1197,7 +1198,7 @@ void MorphFigureScript7KeysDust(StageActor *o, s32 n) {
     }
 }
 
-void MorphFigureScript7Keys(StageActor *o, s32 n) {
+void MorphFigureScript7Keys(MorphFigureActor *o, s32 n) {
     u8 **p = &D_sc07_006_801BFCEC;
 
     LerpAnimKeys(*p, D_sc07_006_8018E45C, D_sc07_006_8018E45C + 0xFC, n, 1);
@@ -1217,8 +1218,8 @@ void MorphFigureScript7Keys(StageActor *o, s32 n) {
     LerpAnimKeys(*p + 0xA8, D_sc07_006_8018E45C + 0x90, D_sc07_006_8018E45C + 0x198, n, 1);
 }
 
-void MorphFigureInit(StageActor *o) {
-    s32 p;
+void MorphFigureInit(MorphFigureActor *o) {
+    Prop *p;
     s32 i;
     s32 *q;
 
@@ -1229,7 +1230,7 @@ void MorphFigureInit(StageActor *o) {
     if (SetupActor(o, &D_sc07_006_8018E61C) != 0) {
         o->reactive = 1;
         o->reactMask = -1;
-        func_80143994(o, 0x7000);
+        SpawnShadowSized(o, 0x7000);
         SetScript(o, &D_sc07_006_801BFCB4);
         MorphFigureScript0Keys(o, 0);
         MorphFigureScript7Keys(o, 0);
@@ -1263,20 +1264,20 @@ void MorphFigureInit(StageActor *o) {
         if (p != 0) {
             o->ext0 = p;
             SetShapeCircle(&D_sc07_006_801F6180, 0x80);
-            AF(p, s16, 6) = o->pos[0].h.i - 0x20;
-            AF(p, s16, 0xA) = o->pos[1].h.i - 0xA8;
-            AF(p, s16, 0xE) = o->pos[2].h.i;
-            func_8001CD50(AF(p, s32, 0x20), &D_sc07_006_801F6180);
+            p->pos[0].h.i = o->pos[0].h.i - 0x20;
+            p->pos[1].h.i = o->pos[1].h.i - 0xA8;
+            p->pos[2].h.i = o->pos[2].h.i;
+            InitSpriteKind5(p->model, &D_sc07_006_801F6180);
         }
         p = SpawnProp(0x78);
         if (p != 0) {
             o->ext1 = p;
             SetShapeCircle(&D_sc07_006_801F6140, 0xA0);
-            AF(p, s16, 6) = o->pos[0].h.i - 0x28;
-            AF(p, s16, 0xA) = o->pos[1].h.i - 0xA8;
-            AF(p, s16, 0xE) = o->pos[2].h.i;
-            func_8001CD50(AF(p, s32, 0x20), &D_sc07_006_801F6140);
-            AF(p, s32, 0x2C) = 1;
+            p->pos[0].h.i = o->pos[0].h.i - 0x28;
+            p->pos[1].h.i = o->pos[1].h.i - 0xA8;
+            p->pos[2].h.i = o->pos[2].h.i;
+            InitSpriteKind5(p->model, &D_sc07_006_801F6140);
+            p->unk2C.w = 1;
         }
         for (i = 0; i < 16; i++) {
             (&D_sc07_006_801F61C0)[i] = rand() & 0x7FFF;
@@ -1285,11 +1286,11 @@ void MorphFigureInit(StageActor *o) {
     }
 }
 
-void EventSceneMain(StageActor *o) {
+void EventSceneMain(MorphFigureActor *o) {
     s32 i;
-    s32 p;
-    u8 *q;
-    u8 *t;
+    Prop *p;
+    StageActor *q;
+    Prop *t;
     s32 a, r;
 
     if (o->stateCount != 0) {
@@ -1309,13 +1310,13 @@ void EventSceneMain(StageActor *o) {
         SpawnActorArg(0x3AC, 5, o);
         break;
     case 1:
-        t = (u8 *)o->ext0;
-        if (t != 0 && AF(t, u16, 0) != 0) {
-            AF(t, s32, 8) = o->pos[1].w - 0xA80000;
+        t = o->ext0;
+        if (t != 0 && t->kind != 0) {
+            t->pos[1].w = o->pos[1].w - 0xA80000;
         }
-        t = (u8 *)o->ext1;
-        if (t != 0 && AF(t, u16, 0) != 0) {
-            AF(t, s32, 8) = o->pos[1].w - 0xA80000;
+        t = o->ext1;
+        if (t != 0 && t->kind != 0) {
+            t->pos[1].w = o->pos[1].w - 0xA80000;
         }
         if ((u8)D_sc07_006_801F6186 == 0xFF) {
             o->timer = 0x1E;
@@ -1324,13 +1325,13 @@ void EventSceneMain(StageActor *o) {
         SpawnActorArg(0x3AC, 5, o);
         break;
     case 2:
-        t = (u8 *)o->ext0;
-        if (t != 0 && AF(t, u16, 0) != 0) {
-            AF(t, s32, 8) = o->pos[1].w - 0xA80000;
+        t = o->ext0;
+        if (t != 0 && t->kind != 0) {
+            t->pos[1].w = o->pos[1].w - 0xA80000;
         }
-        t = (u8 *)o->ext1;
-        if (t != 0 && AF(t, u16, 0) != 0) {
-            AF(t, s32, 8) = o->pos[1].w - 0xA80000;
+        t = o->ext1;
+        if (t != 0 && t->kind != 0) {
+            t->pos[1].w = o->pos[1].w - 0xA80000;
         }
         if (--o->timer != 0) {
             break;
@@ -1342,16 +1343,16 @@ void EventSceneMain(StageActor *o) {
         for (i = 0; i < 10; i++) {
             p = SpawnProp(0x78);
             if (p != 0) {
-                AF(p, u16, 6) = (u16)o->pos[0].h.i - 0x28;
-                AF(p, u16, 0xA) = (u16)o->pos[1].h.i - 0xA8;
-                AF(p, u16, 0xE) = (u16)o->pos[2].h.i;
-                func_8001CD50(AF(p, s32, 0x20), &D_sc07_006_801F6180);
-                AF(p, s32, 0x2C) = 2;
-                AF(p, s32, 0x1C) = 1;
+                p->pos[0].h.i = (u16)o->pos[0].h.i - 0x28;
+                p->pos[1].h.i = (u16)o->pos[1].h.i - 0xA8;
+                p->pos[2].h.i = (u16)o->pos[2].h.i;
+                InitSpriteKind5(p->model, &D_sc07_006_801F6180);
+                p->unk2C.w = 2;
+                p->timer = 1;
                 if (i < 8) {
-                    AF(AF(p, u8 *, 0x20), s16, 0x18) = AF(AF(p, u8 *, 0x20), s16, 0x1A) = 0x1000 - (i << 9);
+                    p->model->unk18[0] = p->model->unk18[1] = 0x1000 - (i << 9);
                 } else {
-                    AF(AF(p, u8 *, 0x20), s16, 0x18) = AF(AF(p, u8 *, 0x20), s16, 0x1A) = 0x200;
+                    p->model->unk18[0] = p->model->unk18[1] = 0x200;
                 }
             }
         }
@@ -1360,9 +1361,9 @@ void EventSceneMain(StageActor *o) {
             if (q != 0) {
                 a = rand();
                 r = rand() % 160;
-                AF(q, s32, 0xC) += rcos(a) * r * 16;
-                AF(q, s32, 8) += rsin(a) * r * 16 - 0xC80000;
-                AF(q, u16, 6) -= 0x40;
+                q->pos[2].w += rcos(a) * r * 16;
+                q->pos[1].w += rsin(a) * r * 16 - 0xC80000;
+                q->pos[0].h.i -= 0x40;
             }
         }
         break;
@@ -1418,7 +1419,7 @@ extern u8 D_sc07_006_8018DFC0; extern u8 D_sc07_006_8018DFC8; extern u8 D_sc07_0
 extern u8 D_sc07_006_8018DFF0; extern u8 D_sc07_006_8018DFF8; extern u8 D_sc07_006_8018E000; extern u8 D_sc07_006_8018E008; extern u8 D_sc07_006_8018E010; extern u8 D_sc07_006_8018E018;
 extern u8 D_sc07_006_8018E020; extern u8 D_sc07_006_8018E028; extern u8 D_sc07_006_8018E030;
 
-static inline s32 ldimg(StageActor *o, u8 *r, s32 base) {
+static inline s32 ldimg(MorphFigureActor *o, u8 *r, s32 base) {
     s32 i;
     if (rsin(o->unkFC) >= (s16)(u16)o->work102) {
         i = (s16)((s16)(u16)o->work102 / 455);
@@ -1431,7 +1432,7 @@ static inline s32 ldimg(StageActor *o, u8 *r, s32 base) {
     return 0;
 }
 
-static inline s32 ldimg2(StageActor *o, u8 *r, s32 base) {
+static inline s32 ldimg2(MorphFigureActor *o, u8 *r, s32 base) {
     s32 i;
     if (rsin(o->unkFC) >= (s16)(u16)o->work102) {
         i = (s16)((s16)(u16)o->work102 / 409);
@@ -1448,7 +1449,7 @@ static inline void tbl(u8 *b, u8 *tb, s32 t) {
     LerpAnimKeys((S12 *)b, (S12 *)tb, (S12 *)(tb + 0x30), t, 1);
 }
 
-void MorphFigurePhases(StageActor *o) {
+void MorphFigurePhases(MorphFigureActor *o) {
     FeMtx m;
     FeSv out;
     SpawnDef d;
@@ -3117,7 +3118,7 @@ void MorphFigurePhases(StageActor *o) {
 
 extern s32 SpawnActorFromDef();
 
-void MorphFigureAfterglow(StageActor *o) {
+void MorphFigureAfterglow(MorphFigureActor *o) {
     FeMtx m;
     FeSv out;
     SpawnDef d;
@@ -3338,7 +3339,7 @@ void MorphFigureAfterglow(StageActor *o) {
     }
 }
 
-void MorphFigureHandler(StageActor *arg0) {
+void MorphFigureHandler(MorphFigureActor *arg0) {
     s32 *var_v1;
     s32 var_a0;
 
@@ -3363,7 +3364,7 @@ void MorphPieceInit(StageActor *o) {
     }
     switch (o->param) {
     case 0:
-        func_8001CA1C(o->model, &D_sc07_006_8018E950);
+        InitModelKind3(o->model, &D_sc07_006_8018E950);
         SetScript(o, &D_sc07_006_8018E968);
         o->model->unk04 |= 0x8000000;
         o->model->flags |= 0x10;
@@ -3423,7 +3424,7 @@ void MorphPieceInit(StageActor *o) {
         o->pos[1].h.i -= 0xEE;
         break;
     case 4:
-        func_8001CA1C(o->model, &D_sc07_006_8018E95C);
+        InitModelKind3(o->model, &D_sc07_006_8018E95C);
         SetScript(o, &D_sc07_006_8018E970);
         o->model->unk04 |= 0x8000000;
         o->model->flags |= 0x10;
@@ -3436,7 +3437,7 @@ void MorphPieceInit(StageActor *o) {
         o->model->scale.vx = o->model->scale.vy = (rand() & 0xFF) | 0x100;
         break;
     case 5:
-        func_8001CA1C(o->model, &D_sc07_006_8018E978);
+        InitModelKind3(o->model, &D_sc07_006_8018E978);
         SetScript(o, &D_sc07_006_8018E9D8);
         o->model->unk04 |= 0x8000000;
         o->model->flags |= 0x10;
@@ -3454,11 +3455,11 @@ void MorphPieceInit(StageActor *o) {
         break;
     case 6:
         if (rand() & 1) {
-            func_8001CA1C(o->model, &D_sc07_006_8018EA20);
+            InitModelKind3(o->model, &D_sc07_006_8018EA20);
             SetScript(o, &D_sc07_006_8018EA68);
             o->model->scale.vx = o->model->scale.vy = (rand() & 0x1FF) | 0x200;
         } else {
-            func_8001CA1C(o->model, &D_sc07_006_8018EAA0);
+            InitModelKind3(o->model, &D_sc07_006_8018EAA0);
             SetScript(o, &D_sc07_006_8018EAE8);
             o->model->unk04 |= 0x8000000;
             o->unkFC = rand() & 0x3F;
@@ -3478,7 +3479,7 @@ void MorphPieceInit(StageActor *o) {
 
 void MorphPartFall(StageActor *arg0) {
     s32 temp_v0;
-    s32 temp_v0_2;
+    ParticleFxActor *temp_v0_2;
     s32 temp_v0_3;
     u16 temp_v1;
     ModelObj *temp_a0;
@@ -3492,11 +3493,11 @@ void MorphPartFall(StageActor *arg0) {
             arg0->timer = (s32) (temp_v0 - 1);
             temp_v0_2 = SpawnKind205((s32) arg0, 0);
             if (temp_v0_2 != 0) {
-                AF(temp_v0_2, u16, 0xA) = (u16) (AF(temp_v0_2, u16, 0xA) - 0x14);
-                AF(temp_v0_2, s32, 0x10) = (s32) (((rand() & 0xFF) - 0x80) << 0xA);
-                AF(temp_v0_2, s32, 0x18) = (s32) (((rand() & 0xFF) - 0x80) << 0xA);
-                AF(temp_v0_2, s16, 0x16) = (s16) -((rand() & 3) + 4);
-                StartSpriteAnim(AF(temp_v0_2, s32, 0x20), temp_v0_2 + 0xD0, (s32) &D_sc07_006_8018DF10);
+                temp_v0_2->pos[1].h.i = (u16) ((u16)temp_v0_2->pos[1].h.i - 0x14);
+                temp_v0_2->vel[0].w = (s32) (((rand() & 0xFF) - 0x80) << 0xA);
+                temp_v0_2->vel[2].w = (s32) (((rand() & 0xFF) - 0x80) << 0xA);
+                temp_v0_2->vel[1].h.i = (s16) -((rand() & 3) + 4);
+                StartSpriteAnim(temp_v0_2->model, (u8 *)temp_v0_2 + 0xD0, (s32) &D_sc07_006_8018DF10);
             }
         }
         temp_a1 = arg0->model;
@@ -3522,7 +3523,7 @@ void MorphPartFall(StageActor *arg0) {
 void MorphPartFallLines(StageActor *o) {
     SV8 a;
     SV8 b;
-    u8 *e;
+    ParticleFxActor *e;
     s16 *t;
     s32 n;
     s32 i;
@@ -3536,13 +3537,13 @@ void MorphPartFallLines(StageActor *o) {
             o->timer--;
             e = (u8 *)SpawnKind205(o, 0);
             if (e != 0) {
-                AF(e, s16, 6) = o->pos[0].h.i + (u16)o->vel[0].h.i * 4 - 0x20;
-                AF(e, s16, 0xA) = AF(e, s16, 0xA) - 0x28;
-                AF(e, s16, 0xE) = o->pos[2].h.i + (u16)o->vel[2].h.i * 4;
-                AF(e, s32, 0x10) = ((rand() & 0xFF) - 0x80) << 10;
-                AF(e, s32, 0x18) = ((rand() & 0xFF) - 0x80) << 10;
-                AF(e, s16, 0x16) = -((rand() & 3) + 4);
-                StartSpriteAnim(AF(e, s32, 0x20), e + 0xD0, &D_sc07_006_8018DF10);
+                e->pos[0].h.i = o->pos[0].h.i + (u16)o->vel[0].h.i * 4 - 0x20;
+                e->pos[1].h.i = e->pos[1].h.i - 0x28;
+                e->pos[2].h.i = o->pos[2].h.i + (u16)o->vel[2].h.i * 4;
+                e->vel[0].w = ((rand() & 0xFF) - 0x80) << 10;
+                e->vel[2].w = ((rand() & 0xFF) - 0x80) << 10;
+                e->vel[1].h.i = -((rand() & 3) + 4);
+                StartSpriteAnim(e->model, (u8 *)e + 0xD0, &D_sc07_006_8018DF10);
             }
         }
         o->model->rot.vz += o->unkFC;
@@ -3598,7 +3599,7 @@ void VertexStreakInit(StageActor *o) {
     o->state += 1;
 }
 
-s32 WaitStateCount3(StageActor *arg0) {
+s32 WaitStateCount3(MorphFigureActor *arg0) {
     return (u16) arg0->stateCount >= 3U;
 }
 
@@ -3606,43 +3607,43 @@ s32 WaitStateCount6(StageActor *arg0) {
     return (u16) arg0->stateCount >= 6U;
 }
 
-s32 WaitStateCount8(StageActor *arg0) {
+s32 WaitStateCount8(MorphFigureActor *arg0) {
     return (u16) arg0->stateCount >= 8U;
 }
 
-s32 WaitStateCountB(StageActor *arg0) {
+s32 WaitStateCountB(MorphFigureActor *arg0) {
     return (u16) arg0->stateCount >= 0xBU;
 }
 
-s32 WaitStateCountD(StageActor *arg0) {
+s32 WaitStateCountD(MorphFigureActor *arg0) {
     return (u16) arg0->stateCount >= 0xDU;
 }
 
-s32 WaitStateCountF(StageActor *arg0) {
+s32 WaitStateCountF(MorphFigureActor *arg0) {
     return (u16) arg0->stateCount >= 0xFU;
 }
 
-s32 WaitStateCount11(StageActor *arg0) {
+s32 WaitStateCount11(MorphFigureActor *arg0) {
     return (u16) arg0->stateCount >= 0x11U;
 }
 
-s32 WaitStateCount13(StageActor *arg0) {
+s32 WaitStateCount13(MorphFigureActor *arg0) {
     return (u16) arg0->stateCount >= 0x13U;
 }
 
-s32 WaitStateCount14(StageActor *arg0) {
+s32 WaitStateCount14(MorphFigureActor *arg0) {
     return (u16) arg0->stateCount >= 0x14U;
 }
 
-s32 WaitStateAtLeast2(StageActor *arg0) {
+s32 WaitStateAtLeast2(MorphFigureActor *arg0) {
     return (u16) arg0->state >= 2U;
 }
 
-s32 WaitStateCount4(StageActor *arg0) {
+s32 WaitStateCount4(MorphFigureActor *arg0) {
     return (u16) arg0->stateCount >= 4U;
 }
 
-s32 WaitStateCount5(StageActor *arg0) {
+s32 WaitStateCount5(MorphFigureActor *arg0) {
     return (u16) arg0->stateCount >= 5U;
 }
 
@@ -3671,7 +3672,7 @@ void EventSceneCall_5(void) {
 }
 
 void MorphPieceShrink(StageActor *arg0) {
-    s32 temp_v0;
+    ParticleFxActor *temp_v0;
     ModelObj *temp_v1;
     ModelObj *temp_v1_2;
     ModelObj *temp_v1_3;
@@ -3681,9 +3682,9 @@ void MorphPieceShrink(StageActor *arg0) {
     if (arg0->timer == 0x1E) {
         temp_v0 = SpawnKind205((s32) arg0, 0);
         if (temp_v0 != 0) {
-            AF(temp_v0, s16, 6) = (s16) ((u16)arg0->pos[0].h.i + ((u16)arg0->vel[0].h.i * 4));
-            AF(temp_v0, s16, 0xA) = (s16) ((u16)arg0->pos[1].h.i + ((u16)arg0->vel[1].h.i * 4));
-            AF(temp_v0, s16, 0xE) = (s16) ((u16)arg0->pos[2].h.i + ((u16)arg0->vel[2].h.i * 4));
+            temp_v0->pos[0].h.i = (s16) ((u16)arg0->pos[0].h.i + ((u16)arg0->vel[0].h.i * 4));
+            temp_v0->pos[1].h.i = (s16) ((u16)arg0->pos[1].h.i + ((u16)arg0->vel[1].h.i * 4));
+            temp_v0->pos[2].h.i = (s16) ((u16)arg0->pos[2].h.i + ((u16)arg0->vel[2].h.i * 4));
         }
     }
     arg0->timer = (s32) (arg0->timer - 1);
@@ -3730,14 +3731,14 @@ void MorphPieceOrbit(StageActor *arg0) {
 
 void MorphFigureShapeInit(Prop *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 temp_v1;
-    void *temp_s0;
+    SpriteRec *temp_s0;
 
     temp_v1 = arg0->unk2C.w;
     temp_s0 = arg0->model;
     switch (temp_v1) {                              /* irregular */
     case 0:
-        AF(temp_s0, s16, 0x12) = 0x400;
-        AF(temp_s0, s32, 4) = (s32) (AF(temp_s0, s32, 4) | 0x60000000);
+        temp_s0->unk10[1] = 0x400;
+        AF(temp_s0, s32, 4) = (s32) ((s32)temp_s0->unk04 | 0x60000000);
         D_sc07_006_801F6180 = 0;
         D_sc07_006_801F6184 = 0;
         D_sc07_006_801F6185 = 0;
@@ -3747,8 +3748,8 @@ void MorphFigureShapeInit(Prop *arg0, s32 arg1, s32 arg2, s32 arg3) {
         arg0->timer = 0x3C;
         break;
     case 1:
-        AF(temp_s0, s16, 0x12) = 0x400;
-        AF(temp_s0, s32, 4) = (s32) (AF(temp_s0, s32, 4) | 0x50000000);
+        temp_s0->unk10[1] = 0x400;
+        AF(temp_s0, s32, 4) = (s32) ((s32)temp_s0->unk04 | 0x50000000);
         D_sc07_006_801F6140 = 0xC0;
         D_sc07_006_801F6144 = 0;
         D_sc07_006_801F6145 = 0;
@@ -3758,10 +3759,10 @@ void MorphFigureShapeInit(Prop *arg0, s32 arg1, s32 arg2, s32 arg3) {
         arg0->timer = 0x3C;
         break;
     case 2:
-        AF(temp_s0, s16, 0x1E) = 0xC00;
-        AF(temp_s0, s32, 4) = (s32) (AF(temp_s0, s32, 4) | 0x60000000);
-        AF(temp_s0, s16, 0x10) = rand();
-        AF(temp_s0, s16, 0x12) = rand();
+        temp_s0->unk1E = 0xC00;
+        temp_s0->unk04 = (s32) ((s32)temp_s0->unk04 | 0x60000000);
+        temp_s0->unk10[0] = rand();
+        temp_s0->unk10[1] = rand();
         break;
     }
     arg0->state = (u16) (arg0->state + 1);
@@ -3808,9 +3809,9 @@ void MorphFigureShapeStep_2(Prop *o) {
         }
         break;
     case 2:
-        AF(o->model, u16, 0x18) += 0x200;
-        AF(o->model, u16, 0x1A) += 0x200;
-        if (AF(o->model, s16, 0x18) >= 0x2000) {
+        o->model->unk18[0] += 0x200;
+        o->model->unk18[1] += 0x200;
+        if (o->model->unk18[0] >= 0x2000) {
             FreeProp();
         }
         break;

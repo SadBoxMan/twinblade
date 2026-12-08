@@ -1,6 +1,7 @@
 #include "common.h"
 #include "gte.h"
 #include "game.h"
+#include "actor_kinds.h"
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
 void UnusedBE9C(void) {
@@ -91,10 +92,10 @@ extern void SetModelCullBox();
 extern u8 D_sc05_000_80181EE8;
 extern u8 D_sc05_000_80181F24;
 extern void StopMotion();
-extern void func_8001CA1C();
+extern void InitModelKind3();
 extern s32 SpawnEffect();
 
-extern u16 D_800B99DA;
+extern u16 g_WorkStageTick;
 extern u8 D_sc05_000_80181FB4;
 extern void ClearPlayerHittable();
 extern void SetVelFromPushKeepAxes();
@@ -102,7 +103,7 @@ extern void MoveObjByVel();
 extern void AddFallSpeedLimited();
 extern void ApplyFallSpeed();
 s32 SpawnEffect_3(s32 arg0);
-extern s32 func_801535F4();
+extern s32 ReactionLandCheck();
 extern void StartCameraShake();
 extern s32 TickObjTimer();
 extern void SetFallSpeed();
@@ -111,7 +112,7 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
 typedef struct { u32 x; u32 y; u32 z; u32 n; u32 *poly; } ChunkDCM;
 typedef struct { s32 zbox; s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteDCM;
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
 void DrawRoomMeshC(u8 *obj) {
@@ -146,7 +147,7 @@ void DrawRoomMeshC(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -647,26 +648,26 @@ void CameraClampFocus(Camera *o) {
     EaseCameraAroundPoint(o, (u8 *)&v);
 }
 
-void EaseCameraAroundPoint(Camera *arg0, u8 *arg1) {
+void EaseCameraAroundPoint(Camera *arg0, Vec3s *arg1) {
     FeMtx m;
     FeSv v;
     FeSv o;
 
-    arg0->proj = (s16) EaseValue(AF(arg0, s16, 8), AF(arg0, s16, 0xC), 4);
-    arg0->dist = (s16) EaseValue(AF(arg0, s16, 0x10), AF(arg0, s16, 0x14), 4);
+    arg0->proj = (s16) EaseValue((s16)arg0->proj, (s16)arg0->projTo, 4);
+    arg0->dist = (s16) EaseValue((s16)arg0->dist, (s16)arg0->distTo, 4);
     arg0->angle.vx = EaseAngle(arg0->angle.vx, arg0->angleTo.vx, 4);
     arg0->angle.vy = EaseAngle(arg0->angle.vy, arg0->angleTo.vy, 4);
     arg0->angle.vz = EaseAngle(arg0->angle.vz, arg0->angleTo.vz, 4);
     arg0->ofs.x = EaseValue(arg0->ofs.x, arg0->ofsTo.x, 0x10);
     arg0->ofs.y = EaseValue(arg0->ofs.y, arg0->ofsTo.y, 0x10);
     arg0->ofs.z = EaseValue(arg0->ofs.z, arg0->ofsTo.z, 0x10);
-    arg0->base.vrx = arg0->ofs.x + AF(arg1, s16, 0);
-    arg0->base.vry = arg0->ofs.y + AF(arg1, s16, 2);
-    arg0->base.vrz = arg0->ofs.z + AF(arg1, s16, 4);
+    arg0->base.vrx = arg0->ofs.x + arg1->x;
+    arg0->base.vry = arg0->ofs.y + arg1->y;
+    arg0->base.vrz = arg0->ofs.z + arg1->z;
     RotMatrixZYX((u8 *)arg0 + 0x18, &m);
-    m.t[0] = arg0->ofs.x + AF(arg1, s16, 0);
-    m.t[1] = arg0->ofs.y + AF(arg1, s16, 2);
-    m.t[2] = arg0->ofs.z + AF(arg1, s16, 4);
+    m.t[0] = arg0->ofs.x + arg1->x;
+    m.t[1] = arg0->ofs.y + arg1->y;
+    m.t[2] = arg0->ofs.z + arg1->z;
     v.x = 0;
     v.y = 0;
     v.z = arg0->dist;
@@ -749,7 +750,7 @@ void PlainTalkerMain(StageActor *arg0) {
 }
 
 void SwarmSpawnAndEvent(StageActor *o) {
-    u8 *p;
+    StageActor *p;
     s32 i;
 
     switch (o->state) {
@@ -761,13 +762,13 @@ void SwarmSpawnAndEvent(StageActor *o) {
         for (i = 0; i < 0x30; i++) {
             p = SpawnActor(0x3C0, o);
             if (p != 0) {
-                AF(p, s16, 0x88) = rand() % 0x180 + 0x200;
-                AF(p, s16, 0x8A) = rand() % 0xA0 - 0x1B0;
-                AF(p, s16, 0xE) = -0x60;
-                AF(p, s16, 0xFC) = rand();
-                AF(p, s16, 0xFE) = (rand() & 0x3F) + 0x20;
-                AF(p, s16, 0x6) = AF(p, s16, 0x88) + (rsin(AF(p, s16, 0xFC)) >> 8);
-                AF(p, s16, 0xA) = AF(p, s16, 0x8A) + (rcos(AF(p, s16, 0xFC)) >> 8);
+                p->origin[0] = rand() % 0x180 + 0x200;
+                p->origin[1] = rand() % 0xA0 - 0x1B0;
+                p->pos[2].h.i = -0x60;
+                p->unkFC = rand();
+                p->workFE = (rand() & 0x3F) + 0x20;
+                p->pos[0].h.i = p->origin[0] + (rsin(p->unkFC) >> 8);
+                p->pos[1].h.i = p->origin[1] + (rcos(p->unkFC) >> 8);
             }
         }
         o->state = 1;
@@ -867,7 +868,7 @@ void SwarmMoteInit(StageActor *arg0) {
         return;
     }
     StopMotion((s32) arg0);
-    func_8001CA1C(arg0->model, (s32) &D_sc05_000_80181EE8);
+    InitModelKind3(arg0->model, (s32) &D_sc05_000_80181EE8);
     SetScript((s32) arg0, (s32) &D_sc05_000_80181F24);
     temp_a0 = arg0->model;
     arg0->state = 1;
@@ -930,10 +931,10 @@ void ThrownHurtFly(s32 arg0, s32 arg1) {
     MoveObjByVel(arg0);
     AddFallSpeedLimited(arg0, 0x18000);
     ApplyFallSpeed(arg0);
-    if (!(D_800B99DA & 1)) {
+    if (!(g_WorkStageTick & 1)) {
         SpawnEffect_3(arg0);
     }
-    if (func_801535F4(arg0) == 4) {
+    if (ReactionLandCheck(arg0) == 4) {
         StartCameraShake((s32) &D_sc05_000_80181FB4);
         goto block_5;
     }
@@ -952,7 +953,7 @@ void ThrownHurtStep_3(u8 *o) {
     if (AF(o, s32, 0x234) == 0 && AF(o, s32, 0x34) >= 0 && (AF(o, u16, 0xB8) & 0x8000)) {
         AF(o, u16, 0xB8) = AF(o, u16, 0xBA);
     }
-    switch (func_801535F4(o)) {
+    switch (ReactionLandCheck(o)) {
     case 1:
         DamagePlayerResetRotX(o);
         EnterPlayerStanding(o);

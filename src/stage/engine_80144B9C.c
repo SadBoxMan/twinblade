@@ -29,9 +29,9 @@ typedef struct {
     /* 0x5C */ s32 unk5C, unk60, unk64;
     /* 0x68 */ u8 unk68[0x20];
     /* 0x88 */ s32 unk88, unk8C, unk90;     /* SetCollisionMaps */
-    /* 0x94 */ u8 *unk94, *unk98;           /* func_8013B83C */
+    /* 0x94 */ u8 *unk94, *unk98;           /* LoadRoomMesh */
     /* 0x9C */ s32 unk9C, unkA0, unkA4;
-    /* 0xA8 */ void (*unkA8)(void);         /* func_8013B568 */
+    /* 0xA8 */ void (*unkA8)(void);         /* SetRoomFrameHook */
     /* 0xAC */ u8 unkAC[8];
     /* 0xB4 */ s32 unkB4, unkB8, unkBC, unkC0, unkC4;
     /* 0xC8 */ s32 *entries;                /* the entry records */
@@ -147,7 +147,7 @@ extern s32 g_SpawnListFixed, g_SpawnListRanged, D_801274D0, g_FarTest, D_801270B
 extern s32 D_801151D8, D_8011DB28;
 extern void EnableRumbleScripts(void);
 extern void ResetSelectHold(void);
-extern void func_8002AB64(void);
+extern void IncAreaCount(void);
 extern void PosToSVec(void *a, void *b);
 extern void RestoreKeptCamera(void);
 extern void SetAmbientColor(s32 x, s32 y, s32 z);
@@ -155,15 +155,15 @@ extern void ApplyLight(s32 n, LightDir *l);
 extern void ResetBgLayers(void);
 extern void SetupBgLayers(void);
 extern void SetCollisionMaps(s32 a, s32 b, s32 c);
-void func_8013B83C(u8 *a, u8 *b, s32 c);
-void func_8013B568(void (*f)(void));
+void LoadRoomMesh(u8 *a, u8 *b, s32 c);
+void SetRoomFrameHook(void (*f)(void));
 extern void func_800D02C0(s32 a);
 extern void SetDemoStream(s32 a);
 extern void SetupClockTint(s32 a, s32 b);
 extern void PlaySoundId(s32 a, s32 b);
 extern void *memcpy(void *dst, const void *src, u32 n);
 extern s32 func_800CF854(void);
-extern void func_8001C14C(void);
+extern void ClearReservedObjects(void);
 extern void ResetKeptCamera(void);
 s32 GetRoomRecord(s32 id);
 
@@ -171,7 +171,7 @@ s32 GetRoomRecord(s32 id);
 void LoadRoom(void) {
     PlayerLoad *g = &g_Player;
     StatsLoad *q = &g_Status;
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     StageReq *cd = &g_EntryPoint;
     CameraLoad *h = &g_Camera;
     RoomRec *room;
@@ -190,7 +190,7 @@ void LoadRoom(void) {
         D_8011DB14 = q->unk3A;
         D_8011DB1C = q->unk3E;
         D_80128150 = 100;
-        func_8002AB64();
+        IncAreaCount();
     } else {
         room = (RoomRec *)GetRoomRecord(w->mapId);
         first = 0;
@@ -295,8 +295,8 @@ void LoadRoom(void) {
     g_PropHandlers = room->unk64;
     g->unk19C = room->unk68;
     SetCollisionMaps(room->unk88, room->unk8C, room->unk90);
-    func_8013B83C(room->unk94, room->unk98, room->unk9C);
-    func_8013B568(room->unkA8);
+    LoadRoomMesh(room->unk94, room->unk98, room->unk9C);
+    SetRoomFrameHook(room->unkA8);
     func_800D02C0(room->unkD4);
     SetDemoStream(room->unkD8);
     for (i = 0; i < 8; i++) {
@@ -320,7 +320,7 @@ void LoadRoom(void) {
     cd->entry = &D_80078E50;
     cd->flags = cd->flags & 0x7F000000;
     if (func_800CF854() != 0) {
-        func_8001C14C();
+        ClearReservedObjects();
         ResetKeptCamera();
     }
 }

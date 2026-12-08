@@ -1,6 +1,7 @@
 #include "common.h"
 #include "gte.h"
 #include "game.h"
+#include "actor_kinds.h"
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
 void UnusedBE9C(void) {
@@ -64,7 +65,7 @@ extern u8 D_sc06_027_80199B1C;
 extern s32 D_sc06_027_8019D2B8;
 extern void FlashQuadDraw();
 
-extern s8 D_80078EC0;
+extern s8 g_LuminaSelection;
 extern s32 func_800D1EBC();
 extern void EndHeldAbility();
 extern void func_800CF804();
@@ -80,7 +81,7 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
 typedef struct { u32 x; u32 y; u32 z; u32 n; u32 *poly; } ChunkDCM;
 typedef struct { s32 zbox; s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteDCM;
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
 void DrawRoomMeshC(u8 *obj) {
@@ -115,7 +116,7 @@ void DrawRoomMeshC(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -389,7 +390,7 @@ s32 RoomExitStep_1(SceneTask *arg0) {
 s32 RoomExitDone(void) {
     if (func_800D1EBC() != 0) {
         EndHeldAbility((s32) &g_Player);
-        D_80078EC0 = 6;
+        g_LuminaSelection = 6;
         func_800CF804();
         return 1;
     }
@@ -504,8 +505,8 @@ void EaseCameraAroundPoint(Camera *o, SV8 *a, SV8 *b, s32 d) {
     SV8 out;
     SV8 r;
 
-    o->proj = (s16)EaseValue(AF(o, s16, 8), AF(o, s16, 0xC), 4);
-    o->dist = (s16)EaseValue(AF(o, s16, 0x10), AF(o, s16, 0x14), 4);
+    o->proj = (s16)EaseValue((s16)o->proj, (s16)o->projTo, 4);
+    o->dist = (s16)EaseValue((s16)o->dist, (s16)o->distTo, 4);
     o->angle.vx = EaseAngle(o->angle.vx, o->angleTo.vx, 4);
     o->angle.vy = EaseAngle(o->angle.vy, o->angleTo.vy, 4);
     o->angle.vz = EaseAngle(o->angle.vz, o->angleTo.vz, 4);
@@ -536,7 +537,7 @@ void FlashQuadDraw(StageActor *o) {
     u32 *ot;
     u8 *p;
 
-    ot = g_WorldOtOrg[D_800B9A02].ot;
+    ot = g_WorldOtOrg[g_WorkFrame].ot;
     p = AllocPrim(0x30);
     if (p != 0) {
         SetDrawMode(p, 0, 0, (u16) GetTPage(0, 1, 0, 0), 0);
@@ -567,7 +568,7 @@ void FlashQuadDraw(StageActor *o) {
     }
 }
 
-void RisingCarrierMain(StageActor *arg0) {
+void RisingCarrierMain(RisingCarrierActor *arg0) {
     D_sc06_027_80181A78[arg0->state]();
 }
 
@@ -626,8 +627,8 @@ void ExitWhiteoutMain(StageActor *o) {
     }
 }
 
-void RisingCarrierInit(StageActor *o) {
-    u8 *c;
+void RisingCarrierInit(RisingCarrierActor *o) {
+    StageActor *c;
 
     if (SetupActor(o, &D_sc06_027_80181A44) != 0) {
         o->model->flags |= 0x10;
@@ -640,34 +641,34 @@ void RisingCarrierInit(StageActor *o) {
         o->targetClass = 0;
         c = SpawnActor(0x392, o);
         if (c != 0) {
-            AF(c, s16, 0xA) -= 0x40;
-            AF(c, s16, 6) += 0x10;
-            AF(c, s16, 0xE) -= 0x10;
-            AF(AF(c, u8 *, 0x20), s16, 0x12) = 0xC00;
+            c->pos[1].h.i -= 0x40;
+            c->pos[0].h.i += 0x10;
+            c->pos[2].h.i -= 0x10;
+            c->model->rot.vy = 0xC00;
             o->ext0 = c;
         }
         c = SpawnActor(0x393, o);
         if (c != 0) {
-            AF(c, s16, 0xA) -= 0x40;
-            AF(c, s16, 6) -= 0x10;
-            AF(c, s16, 0xE) += 0x10;
-            AF(AF(c, u8 *, 0x20), s16, 0x12) = 0xC00;
+            c->pos[1].h.i -= 0x40;
+            c->pos[0].h.i -= 0x10;
+            c->pos[2].h.i += 0x10;
+            c->model->rot.vy = 0xC00;
             o->ext1 = c;
         }
     }
 }
 
-void RisingCarrierRise(StageActor *o) {
-    u8 *c;
+void RisingCarrierRise(RisingCarrierActor *o) {
+    StageActor *c;
 
     o->pos[1].h.i -= 2;
-    c = (u8 *)o->ext0;
+    c = o->ext0;
     if (c != 0) {
-        AF(c, s16, 0xA) = o->pos[1].h.i - 0x40;
+        c->pos[1].h.i = o->pos[1].h.i - 0x40;
     }
-    c = (u8 *)o->ext1;
+    c = o->ext1;
     if (c != 0) {
-        AF(c, s16, 0xA) = o->pos[1].h.i - 0x40;
+        c->pos[1].h.i = o->pos[1].h.i - 0x40;
     }
     if (o->pos[1].h.i < -0xD00) {
         FreeActor(o->ext0);

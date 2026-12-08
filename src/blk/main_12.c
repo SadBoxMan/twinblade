@@ -166,7 +166,7 @@ extern s32 PlaySoundId();
 extern u16 GetMusicVolume();
 extern u16 GetEffectsVolume();
 extern s32 GetSoundMode();
-extern void func_80145934();
+extern void PickLoadStartMap();
 extern void MapStart();
 
 void func_main_12_8017BF70(void) {
@@ -174,7 +174,7 @@ void func_main_12_8017BF70(void) {
         PlaySoundId(0x21, GetMusicVolume());
         PlaySoundId(0x22, GetEffectsVolume());
         PlaySoundId(GetSoundMode() == 0 ? 0xC : 0xB, 0);
-        func_80145934();
+        PickLoadStartMap();
         MapStart();
     }
 }
@@ -185,8 +185,8 @@ s16 func_main_12_8017BFF8(void) {
     return D_main_12_801857E8;
 }
 
-extern s8 D_800B9A13;
-extern s8 D_800B9A15;
+extern s8 g_WorkPauseMenu;
+extern s8 g_WorkPauseBlock;
 extern s16 D_80115110;
 extern u16 D_80115112;
 extern s16 D_80115126;
@@ -197,8 +197,8 @@ extern s32 PlaySoundId();
 extern s32 *D_8011DB24;
 
 s32 func_main_12_8017C008(s32 arg0, s32 arg1) {
-    D_800B9A15 = 1;
-    D_800B9A13 = 5;
+    g_WorkPauseBlock = 1;
+    g_WorkPauseMenu = 5;
     D_80115110 = 4;
     D_80115126 = (s16) arg0;
     D_main_12_801857F0 = (s16) arg1;
@@ -274,7 +274,7 @@ void func_main_12_8017C24C(void) {
     *h += 1;
 }
 
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern s32 D_801151D0;
 extern s32 D_main_12_80185AD8;
 extern u8 D_main_12_80185ADC;
@@ -291,7 +291,7 @@ void func_main_12_8017C268(void) {
     u16 *p;
     u8 unused[8]; /* MATCH-TRICK: frame */
 
-    D_801151D0 = D_801151C8[D_800B9A02];
+    D_801151D0 = D_801151C8[g_WorkFrame];
     if (D_main_12_801857EC == 0) {
         D_main_12_80185AEC = CardStep(D_main_12_80185AD4, D_main_12_80185AD8, &D_main_12_80185ADC);
         if (D_80115126 == 0) {
@@ -305,7 +305,7 @@ void func_main_12_8017C268(void) {
     if (r != 0) {
         p = &D_80115112;
         D_main_12_801857E8 = r;
-        D_800B9A15 = 0;
+        g_WorkPauseBlock = 0;
         (*p)++;
     }
 }
@@ -321,7 +321,7 @@ extern u16 D_80115114;
 extern void CloseSubscreen();
 
 void func_main_12_8017C364(void) {
-    if (D_80115114 == (D_800B9A02 ^ 1)) {
+    if (D_80115114 == (g_WorkFrame ^ 1)) {
         CloseSubscreen();
         return;
     }
@@ -335,7 +335,7 @@ extern s32 D_main_12_801826D8;
 extern u8 D_main_12_80185AE5;
 extern s32 GetPadPressedDirWide();
 extern s32 GetPadHeldDirWide();
-extern void func_8014168C();
+extern void GetColumnEntry();
 extern void SetCardSaveData();
 extern s32 func_main_12_8017DF18();
 void func_main_12_8017DF40(s16 save);
@@ -352,7 +352,7 @@ s16 func_main_12_8017C3BC(void) {
     pad = GetPadPressedDirWide(0);
     GetPadHeldDirWide(0);
     sel = 0;
-    func_8014168C((s16)D_8011511A);
+    GetColumnEntry((s16)D_8011511A);
     if (pad & 0x40) {
         switch (D_8011512C) {
         case 1:
@@ -600,7 +600,7 @@ void func_main_12_8017CA18(void) {
     }
     SetDrawMode(p, 0, 0, 0x15, 0);
     AF(p, u32, 0) = 0x02000000;
-    addPrim(&g_FrontOtOrg[((struct_2_5 *)&D_800B9A02)->field_0].field_0[2], p);
+    addPrim(&g_FrontOtOrg[((struct_2_5 *)&g_WorkFrame)->field_0].field_0[2], p);
     p += 0x28;
     ((struct_4_6 *)&D_801151D0)->field_0 = (s32) p;
 }
@@ -710,7 +710,7 @@ extern s32 D_main_12_80185AF4;
 extern s32 D_main_12_80185AF8;
 extern s32 D_main_12_80185AFC;
 extern s32 D_main_12_801826D8;
-extern s16 D_801150D4;
+extern s16 g_CardLastFile;
 extern u16 D_8011511A;
 extern void GetCardSaveData();
 extern void func_main_12_8017DF40(s16 save);
@@ -736,7 +736,7 @@ s32 func_main_12_8017CF3C(void) {
                 *p = 4;
                 D_80115118 = 0x4B;
                 D_main_12_801826D8 = 0x15;
-                D_801150D4 = (s16)D_8011511A;
+                g_CardLastFile = (s16)D_8011511A;
                 PlaySoundId(0xB3B, 0);
             } else {
                 *p = 0;
@@ -770,13 +770,13 @@ s32 func_main_12_8017CF3C(void) {
         break;
     case 2:
         code = 11;
-        D_801150D4 = 0;
+        g_CardLastFile = 0;
         D_8011512C = 0;
         D_8011511A = 0;
         break;
     case 3:
         code = 0x1F;
-        D_801150D4 = 0;
+        g_CardLastFile = 0;
         D_8011512C = 8;
         break;
     case 4:
@@ -784,7 +784,7 @@ s32 func_main_12_8017CF3C(void) {
     case 6:
     fail:
         code = 0x13;
-        D_801150D4 = 0;
+        g_CardLastFile = 0;
         D_8011512C = 8;
         break;
     case 7:
@@ -833,7 +833,7 @@ void func_main_12_8017D2A4(void) {
                     SaveStateSlot(0);
                     *p = 4;
                     D_80115118 = 0x4B;
-                    D_801150D4 = 0;
+                    g_CardLastFile = 0;
                     D_main_12_801826D8 = 0xF;
                     PlaySoundId(0xB3B, 0);
                 } else {
@@ -877,7 +877,7 @@ void func_main_12_8017D2A4(void) {
         break;
     case 2:
         code = 11;
-        D_801150D4 = 0;
+        g_CardLastFile = 0;
         D_8011512C = 0;
         D_8011511A = 0;
         break;
@@ -887,7 +887,7 @@ void func_main_12_8017D2A4(void) {
 
             q = &D_8011512C;
             u = *q;
-            D_801150D4 = 0;
+            g_CardLastFile = 0;
             if (u != 12) {
                 code = 0x11;
                 *q = 5;
@@ -895,7 +895,7 @@ void func_main_12_8017D2A4(void) {
         }
         break;
     case 4:
-        D_801150D4 = 0;
+        g_CardLastFile = 0;
         D_8011512C = 8;
         code = 0xB;
         break;
@@ -906,7 +906,7 @@ void func_main_12_8017D2A4(void) {
     case 6:
         q = &D_8011512C;
         t = *q;
-        D_801150D4 = 0;
+        g_CardLastFile = 0;
         if (t != 6 && t != 7 && t != 11) {
             code = 0xD;
             *q = 1;
@@ -937,7 +937,7 @@ void func_main_12_8017D2A4(void) {
         }
         q = &D_8011512C;
         if (*q == 0) {
-            t = D_801150D4;
+            t = g_CardLastFile;
             *q = 1;
             if (t >= 1 && t <= 4) {
                 D_8011511A = t;
@@ -945,7 +945,7 @@ void func_main_12_8017D2A4(void) {
                 D_8011511A = (GetCardDirWord() & 3) + 1;
             }
             if (D_main_12_80185AF0[0] == 0 && D_main_12_80185AF4 == 0 && D_main_12_80185AF8 == 0 && D_main_12_80185AFC == 0) {
-                D_801150D4 = 0;
+                g_CardLastFile = 0;
                 D_8011511A = 1;
             }
         }
@@ -1165,10 +1165,10 @@ u8 *func_main_12_8017DD28(u8 *arg0) {
     ((struct_14_6 *)arg0)->field_A = q[1] - 2;
     ((struct_14_6 *)arg0)->field_12 = 0x10;
     ((struct_14_6 *)arg0)->field_10 = 0x10;
-    addPrim(&g_FrontOtOrg[((struct_2_5 *)&D_800B9A02)->field_0].field_0[2], arg0);
+    addPrim(&g_FrontOtOrg[((struct_2_5 *)&g_WorkFrame)->field_0].field_0[2], arg0);
     arg0 += 0x14;
     SetDrawMode(arg0, 0, 0, 0x15, 0);
-    addPrim(&g_FrontOtOrg[((struct_2_5 *)&D_800B9A02)->field_0].field_0[2], arg0);
+    addPrim(&g_FrontOtOrg[((struct_2_5 *)&g_WorkFrame)->field_0].field_0[2], arg0);
     return arg0 + 8;
 }
 

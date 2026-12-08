@@ -22,8 +22,6 @@ ThreeWay_GlowUpdate = 0x800CB8B4; // type:func
 ThreeWay_GlowInit = 0x800CB910; // type:func
 ThreeWay_GlowDim = 0x800CB9B4; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
-func_8001C810 = 0x8001C810; // type:func
-func_8001CA1C = 0x8001CA1C; // type:func
 D_800636C8 = 0x800636C8;
 D_80078EC1 = 0x80078EC1;
 func_800D20C0 = 0x800D20C0; // type:func

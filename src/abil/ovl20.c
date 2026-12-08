@@ -140,7 +140,7 @@ void Firefly_GlowUpdate(u8 *arg0) {
     Firefly_GlowFree();
 }
 
-extern u16 D_800B99DA;
+extern u16 g_WorkStageTick;
 extern void SetIdentityRot();
 extern void DrawPrimGT3Screen();
 /* a textured triangle on the stack for DrawPrimGT3Screen: three points, three UV pairs, three colours, the code, the page */
@@ -179,7 +179,7 @@ extern u8 D_ovl20_800CBBDE;
 extern u8 D_ovl20_800CBBDF;
 extern s32 func_80146E98();
 extern s32 func_80146578();
-extern void func_8001CD9C();
+extern void InitSpriteKind6();
 extern void SetShapeCircle();
 
 static inline void Firefly_GlowSetRingColor(u8 *arg0, u8 *p, u8 *m) {
@@ -213,7 +213,7 @@ void Firefly_GlowMakeRing(u8 *arg0) {
         o = t;
         AF(arg0, u8 *, 0x20) = t;
         if (o != 0) {
-            func_8001CD9C(o, p);
+            InitSpriteKind6(o, p);
             SetShapeCircle(p, 0x80);
             AF(o, s16, 0x18) = 0;
             AF(o, s16, 0x1A) = 0;
@@ -405,7 +405,7 @@ void Firefly_DrawRay(u8 *arg0, s16 *pos, u16 *a, u16 *b, s32 *c1, s32 *c2, s16 *
     s.uv[5] = 0x17F;
     s.tp = 0x19;
     s.p[0].vz = 1;
-    x = (D_800B99DA << 2) & 0x3F;
+    x = (g_WorkStageTick << 2) & 0x3F;
     s.uv[0] = x | 0x680;
     y = x + 0x6BF;
     s.uv[2] = y;

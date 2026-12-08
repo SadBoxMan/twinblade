@@ -173,8 +173,8 @@ s16 func_sc05_026_801EDD10(void) {
     return D_sc05_026_801F800C;
 }
 
-extern s8 D_800B9A13;
-extern s8 D_800B9A15;
+extern s8 g_WorkPauseMenu;
+extern s8 g_WorkPauseBlock;
 extern s16 g_Subscreen;
 extern u16 D_80115112;
 extern s16 D_80115126;
@@ -185,8 +185,8 @@ extern s32 PlaySoundId();
 extern s32 *g_SubscreenHook;
 
 s32 func_sc05_026_801EDD20(s32 arg0, s32 arg1) {
-    D_800B9A15 = 1;
-    D_800B9A13 = 5;
+    g_WorkPauseBlock = 1;
+    g_WorkPauseMenu = 5;
     g_Subscreen = 4;
     D_80115126 = (s16) arg0;
     D_sc05_026_801F8014 = (s16) arg1;
@@ -265,7 +265,7 @@ void func_sc05_026_801EDF64(void) {
     *h += 1;
 }
 
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern s32 D_801151D0;
 extern s32 D_sc05_026_801F82FC;
 extern u8 D_sc05_026_801F8300;
@@ -282,7 +282,7 @@ void func_sc05_026_801EDF80(void) {
     u16 *p;
     u8 unused[8]; /* MATCH-TRICK: frame */
 
-    D_801151D0 = D_801151C8[D_800B9A02];
+    D_801151D0 = D_801151C8[g_WorkFrame];
     if (D_sc05_026_801F8010 == 0) {
         D_sc05_026_801F8310 = CardStep(D_sc05_026_801F82F8, D_sc05_026_801F82FC, &D_sc05_026_801F8300);
         if (D_80115126 == 0) {
@@ -296,7 +296,7 @@ void func_sc05_026_801EDF80(void) {
     if (r != 0) {
         p = &D_80115112;
         D_sc05_026_801F800C = r;
-        D_800B9A15 = 0;
+        g_WorkPauseBlock = 0;
         (*p)++;
     }
 }
@@ -312,14 +312,14 @@ extern u16 D_80115114;
 extern void CloseSubscreen();
 
 void func_sc05_026_801EE07C(void) {
-    if (D_80115114 == (D_800B9A02 ^ 1)) {
+    if (D_80115114 == (g_WorkFrame ^ 1)) {
         CloseSubscreen();
         return;
     }
     D_80115112 += 1;
 }
 
-extern void func_8014168C(s16);
+extern void GetColumnEntry(s16);
 extern u16 D_8011511A;
 extern s32 D_sc05_026_801F18D8;
 extern u8 D_sc05_026_801F801C;
@@ -344,7 +344,7 @@ s16 func_sc05_026_801EE0D4(void) {
     pad = GetPadPressedDirWide(0);
     moved = 0;
     GetPadHeldDirWide(0);
-    func_8014168C(D_8011511A);
+    GetColumnEntry(D_8011511A);
     if (pad & 0x40) {
         switch (D_8011512C) {
         case 0:
@@ -597,7 +597,7 @@ void func_sc05_026_801EE730(void) {
     }
     SetDrawMode(p, 0, 0, 0x15, 0);
     AF(p, u32, 0) = 0x02000000;
-    addPrim(&g_FrontOtOrg[((struct_2_5 *)&D_800B9A02)->field_0].field_0[2], p);
+    addPrim(&g_FrontOtOrg[((struct_2_5 *)&g_WorkFrame)->field_0].field_0[2], p);
     p += 0x28;
     ((struct_4_6 *)&D_801151D0)->field_0 = (s32) p;
 }
@@ -694,7 +694,7 @@ s32 func_sc05_026_801EEBD0(s32 *a, s16 b, s16 c, s16 d, s32 *e) {
     return r;
 }
 
-extern s16 D_801150D4;
+extern s16 g_CardLastFile;
 extern u16 D_8011511A;
 extern s32 D_sc05_026_801F18D8;
 extern u8 D_sc05_026_801F801C;
@@ -723,7 +723,7 @@ s32 func_sc05_026_801EEC54(void) {
             *p = 4;
             D_80115118 = 0x4B;
             D_sc05_026_801F18D8 = 0x15;
-            D_801150D4 = D_8011511A;
+            g_CardLastFile = D_8011511A;
             PlaySoundId(0xB3B, 0);
         } else {
             *p = 0;
@@ -757,13 +757,13 @@ s32 func_sc05_026_801EEC54(void) {
         break;
     case 2:
         r = 11;
-        D_801150D4 = 0;
+        g_CardLastFile = 0;
         D_8011512C = 0;
         D_8011511A = 0;
         break;
     case 3:
         r = 0x1F;
-        D_801150D4 = 0;
+        g_CardLastFile = 0;
         D_8011512C = 8;
         break;
     case 4:
@@ -771,7 +771,7 @@ s32 func_sc05_026_801EEC54(void) {
     case 6:
     block_4:
         r = 0x13;
-        D_801150D4 = 0;
+        g_CardLastFile = 0;
         D_8011512C = 8;
         break;
     case 7:
@@ -820,7 +820,7 @@ void func_sc05_026_801EEFBC(void) {
                     SaveStateSlot(0);
                     *p = 4;
                     D_80115118 = 0x4B;
-                    D_801150D4 = 0;
+                    g_CardLastFile = 0;
                     D_sc05_026_801F18D8 = 0xF;
                     PlaySoundId(0xB3B, 0);
                 } else {
@@ -865,14 +865,14 @@ void func_sc05_026_801EEFBC(void) {
         break;
     case 2:
         r = 11;
-        D_801150D4 = 0;
+        g_CardLastFile = 0;
         D_8011512C = 0;
         D_8011511A = 0;
         break;
     case 3:
         q = &D_8011512C;
         t = *q;
-        D_801150D4 = 0;
+        g_CardLastFile = 0;
         if (t != 12) {
             r = 0x11;
             *q = 5;
@@ -880,7 +880,7 @@ void func_sc05_026_801EEFBC(void) {
         break;
     case 4:
         r = 11;
-        D_801150D4 = 0;
+        g_CardLastFile = 0;
         D_8011512C = 8;
         break;
     case 5:
@@ -889,7 +889,7 @@ void func_sc05_026_801EEFBC(void) {
         break;
     case 6:
         q6 = &D_8011512C;
-        D_801150D4 = 0;
+        g_CardLastFile = 0;
         if (*q6 != 6 && *q6 != 7 && *q6 != 11) {
             r = 0xD;
             *q6 = 1;
@@ -916,7 +916,7 @@ void func_sc05_026_801EEFBC(void) {
         }
         q = &D_8011512C;
         if (*q == 0) {
-            t8 = D_801150D4;
+            t8 = g_CardLastFile;
             *q = 1;
             if (t8 > 0 && t8 < 5) {
                 D_8011511A = t8;
@@ -924,7 +924,7 @@ void func_sc05_026_801EEFBC(void) {
                 D_8011511A = (GetCardDirWord() & 3) + 1;
             }
             if (!(D_sc05_026_801F8314[0] || D_sc05_026_801F8314[1] || D_sc05_026_801F8314[2] || D_sc05_026_801F8314[3])) {
-                D_801150D4 = 0;
+                g_CardLastFile = 0;
                 D_8011511A = 1;
             }
         }
@@ -1144,10 +1144,10 @@ u8 *func_sc05_026_801EFA40(u8 *p) {
     AF(p, s16, 0xA) = t[1] - 2;
     AF(p, s16, 0x12) = 0x10;
     AF(p, s16, 0x10) = 0x10;
-    addPrim(&g_FrontOtOrg[((struct_2_5 *)&D_800B9A02)->field_0].field_0[2], p);
+    addPrim(&g_FrontOtOrg[((struct_2_5 *)&g_WorkFrame)->field_0].field_0[2], p);
     p = (void *)((u8 *)p + 0x14);
     SetDrawMode(p, 0, 0, 0x15, 0);
-    addPrim(&g_FrontOtOrg[((struct_2_5 *)&D_800B9A02)->field_0].field_0[2], p);
+    addPrim(&g_FrontOtOrg[((struct_2_5 *)&g_WorkFrame)->field_0].field_0[2], p);
     return (u8 *)p + 8;
 }
 
@@ -1213,13 +1213,13 @@ void func_sc05_026_801EFF44(void) {
 
 extern u8 D_sc05_026_801F1A34;
 extern void StartFade();
-extern void func_80175414();
+extern void HudShow();
 extern s32 D_80126B10;
 
 s32 func_sc05_026_801EFF6C(u8 *arg0) {
     D_80126B10 = (s32) &D_sc05_026_801F1A34;
     StartFade(0);
-    func_80175414();
+    HudShow();
     AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
     return 0;
 }
@@ -1295,11 +1295,11 @@ void func_sc05_026_801F01BC(u8 *arg0) {
 }
 
 extern void NextPhase();
-extern void func_80175414();
+extern void HudShow();
 
 void func_sc05_026_801F01F8(s32 arg0) {
     NextPhase(arg0);
-    func_80175414();
+    HudShow();
 }
 
 extern u8 D_sc05_026_801EDBE0;
@@ -1465,8 +1465,8 @@ extern u8 D_sc05_026_801F1B88;
 extern u8 D_sc05_026_801F1BA0;
 extern s32 UpdateScript();
 extern void RunScript();
-extern void func_sc05_017_80186160();
-extern s32 func_sc05_017_80186150();
+extern void OpenStageMenu();
+extern s32 GetStageMenuChoice();
 extern void MapChangeAction();
 
 void func_sc05_026_801F0748(u8 *o) {
@@ -1475,7 +1475,7 @@ void func_sc05_026_801F0748(u8 *o) {
         switch (UpdateScript(o)) {
         case 1:
             AF(o, u16, 0x34) = 2;
-            func_sc05_017_80186160(4);
+            OpenStageMenu(4);
             break;
         case 2:
             RunScript(o, &D_sc05_026_801F1B88);
@@ -1490,7 +1490,7 @@ void func_sc05_026_801F0748(u8 *o) {
     case 1:
         break;
     case 2:
-        if ((s16) func_sc05_017_80186150() != 0) {
+        if ((s16) GetStageMenuChoice() != 0) {
             func_sc05_026_801EDC04();
             AF(o, u16, 0x34) = 4;
         } else {
@@ -1507,7 +1507,7 @@ void func_sc05_026_801F0748(u8 *o) {
     case 4:
         if ((s16) func_sc05_026_801EDC2C() != 0) {
             AF(o, u16, 0x34) = 2;
-            func_sc05_017_80186160(4);
+            OpenStageMenu(4);
         }
         break;
     }
@@ -1606,7 +1606,7 @@ extern s32 D_sc05_026_801F1B74[];
 extern u8 D_sc05_026_801F21E4;
 extern u8 D_sc05_026_801F2230;
 extern s32 GetProgressBand();
-extern s32 func_sc05_017_80184AD0();
+extern s32 ProgressBucket_2();
 extern s32 GetLateProgressBand();
 extern void AdvanceProgress3A2To3AC();
 
@@ -1630,7 +1630,7 @@ void func_sc05_026_801F0A98(u8 *arg0) {
             AF(arg0, void *, 0xE4) = &D_sc05_026_801F2230;
         }
     } else if (t < 900) {
-        AF(arg0, s32, 0xE4) = D_sc05_026_801F1B58[func_sc05_017_80184AD0()];
+        AF(arg0, s32, 0xE4) = D_sc05_026_801F1B58[ProgressBucket_2()];
     } else {
         AF(arg0, s32, 0xE4) = D_sc05_026_801F1B74[GetLateProgressBand()];
         AdvanceProgress3A2To3AC();

@@ -62,7 +62,7 @@ extern s16 D_sc01_000_8018269C;
 extern s16 D_sc01_000_801826A0;
 extern s16 D_sc01_000_801826A2;
 extern s16 D_sc01_000_801826A4;
-extern s16 D_800AF7CE;
+extern s16 g_WorkFadeLevel;
 extern s32 DrawFadeBlack();
 
 
@@ -73,7 +73,7 @@ extern s32 ReadGeomScreen();
 extern void GsGetLs();
 extern void GsSetLsMatrix();
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
 void DrawRoomMeshC(u8 *obj) {
@@ -108,7 +108,7 @@ void DrawRoomMeshC(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -400,7 +400,7 @@ void StartRoomExitAction(void) {
     StartPlayerActionScript((s32) &D_sc01_000_80182694, 0x01000000);
 }
 
-void func_sc01_000_8017D024(void) {
+void RoomCameraInit_2(void) {
     g_CameraProjTarget = 0x190;
     g_CameraDistTarget = 0x4B0;
     g_CameraAngleTarget = 0x2AA;
@@ -467,21 +467,21 @@ extern void ScaleGridPoints();
 extern u32 D_800AA608[][0x1000];
 
 
-extern s32 D_80126984;
-extern s32 D_80126988;
-extern s32 D_8012698C;
-extern s32 D_80126990;
-extern s32 D_80126994;
-extern s32 D_80126998;
-extern u8 D_800AF630;
+extern s32 g_CameraBase;
+extern s32 g_CameraBaseVpy;
+extern s32 g_CameraBaseVpz;
+extern s32 g_CameraBaseVrx;
+extern s32 g_CameraBaseVry;
+extern s32 g_CameraBaseVrz;
+extern u8 g_Work;
 
 void RoomCameraInit(void) {
-    D_80126984 = D_sc01_000_80182698;
-    D_80126988 = D_sc01_000_8018269A;
-    D_8012698C = D_sc01_000_8018269C;
-    D_80126990 = D_sc01_000_801826A0;
-    D_80126994 = D_sc01_000_801826A2;
-    D_80126998 = D_sc01_000_801826A4;
+    g_CameraBase = D_sc01_000_80182698;
+    g_CameraBaseVpy = D_sc01_000_8018269A;
+    g_CameraBaseVpz = D_sc01_000_8018269C;
+    g_CameraBaseVrx = D_sc01_000_801826A0;
+    g_CameraBaseVry = D_sc01_000_801826A2;
+    g_CameraBaseVrz = D_sc01_000_801826A4;
     SetCameraUpdate((s32) RoomCameraUpdate, 1);
     SnapCamera((s32) &g_Camera);
     RoomCameraUpdate((s32) &g_Camera);
@@ -513,26 +513,26 @@ void RoomCameraMode_0(Camera *arg0) {
     EaseCameraAroundPoint((s32) arg0, (s32) &v);
 }
 
-void EaseCameraAroundPoint(Camera *arg0, u8 *arg1) {
+void EaseCameraAroundPoint(Camera *arg0, Vec3s *arg1) {
     FeMtx m;
     FeSv v;
     FeSv o;
 
-    arg0->proj = (s16) EaseValue(AF(arg0, s16, 8), AF(arg0, s16, 0xC), 4);
-    arg0->dist = (s16) EaseValue(AF(arg0, s16, 0x10), AF(arg0, s16, 0x14), 4);
+    arg0->proj = (s16) EaseValue((s16)arg0->proj, (s16)arg0->projTo, 4);
+    arg0->dist = (s16) EaseValue((s16)arg0->dist, (s16)arg0->distTo, 4);
     arg0->angle.vx = EaseAngle(arg0->angle.vx, arg0->angleTo.vx, 4);
     arg0->angle.vy = EaseAngle(arg0->angle.vy, arg0->angleTo.vy, 4);
     arg0->angle.vz = EaseAngle(arg0->angle.vz, arg0->angleTo.vz, 4);
     arg0->ofs.x = EaseValue(arg0->ofs.x, arg0->ofsTo.x, 0x10);
     arg0->ofs.y = EaseValue(arg0->ofs.y, arg0->ofsTo.y, 0x10);
     arg0->ofs.z = EaseValue(arg0->ofs.z, arg0->ofsTo.z, 0x10);
-    arg0->base.vrx = arg0->ofs.x + AF(arg1, s16, 0);
-    arg0->base.vry = arg0->ofs.y + AF(arg1, s16, 2);
-    arg0->base.vrz = arg0->ofs.z + AF(arg1, s16, 4);
+    arg0->base.vrx = arg0->ofs.x + arg1->x;
+    arg0->base.vry = arg0->ofs.y + arg1->y;
+    arg0->base.vrz = arg0->ofs.z + arg1->z;
     RotMatrixZYX((u8 *)arg0 + 0x18, &m);
-    m.t[0] = arg0->ofs.x + AF(arg1, s16, 0);
-    m.t[1] = arg0->ofs.y + AF(arg1, s16, 2);
-    m.t[2] = arg0->ofs.z + AF(arg1, s16, 4);
+    m.t[0] = arg0->ofs.x + arg1->x;
+    m.t[1] = arg0->ofs.y + arg1->y;
+    m.t[2] = arg0->ofs.z + arg1->z;
     v.x = 0;
     v.y = 0;
     v.z = arg0->dist;
@@ -812,8 +812,8 @@ void DrawOpeningPicture(s32 arg0, s32 arg1) {
     AF(p, s16, 0x1A) = D_sc01_000_8018270A;
     AF(p, s16, 0x20) = D_sc01_000_80182710;
     AF(p, s16, 0x22) = D_sc01_000_80182712;
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(D_800AA60C[D_800B9A02]) & 0xFFFFFF);
-    setaddr(D_800AA60C[D_800B9A02], p);
+    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(D_800AA60C[g_WorkFrame]) & 0xFFFFFF);
+    setaddr(D_800AA60C[g_WorkFrame], p);
     p += 0x28;
     AF(p, u8, 3) = 9;
     AF(p, u8, 7) = 0x2C;
@@ -836,8 +836,8 @@ void DrawOpeningPicture(s32 arg0, s32 arg1) {
     AF(p, s16, 0x1A) = D_sc01_000_80182712;
     AF(p, s16, 0x20) = D_sc01_000_80182718;
     AF(p, s16, 0x22) = D_sc01_000_8018271A;
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(D_800AA60C[D_800B9A02]) & 0xFFFFFF);
-    setaddr(D_800AA60C[D_800B9A02], p);
+    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(D_800AA60C[g_WorkFrame]) & 0xFFFFFF);
+    setaddr(D_800AA60C[g_WorkFrame], p);
     p += 0x28;
     AF(p, u8, 3) = 9;
     AF(p, u8, 7) = 0x2C;
@@ -860,8 +860,8 @@ void DrawOpeningPicture(s32 arg0, s32 arg1) {
     AF(p, s16, 0x1A) = D_sc01_000_80182722;
     AF(p, s16, 0x20) = D_sc01_000_80182728;
     AF(p, s16, 0x22) = D_sc01_000_8018272A;
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(D_800AA60C[D_800B9A02]) & 0xFFFFFF);
-    setaddr(D_800AA60C[D_800B9A02], p);
+    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(D_800AA60C[g_WorkFrame]) & 0xFFFFFF);
+    setaddr(D_800AA60C[g_WorkFrame], p);
     p += 0x28;
     AF(p, u8, 3) = 9;
     AF(p, u8, 7) = 0x2C;
@@ -884,8 +884,8 @@ void DrawOpeningPicture(s32 arg0, s32 arg1) {
     AF(p, s16, 0x1A) = D_sc01_000_8018272A;
     AF(p, s16, 0x20) = D_sc01_000_80182730;
     AF(p, s16, 0x22) = D_sc01_000_80182732;
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(D_800AA60C[D_800B9A02]) & 0xFFFFFF);
-    setaddr(D_800AA60C[D_800B9A02], p);
+    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(D_800AA60C[g_WorkFrame]) & 0xFFFFFF);
+    setaddr(D_800AA60C[g_WorkFrame], p);
     p += 0x28;
     g_PrimNext = p;
 }
@@ -921,8 +921,8 @@ void DrawCaptionPair(s32 c) {
     AF(p, s16, 0x14) = 0xA0;
     AF(p, s16, 0x16) = 0x20;
     AF(p, u8, 0xB) = 0x66;
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(D_800AA608[D_800B9A02]) & 0xFFFFFF);
-    setaddr(D_800AA608[D_800B9A02], p);
+    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(D_800AA608[g_WorkFrame]) & 0xFFFFFF);
+    setaddr(D_800AA608[g_WorkFrame], p);
     p += 0x18;
     AF(p, u8, 3) = 5;
     AF(p, u32, 4) = 0xE100005E;
@@ -936,8 +936,8 @@ void DrawCaptionPair(s32 c) {
     AF(p, s16, 0x14) = 0xA0;
     AF(p, s16, 0x16) = 0x20;
     AF(p, u8, 0xB) = 0x66;
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(D_800AA608[D_800B9A02]) & 0xFFFFFF);
-    setaddr(D_800AA608[D_800B9A02], p);
+    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(D_800AA608[g_WorkFrame]) & 0xFFFFFF);
+    setaddr(D_800AA608[g_WorkFrame], p);
     p += 0x18;
     g_PrimNext = p;
 }
@@ -946,7 +946,7 @@ void DrawSweepLine(s32 x0, s32 y0, s32 x1, s32 y1, s32 c, s32 blue) {
     u8 *p;
     u8 *w;
 
-    w = &D_800AF630;
+    w = &g_Work;
     p = g_PrimNext;
     AF(p, u8, 3) = 4;
     AF(p, u8, 7) = 0x50;
@@ -999,9 +999,9 @@ void DrawSmallCaption(void) {
     p->w = 0x80;
     p->h = 0x10;
     c = *(u32 *)p & 0xFF000000;
-    c |= getaddr(D_800A6614[D_800B9A02]) & 0xFFFFFF;
+    c |= getaddr(D_800A6614[g_WorkFrame]) & 0xFFFFFF;
     *(u32 *)p = c;
-    setaddr(D_800A6614[D_800B9A02], p);
+    setaddr(D_800A6614[g_WorkFrame], p);
     p++;
     g_PrimNext = (u8 *)p;
 }
@@ -1025,8 +1025,8 @@ void DrawCaptionRows(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     AF(p, s16, 0xE) = arg1 - arg0;
     AF(p, s16, 0x14) = 0x100;
     AF(p, s16, 0x16) = arg0;
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(&g_WorldOtTable[D_800B9A02][0xFFE]) & 0xFFFFFF);
-    setaddr(&g_WorldOtTable[D_800B9A02][0xFFE], p);
+    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(&g_WorldOtTable[g_WorkFrame][0xFFE]) & 0xFFFFFF);
+    setaddr(&g_WorldOtTable[g_WorkFrame][0xFFE], p);
     p += 0x18;
     AF(p, u8, 3) = 5;
     AF(p, u32, 4) = 0xE100005E;
@@ -1043,8 +1043,8 @@ void DrawCaptionRows(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     AF(p, s16, 0xE) = arg1 - arg0;
     AF(p, s16, 0x14) = 0x100;
     AF(p, s16, 0x16) = arg0;
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(&g_WorldOtTable[D_800B9A02][0xFFE]) & 0xFFFFFF);
-    setaddr(&g_WorldOtTable[D_800B9A02][0xFFE], p);
+    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(&g_WorldOtTable[g_WorkFrame][0xFFE]) & 0xFFFFFF);
+    setaddr(&g_WorldOtTable[g_WorkFrame][0xFFE], p);
     p += 0x18;
     AF(p, u8, 3) = 5;
     AF(p, u32, 4) = 0xE100003E;
@@ -1061,8 +1061,8 @@ void DrawCaptionRows(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     AF(p, s16, 0xE) = arg1;
     AF(p, s16, 0x14) = 0x100;
     AF(p, s16, 0x16) = arg0 + 1;
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(&g_WorldOtTable[D_800B9A02][0xFFE]) & 0xFFFFFF);
-    setaddr(&g_WorldOtTable[D_800B9A02][0xFFE], p);
+    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(&g_WorldOtTable[g_WorkFrame][0xFFE]) & 0xFFFFFF);
+    setaddr(&g_WorldOtTable[g_WorkFrame][0xFFE], p);
     p += 0x18;
     AF(p, u8, 3) = 5;
     AF(p, u32, 4) = 0xE100005E;
@@ -1079,8 +1079,8 @@ void DrawCaptionRows(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     AF(p, s16, 0xE) = arg1;
     AF(p, s16, 0x14) = 0x100;
     AF(p, s16, 0x16) = arg0 + 1;
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(&g_WorldOtTable[D_800B9A02][0xFFE]) & 0xFFFFFF);
-    setaddr(&g_WorldOtTable[D_800B9A02][0xFFE], p);
+    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(&g_WorldOtTable[g_WorkFrame][0xFFE]) & 0xFFFFFF);
+    setaddr(&g_WorldOtTable[g_WorkFrame][0xFFE], p);
     p += 0x18;
     AF(p, u8, 3) = 5;
     AF(p, u32, 4) = 0xE100003E;
@@ -1097,8 +1097,8 @@ void DrawCaptionRows(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     AF(p, s16, 0xE) = arg2 - arg0;
     AF(p, s16, 0x14) = 0x100;
     AF(p, s16, 0x16) = arg0;
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(&g_WorldOtTable[D_800B9A02][0xFFE]) & 0xFFFFFF);
-    setaddr(&g_WorldOtTable[D_800B9A02][0xFFE], p);
+    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(&g_WorldOtTable[g_WorkFrame][0xFFE]) & 0xFFFFFF);
+    setaddr(&g_WorldOtTable[g_WorkFrame][0xFFE], p);
     p += 0x18;
     AF(p, u8, 3) = 5;
     AF(p, u32, 4) = 0xE100005E;
@@ -1115,8 +1115,8 @@ void DrawCaptionRows(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     AF(p, s16, 0xE) = arg2 - arg0;
     AF(p, s16, 0x14) = 0x100;
     AF(p, s16, 0x16) = arg0;
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(&g_WorldOtTable[D_800B9A02][0xFFE]) & 0xFFFFFF);
-    setaddr(&g_WorldOtTable[D_800B9A02][0xFFE], p);
+    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(&g_WorldOtTable[g_WorkFrame][0xFFE]) & 0xFFFFFF);
+    setaddr(&g_WorldOtTable[g_WorkFrame][0xFFE], p);
     p += 0x18;
     AF(p, u8, 3) = 5;
     AF(p, u32, 4) = 0xE100003E;
@@ -1133,8 +1133,8 @@ void DrawCaptionRows(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     AF(p, s16, 0xE) = arg2;
     AF(p, s16, 0x14) = 0x100;
     AF(p, s16, 0x16) = arg0 + 1;
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(&g_WorldOtTable[D_800B9A02][0xFFE]) & 0xFFFFFF);
-    setaddr(&g_WorldOtTable[D_800B9A02][0xFFE], p);
+    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(&g_WorldOtTable[g_WorkFrame][0xFFE]) & 0xFFFFFF);
+    setaddr(&g_WorldOtTable[g_WorkFrame][0xFFE], p);
     p += 0x18;
     AF(p, u8, 3) = 5;
     AF(p, u32, 4) = 0xE100005E;
@@ -1151,25 +1151,25 @@ void DrawCaptionRows(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     AF(p, s16, 0xE) = arg2;
     AF(p, s16, 0x14) = 0x100;
     AF(p, s16, 0x16) = arg0 + 1;
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(&g_WorldOtTable[D_800B9A02][0xFFE]) & 0xFFFFFF);
-    setaddr(&g_WorldOtTable[D_800B9A02][0xFFE], p);
+    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(&g_WorldOtTable[g_WorkFrame][0xFFE]) & 0xFFFFFF);
+    setaddr(&g_WorldOtTable[g_WorkFrame][0xFFE], p);
     p += 0x18;
     g_PrimNext = p;
 }
 
 s32 StartBlackOverlay(s32 arg0) {
-    D_800AF7CE = 0;
+    g_WorkFadeLevel = 0;
     return DrawFadeBlack(0, 0);
 }
 
 s32 StepBlackOverlay(void) {
     u16 temp_v0;
 
-    temp_v0 = D_800AF7CE + 4;
-    D_800AF7CE = temp_v0;
+    temp_v0 = g_WorkFadeLevel + 4;
+    g_WorkFadeLevel = temp_v0;
     if ((u32) (temp_v0 & 0xFFFF) >= 0x100U) {
-        D_800AF7CE = 0xFF;
+        g_WorkFadeLevel = 0xFF;
     }
-    DrawFadeBlack((s32) (u8) D_800AF7CE, 0);
-    return (u16) D_800AF7CE >= 0xFFU;
+    DrawFadeBlack((s32) (u8) g_WorkFadeLevel, 0);
+    return (u16) g_WorkFadeLevel >= 0xFFU;
 }

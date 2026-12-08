@@ -170,7 +170,7 @@ extern void func_8014C3A4();
 extern u8 D_ovl31_800CD704;
 extern u8 D_ovl31_800CD744;
 extern s32 func_80146578();
-extern void func_8001CD50();
+extern void InitSpriteKind5();
 extern void func_80149374();
 extern void ScrollEarth_ShockwaveRingShape();
 extern void ScrollEarth_ShockwaveRingFade();
@@ -187,7 +187,7 @@ void ScrollEarth_ShockwaveInit(u8 *arg0) {
     p = &D_ovl31_800CD704;
     AF(arg0, u8 *, 0x20) = o;
     if (o != 0) {
-        func_8001CD50(o, p);
+        InitSpriteKind5(o, p);
         AF(o, s32 *, 0x34) = &D_ovl31_800CD744;
         AF(o, s16, 0x1C) = 0;
         AF(o, s32, 4) |= 0x50000000;
@@ -334,7 +334,7 @@ void ScrollEarth_ShockwaveRippleInit(u8 *arg0) {
     o = (u8 *) func_80146578();
     AF(arg0, u8 *, 0x20) = o;
     if (o != NULL) {
-        func_8001CD50(o, d);
+        InitSpriteKind5(o, d);
         AF(o, s16, 0x1E) = 0xCCC;
         AF(o, s16, 0x18) = 0;
         AF(o, s16, 0x1A) = 0;

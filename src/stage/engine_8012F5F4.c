@@ -4,13 +4,14 @@
  * to 0x8013B568, where the -O0 file engine_8013B568.c begins.
  *
  * A source file of its own in the original (docs/stage_engine.md, "Source files"): its calls to engine.c's inline
- * helpers are real calls (func_80130858 calls MoveObject, FinishEnemy calls FreeActor), and its data starts
+ * helpers are real calls (ReactSink calls MoveObject, FinishEnemy calls FreeActor), and its data starts
  * at 0x8018D870, after engine.c's (the table at 0x8018D9CC repeats engine.c's 0x8018D860).
  */
 #include "common.h"
 #include "psyq.h"
 #include "work.h"
 #include "game.h"
+#include "actor_kinds.h"
 #include "gte.h"
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
@@ -19,7 +20,7 @@
 extern s32 GetFlag(s32 n);
 extern void QueueImage(s32 w);
 extern void PlaySoundId(s32 a, s32 b);
-void func_80146074(void);
+void StageStartNop(void);
 void SetLocalVelocity(Mover *m, VECTOR *v);
 void StopWithGravity(Mover *m);
 s32 DistSqToTarget(Mover *m);
@@ -41,7 +42,7 @@ extern u8 D_80078EC2;
 extern u8 D_80078EC3;
 extern u8 D_80078EC4;
 extern s32 D_80078EC8;
-extern u16 D_80078EB8;
+extern u16 g_Bp;
 extern u8 D_801901EC[];
 extern s32 D_8019020C[];
 extern u8 D_80190288[];
@@ -85,7 +86,7 @@ void FinishEnemy(StageActor *a);
 StageActor *SpawnKind1C(StageActor *a, s32 n);
 void DropItem(StageActor *a);
 s32 PlayParamSound(StageActor *a, s32 n);
-void func_8012E364(StageActor *a);
+void SquashWhileAbsorbed(StageActor *a);
 void SpawnKind39Trio(StageActor *a);
 void func_800CB0E8(StageActor *a);
 s32 ReactToSurface(StageActor *a, s32 f);
@@ -113,7 +114,7 @@ void ReactToHit(StageActor *a) {
     CallParamHook(a, 3);
 }
 
-void func_8012F68C(StageActor *a) {
+void ReactHit(StageActor *a) {
     s32 done = 0;
     s32 r;
     if (!(a->reactOpts & 2) && (a->reactMask & 1)) {
@@ -136,7 +137,7 @@ void func_8012F68C(StageActor *a) {
     CallParamHook(a, 5);
 }
 
-void func_8012F75C(StageActor *a) {
+void ReactLiftedStart(StageActor *a) {
     a->react = 3;
     if (a->reactMask & 4) {
         TakeDamageAndRecoil(a);
@@ -146,7 +147,7 @@ void func_8012F75C(StageActor *a) {
     CallParamHook(a, 6);
 }
 
-void func_8012F7B4(StageActor *a) {
+void ReactLifted(StageActor *a) {
     if (a->reactMask & 4) {
         TickTimer((void *)a);
         if (a->timer == 1 && PlayParamScript(a, 8) == 0) {
@@ -156,7 +157,7 @@ void func_8012F7B4(StageActor *a) {
     CallParamHook(a, 7);
 }
 
-void func_8012F828(StageActor *a) {
+void ReactThrownStart(StageActor *a) {
     a->react = 4;
     if (a->reactMask & 8) {
         StartKnockback(a, D_8018D87C, 0xB);
@@ -164,14 +165,14 @@ void func_8012F828(StageActor *a) {
     CallParamHook(a, 9);
 }
 
-void func_8012F87C(StageActor *a) {
+void ReactThrown(StageActor *a) {
     if (a->reactMask & 8) {
         KnockFlying(a);
     }
     CallParamHook(a, 0xA);
 }
 
-void func_8012F8C8(StageActor *a) {
+void ReactThrownAltStart(StageActor *a) {
     a->react = 7;
     if (a->reactMask & 0x80) {
         StartKnockback(a, D_8018D888, 0xB);
@@ -179,7 +180,7 @@ void func_8012F8C8(StageActor *a) {
     CallParamHook(a, 0x16);
 }
 
-void func_8012F91C(StageActor *a) {
+void ReactThrownAlt(StageActor *a) {
     if (a->reactMask & 0x80) {
         KnockFlying(a);
     }
@@ -188,7 +189,7 @@ void func_8012F91C(StageActor *a) {
 
 void MoveObject(Mover *m);
 void GetBodyCentre(StageActor *a, SVECTOR *out);
-void func_80166244(StageActor *a);
+void SpawnPuffA(StageActor *a);
 
 s32 TraceMap(s16 kind, SVECTOR *a, SVECTOR *b);
 extern void (*D_8018D89C[])(StageActor *a);
@@ -201,8 +202,8 @@ typedef struct {
     u16 bp;
 } Stats;
 extern Stats g_Status;
-extern u16 D_80078EB2;
-extern u16 D_80078EB4;
+extern u16 g_MaxHp;
+extern u16 g_Hp;
 extern s16 D_8018D91C[];
 extern s16 D_8018D97C[];
 extern s16 D_8018D984[];
@@ -234,7 +235,7 @@ extern s32 D_801ED368;
 extern s32 D_801ED36C;
 
 s32 EaseScaleNormal(Mover *m);
-void func_8012E4C8(StageActor *a);
+void AbsorbLostHit(StageActor *a);
 u8 *AllocActorModel(void);
 void RejectSpawn(StageActor *a);
 extern void InitModel(u8 *o, void *data);
@@ -332,10 +333,10 @@ extern s32 SquareRoot0(s32 a);
 
 extern SVECTOR *D_8018DAA4;
 extern SVECTOR *D_8018DAA8;
-extern s32 func_801345F8();
-s32 func_80134A74(u16 kind, s16 x, s16 z, void *h);
+extern s32 FindGroundInCell();
+s32 MapLineCell(u16 kind, s16 x, s16 z, void *h);
 extern void (*D_8018DAB8[])(void);
-void func_80136C3C(void);
+void DebugRow3(void);
 extern void SetDebugText(s16 n, s32 x, s16 a, s16 b, u8 c, u8 d);
 /* a ten-character text */
 typedef struct {
@@ -380,7 +381,7 @@ typedef struct {
     /* 0x08 */ s32 flags;
     /* 0x0C */ u8 unkC;
     /* 0x0D */ u8 unkD;
-    /* 0x0E */ u16 unkE;            /* a countdown (func_80138BE0) */
+    /* 0x0E */ u16 unkE;            /* a countdown (StepMessageWindow) */
     /* 0x10 */ u16 unk10;
     /* 0x12 */ u16 unk12;            /* the text row */
     /* 0x14 */ u16 unk14;            /* the column */
@@ -439,20 +440,20 @@ extern s16 D_8012752E;
 Win *OpenMessageEx(s32 id, s16 v, s32 flags);
 Win *OpenMessageAt(s32 id, u16 *pos);
 void SetupMessage(s32 id, s16 flags, Win *w);
-void func_80137840(Win *w);
+void ResetMessageWindow(Win *w);
 Win *FindFreeWindow(void);
-void func_80139BE0(Win *w);
-void func_80139634(Win *w);
-void func_80139DC8();
-void func_80138BE0(Win *w);
+void SetMessageSize(Win *w);
+void ClearMessageStrip(Win *w);
+void ClearGlyphRow();
+void StepMessageWindow(Win *w);
 extern void (*D_8018DB10[])(Win *w);   /* the window steps, by state */
-void func_8013A9F8(Cursor *c, u16 n);
+void SetBalloonTarget(Cursor *c, u16 n);
 extern s32 TestPadDirWideAny(u8 which, s32 mask);
 extern int ClearImage(RECT *r, u8 cr, u8 cg, u8 cb);
-s32 func_80139220(Win *w);
-void func_801392C8(Win *w);
-void func_801395D4(Win *w);
-void func_8013A860(void);
+s32 MessageNewLine(Win *w);
+void BeginMessageScroll(Win *w);
+void ClearMessageRow(Win *w);
+void InitMessageFrames(void);
 extern void ZeroFill(void *p, s32 n);
 extern u8 D_80127520[];
 extern s32 D_80127548;
@@ -464,7 +465,7 @@ typedef struct {
 extern Quad16 D_8018DAC0[3];
 
 extern void CancelStreamLoad(void);
-void func_8013A8B0(Cursor *c);
+void FreeMessageFrame(Cursor *c);
 extern s16 D_8012752C;
 extern s32 g_MessageTexts[4];
 extern s16 g_MessageNumbers[4];
@@ -472,31 +473,31 @@ extern s16 D_8012811A;
 
 extern u8 D_8018DAD8[];
 
-void func_80139A8C(Win *w);
-void func_80139B18(Win *w);
-s16 func_80138DB8(Win *w, u8 which, s32 mask);
+void CheckMessageSkip(Win *w);
+void CheckMessageCancel(Win *w);
+s16 MessagePadPressed(Win *w, u8 which, s32 mask);
 
-Cursor *func_8013A8BC(void);
+Cursor *FindFreeMessageFrame(void);
 
 extern s32 GetXaClipState(void);
-void func_80139788(void);
-void func_8013A530(Cursor *c);
+void StopMessageVoice(void);
+void FrameStepShow(Cursor *c);
 
-void func_8013A448(Cursor *c);
-void func_8013A4C4(Cursor *c);
-void func_8013A9B4(Win *w, Cursor *c);
+void FrameStepOpen(Cursor *c);
+void FrameStepClose(Cursor *c);
+void SetupMessageFrame(Win *w, Cursor *c);
 
 extern s32 g_PrimNext;
 extern s16 D_801269F4;
 extern s16 D_80126A0A;
 extern u8 D_80126A0E;
 extern u8 D_800D3AB4[];
-void func_801392FC(Win *w, s32 k, GsOT *ot);
-void func_80137DD4(Win *w, u8 *col, GsOT *ot);
-void func_80139680(Win *w, GsOT *ot);
-s32 func_80138ED0(Win *w, u16 ch, u8 *font);
-s32 func_80138DE0(Win *w, u8 ch, s32 x);
-u16 func_80139D04(u8 *p, u16 n);
+void DrawMessageText(Win *w, s32 k, GsOT *ot);
+void DrawChoiceBar(Win *w, u8 *col, GsOT *ot);
+void DrawMessagePrompt(Win *w, GsOT *ot);
+s32 PutGlyphCell(Win *w, u16 ch, u8 *font);
+s32 PutMessageChar(Win *w, u8 ch, s32 x);
+u16 ToDecimalDigits(u8 *p, u16 n);
 
 /* a Gouraud quadrangle, its length byte addressed */
 typedef struct {
@@ -527,17 +528,17 @@ typedef struct {
 extern u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
 extern void GsSortFastSprite(GsSPRITE *s, GsOT *ot, u16 pri);
 
-void func_80137BD8(Win *w);
-void func_801397B0(Win *w);
-void func_8013A380(void);
+void DrawMessageWindow(Win *w);
+void DrawMessagePortrait(Win *w);
+void UpdateMessageFrames(void);
 
 typedef struct { s16 x, y; } Pt16;
 typedef struct { u8 x, y; } Pair8;
-void func_8013AD38(s16 *scale, s16 n, Pt16 *out, Pair8 *dir);
-void func_8013B204(Win *w, Cursor *c);
-void func_8013AF20(u32 *ot, s16 *pos, Pt16 *v, Pair8 *d);
+void MakeBalloonOutline(s16 *scale, s16 n, Pt16 *out, Pair8 *dir);
+void DrawBalloonTailIf(Win *w, Cursor *c);
+void DrawBalloonOutline(u32 *ot, s16 *pos, Pt16 *v, Pair8 *d);
 
-void func_8013B274(u32 *ot, s16 n, s16 *scale);
+void DrawBalloonTail(u32 *ot, s16 n, s16 *scale);
 extern s32 GetRumbleScript(void);
 extern u8 D_80062BC0[];
 extern s8 *D_801ED428;          /* a sequence of (value, frames) pairs played into g_CameraShakeY/D4 */
@@ -580,11 +581,11 @@ extern StageActor g_Actors[];     /* the actor table from slot 1 */
 extern s32 SVecDistSq(s16 *a, s16 *b);
 StageActor *SpawnActorFromDefAt(SpawnDef *d, StageActor *a);
 StageActor *SpawnFromDef(SpawnDef *d);
-StageActor *func_8013E410(void);
-s32 func_8013E448(SpawnDef *d);
+StageActor *FindFreeActorScan(void);
+s32 IsSpawnRowInRange(SpawnDef *d);
 extern SpawnDef *g_SpawnListFixed;    /* the stage's spawn lists, ended by kind 0 */
 extern SpawnDef *g_SpawnListRanged;
-extern s32 (*D_801274D0)(SpawnDef *d);  /* replaces the range test of func_8013E448 when set */
+extern s32 (*D_801274D0)(SpawnDef *d);  /* replaces the range test of IsSpawnRowInRange when set */
 extern s32 D_801274D8;
 extern s32 D_801274DC;
 
@@ -593,29 +594,29 @@ extern void func_800D24A0(s32 n);
 extern s32 func_800D0EC4(void);
 extern void TickPlayTime(void);
 extern void StepRumbleScript(void);
-void func_801754A8(void);
+void HudFrame(void);
 void StageModeNop(void);
 extern u16 GetPadHeldDirWide(s32 n);
 extern u16 GetPadPressedDirWide(s32 n);
-void func_80141788(void);
-void func_80141874(void);
+void FreezeScreenFrame(void);
+void ItemFullFrame(void);
 void SubscreenFrame(void);
-void func_8013E6AC(void);
+void PauseMenuOpen(void);
 /* the stage's mode state: Subscreen (include/game.h) */
 extern void (*D_8018E8C0[])(void);
 
-s16 func_80141C50(void);
-void func_8013F350(void);
-void func_8013FAF8(s32 a, s32 b);
-void func_8013E958(void);
-s32 func_80141CA4(void);
+s16 CheckMenuSoftReset(void);
+void SubscreenColumnInput(void);
+void DrawSubscreenColumns(s32 a, s32 b);
+void RequestSubscreenClose(void);
+s32 GetPauseHint(void);
 extern void func_800D2624(void);
 extern u16 D_8018E888[];
 extern s32 D_801151C8[2];
 extern s32 D_801151D0;
 
-void func_80141C0C(s32 n);
-void func_8013F244(void);
+void PlayMenuSound(s32 n);
+void MoveColumnCursor(void);
 void UpdateMessage0(void);
 extern s16 D_800B9A08;
 extern u8 D_8018E524[], D_8018E53C[], D_8018E5B0[], D_8018E5B8[];
@@ -631,7 +632,7 @@ extern s16 D_8018E884[2];
 extern s32 func_800D0488(s16 n);
 
 extern Pt16 D_8018DADC[];    /* the window corner per kind */
-s32 func_8013A8FC(Win *w);
+s32 AttachMessageFrame(Win *w);
 
 extern s16 D_800D45F4[];        /* the cursor's two outlines, 30 (x, y) points each */
 extern s16 D_800D466C[];
@@ -652,28 +653,28 @@ typedef struct {
     /* 0x00 */ u8 pad[0x48];
     /* 0x48 */ s32 t[3];
 } Off48;
-void func_80136A94(s32 turn, Off48 *o, SVECTOR *out, MATRIX *m);
-s32 func_80135480(u8 *a, s32 f, SVECTOR *pos, SVECTOR *v);
-s32 func_80135EB0(s32 *node, s32 n);
+void ModelHitToWorld(s32 turn, Off48 *o, SVECTOR *out, MATRIX *m);
+s32 EnterModelFrame(u8 *a, s32 f, SVECTOR *pos, SVECTOR *v);
+s32 PathHitsBox(s32 *node, s32 n);
 extern s32 D_801ED3E4;         /* a list head: each node's first word is the next */
 extern MATRIX D_801ED3C4;
 
 extern u32 GetProgress(void);
-extern u8 D_80078EC0;
+extern u8 g_LuminaSelection;
 extern s32 D_8018E8AC[];
 /* Subscreen's message tables at +0x38 and +0x30, cleared as their own symbols */
 typedef struct { s16 v; } S16R;
 typedef struct { u8 v; } U8R;
 extern S16R D_80115148[];
 extern U8R D_80115140[];
-void func_8013E83C(void);
+void ResetSubscreen(void);
 void CloseMessage0(void);
 void CancelTechnique(void);
-extern u8 D_800B9A15;
+extern u8 g_WorkPauseBlock;
 
 extern s16 D_80126720, D_80126722, D_80126724;
 /* one halfword as a struct member: an in-struct store through a register (what an array element gives), for
-   the box centres of func_80136334 / 801365B8 / 80136824; func_80136A94 reads the three as plain scalars */
+   the box centres of BoxFaceZ / 801365B8 / 80136824; ModelHitToWorld reads the three as plain scalars */
 typedef struct { s16 v; } S16Cell;
 extern s16 g_GroundNormal, D_801152AA, D_801152AC;
 typedef struct {
@@ -709,7 +710,7 @@ typedef struct {
 
 extern SVECTOR g_WallNormal;
 
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u8 g_WorldOtOrg[];
 
 extern void ApplyMatrixSV(MATRIX *m, SVECTOR *v0, SVECTOR *v1);
@@ -746,7 +747,7 @@ extern s32 *g_ActiveCamera;
 extern s32 HeadingToPoint();
 extern StageActor *SpawnActor();
 
-void func_8012F968(StageActor *a) {
+void ReactFlyAtCameraStart(StageActor *a) {
     s32 *cam = g_ActiveCamera;
     SVECTOR v;
     ModelObj *m;
@@ -810,7 +811,7 @@ void TimedGlide(StageActor *a) {
     CallParamHook(a, 0x36);
 }
 
-void func_8012FC30(StageActor *a) {
+void ReactGrabbedStart(StageActor *a) {
     a->react = 10;
     if (a->reactMask & 0x400) {
         TakeDamageAndRecoil(a);
@@ -823,11 +824,11 @@ void func_8012FC30(StageActor *a) {
     CallParamHook(a, 0x1A);
 }
 
-void func_8012FCA4(StageActor *a) {
+void ReactGrabbed(StageActor *a) {
     CallParamHook(a, 0x1B);
 }
 
-void func_8012FCC4(StageActor *a) {
+void ReactPushBackStart(StageActor *a) {
     a->react = 8;
     if (a->reactOpts & 2) {
         a->react = 1;
@@ -856,7 +857,7 @@ void func_8012FCC4(StageActor *a) {
     CallParamHook(a, 0x1C);
 }
 
-void func_8012FDA8(StageActor *a) {
+void ReactPushBack(StageActor *a) {
     s32 r;
     if (a->reactMask & 0x100) {
         if (++a->timer >= 0x15) {
@@ -880,7 +881,7 @@ void func_8012FDA8(StageActor *a) {
     CallParamHook(a, 0x1D);
 }
 
-void func_8012FE70(StageActor *a) {
+void ReactKnockbackStart(StageActor *a) {
     a->react = 9;
     if (a->reactOpts & 2) {
         a->react = 1;
@@ -897,14 +898,14 @@ void func_8012FE70(StageActor *a) {
     CallParamHook(a, 0x1E);
 }
 
-void func_8012FF00(StageActor *a) {
+void ReactKnockback(StageActor *a) {
     if (a->reactMask & 0x200) {
         KnockFlying(a);
     }
     CallParamHook(a, 0x1F);
 }
 
-void func_8012FF4C(StageActor *a) {
+void ReactDefeatStart(StageActor *a) {
     a->react = 5;
     if (a->reactMask & 0x20) {
         a->hitState = 0;
@@ -915,7 +916,7 @@ void func_8012FF4C(StageActor *a) {
     CallParamHook(a, 0xF);
 }
 
-void func_8012FF98(StageActor *a) {
+void ReactDefeat(StageActor *a) {
     if (a->reactMask & 0x20) {
         if (a->model != NULL) {
             a->model->unk04 ^= 0x80000000;
@@ -954,7 +955,7 @@ inline void PlayDistanceSound32(StageActor *a) {
     }
 }
 
-void func_801300F4(StageActor *a) {
+void ReactDefeatScriptStart(StageActor *a) {
     s32 done = 0;
     a->react = 0xD;
     if (a->reactMask & 0x2000) {
@@ -978,7 +979,7 @@ void func_801300F4(StageActor *a) {
     }
 }
 
-void func_801301E8(StageActor *a) {
+void ReactDefeatScript(StageActor *a) {
     if (a->reactMask & 0x2000) {
         if (a->reactBits != 0) {
             if (a->animFlags & 0x4000) {
@@ -993,7 +994,7 @@ void func_801301E8(StageActor *a) {
     CallParamHook(a, 0x26);
 }
 
-void func_80130278(StageActor *a) {
+void ReactDefeatFlyStart(StageActor *a) {
     s32 done = 0;
     a->react = 0xB;
     if (a->reactOpts & 1) {
@@ -1012,14 +1013,14 @@ void func_80130278(StageActor *a) {
     }
 }
 
-void func_80130314(StageActor *a) {
+void ReactDefeatFly(StageActor *a) {
     if (a->reactMask & 0x800) {
         KnockFlying(a);
     }
     CallParamHook(a, 0x2D);
 }
 
-void func_80130360(StageActor *a) {
+void ReactAbsorbStart(StageActor *a) {
     a->react = 2;
     if (a->reactMask & 2) {
         a->hitState = 0;
@@ -1029,21 +1030,21 @@ void func_80130360(StageActor *a) {
     CallParamHook(a, 1);
 }
 
-void func_801303A0(StageActor *a) {
+void ReactAbsorb(StageActor *a) {
     if (a->reactMask & 2) {
-        func_8012E364(a);
+        SquashWhileAbsorbed(a);
     }
     CallParamHook(a, 2);
 }
 
-void func_801303EC(StageActor *a) {
+void ReactAbsorbGet(StageActor *a) {
     if (a->reactMask & 0x10) {
         FinishEnemy(a);
     }
     CallParamHook(a, 0xC);
 }
 
-void func_80130438(StageActor *a) {
+void ReactStunStart(StageActor *a) {
     s32 done = 0;
     a->react = 6;
     if (a->reactMask & 0x40) {
@@ -1069,7 +1070,7 @@ void func_80130438(StageActor *a) {
     }
 }
 
-void func_80130514(StageActor *a) {
+void ReactStun(StageActor *a) {
     s32 f;
     if (a->reactMask & 0x40) {
         f = MoveCollidePassable((void *)a);
@@ -1089,7 +1090,7 @@ void func_80130514(StageActor *a) {
     CallParamHook(a, 0x13);
 }
 
-void func_801305CC(StageActor *a) {
+void ReactPushBackFallStart(StageActor *a) {
     a->react = 0xC;
     if (a->reactMask & 0x1000) {
         a->timer = 0x3C;
@@ -1103,7 +1104,7 @@ void func_801305CC(StageActor *a) {
     CallParamHook(a, 0x22);
 }
 
-void func_80130650(StageActor *a) {
+void ReactPushBackFall(StageActor *a) {
     s32 f;
     if (a->reactMask & 0x1000) {
         if (a->pos[1].h.i >= 0x10) {
@@ -1129,30 +1130,30 @@ void func_80130650(StageActor *a) {
 }
 
 /* spawns effect 0x10 at the actor's position plus an offset */
-inline void func_80130740(StageActor *a, SVECTOR *ofs) {
+inline void SpawnSplashAtActor(StageActor *a, SVECTOR *ofs) {
     SpawnEffect(0x10, a, a->pos[0].h.i + ofs->vx, a->pos[1].h.i + ofs->vy, a->pos[2].h.i + ofs->vz, 0, 0);
 }
 
-void func_801307B0(StageActor *a) {
+void ReactSinkStart(StageActor *a) {
     SVECTOR v;
     a->react = 0x10;
     a->hitState = 0;
     GetBodyCentre(a, &v);
-    func_80130740(a, &v);
+    SpawnSplashAtActor(a, &v);
     a->timer = 0x1E;
     a->vel[2].w = 0;
     a->vel[0].w = 0;
     PlaySoundId(0x531, 0);
 }
 
-void func_80130858(StageActor *a) {
+void ReactSink(StageActor *a) {
     MoveObject((void *)a);
     if (TickTimer((void *)a) != 0) {
         FinishEnemy(a);
     }
 }
 
-void func_80130898(StageActor *a) {
+void ReactShrink(StageActor *a) {
     if (a->reactMask & 0x4000) {
         a->shrinkTimer = 0x100;
         a->hitState &= ~1;
@@ -1160,7 +1161,7 @@ void func_80130898(StageActor *a) {
     CallParamHook(a, 0x28);
 }
 
-void func_801308DC(StageActor *a) {
+void ReactSquashStart(StageActor *a) {
     a->react = 0xE;
     if (a->reactMask & 0x8000) {
         a->timer = 0x10;
@@ -1176,14 +1177,14 @@ void func_801308DC(StageActor *a) {
     CallParamHook(a, 0x2A);
 }
 
-void func_80130974(StageActor *a) {
+void ReactSquash(StageActor *a) {
     if (a->reactMask & 0x8000) {
         if (a->model->scale.vx < 0x1000) {
             a->model->scale.vx += 0x400;
             a->model->scale.vz += 0x400;
         }
         if (TickTimer((void *)a) != 0) {
-            func_80166244(a);
+            SpawnPuffA(a);
             FinishEnemy(a);
             return;
         }
@@ -1191,7 +1192,7 @@ void func_80130974(StageActor *a) {
     CallParamHook(a, 0x2B);
 }
 
-void func_80130A18(StageActor *a) {
+void ReactShockwaveStart(StageActor *a) {
     SVECTOR p0, p1;
     a->hitState &= ~1;
     if (CallParamHook(a, 0x34) == 0) {
@@ -1208,14 +1209,14 @@ void func_80130A18(StageActor *a) {
     }
 }
 
-void func_80130AC4(StageActor *a) {
+void ReactShockwave(StageActor *a) {
     if (--a->heightAdd == 0) {
         a->react = 0;
         a->hitCode = 0;
     }
 }
 
-void func_80130AF0(StageActor *a) {
+void ReactHitFxStart(StageActor *a) {
     a->react = 0x13;
     if (a->reactOpts & 2) {
         CallParamHook(a, 3);
@@ -1242,7 +1243,7 @@ void func_80130AF0(StageActor *a) {
     CallParamHook(a, 0x37);
 }
 
-void func_80130C08(StageActor *a) {
+void ReactHitFx(StageActor *a) {
     s32 done = 0;
     s32 r;
     if (!(a->reactOpts & 2) && (a->reactMask & 0x20000)) {
@@ -1296,9 +1297,9 @@ void DropItem(StageActor *a) {
     switch (k & 0xFFFF0000) {
     case 0x10000:
         k = 0;
-        if (D_80078EB4 == D_80078EB2) {
+        if (g_Hp == g_MaxHp) {
             k = 0xC;
-        } else if (D_80078EB4 <= (u32)D_80078EB2 >> 1) {
+        } else if (g_Hp <= (u32)g_MaxHp >> 1) {
             k = 3;
         }
         if (w->bp == w->bpMax) {
@@ -1753,7 +1754,7 @@ void SetReactionStep(StageActor *a, s32 n) {
     D_8018D9DC[n](a);
 }
 
-void func_80131E38(StageActor *a) {
+void ReactAbsorbLostStart(StageActor *a) {
     a->react = 0xF;
     if (a->reactMask & 0x40000) {
         a->timer = 6;
@@ -1762,40 +1763,40 @@ void func_80131E38(StageActor *a) {
     CallParamHook(a, 0x39);
 }
 
-void func_80131E7C(StageActor *a) {
+void ReactAbsorbLost(StageActor *a) {
     if (a->reactMask & 0x40000) {
         if (EaseScaleNormal((void *)a) != 0) {
-            func_8012E4C8(a);
+            AbsorbLostHit(a);
             SetReactionStep(a, 1);
         }
     }
     CallParamHook(a, 0x3A);
 }
 
-void func_80131EE4(void) {
+void ReactNone(void) {
 }
 
-void func_80131EEC(StageActor *a) {
+void MessageBoxActorMain(StageActor *a) {
     ((void (**)(StageActor *))D_8018DA34)[a->state](a);
 }
 
-void func_80131F28(StageActor *a) {
+void ExitBoxMain_7C(StageActor *a) {
     D_8018DA7C[a->state](a);
 }
 
-void func_80131F64(StageActor *a) {
+void ExitBoxMain_15D(StageActor *a) {
     D_8018DA84[a->state](a);
 }
 
-void func_80131FA0(StageActor *a) {
+void ExitBoxMain_7D(StageActor *a) {
     D_8018DA8C[a->state](a);
 }
 
-void func_80131FDC(StageActor *a) {
+void ExitBoxMain_7E(StageActor *a) {
     D_8018DA94[a->state](a);
 }
 
-void func_80132018(StageActor *a) {
+void MessageBoxActorInit(StageActor *a) {
     ModelObj *m = AllocActorModel();
     a->model = (ModelObj *)m;
     if (m == NULL) {
@@ -1810,10 +1811,10 @@ void func_80132018(StageActor *a) {
     a->unkFC = ((u16)a->param >> 12) << 9;
 }
 
-void func_801320D0(void) {
+void ExitBoxIdle(void) {
 }
 
-void func_801320D8(StageActor *a) {
+void ExitBoxInit_7C(StageActor *a) {
     ModelObj *m = AllocActorModel();
     a->model = (ModelObj *)m;
     if (m == NULL) {
@@ -1826,7 +1827,7 @@ void func_801320D8(StageActor *a) {
     a->state++;
 }
 
-void func_80132144(StageActor *a) {
+void ExitBoxInit_15D(StageActor *a) {
     ModelObj *m = AllocActorModel();
     a->model = (ModelObj *)m;
     if (m == NULL) {
@@ -1839,7 +1840,7 @@ void func_80132144(StageActor *a) {
     a->state++;
 }
 
-void func_801321B0(StageActor *a) {
+void ExitBoxInit_7D(StageActor *a) {
     ModelObj *m = AllocActorModel();
     a->model = (ModelObj *)m;
     if (m == NULL) {
@@ -1852,7 +1853,7 @@ void func_801321B0(StageActor *a) {
     a->state++;
 }
 
-void func_8013221C(StageActor *a) {
+void ExitBoxInit_7E(StageActor *a) {
     ModelObj *m = AllocActorModel();
     a->model = (ModelObj *)m;
     if (m == NULL) {
@@ -1963,14 +1964,14 @@ void MimeRebuild(TmdHead *dst, TmdHead *src, s32 *vd, s32 *ndp, s32 w) {
     }
 }
 
-void func_8013277C(void) {
+void Unused277C(void) {
 }
 
 extern MATRIX *RotMatrixZYX(SVECTOR *r, MATRIX *m);
 extern void GsGetLw(GameCoord2 *c, MATRIX *m);
-extern void func_80020F34();
+extern void ScaleMatrixFast();
 
-s32 func_80132784(u8 *arg0, u8 *arg1, s32 arg2) {
+s32 AttachToModelPart(u8 *arg0, u8 *arg1, s32 arg2) {
     GameCoord2 coord;
     MATRIX lw;
     MATRIX rot;
@@ -2002,7 +2003,7 @@ s32 func_80132784(u8 *arg0, u8 *arg1, s32 arg2) {
         AF(o, u16, 0x2C) |= 1;
     }
     if (AF(o, u16, 0x2C) & 0x10) {
-        func_80020F34(&coord.coord, o + 0x18);
+        ScaleMatrixFast(&coord.coord, o + 0x18);
     }
     GsGetLw(&coord, &lw);
     if (!((u32)pose & 0x1000000) && !(AF(o, u16, 0x2C) & 0x40)) {
@@ -2108,7 +2109,7 @@ extern s32 PathHitsModel();
 extern void WorldToLocal();
 extern void LocalToWorld();
 
-void func_80132F40(StageActor *a) {
+void PutPlayerOnBox(StageActor *a) {
     SVECTOR p;
     SVECTOR np;
     HitBox *h;
@@ -2157,7 +2158,7 @@ void PushAlongView(SVECTOR *v, SVECTOR *out, s16 a) {
     VECTOR d;
     s32 flag;
     s32 z;
-    MATRIX *m = &D_800AF630.wsm;
+    MATRIX *m = &g_Work.wsm;
     gte_SetTransMatrix(m);
     gte_SetRotMatrix(m);
     gte_ldv0(v);
@@ -2379,7 +2380,7 @@ s32 TraceMap(s16 kind, SVECTOR *from, SVECTOR *to) {
     return 0;
 }
 
-extern s32 func_80133CD4();
+extern s32 TraceFace();
 
 s32 TraceMapCell(s16 kind, s16 x, s16 z, void *h) {
     s16 cx;
@@ -2423,7 +2424,7 @@ s32 TraceMapCell(s16 kind, s16 x, s16 z, void *h) {
             } else {
                 rec = (u16 *)(r22 + (id & 0x7FFF) * 22);
             }
-            r = func_80133CD4((bit | kind), rec, a, b);
+            r = TraceFace((bit | kind), rec, a, b);
             if (r != 0) {
                 if (r > 0) {
                     D_801ED3C0 = *rec;
@@ -2446,9 +2447,9 @@ extern VECTOR *D_8018DAB0;
 extern VECTOR *D_8018DAB4;
 extern s16 D_801152AE;
 extern inline s32 DotPlus();
-extern s32 func_8013435C();
+extern s32 OutsideFaceEdge();
 
-s32 func_80133CD4(s32 kind0, u16 *rec, SVECTOR *v, s32 *t) {
+s32 TraceFace(s32 kind0, u16 *rec, SVECTOR *v, s32 *t) {
     SVECTOR *p;
     s32 d;
     s32 a;
@@ -2472,17 +2473,17 @@ s32 func_80133CD4(s32 kind0, u16 *rec, SVECTOR *v, s32 *t) {
     D_8018DAA4->vx = D_8018DA9C->vx + -a * D_8018DAA8->vx / b;
     D_8018DAA4->vy = D_8018DA9C->vy + -a * D_8018DAA8->vy / b;
     D_8018DAA4->vz = D_8018DA9C->vz + -a * D_8018DAA8->vz / b;
-    if (func_8013435C(&v[AF(rec, s16, 6)], D_8018DAA4, t[AF(rec, s16, 8)], p)) {
+    if (OutsideFaceEdge(&v[AF(rec, s16, 6)], D_8018DAA4, t[AF(rec, s16, 8)], p)) {
         return 0;
     }
-    if (func_8013435C(&v[AF(rec, s16, 10)], D_8018DAA4, t[AF(rec, s16, 12)], p)) {
+    if (OutsideFaceEdge(&v[AF(rec, s16, 10)], D_8018DAA4, t[AF(rec, s16, 12)], p)) {
         return 0;
     }
-    if (func_8013435C(&v[AF(rec, s16, 14)], D_8018DAA4, t[AF(rec, s16, 16)], p)) {
+    if (OutsideFaceEdge(&v[AF(rec, s16, 14)], D_8018DAA4, t[AF(rec, s16, 16)], p)) {
         return 0;
     }
     if (kind < 0) {
-        if (func_8013435C(&v[AF(rec, s16, 18)], D_8018DAA4, t[AF(rec, s16, 20)], p)) {
+        if (OutsideFaceEdge(&v[AF(rec, s16, 18)], D_8018DAA4, t[AF(rec, s16, 20)], p)) {
             return 0;
         }
     }
@@ -2551,7 +2552,7 @@ inline s32 DotPlus(SVECTOR *a, SVECTOR *b, s32 c) {
 }
 
 /* the dot product (plus c) under a limit that is nearer when d's y is low: a facing test */
-s32 func_8013435C(SVECTOR *a, SVECTOR *b, s32 c, SVECTOR *d) {
+s32 OutsideFaceEdge(SVECTOR *a, SVECTOR *b, s32 c, SVECTOR *d) {
     s32 lim = -0x2F00;
     if (d->vy < -0xE00) {
         lim = -0x1800;
@@ -2596,7 +2597,7 @@ s32 TraceMapTwoCells(s16 kind, SVECTOR *from, SVECTOR *to) {
     return 0;
 }
 
-/* the ground under a point: a path straight down from 4 above to 0x2FC below (func_801345F8); the point's y
+/* the ground under a point: a path straight down from 4 above to 0x2FC below (FindGroundInCell); the point's y
    is set to the hit, the result's bits say how high the start was */
 s32 FindGround(SVECTOR *p) {
     SVECTOR *e = D_8018DAA0;
@@ -2616,7 +2617,7 @@ s32 FindGround(SVECTOR *p) {
     z = p->vz;
     s->vz = z;
     e->vz = z;
-    if (func_801345F8(D_801ED3B0, s, e) != 0) {
+    if (FindGroundInCell(D_801ED3B0, s, e) != 0) {
         p->vy = D_8018DAA4->vy - 2;
         w = D_8018DA9C->pad;
         if (w >= -0xBCB) {
@@ -2632,11 +2633,11 @@ s32 FindGround(SVECTOR *p) {
     return r;
 }
 
-extern s32 func_801347A0();
+extern s32 GroundRayHitsFace();
 
-/* the records of the cell under the path start (D_8018DA9C) tried against it (func_801347A0), last first: 1 when
+/* the records of the cell under the path start (D_8018DA9C) tried against it (GroundRayHitsFace), last first: 1 when
    one blocks it, its first word kept in D_801ED3C0 */
-s32 func_801345F8(h, s, e)
+s32 FindGroundInCell(h, s, e)
 void *h;
 SVECTOR *s;
 SVECTOR *e;
@@ -2681,7 +2682,7 @@ SVECTOR *e;
                 } else {
                     rec = (u16 *)(r22 + (id & 0x7FFF) * 22);
                 }
-                if (func_801347A0(bit, rec, a, b) != 0) {
+                if (GroundRayHitsFace(bit, rec, a, b) != 0) {
                     D_801ED3C0 = *rec;
                     return 1;
                 }
@@ -2692,9 +2693,9 @@ SVECTOR *e;
     return 0;
 }
 
-extern inline s32 func_80134A28();
+extern inline s32 DotPlusB();
 
-s32 func_801347A0(s32 arg0, u16 *rec, SVECTOR *a, s32 *b) {
+s32 GroundRayHitsFace(s32 arg0, u16 *rec, SVECTOR *a, s32 *b) {
     s16 bit = arg0;
     SVECTOR *s;
     s32 c;
@@ -2704,10 +2705,10 @@ s32 func_801347A0(s32 arg0, u16 *rec, SVECTOR *a, s32 *b) {
 
     s = a + (s16)rec[1];
     c = b[(s16)rec[2]];
-    if (func_80134A28(s, D_8018DAA0, c) >= 0) {
+    if (DotPlusB(s, D_8018DAA0, c) >= 0) {
         return 0;
     }
-    t = func_80134A28(s, D_8018DA9C, c);
+    t = DotPlusB(s, D_8018DA9C, c);
     if (t < 0) {
         return 0;
     }
@@ -2716,17 +2717,17 @@ s32 func_801347A0(s32 arg0, u16 *rec, SVECTOR *a, s32 *b) {
     D_8018DAA4->vx = D_8018DA9C->vx;
     D_8018DAA4->vy = D_8018DA9C->vy + q;
     D_8018DAA4->vz = D_8018DA9C->vz;
-    if (func_80134A28(a + (s16)rec[3], D_8018DAA4, b[(s16)rec[4]]) < -0x2F00) {
+    if (DotPlusB(a + (s16)rec[3], D_8018DAA4, b[(s16)rec[4]]) < -0x2F00) {
         return 0;
     }
-    if (func_80134A28(a + (s16)rec[5], D_8018DAA4, b[(s16)rec[6]]) < -0x2F00) {
+    if (DotPlusB(a + (s16)rec[5], D_8018DAA4, b[(s16)rec[6]]) < -0x2F00) {
         return 0;
     }
-    if (func_80134A28(a + (s16)rec[7], D_8018DAA4, b[(s16)rec[8]]) < -0x2F00) {
+    if (DotPlusB(a + (s16)rec[7], D_8018DAA4, b[(s16)rec[8]]) < -0x2F00) {
         return 0;
     }
     if (bit != 0) {
-        if (func_80134A28(a + (s16)rec[9], D_8018DAA4, b[(s16)rec[10]]) < -0x2F00) {
+        if (DotPlusB(a + (s16)rec[9], D_8018DAA4, b[(s16)rec[10]]) < -0x2F00) {
             return 0;
         }
     }
@@ -2741,13 +2742,13 @@ s32 func_801347A0(s32 arg0, u16 *rec, SVECTOR *a, s32 *b) {
 }
 
 /* the dot product of two short vectors, plus a constant (this file's copy) */
-inline s32 func_80134A28(SVECTOR *a, SVECTOR *b, s32 c) {
+inline s32 DotPlusB(SVECTOR *a, SVECTOR *b, s32 c) {
     return a->vx * b->vx + a->vy * b->vy + a->vz * b->vz + c;
 }
 
-extern s32 func_80134C20();
+extern s32 MapLineFace();
 
-s32 func_80134A74(u16 kind, s16 x, s16 z, void *h) {
+s32 MapLineCell(u16 kind, s16 x, s16 z, void *h) {
     s16 cx;
     s16 cz;
     u16 w;
@@ -2787,7 +2788,7 @@ s32 func_80134A74(u16 kind, s16 x, s16 z, void *h) {
                 rec = r22 + (id & 0x7FFF) * 22;
                 list--;
             }
-            if (func_80134C20((s16)(bit | kind), rec, a, b) != 0) {
+            if (MapLineFace((s16)(bit | kind), rec, a, b) != 0) {
                 D_801ED3C0 = *(u16 *)rec;
                 return 1;
             }
@@ -2796,38 +2797,38 @@ s32 func_80134A74(u16 kind, s16 x, s16 z, void *h) {
     return 0;
 }
 
-extern inline s32 func_80134FB8();
+extern inline s32 DotPlusC();
 
-s32 func_80134C20(s32 kind0, s16 *rec, SVECTOR *a, s32 *b) {
+s32 MapLineFace(s32 kind0, s16 *rec, SVECTOR *a, s32 *b) {
     s16 kind = kind0;
     SVECTOR *p = &a[rec[1]];
     s32 c = b[rec[2]];
     s32 d1;
     s32 dd;
     s32 n;
-    if (func_80134FB8(p, D_8018DAA0, c) >= 0) {
+    if (DotPlusC(p, D_8018DAA0, c) >= 0) {
         return 0;
     }
-    d1 = func_80134FB8(p, D_8018DA9C, c);
+    d1 = DotPlusC(p, D_8018DA9C, c);
     if (d1 < 0) {
         return 0;
     }
-    dd = func_80134FB8(p, D_8018DAA8, 0);
+    dd = DotPlusC(p, D_8018DAA8, 0);
     n = -d1;
     D_8018DAA4->vx = D_8018DA9C->vx + n * D_8018DAA8->vx / dd;
     D_8018DAA4->vy = D_8018DA9C->vy + n * D_8018DAA8->vy / dd;
     D_8018DAA4->vz = D_8018DA9C->vz + n * D_8018DAA8->vz / dd;
-    if (func_80134FB8(&a[rec[3]], D_8018DAA4, b[rec[4]]) < -0x2F00) {
+    if (DotPlusC(&a[rec[3]], D_8018DAA4, b[rec[4]]) < -0x2F00) {
         return 0;
     }
-    if (func_80134FB8(&a[rec[5]], D_8018DAA4, b[rec[6]]) < -0x2F00) {
+    if (DotPlusC(&a[rec[5]], D_8018DAA4, b[rec[6]]) < -0x2F00) {
         return 0;
     }
-    if (func_80134FB8(&a[rec[7]], D_8018DAA4, b[rec[8]]) < -0x2F00) {
+    if (DotPlusC(&a[rec[7]], D_8018DAA4, b[rec[8]]) < -0x2F00) {
         return 0;
     }
     if (kind < 0) {
-        if (func_80134FB8(&a[rec[9]], D_8018DAA4, b[rec[10]]) < -0x2F00) {
+        if (DotPlusC(&a[rec[9]], D_8018DAA4, b[rec[10]]) < -0x2F00) {
             return 0;
         }
     }
@@ -2848,13 +2849,13 @@ s32 func_80134C20(s32 kind0, s16 *rec, SVECTOR *a, s32 *b) {
 }
 
 /* the dot product of two short vectors, plus a constant (this file's copy) */
-inline s32 func_80134FB8(SVECTOR *a, SVECTOR *b, s32 c) {
+inline s32 DotPlusC(SVECTOR *a, SVECTOR *b, s32 c) {
     return a->vx * b->vx + a->vy * b->vy + a->vz * b->vz + c;
 }
 
-/* the same against the cell records of func_80134A74 (the kind a bit set), tried again from the end point when it
+/* the same against the cell records of MapLineCell (the kind a bit set), tried again from the end point when it
    lies in another cell; to is moved to the hit (D_8018DAA4) */
-s32 func_80135004(u16 kind, SVECTOR *from, SVECTOR *to) {
+s32 LineHitsMapEnds(u16 kind, SVECTOR *from, SVECTOR *to) {
     SVECTOR *e = D_8018DAA0;
     SVECTOR *s2;
     SVECTOR *e2;
@@ -2885,7 +2886,7 @@ s32 func_80135004(u16 kind, SVECTOR *from, SVECTOR *to) {
     D_8018DA9C->vz = bz;
     D_8018DAA8->vz = az - bz;
     D_801ED3C0 = 0;
-    if (func_80134A74(k, D_8018DA9C->vx, D_8018DA9C->vz, D_801ED3B0) != 0) {
+    if (MapLineCell(k, D_8018DA9C->vx, D_8018DA9C->vz, D_801ED3B0) != 0) {
     hit:
         to->vx = D_8018DAA4->vx;
         to->vy = D_8018DAA4->vy;
@@ -2904,14 +2905,14 @@ s32 func_80135004(u16 kind, SVECTOR *from, SVECTOR *to) {
             return 0;
         }
     }
-    if (func_80134A74(k, x1, e2->vz, D_801ED3B0) != 0) {
+    if (MapLineCell(k, x1, e2->vz, D_801ED3B0) != 0) {
         goto hit;
     }
     return 0;
 }
 
-/* a path from one point to another against the cell records (func_80134A74): to is moved to the hit */
-s32 func_80135168(u16 kind, SVECTOR *from, SVECTOR *to) {
+/* a path from one point to another against the cell records (MapLineCell): to is moved to the hit */
+s32 LineHitsMapStart(u16 kind, SVECTOR *from, SVECTOR *to) {
     SVECTOR *e = D_8018DAA0;
     s16 ax;
     s16 bx;
@@ -2935,7 +2936,7 @@ s32 func_80135168(u16 kind, SVECTOR *from, SVECTOR *to) {
     D_8018DA9C->vz = bz;
     D_8018DAA8->vz = az - bz;
     D_801ED3C0 = 0;
-    if (func_80134A74(kind, D_8018DA9C->vx, D_8018DA9C->vz, D_801ED3B0) != 0) {
+    if (MapLineCell(kind, D_8018DA9C->vx, D_8018DA9C->vz, D_801ED3B0) != 0) {
         to->vx = D_8018DAA4->vx;
         to->vy = D_8018DAA4->vy;
         to->vz = D_8018DAA4->vz;
@@ -2953,7 +2954,7 @@ s32 PathHitsModelTwoCells(u8 *a, s32 f, SVECTOR *q, SVECTOR *pos) {
     s32 *p;
     s32 mode;
     MATRIX *m;
-    switch (func_80135480(a, f, q, pos)) {
+    switch (EnterModelFrame(a, f, q, pos)) {
     case 0:
         return 0;
     case 1:
@@ -2978,11 +2979,11 @@ s32 PathHitsModelTwoCells(u8 *a, s32 f, SVECTOR *q, SVECTOR *pos) {
         break;
     }
     if (f < 0) {
-        if (func_80135EB0(p, 0) != 0) goto hit;
+        if (PathHitsBox(p, 0) != 0) goto hit;
         while ((p = (s32 *)*p) != NULL) {
-            if (func_80135EB0(p, 0) != 0) {
+            if (PathHitsBox(p, 0) != 0) {
             hit:
-                func_80136A94(mode, (Off48 *)a, pos, m);
+                ModelHitToWorld(mode, (Off48 *)a, pos, m);
                 return 1;
             }
         }
@@ -2992,19 +2993,19 @@ s32 PathHitsModelTwoCells(u8 *a, s32 f, SVECTOR *q, SVECTOR *pos) {
         D_8018DAA8->vx = s->vx - e->vx;
         D_8018DAA8->vy = s->vy - e->vy;
         D_8018DAA8->vz = s->vz - e->vz;
-        if (func_80134A74(0, e->vx, e->vz, p) != 0) goto hit;
+        if (MapLineCell(0, e->vx, e->vz, p) != 0) goto hit;
         {
             SVECTOR *e2 = D_8018DA9C;
             SVECTOR *s2 = D_8018DAA0;
             if (((u16)e2->vx & 0xFF80) != ((u16)s2->vx & 0xFF80) || ((u16)e2->vz & 0xFF80) != ((u16)s2->vz & 0xFF80)) {
-                if (func_80134A74(0, s2->vx, s2->vz, p) != 0) goto hit;
+                if (MapLineCell(0, s2->vx, s2->vz, p) != 0) goto hit;
             }
         }
     }
     return 0;
 }
 
-s32 func_80135480(u8 *a, s32 f, SVECTOR *pos, SVECTOR *v) {
+s32 EnterModelFrame(u8 *a, s32 f, SVECTOR *pos, SVECTOR *v) {
     VECTOR p;
     VECTOR q;
     VECTOR r;
@@ -3082,14 +3083,14 @@ s32 func_80135480(u8 *a, s32 f, SVECTOR *pos, SVECTOR *v) {
     return 1;
 }
 
-/* func_80135D20's twin for a path: the same frame search, and for cell records the path's step (D_8018DAA8) is set
-   from its two ends before func_80134A74 */
+/* FindGroundOnModel's twin for a path: the same frame search, and for cell records the path's step (D_8018DAA8) is set
+   from its two ends before MapLineCell */
 s32 PathHitsModel(u8 *a, s32 f, SVECTOR *q, SVECTOR *pos) {
     MATRIX unused;
     s32 *p;
     s32 mode;
     MATRIX *m;
-    switch (func_80135480(a, f, q, pos)) {
+    switch (EnterModelFrame(a, f, q, pos)) {
     case 0:
         return 0;
     case 1:
@@ -3114,11 +3115,11 @@ s32 PathHitsModel(u8 *a, s32 f, SVECTOR *q, SVECTOR *pos) {
         break;
     }
     if (f < 0) {
-        if (func_80135EB0(p, 0) != 0) goto hit;
+        if (PathHitsBox(p, 0) != 0) goto hit;
         while ((p = (s32 *)*p) != NULL) {
-            if (func_80135EB0(p, 0) != 0) {
+            if (PathHitsBox(p, 0) != 0) {
             hit:
-                func_80136A94(mode, (Off48 *)a, pos, m);
+                ModelHitToWorld(mode, (Off48 *)a, pos, m);
                 return 1;
             }
         }
@@ -3128,14 +3129,14 @@ s32 PathHitsModel(u8 *a, s32 f, SVECTOR *q, SVECTOR *pos) {
         D_8018DAA8->vx = s->vx - e->vx;
         D_8018DAA8->vy = s->vy - e->vy;
         D_8018DAA8->vz = s->vz - e->vz;
-        if (func_80134A74(0, e->vx, e->vz, p) != 0) goto hit;
+        if (MapLineCell(0, e->vx, e->vz, p) != 0) goto hit;
     }
     return 0;
 }
 
 /* PathHitsModel for a moving path: the list search, or (f >= 0) up to six tries at the cells along it, stopping at
    the first miss or when the path has no length; on a hit the stop point is the path's end */
-s32 func_80135A4C(u8 *a, s32 f, SVECTOR *q, SVECTOR *pos) {
+s32 PathHitsModelMoving(u8 *a, s32 f, SVECTOR *q, SVECTOR *pos) {
     MATRIX unused;
     s32 *p;
     s32 mode;
@@ -3144,7 +3145,7 @@ s32 func_80135A4C(u8 *a, s32 f, SVECTOR *q, SVECTOR *pos) {
     s16 i;
     s16 same;
     s32 r;
-    switch (func_80135480(a, f, q, pos)) {
+    switch (EnterModelFrame(a, f, q, pos)) {
     case 0:
         return 0;
     case 1:
@@ -3170,11 +3171,11 @@ s32 func_80135A4C(u8 *a, s32 f, SVECTOR *q, SVECTOR *pos) {
     }
     hit = 0;
     if (f < 0) {
-        if (func_80135EB0(p, -0x8000) != 0) goto found;
+        if (PathHitsBox(p, -0x8000) != 0) goto found;
         while ((p = (s32 *)*p) != NULL) {
-            if (func_80135EB0(p, -0x8000) != 0) {
+            if (PathHitsBox(p, -0x8000) != 0) {
             found:
-                func_80136A94(mode, (Off48 *)a, pos, m);
+                ModelHitToWorld(mode, (Off48 *)a, pos, m);
                 return 1;
             }
         }
@@ -3203,9 +3204,9 @@ s32 func_80135A4C(u8 *a, s32 f, SVECTOR *q, SVECTOR *pos) {
     return 0;
 }
 
-/* a point's ground (func_80135480's verdict): from the list f points to (top bit set), D_801ED3E4's list or the cell
-   records at f; on a hit the position is moved with the found frame (func_80136A94) and 1 returned */
-s32 func_80135D20(u8 *a, s32 f, SVECTOR *pos) {
+/* a point's ground (EnterModelFrame's verdict): from the list f points to (top bit set), D_801ED3E4's list or the cell
+   records at f; on a hit the position is moved with the found frame (ModelHitToWorld) and 1 returned */
+s32 FindGroundOnModel(u8 *a, s32 f, SVECTOR *pos) {
     u8 unused[0x60];
     SVECTOR v;
     s32 *p;
@@ -3214,7 +3215,7 @@ s32 func_80135D20(u8 *a, s32 f, SVECTOR *pos) {
     v.vx = pos->vx;
     v.vy = pos->vy + 0x300;
     v.vz = pos->vz;
-    switch (func_80135480(a, f, pos, &v)) {
+    switch (EnterModelFrame(a, f, pos, &v)) {
     case 0:
         return 0;
     case 1:
@@ -3239,15 +3240,15 @@ s32 func_80135D20(u8 *a, s32 f, SVECTOR *pos) {
         break;
     }
     if (f < 0) {
-        if (func_80135EB0(p, 0) != 0) goto hit;
+        if (PathHitsBox(p, 0) != 0) goto hit;
         while ((p = (s32 *)*p) != NULL) {
-            if (func_80135EB0(p, 0) != 0) {
+            if (PathHitsBox(p, 0) != 0) {
             hit:
-                func_80136A94(mode, (Off48 *)a, pos, m);
+                ModelHitToWorld(mode, (Off48 *)a, pos, m);
                 return 1;
             }
         }
-    } else if (func_801345F8(f) != 0) {   /* one argument: a1 and a2 pass through */
+    } else if (FindGroundInCell(f) != 0) {   /* one argument: a1 and a2 pass through */
         goto hit;
     }
     return 0;
@@ -3257,7 +3258,7 @@ s32 func_80135D20(u8 *a, s32 f, SVECTOR *pos) {
    repeats lift cy above f (cy in s2, f in s3) and then merge into one test; arms 4 and 8 stay apart by jumping to it. */
 extern s32 D_801150D8;
 
-s32 func_80135EB0(s32 *node, s32 f) {
+s32 PathHitsBox(s32 *node, s32 f) {
     Box *b = (Box *)node;
     s32 c;
     s32 cy;
@@ -3299,30 +3300,30 @@ s32 func_80135EB0(s32 *node, s32 f) {
     D_8018DAA8->vz = D_8018DAA0->vz - D_8018DA9C->vz;
     switch (c) {
     case 4:
-        if (func_80136334(b, (s16)f, b->z0)) goto found;
+        if (BoxFaceZ(b, (s16)f, b->z0)) goto found;
         goto test;
     case 1:
-        if (func_801365B8(b, (s16)f, b->x0)) goto hit;
+        if (BoxFaceX(b, (s16)f, b->x0)) goto hit;
         if (cy == 0) goto fail;
         break;
     case 2:
-        if (func_801365B8(b, (s16)(f | 1), b->x1)) goto hit;
+        if (BoxFaceX(b, (s16)(f | 1), b->x1)) goto hit;
         if (cy == 0) goto fail;
         break;
     case 5:
-        if (func_80136334(b, (s16)f, b->z0)) goto hit;
-        if (func_801365B8(b, (s16)f, b->x0)) goto hit;
+        if (BoxFaceZ(b, (s16)f, b->z0)) goto hit;
+        if (BoxFaceX(b, (s16)f, b->x0)) goto hit;
         if (cy == 0) goto fail;
         break;
     case 6:
-        if (func_80136334(b, (s16)f, b->z0)) goto hit;
-        if (func_801365B8(b, (s16)(f | 1), b->x1)) goto hit;
+        if (BoxFaceZ(b, (s16)f, b->z0)) goto hit;
+        if (BoxFaceX(b, (s16)(f | 1), b->x1)) goto hit;
         if (cy == 0) goto fail;
         break;
     case 9:
-        if (func_801365B8(b, (s16)f, b->x0)) goto hit;
+        if (BoxFaceX(b, (s16)f, b->x0)) goto hit;
     case 8:
-        if (func_80136334(b, (s16)(f | 1), b->z1)) goto found;
+        if (BoxFaceZ(b, (s16)(f | 1), b->z1)) goto found;
         goto test;
     fail:
         return 0;
@@ -3330,21 +3331,21 @@ s32 func_80135EB0(s32 *node, s32 f) {
     found:
         return 1;
     case 10:
-        if (func_801365B8(b, (s16)(f | 1), b->x1)) goto hit;
-        if (func_80136334(b, (s16)(f | 1), b->z1)) goto hit;
+        if (BoxFaceX(b, (s16)(f | 1), b->x1)) goto hit;
+        if (BoxFaceZ(b, (s16)(f | 1), b->z1)) goto hit;
     case 0:
     test:
         if (cy == 0) goto fail;
         break;
     }
-    if (cy == 0x10) v = func_80136824(b, (s16)f, b->y0);
-    else v = func_80136824(b, (s16)(f | 1), b->y1);
+    if (cy == 0x10) v = BoxFaceY(b, (s16)f, b->y0);
+    else v = BoxFaceY(b, (s16)(f | 1), b->y1);
     if (v == 0) goto fail;
 hit:
     return 1;
 }
 
-s32 func_80136334(Box *b, s16 f, s16 z) {
+s32 BoxFaceZ(Box *b, s16 f, s16 z) {
     s32 d;
     s32 dz;
     s32 den;
@@ -3389,7 +3390,7 @@ s32 func_80136334(Box *b, s16 f, s16 z) {
 
 /* the path (D_8018DA9C + t * D_8018DAA8) crossing the box's face at x (f & 1: the far face): the point in D_8018DAA4
    when it lies inside the face (1), the face's normal in g_GroundNormal and the box's centre in D_80126720 */
-s32 func_801365B8(Box *b, s16 f, s16 x) {
+s32 BoxFaceX(Box *b, s16 f, s16 x) {
     s32 d;
     s32 dx;
     s32 den;
@@ -3431,7 +3432,7 @@ s32 func_801365B8(Box *b, s16 f, s16 x) {
     return 1;
 }
 
-s32 func_80136824(Box *b, s16 f, s16 y) {
+s32 BoxFaceY(Box *b, s16 f, s16 y) {
     s32 d;
     s32 dy;
     s32 den;
@@ -3475,7 +3476,7 @@ s32 func_80136824(Box *b, s16 f, s16 y) {
 
 /* turns D_8018DAA4's vector and D_80126720 by m (and g_GroundNormal by the GTE's rotation) when asked, then out is
    D_8018DAA4 + o->t and D_80126720 moves by o->t */
-void func_80136A94(s32 turn, Off48 *o, SVECTOR *out, MATRIX *m) {
+void ModelHitToWorld(s32 turn, Off48 *o, SVECTOR *out, MATRIX *m) {
     VECTOR r;
     if (turn != 0) {
         ApplyMatrixSV(m, D_8018DAA4, D_8018DAA4);
@@ -3515,31 +3516,31 @@ void RelocateCollisionMap(void *p) {
     }
 }
 
-void func_80136C1C(void) {
-    func_80136C3C();
+void DebugRow3Stub(void) {
+    DebugRow3();
 }
 
-void func_80136C3C(void) {
+void DebugRow3(void) {
 }
 
-void func_80136C44(void) {
+void Unused6C44(void) {
 }
 
-void func_80136C4C(void) {
+void Unused6C4C(void) {
 }
 
 /* the current mode's handler */
-void func_80136C54(void) {
-    D_8018DAB8[D_800AF630.state]();
+void DebugRow1Main(void) {
+    D_8018DAB8[g_Work.state]();
 }
 
 /* the ten-character text at (0x78, 0x10) */
-void func_80136C90(void) {
+void DebugRow1ShowText(void) {
     Text10 t = D_801EBEBC;
     SetDebugText(0, (s32)&t, 0x78, 0x10, 0, 0);
 }
 
-void func_80136D00(void) {
+void DebugRow1Idle(void) {
 }
 
 /* a line between two world points, white to grey (debug drawing) */
@@ -3548,14 +3549,14 @@ void DebugDrawLineGrey(SVECTOR *a, SVECTOR *b) {
     s32 dummy;
     s32 flag;
     s32 z;
-    SetRotMatrix(&D_800AF630.wsm);
-    SetTransMatrix(&D_800AF630.wsm);
+    SetRotMatrix(&g_Work.wsm);
+    SetTransMatrix(&g_Work.wsm);
     p = (LINE_G2 *)AllocPrim(sizeof(LINE_G2));
     SetLineG2(p);
     p->r0 = p->b1 = 0xFF;
     p->b0 = p->r1 = p->g0 = p->g1 = 0x80;
     z = (RotTransPers(a, (s32 *)&p->x0, &dummy, &flag) + RotTransPers(b, (s32 *)&p->x1, &dummy, &flag)) >> 3;
-    AddPrim(g_WorldOt[D_800AF630.frame].org + z, p);
+    AddPrim(g_WorldOt[g_Work.frame].org + z, p);
 }
 
 /* Musashi's position, heading and one more value printed (debug) */
@@ -3581,10 +3582,10 @@ void DebugDrawScreenLine(s16 x0, s16 y0, s16 x1, s16 y1, u8 r, u8 g, u8 b) {
     l.r = r;
     l.g = g;
     l.b = b;
-    GsSortLine(&l, &g_WorldOt[D_800AF630.frame], 0);
+    GsSortLine(&l, &g_WorldOt[g_Work.frame], 0);
 }
 
-void func_80136F3C(s32 x, s32 y) {
+void DebugDrawCross(s32 x, s32 y) {
     GsLINE l;
     s16 x0, x1, y0, y1;
     y0 = y - 3;
@@ -3598,7 +3599,7 @@ void func_80136F3C(s32 x, s32 y) {
     l.y0 = y0;
     l.x1 = x1;
     l.y1 = y1;
-    GsSortLine(&l, &g_WorldOt[D_800B9A02], 0);
+    GsSortLine(&l, &g_WorldOt[g_WorkFrame], 0);
     x0 = x1;
     x1 = x - 3;
     l.attribute = 0;
@@ -3609,11 +3610,11 @@ void func_80136F3C(s32 x, s32 y) {
     l.y0 = y0;
     l.x1 = x1;
     l.y1 = y1;
-    GsSortLine(&l, &g_WorldOt[D_800B9A02], 0);
+    GsSortLine(&l, &g_WorldOt[g_WorkFrame], 0);
 }
 
 /* a green Y marker at a screen point (debug) */
-void func_80137030(s32 x, s32 y) {
+void DebugAxisLetterY(s32 x, s32 y) {
     GsLINE l;
     s16 a, b;
     a = x - 3;
@@ -3626,7 +3627,7 @@ void func_80137030(s32 x, s32 y) {
     l.y0 = b;
     l.x1 = x;
     l.y1 = y;
-    GsSortLine(&l, &g_WorldOt[D_800B9A02], 0);
+    GsSortLine(&l, &g_WorldOt[g_WorkFrame], 0);
     a = x + 3;
     l.attribute = 0;
     l.r = 0;
@@ -3636,7 +3637,7 @@ void func_80137030(s32 x, s32 y) {
     l.y0 = b;
     l.x1 = x;
     l.y1 = y;
-    GsSortLine(&l, &g_WorldOt[D_800B9A02], 0);
+    GsSortLine(&l, &g_WorldOt[g_WorkFrame], 0);
     b = y + 3;
     l.attribute = 0;
     l.r = 0;
@@ -3646,10 +3647,10 @@ void func_80137030(s32 x, s32 y) {
     l.y0 = b;
     l.x1 = x;
     l.y1 = y;
-    GsSortLine(&l, &g_WorldOt[D_800B9A02], 0);
+    GsSortLine(&l, &g_WorldOt[g_WorkFrame], 0);
 }
 
-static inline void func_80137178_line(s16 x0, s16 y0, s16 x1, s16 y1, u8 r, u8 g, u8 b) {
+static inline void DebugLine(s16 x0, s16 y0, s16 x1, s16 y1, u8 r, u8 g, u8 b) {
     GsLINE l;
     l.attribute = 0;
     l.r = r;
@@ -3659,25 +3660,25 @@ static inline void func_80137178_line(s16 x0, s16 y0, s16 x1, s16 y1, u8 r, u8 g
     l.y0 = y0;
     l.x1 = x1;
     l.y1 = y1;
-    GsSortLine(&l, &g_WorldOt[D_800B9A02], 0);
+    GsSortLine(&l, &g_WorldOt[g_WorkFrame], 0);
 }
 
 /* a blue Z at a screen point (debug marker), drawn as a polyline: each line moves one end */
-void func_80137178(s32 x, s32 y) {
+void DebugAxisLetterZ(s32 x, s32 y) {
     s16 x0 = x - 3;
     s16 y0 = y - 3;
     s16 x1 = x + 3;
     s16 y1 = y - 3;
-    func_80137178_line(x0, y0, x1, y1, 0, 0, 0xFF);
+    DebugLine(x0, y0, x1, y1, 0, 0, 0xFF);
     y0 = y + 3;
-    func_80137178_line(x0, y0, x1, y1, 0, 0, 0xFF);
+    DebugLine(x0, y0, x1, y1, 0, 0, 0xFF);
     y1 = y + 3;
-    func_80137178_line(x0, y0, x1, y1, 0, 0, 0xFF);
+    DebugLine(x0, y0, x1, y1, 0, 0, 0xFF);
 }
 
-extern u8 D_800B9A11;
+extern u8 g_WorkDrawHideMask;
 
-static inline void func_801372B0_x(s16 x, s16 y) {
+static inline void DebugAxisLetterX(s16 x, s16 y) {
     GsLINE l;
     s16 x0, x1, y0, y1;
     y0 = y - 3;
@@ -3691,7 +3692,7 @@ static inline void func_801372B0_x(s16 x, s16 y) {
     l.y0 = y0;
     l.x1 = x1;
     l.y1 = y1;
-    GsSortLine(&l, &g_WorldOt[D_800B9A02], 0);
+    GsSortLine(&l, &g_WorldOt[g_WorkFrame], 0);
     x0 = x1;
     x1 = x - 3;
     l.attribute = 0;
@@ -3702,45 +3703,45 @@ static inline void func_801372B0_x(s16 x, s16 y) {
     l.y0 = y0;
     l.x1 = x1;
     l.y1 = y1;
-    GsSortLine(&l, &g_WorldOt[D_800B9A02], 0);
+    GsSortLine(&l, &g_WorldOt[g_WorkFrame], 0);
 }
 
-void func_801372B0(void) {
+void DebugDrawAxes(void) {
     SVECTOR v;
     SVECTOR o;
-    Work *w = &D_800AF630;
+    Work *w = &g_Work;
     s16 x, y;
     v.vx = v.vy = v.vz = 0;
-    if (D_800B9A11 == 1) return;
+    if (g_WorkDrawHideMask == 1) return;
     v.vx = 0x10;
     ApplyMatrixSV(&w->wsm, &v, &o);
-    func_80137178_line(0x78, -0x5A, o.vx + 0x78, o.vy - 0x5A, 0xFF, 0xFF, 0xFF);
+    DebugLine(0x78, -0x5A, o.vx + 0x78, o.vy - 0x5A, 0xFF, 0xFF, 0xFF);
     v.vx += 6;
     ApplyMatrixSV(&w->wsm, &v, &o);
     x = o.vx + 0x78;
     y = o.vy - 0x5A;
-    func_801372B0_x(x, y);
+    DebugAxisLetterX(x, y);
     v.vx = 0;
     v.vy = 0x10;
     ApplyMatrixSV(&w->wsm, &v, &o);
-    func_80137178_line(0x78, -0x5A, o.vx + 0x78, o.vy - 0x5A, 0xFF, 0xFF, 0xFF);
+    DebugLine(0x78, -0x5A, o.vx + 0x78, o.vy - 0x5A, 0xFF, 0xFF, 0xFF);
     v.vy += 6;
     ApplyMatrixSV(&w->wsm, &v, &o);
     x = o.vx + 0x78;
     y = o.vy - 0x5A;
-    func_80137030(x, y);
+    DebugAxisLetterY(x, y);
     v.vy = 0;
     v.vz = 0x10;
     ApplyMatrixSV(&w->wsm, &v, &o);
-    func_80137178_line(0x78, -0x5A, o.vx + 0x78, o.vy - 0x5A, 0xFF, 0xFF, 0xFF);
+    DebugLine(0x78, -0x5A, o.vx + 0x78, o.vy - 0x5A, 0xFF, 0xFF, 0xFF);
     v.vz += 6;
     ApplyMatrixSV(&w->wsm, &v, &o);
     x = o.vx + 0x78;
     y = o.vy - 0x5A;
-    func_80137178(x, y);
+    DebugAxisLetterZ(x, y);
 }
 
-Win *func_801375EC(s32 id, s32 v) {
+Win *OpenMessageTail(s32 id, s32 v) {
     return OpenMessageEx(id, v, 0);
 }
 
@@ -3762,7 +3763,7 @@ Win *OpenMessage(s32 id) {
     return w;
 }
 
-Win *func_801376C8(s32 id) {
+Win *OpenMessage0(s32 id) {
     return OpenMessageAt(id, NULL);
 }
 
@@ -3776,7 +3777,7 @@ Win *OpenMessageAt(s32 id, u16 *pos) {
         D_80126A14[0] = pos[0];
         D_80126A14[1] = pos[1];
     }
-    func_80139BE0(w);
+    SetMessageSize(w);
     D_80126A20 = D_80126A14[0] + 0x28 - ((D_80126A24 + 0x28) >> 1);
     D_80126A22 = D_80126A14[1] - ((s16)D_80126A26 >> 1);
     return w;
@@ -3786,7 +3787,7 @@ Win *OpenMessageAt(s32 id, u16 *pos) {
 void SetupMessage(s32 id, s16 flags, Win *w) {
     Win **f;
     Win *c;
-    func_80137840(w);
+    ResetMessageWindow(w);
     w->state = 1;
     w->id = id;
     w->flags = flags;
@@ -3802,7 +3803,7 @@ void SetupMessage(s32 id, s16 flags, Win *w) {
 }
 
 /* a window's fields reset */
-void func_80137840(Win *w) {
+void ResetMessageWindow(Win *w) {
     w->unkC = 1;
     w->unk23 = 1;
     w->unk1A = 1;
@@ -3828,9 +3829,9 @@ void func_80137840(Win *w) {
     w->unk46 = 0;
     w->unk48 = 0;
     w->unk4A = 0;
-    func_80139634(w);
+    ClearMessageStrip(w);
     w->unkD = 0;
-    func_80139DC8();
+    ClearGlyphRow();
 }
 
 /* the window system cleared */
@@ -3844,14 +3845,14 @@ void InitMessages(void) {
         g_Windows[i].unk3C = D_8018DAC0[i].c;
         g_Windows[i].unk3E = D_8018DAC0[i].d;
     }
-    func_8013A860();
+    InitMessageFrames();
 }
 
-void func_801379D8(void) {
+void DisableMessageVoice(void) {
     D_8012752E = 1;
 }
 
-void func_801379EC(void) {
+void EnableMessageVoice(void) {
     D_8012752E = 0;
 }
 
@@ -3860,43 +3861,43 @@ void UpdateMessages(void) {
     s32 i;
     D_80127548 = 0x24;
     if (g_FrontWindow != NULL && g_FrontWindow->id != 0) {
-        func_80138BE0(g_FrontWindow);
+        StepMessageWindow(g_FrontWindow);
         for (i = 0; i < 3; i++) {
             if (&g_Windows[i] != g_FrontWindow && g_Windows[i].id != 0) {
-                func_80138BE0(&g_Windows[i]);
+                StepMessageWindow(&g_Windows[i]);
             }
         }
     } else {
         for (i = 0; i < 3; i++) {
             if (g_Windows[i].id != 0) {
-                func_80138BE0(&g_Windows[i]);
+                StepMessageWindow(&g_Windows[i]);
             }
         }
     }
     for (i = 0; i < 3; i++) {
         if (g_Windows[i].state != 0 && g_Windows[i].id != 0 && (g_Windows[i].flags & 0x1000) &&
             !(g_Windows[i].flags & 0x2000)) {
-            func_80137BD8(&g_Windows[i]);
+            DrawMessageWindow(&g_Windows[i]);
         }
     }
-    func_8013A380();
+    UpdateMessageFrames();
 }
 
 void UpdateMessage0(void) {
     D_80127548 = 0x24;
     if (g_Windows[0].id != 0) {
-        func_80138BE0(g_Windows);
+        StepMessageWindow(g_Windows);
     }
     D_8018DB0C++;
 }
 
 /* a window drawn: its text, its frame, and for the front one the arrow or the prompt */
-void func_80137BD8(Win *w) {
+void DrawMessageWindow(Win *w) {
     u8 col[3];
     if (w->flags & 0x1000) {
-        func_801392FC(w, w->unk1E, &g_WorldOt[D_800AF630.frame]);
+        DrawMessageText(w, w->unk1E, &g_WorldOt[g_Work.frame]);
         if (w->unk20 != 0) {
-            func_801397B0(w);
+            DrawMessagePortrait(w);
         }
     }
     if (g_FrontWindow == w) {
@@ -3904,9 +3905,9 @@ void func_80137BD8(Win *w) {
             col[0] = 0x39;
             col[1] = 0xFF;
             col[2] = 0x71;
-            func_80137DD4(w, col, &g_WorldOt[D_800AF630.frame]);
-        } else if (w->state == 3 && (D_800AF630.tick & 4)) {
-            func_80139680(w, &g_WorldOt[D_800AF630.frame]);
+            DrawChoiceBar(w, col, &g_WorldOt[g_Work.frame]);
+        } else if (w->state == 3 && (g_Work.tick & 4)) {
+            DrawMessagePrompt(w, &g_WorldOt[g_Work.frame]);
         }
     }
 }
@@ -3916,21 +3917,21 @@ s32 DrawMessage0(s32 a, GsOT *b, s16 c) {
     u8 col[3];
     g_PrimNext = a;
     D_80126A0A = c;
-    func_801392FC(g_Windows, D_80126A0E, b);
+    DrawMessageText(g_Windows, D_80126A0E, b);
     if (D_801269F4 == 7) {
         col[0] = 0x39;
         col[1] = 0xFF;
         col[2] = 0x71;
-        func_80137DD4(g_Windows, col, b);
+        DrawChoiceBar(g_Windows, col, b);
     } else if (D_801269F4 == 3 && (D_8018DB0C & 4)) {
-        func_80139680(g_Windows, b);
+        DrawMessagePrompt(g_Windows, b);
     }
     return g_PrimNext;
 }
 
-extern void func_80137FD8(Win *w, u8 *col, PolyG4 *p, s16 y);
+extern void SetChoiceBarQuad(Win *w, u8 *col, PolyG4 *p, s16 y);
 
-void func_80137DD4(Win *w, u8 *col, GsOT *ot) {
+void DrawChoiceBar(Win *w, u8 *col, GsOT *ot) {
     s16 r;
     s16 y;
     s16 t;
@@ -3946,11 +3947,11 @@ void func_80137DD4(Win *w, u8 *col, GsOT *ot) {
     y = w->unk32 + (s16)(n + t) * 14;
     p = (PolyG4 *)AllocPrim(0x48);
     col[3] = 0;
-    func_80137FD8(w, col, p, y);
+    SetChoiceBarQuad(w, col, p, y);
     addPrim(&ot->org[w->unk1A], p);
     p++;
     col[3] = 1;
-    func_80137FD8(w, col, p, y);
+    SetChoiceBarQuad(w, col, p, y);
     addPrim(&ot->org[w->unk1A], p);
     m = (P_TAG *)AllocPrim(8);
     m->len = 1;
@@ -3959,7 +3960,7 @@ void func_80137DD4(Win *w, u8 *col, GsOT *ot) {
 }
 
 /* the window's highlight bar: the colour given fading to white, one row high */
-void func_80137FD8(Win *w, u8 *col, PolyG4 *p, s16 y) {
+void SetChoiceBarQuad(Win *w, u8 *col, PolyG4 *p, s16 y) {
     p->len = 8;
     p->code = 0x3A;
     p->r0 = col[0];
@@ -3993,12 +3994,12 @@ extern inline void CloseMessage();
 extern s32 func_800CF864();
 extern void RequestXaClip();
 extern void SetFlag();
-extern void func_801391F0();
-extern s32 func_80138C60();
-extern void func_80138D58(Win *w, u16 n);
+extern void ClearMessagePage();
+extern s32 OpenMessageFrame();
+extern void SetBalloonShape(Win *w, u16 n);
 extern void PutMessageNumber();
 
-void func_801380E0(Win *w) {
+void MessageStepText(Win *w) {
     u16 *p;
     u8 *s;
     u8 c;
@@ -4024,7 +4025,7 @@ void func_801380E0(Win *w) {
                 arg = t[1];
             }
             if (c >= 0x20) {
-                r = func_80138DE0(w, c, arg);
+                r = PutMessageChar(w, c, arg);
                 if (!(w->flags & 0x80220)) {
                     r = 0;
                 }
@@ -4035,7 +4036,7 @@ void func_801380E0(Win *w) {
             }
             switch (c) {
             case 10:
-                func_80139220(w);
+                MessageNewLine(w);
                 *p += 1;
                 w->flags &= ~0x80000;
                 continue;
@@ -4048,7 +4049,7 @@ void func_801380E0(Win *w) {
                 *p += 1;
                 continue;
             case 8:
-                func_801391F0(w);
+                ClearMessagePage(w);
                 *p += 1;
                 continue;
             case 1:
@@ -4060,7 +4061,7 @@ void func_801380E0(Win *w) {
                 w->unk22 = arg;
                 w->unk20 = s[*p + 2];
                 *p += 3;
-                if (func_80138C60(w) == 0) {
+                if (OpenMessageFrame(w) == 0) {
                     CloseMessage(w);
                     return;
                 }
@@ -4123,7 +4124,7 @@ void func_801380E0(Win *w) {
                             CancelStreamLoad();
                         } else {
                             w->flags = (w->flags & ~0x10000) | 0x20020;
-                            func_80139788();
+                            StopMessageVoice();
                         }
                         w->state = 2;
                     }
@@ -4144,7 +4145,7 @@ void func_801380E0(Win *w) {
                 w->flags |= 0x4300;
                 continue;
             case 9:
-                func_80138D58(w, arg);
+                SetBalloonShape(w, arg);
                 *p += 2;
                 r = 1;
                 continue;
@@ -4243,12 +4244,12 @@ void func_801380E0(Win *w) {
             w->unkC = w->unkD;
         }
     }
-    func_80139A8C(w);
-    func_80139B18(w);
+    CheckMessageSkip(w);
+    CheckMessageCancel(w);
 }
 
 /* the window's text run until it waits: characters, then the control codes below 0x20 */
-void func_801387B8(Win *w) {
+void MessageStepChoiceText(Win *w) {
     u16 *p;
     u8 *s;
     u8 c;
@@ -4269,7 +4270,7 @@ loop:
         arg = t[1];
     }
     if (c >= 0x20) {
-        r = func_80138DE0(w, c, arg);
+        r = PutMessageChar(w, c, arg);
         if (!(w->flags & 0x80220)) {
             r = 0;
         }
@@ -4280,7 +4281,7 @@ loop:
     }
     switch (c) {
     case 10:
-        func_80139220(w);
+        MessageNewLine(w);
         *p += 1;
         goto next;
     case 1:
@@ -4301,37 +4302,37 @@ loop:
         goto next;
     }
 stop:
-    func_80138948(w);
+    BeginMessageChoice(w);
 next:
     if (r != 0) goto loop;
-    func_80139A8C(w);
-    func_80139B18(w);
+    CheckMessageSkip(w);
+    CheckMessageCancel(w);
 }
 
-void func_80138948(Win *w) {
+void BeginMessageChoice(Win *w) {
     w->state = 7;
     w->unk1F = 0;
     w->unkD = 0;
 }
 
 /* the choice keys: confirm (0x40), up (0x1000), down (0x4000), and cancel to the last choice (0x30) */
-void func_8013895C(Win *w) {
+void MessageStepChoice(Win *w) {
     if (g_FrontWindow == w || (w->flags & 0x2000)) {
-        if (func_80138DB8(w, 0, 0x40) != 0) {
+        if (MessagePadPressed(w, 0, 0x40) != 0) {
             w->unk1F++;
-            func_80138B88(w);
+            AnswerMessage(w);
             PlaySoundId(0x630, 0);
-        } else if (func_80138DB8(w, 0, 0x1000) != 0) {
+        } else if (MessagePadPressed(w, 0, 0x1000) != 0) {
             if (--w->unk1F < 0) {
                 w->unk1F = w->unk21 - 1;
             }
             PlaySoundId(0x62F, 0);
-        } else if (func_80138DB8(w, 0, 0x4000) != 0) {
+        } else if (MessagePadPressed(w, 0, 0x4000) != 0) {
             if (++w->unk1F >= w->unk21) {
                 w->unk1F = 0;
             }
             PlaySoundId(0x62F, 0);
-        } else if ((w->flags & 2) && func_80138DB8(w, 0, 0x30) != 0) {
+        } else if ((w->flags & 2) && MessagePadPressed(w, 0, 0x30) != 0) {
             w->unk1F = w->unk21 - 1;
             PlaySoundId(0x62F, 0);
         }
@@ -4343,11 +4344,11 @@ void PutMessageNumber(Win *w) {
     u8 buf[8];
     s32 n;
     s32 r;
-    n = func_80139D04(buf, g_MessageNumbers[w->unk48]);
+    n = ToDecimalDigits(buf, g_MessageNumbers[w->unk48]);
     do {
         r = 0;
         if (w->unk44 < n) {
-            r = func_80138DE0(w, buf[w->unk44] + 0x30, 0);
+            r = PutMessageChar(w, buf[w->unk44] + 0x30, 0);
             if (!(w->flags & 0x80220)) {
                 r = 0;
             }
@@ -4358,11 +4359,11 @@ void PutMessageNumber(Win *w) {
             w->state = 2;
         }
     } while (r != 0);
-    func_80139B18(w);
+    CheckMessageCancel(w);
 }
 
 /* a window answered: state 0xD, or 0xC with the choice passed on */
-void func_80138B88(Win *w) {
+void AnswerMessage(Win *w) {
     Cursor *p;
     if (w->flags & 0x2000) {
         w->state = 0xD;
@@ -4377,14 +4378,14 @@ void func_80138B88(Win *w) {
 }
 
 /* a window's step: the countdown, then the handler of its state */
-void func_80138BE0(Win *w) {
+void StepMessageWindow(Win *w) {
     if (w->unkE != 0) {
         w->unkE--;
     }
     D_8018DB10[w->state](w);
 }
 
-void func_80138C30(Win *w) {
+void ReleaseMessage(Win *w) {
     if (w->state == 4) {
         w->state = 2;
     } else {
@@ -4392,7 +4393,7 @@ void func_80138C30(Win *w) {
     }
 }
 
-s32 func_80138C60(Win *w) {
+s32 OpenMessageFrame(Win *w) {
     u8 t;
     s32 k;
     if (w->flags & 0x2000) return 1;
@@ -4409,24 +4410,24 @@ s32 func_80138C60(Win *w) {
         if (t & 0x60) w->unk1C = 0;
     }
     *(Pt16 *)w->pos = D_8018DADC[k];
-    func_80139BE0(w);
-    func_80139C7C(w);
-    return func_8013A8FC(w);
+    SetMessageSize(w);
+    PlaceMessageText(w);
+    return AttachMessageFrame(w);
 }
 
-void func_80138D58(Win *w, u16 n) {
+void SetBalloonShape(Win *w, u16 n) {
     if (w->unk40 != NULL && w->unk18 >= 2 && w->unk18 < 7 && n >= 2 && n < 7) {
         w->unk18 = n;
-        func_8013A9F8(w->unk40, n);
+        SetBalloonTarget(w->unk40, n);
     }
 }
 
-s16 func_80138DB8(Win *w, u8 which, s32 mask) {
+s16 MessagePadPressed(Win *w, u8 which, s32 mask) {
     return TestPadDirWideAny(which, mask);
 }
 
 /* one character put: 0xE0 and up a wide one, 0x20 and up a narrow one; the frame's character budget used */
-s32 func_80138DE0(Win *w, u8 ch, s32 x) {
+s32 PutMessageChar(Win *w, u8 ch, s32 x) {
     u16 *p;
     s32 *c;
     if (D_80127548 == 0) {
@@ -4438,13 +4439,13 @@ s32 func_80138DE0(Win *w, u8 ch, s32 x) {
         p = &w->unk10;
     }
     if (ch >= 0xE0) {
-        x = func_80138ED0(w, 0x1F, D_800D3AB4);
+        x = PutGlyphCell(w, 0x1F, D_800D3AB4);
         if (x != 0) {
             return 0;
         }
         *p += 2;
     } else if (ch >= 0x20) {
-        x = func_80138ED0(w, ch - 0x20, D_800D3AB4);
+        x = PutGlyphCell(w, ch - 0x20, D_800D3AB4);
         if (x != 0) {
             return 0;
         }
@@ -4457,12 +4458,12 @@ s32 func_80138DE0(Win *w, u8 ch, s32 x) {
     return --*c;
 }
 
-extern s32 func_8013914C();
+extern s32 NextMessageCell();
 extern u16 D_80127C0C[];
 
 /* a glyph put into the window's text area (two 4-bit pixel columns per halfword), then copied into this frame's
    slot of the character buffer after the budget word and loaded to VRAM */
-s32 func_80138ED0(Win *w, u16 ch, u8 *font) {
+s32 PutGlyphCell(Win *w, u16 ch, u8 *font) {
     RECT r;
     u16 x;
     u16 col;
@@ -4478,7 +4479,7 @@ s32 func_80138ED0(Win *w, u16 ch, u8 *font) {
     s32 *c;
     u16 *s;
     col = w->unk23 & 0xF;
-    if (func_8013914C(w, &r) != 0) {
+    if (NextMessageCell(w, &r) != 0) {
         return 1;
     }
     x = r.x - w->unk38;
@@ -4531,8 +4532,8 @@ s32 func_80138ED0(Win *w, u16 ch, u8 *font) {
 }
 
 /* the next character cell of a window's text: past the row's end it goes to the next row (1 when the text ends) */
-s32 func_8013914C(Win *w, s16 *out) {
-    if (w->unk14 >= w->unk2C && func_80139220(w) != 0) {
+s32 NextMessageCell(Win *w, s16 *out) {
+    if (w->unk14 >= w->unk2C && MessageNewLine(w) != 0) {
         return 1;
     }
     out[0] = w->unk38 + (u32)(w->unk14 * 3) / 2;
@@ -4541,37 +4542,37 @@ s32 func_8013914C(Win *w, s16 *out) {
     return 0;
 }
 
-void func_801391F0(Win *w) {
+void ClearMessagePage(Win *w) {
     w->unk12 = 0;
     w->unk14 = 0;
     w->unk16 = 0;
-    func_80139634(w);
-    func_80139DC8();
+    ClearMessageStrip(w);
+    ClearGlyphRow();
 }
 
 /* the next row, wrapping; 1 when the window is full */
-s32 func_80139220(Win *w) {
+s32 MessageNewLine(Win *w) {
     s32 d;
     w->unk14 = 0;
     w->unk12 = (w->unk12 + 1) % (w->unk2E + 1);
-    func_80139DC8();
+    ClearGlyphRow();
     d = w->unk12 - w->unk16;
     if (d == -1 || d >= w->unk2E) {
-        func_801392C8(w);
+        BeginMessageScroll(w);
         return 1;
     }
     return 0;
 }
 
-void func_801392C8(Win *w) {
-    func_801395D4(w);
+void BeginMessageScroll(Win *w) {
+    ClearMessageRow(w);
     w->unk1E = 0;
     w->state = 5;
 }
 
 /* a window's frame strips: one sprite per text row from the window's text area (the rows scrolled by unk16), the
    first row k pixels short, then the k-pixel remainder (in two sprites when wider than 0xFC) */
-void func_801392FC(Win *w, s32 k, GsOT *ot) {
+void DrawMessageText(Win *w, s32 k, GsOT *ot) {
     GsSPRITE s;
     s32 i;
     s32 m;
@@ -4613,7 +4614,7 @@ void func_801392FC(Win *w, s32 k, GsOT *ot) {
 }
 
 /* one text row cleared */
-void func_801395D4(Win *w) {
+void ClearMessageRow(Win *w) {
     RECT r;
     r.x = w->unk38;
     r.y = w->unk3A + w->unk12 * 12;
@@ -4623,7 +4624,7 @@ void func_801395D4(Win *w) {
 }
 
 /* the whole text area cleared */
-void func_80139634(Win *w) {
+void ClearMessageStrip(Win *w) {
     RECT r;
     r.x = w->unk38;
     r.y = w->unk3A;
@@ -4632,7 +4633,7 @@ void func_80139634(Win *w) {
     ClearImage(&r, 0, 0, 0);
 }
 
-void func_80139680(Win *w, GsOT *ot) {
+void DrawMessagePrompt(Win *w, GsOT *ot) {
     GsSPRITE s;
     s32 n = w->unk12 - w->unk16;
     u16 c;
@@ -4664,13 +4665,13 @@ void func_80139680(Win *w, GsOT *ot) {
     GsSortFastSprite(&s, ot, w->unk1A);
 }
 
-void func_80139788(void) {
+void StopMessageVoice(void) {
     CancelStreamLoad();
     D_8012752C = 0;
 }
 
 /* the window's portrait */
-void func_801397B0(Win *w) {
+void DrawMessagePortrait(Win *w) {
     GsSPRITE s;
     s32 k = w->unk20 - 1;
     Pos16 *e = &D_8018DB54[k];
@@ -4706,7 +4707,7 @@ void func_801397B0(Win *w) {
     s.scaley = w->unk2A;
     s.mx = s.my = 0;
     s.rotate = 0;
-    GsSortSprite(&s, &g_WorldOt[D_800B9A02], w->unk1A);
+    GsSortSprite(&s, &g_WorldOt[g_WorkFrame], w->unk1A);
 }
 
 /* a window closed */
@@ -4714,7 +4715,7 @@ inline void CloseMessage(Win *w) {
     w->state = 0;
     w->id = 0;
     if (w->unk18 != 0 && w->unk40 != NULL) {
-        func_8013A8B0(w->unk40);
+        FreeMessageFrame(w->unk40);
     }
 }
 
@@ -4744,7 +4745,7 @@ s32 GetMessageAnswer(Win *w) {
     return 0;
 }
 
-void func_80139A34(s32 v) {
+void SetMessageTable(s32 v) {
     *(s32 *)D_80127520 = v;
 }
 
@@ -4761,7 +4762,7 @@ void SetMessageNumber(s16 v, u16 i) {
 }
 
 /* the confirm button: the window's text finished (0x20), or skipped to its end */
-void func_80139A8C(Win *w) {
+void CheckMessageSkip(Win *w) {
     s32 f;
     if (!(w->flags & 0x2021) && (s16)TestPadDirWideAny(0, 0x20) != 0) {
         f = w->flags | 0x20;
@@ -4775,7 +4776,7 @@ void func_80139A8C(Win *w) {
 }
 
 /* the cancel button */
-void func_80139B18(Win *w) {
+void CheckMessageCancel(Win *w) {
     s32 f;
     Cursor *p;
     if (!(w->flags & 0x6000) && (s16)TestPadDirWideAny(0, 0x10) != 0) {
@@ -4798,7 +4799,7 @@ void func_80139B18(Win *w) {
     }
 }
 
-void func_80139BE0(Win *w) {
+void SetMessageSize(Win *w) {
     u16 k;
     s16 c;
     s16 r;
@@ -4826,7 +4827,7 @@ void func_80139BE0(Win *w) {
 }
 
 /* the window's corner from its centre */
-void func_80139C7C(Win *w) {
+void PlaceMessageText(Win *w) {
     s32 d;
     if (w->unk20 != 0) {
         if (w->unk22 & 8) {
@@ -4842,7 +4843,7 @@ void func_80139C7C(Win *w) {
 }
 
 /* n as decimal digits without leading zeros (at least one), one byte each; the count */
-u16 func_80139D04(u8 *p, u16 n) {
+u16 ToDecimalDigits(u8 *p, u16 n) {
     u16 d = 10000;
     u16 b = 0;
     u16 k = 0;
@@ -4868,7 +4869,7 @@ u16 func_80139D04(u8 *p, u16 n) {
 }
 
 /* the text buffer cleared (0x288 halfwords, from the top) */
-void func_80139DC8(void) {
+void ClearGlyphRow(void) {
     s32 i;
     s16 *p;
     for (i = 0x287, p = &D_8012811A; i >= 0; i--) {
@@ -4876,17 +4877,17 @@ void func_80139DC8(void) {
     }
 }
 
-void func_80139DEC(void) {
+void MessageStepIdle(void) {
 }
 
 /* a timed window: closes when its count runs out or the confirm button is pressed */
-void func_80139DF4(Win *w) {
+void MessageStepOpen(Win *w) {
     s32 f;
     if (w->unkC == 0 || --w->unkC == 0) {
         w->state = 2;
         return;
     }
-    func_80139A8C(w);
+    CheckMessageSkip(w);
     if (w->flags & 0x20) {
         w->state = 2;
         w->unkC = 0;
@@ -4896,12 +4897,12 @@ void func_80139DF4(Win *w) {
     }
 }
 
-void func_80139E84(Win *w) {
+void MessageStepTimer(Win *w) {
     s32 f;
     if (w->unkE == 0) {
         w->state = 2;
     } else {
-        func_80139A8C(w);
+        CheckMessageSkip(w);
         if (w->flags & 0x80020) {
             w->state = 2;
             w->unkE = 0;
@@ -4910,11 +4911,11 @@ void func_80139E84(Win *w) {
             }
         }
     }
-    func_80139B18(w);
+    CheckMessageCancel(w);
 }
 
 /* the front window waits for its button (0x60, or 0x70 with flag 0x4000); a sound when pressed */
-void func_80139F0C(Win *w) {
+void MessageStepButton(Win *w) {
     s32 f;
     s32 mask;
     if (g_FrontWindow != w && !(w->flags & 0x2000)) {
@@ -4925,7 +4926,7 @@ void func_80139F0C(Win *w) {
     if (w->flags & 0x4000) {
         mask = 0x70;
     }
-    if (func_80138DB8(w, 0, mask) != 0) {
+    if (MessagePadPressed(w, 0, mask) != 0) {
         f = w->flags;
         w->state = 2;
         if (!(f & 0x20000)) {
@@ -4933,10 +4934,10 @@ void func_80139F0C(Win *w) {
         }
         PlaySoundId(0x88D, 0);
     }
-    func_80139B18(w);
+    CheckMessageCancel(w);
 }
 
-void func_80139FBC(Win *w) {
+void MessageStepHold(Win *w) {
     if (w->flags & 0x800) {
         w->flags &= ~0x800;
         w->state = 2;
@@ -4944,7 +4945,7 @@ void func_80139FBC(Win *w) {
 }
 
 /* a yes/no window driven by GetXaClipState's answer */
-void func_80139FE8(Win *w) {
+void MessageStepVoice(Win *w) {
     s32 r = GetXaClipState();
     if (r == 2 || r == 4) {
         goto done;
@@ -4954,21 +4955,21 @@ void func_80139FE8(Win *w) {
             CancelStreamLoad();
         } else {
             w->flags = (w->flags & ~0x10000) | 0x20020;
-            func_80139788();
+            StopMessageVoice();
         }
         w->state = 2;
     } else {
-        func_80139A8C(w);
+        CheckMessageSkip(w);
         if (w->flags & 0x20) {
         done:
             w->state = 2;
         }
     }
-    func_80139B18(w);
+    CheckMessageCancel(w);
 }
 
 /* the scroll: every 12 steps of the counter the first row moves on */
-void func_8013A0A4(Win *w) {
+void MessageStepScroll(Win *w) {
     if (w->unk1E == 0) {
         w->unk1E = 4;
     } else {
@@ -4983,12 +4984,12 @@ void func_8013A0A4(Win *w) {
             w->state = 2;
         }
     }
-    func_80139A8C(w);
-    func_80139B18(w);
+    CheckMessageSkip(w);
+    CheckMessageCancel(w);
 }
 
 /* the window's text is out: wait for the cursor, then state 2 (or 0x10) */
-void func_8013A164(Win *w) {
+void MessageStepFrameOpen(Win *w) {
     Cursor *c = w->unk40;
     s32 f;
     if (c == NULL || w->unk18 == 0 || c->state == 2) {
@@ -5007,28 +5008,28 @@ void func_8013A164(Win *w) {
 }
 
 /* the front window answered by a button (0x70) or by its 0x800 flag */
-void func_8013A1E8(Win *w) {
+void MessageStepEnd(Win *w) {
     Win *f = g_FrontWindow;
-    if (f == w && (func_80138DB8(f, 0, 0x70) != 0 || (f->flags & 0x800))) {
-        func_80138B88(f);
+    if (f == w && (MessagePadPressed(f, 0, 0x70) != 0 || (f->flags & 0x800))) {
+        AnswerMessage(f);
     }
 }
 
 /* a timed choice: answered when the count runs out or a button is pressed */
-void func_8013A250(Win *w) {
+void MessageStepTimedClose(Win *w) {
     if (w->unkC != 0) {
         w->unkC--;
-        func_80139A8C(w);
+        CheckMessageSkip(w);
         if (!(w->flags & 0x80020)) {
-            func_80139B18(w);
+            CheckMessageCancel(w);
             return;
         }
     }
-    func_80138B88(w);
+    AnswerMessage(w);
 }
 
 /* the window closed once its cursor is (state 4); the one behind comes to the front */
-void func_8013A2BC(Win *w) {
+void MessageStepClose(Win *w) {
     Cursor *c = w->unk40;
     Win **f;
     if (c == NULL || w->unk18 == 0 || c->state == 4) {
@@ -5037,7 +5038,7 @@ void func_8013A2BC(Win *w) {
             { Win *n; *f = n = D_80127528; D_80127528 = NULL; }
             if (*f != NULL) {
                 g_FrontWindow->unk1A = 1;
-                func_80138C30(*(Win * volatile *)f); /* MATCH-TRICK (r150): the volatile read keeps cse from reusing the value stored through f after the unk1A store; the original reloads *f here */
+                ReleaseMessage(*(Win * volatile *)f); /* MATCH-TRICK (r150): the volatile read keeps cse from reusing the value stored through f after the unk1A store; the original reloads *f here */
             }
         }
         if (w->flags & 0x8000) {
@@ -5048,24 +5049,24 @@ void func_8013A2BC(Win *w) {
     }
 }
 
-void func_8013A378(void) {
+void MessageStepAnswered(void) {
 }
 
 /* the cursors' steps */
-void func_8013A380(void) {
+void UpdateMessageFrames(void) {
     Cursor *c;
     s32 i;
     for (c = D_8011DA80, i = 0; i < 2; i++, c++) {
         if (c != NULL) {
             switch (c->state) {
             case 2:
-                func_8013A530(c);
+                FrameStepShow(c);
                 break;
             case 1:
-                func_8013A448(c);
+                FrameStepOpen(c);
                 break;
             case 3:
-                func_8013A4C4(c);
+                FrameStepClose(c);
                 break;
             }
         }
@@ -5073,7 +5074,7 @@ void func_8013A380(void) {
 }
 
 /* the cursor opening: its window's scale from 0x400 up to 0x1000 */
-void func_8013A448(Cursor *c) {
+void FrameStepOpen(Cursor *c) {
     Win *w = c->owner;
     if (c->unk2 == 0) {
         w->unk28 = w->unk2A = 0x400;
@@ -5086,11 +5087,11 @@ void func_8013A448(Cursor *c) {
             c->unk2 = 0;
         }
     }
-    func_8013A530(c);
+    FrameStepShow(c);
 }
 
 /* the cursor closing */
-void func_8013A4C4(Cursor *c) {
+void FrameStepClose(Cursor *c) {
     Win *w = c->owner;
     c->unkE = 0;
     w->unk28 -= 0x400;
@@ -5102,15 +5103,15 @@ void func_8013A4C4(Cursor *c) {
         c->owner = NULL;
         return;
     }
-    func_8013A530(c);
+    FrameStepShow(c);
 }
 
-extern void func_8013AA24();
+extern void DrawBalloon();
 extern void DrawRectOutline();
 extern void DrawRect();
 
 /* r216 x11f: x is reused for c->unkE (one s16 local for both values); that raises its global-alloc priority above the unk34 load temp, so x gets a0 as in the original. */
-void func_8013A530(Cursor *c) {
+void FrameStepShow(Cursor *c) {
     Win *w = c->owner;
     u8 f;
     s16 x;
@@ -5148,7 +5149,7 @@ void func_8013A530(Cursor *c) {
                 c->unkC = c->unkE;
             }
         }
-        func_8013AA24(w, c, c, y);
+        DrawBalloon(w, c, c, y);
         break;
     case 1:
         *(Pt16 *)&c->unk8 = *(Pt16 *)&w->unk28;
@@ -5164,20 +5165,20 @@ void func_8013A530(Cursor *c) {
     }
 }
 
-void func_8013A860(void) {
+void InitMessageFrames(void) {
     s32 i;
     for (i = 0; i < 2; i++) {
         ZeroFill(&D_8011DA80[i], 0x10);
     }
 }
 
-void func_8013A8B0(Cursor *c) {
+void FreeMessageFrame(Cursor *c) {
     c->state = 0;
     c->owner = NULL;
 }
 
-/* a free cursor (inline: func_8013A8FC has it inlined) */
-inline Cursor *func_8013A8BC(void) {
+/* a free cursor (inline: AttachMessageFrame has it inlined) */
+inline Cursor *FindFreeMessageFrame(void) {
     s32 i;
     for (i = 0; i < 2; i++) {
         if (D_8011DA80[i].state == 0) {
@@ -5187,19 +5188,19 @@ inline Cursor *func_8013A8BC(void) {
     return NULL;
 }
 
-/* a free window gets a cursor; the cursor search (func_8013A8BC) is inline, and the unk40 test is an && chain
+/* a free window gets a cursor; the cursor search (FindFreeMessageFrame) is inline, and the unk40 test is an && chain
    with it (no barrier there, so jump.c moves the search's found block up behind the first test's return) */
-s32 func_8013A8FC(Win *w) {
+s32 AttachMessageFrame(Win *w) {
     Cursor *c;
     s32 n;
 
     if (w->unk18 == 0) {
         return 1;
     }
-    if (w->unk40 == NULL && (c = func_8013A8BC()) != NULL) {
+    if (w->unk40 == NULL && (c = FindFreeMessageFrame()) != NULL) {
         n = w->unk18;
         if (n < 7 && n != 0) {
-            func_8013A9B4(w, c);
+            SetupMessageFrame(w, c);
             return 1;
         }
     }
@@ -5207,23 +5208,23 @@ s32 func_8013A8FC(Win *w) {
 }
 
 /* a cursor given to a window */
-void func_8013A9B4(Win *w, Cursor *c) {
+void SetupMessageFrame(Win *w, Cursor *c) {
     c->unk2 = 0;
     c->owner = w;
     w->unk40 = c;
     c->state = 1;
     c->unkC = 0;
     c->unkE = 0;
-    func_8013A9F8(c, w->unk18);
+    SetBalloonTarget(c, w->unk18);
 }
 
-void func_8013A9F8(Cursor *c, u16 n) {
+void SetBalloonTarget(Cursor *c, u16 n) {
     s32 v;
     if (n >= 2 && n < 7) { v = n; c->unkE = (v - 2) << 10; }
 }
 
 /* the cursor drawn at its window, scaled */
-void func_8013AA24(Win *w, Cursor *c) {
+void DrawBalloon(Win *w, Cursor *c) {
     MATRIX m;
     SVECTOR v[16];
     s32 z[16];
@@ -5241,13 +5242,13 @@ void func_8013AA24(Win *w, Cursor *c) {
     m.t[2] = 0;
     gte_SetRotMatrix(&m);
     gte_SetTransMatrix(&m);
-    func_8013AD38((s16 *)&c->unk8, c->unkC, (Pt16 *)v, (Pair8 *)z);
-    func_8013B204(w, c);
-    func_8013AF20(g_WorldOt[D_800AF630.frame].org + w->unk1A, w->pos, (Pt16 *)v, (Pair8 *)z);
+    MakeBalloonOutline((s16 *)&c->unk8, c->unkC, (Pt16 *)v, (Pair8 *)z);
+    DrawBalloonTailIf(w, c);
+    DrawBalloonOutline(g_WorldOt[g_Work.frame].org + w->unk1A, w->pos, (Pt16 *)v, (Pair8 *)z);
 }
 
 /* the choice cursor's outline at a rectangle (x, y, w, h), scaled to it, drawn into buf */
-s32 DrawChoiceCursor(s32 buf, u32 *ot, s16 *r, s32 f) {
+s32 DrawBalloonFrame(s32 buf, u32 *ot, s16 *r, s32 f) {
     SVECTOR v[16];
     s32 z[16];
     MATRIX m;
@@ -5281,18 +5282,18 @@ s32 DrawChoiceCursor(s32 buf, u32 *ot, s16 *r, s32 f) {
     m.t[2] = 0;
     gte_SetRotMatrix(&m);
     gte_SetTransMatrix(&m);
-    func_8013AD38(sc, 0, (Pt16 *)v, (Pair8 *)z);
+    MakeBalloonOutline(sc, 0, (Pt16 *)v, (Pair8 *)z);
     g_PrimNext = buf;
     if (f != 0) {
         /* called with three arguments (a3 passes through) */
-        func_8013B274(ot, 0x80, sc);
+        DrawBalloonTail(ot, 0x80, sc);
     }
-    func_8013AF20(ot, r, (Pt16 *)v, (Pair8 *)z);
+    DrawBalloonOutline(ot, r, (Pt16 *)v, (Pair8 *)z);
     return g_PrimNext;
 }
 
 /* the cursor's outline: 30 points between two shapes at n / 0x1000, through the GTE's rotation and translation */
-void func_8013AD38(s16 *scale, s16 n, Pt16 *out, Pair8 *dir) {
+void MakeBalloonOutline(s16 *scale, s16 n, Pt16 *out, Pair8 *dir) {
     SVECTOR sv;
     VECTOR v;
     Pair8 *t;
@@ -5316,7 +5317,7 @@ void func_8013AD38(s16 *scale, s16 n, Pt16 *out, Pair8 *dir) {
 }
 
 /* the cursor's outline drawn: 30 dark lines, 30 lines pushed out along dir, 15 white quadrangles to the centre */
-void func_8013AF20(u32 *ot, s16 *pos, Pt16 *v, Pair8 *d) {
+void DrawBalloonOutline(u32 *ot, s16 *pos, Pt16 *v, Pair8 *d) {
     POLY_F4 *q;
     LINE_F2 *a;
     LINE_F2 *b;
@@ -5366,14 +5367,14 @@ void func_8013AF20(u32 *ot, s16 *pos, Pt16 *v, Pair8 *d) {
     }
 }
 
-void func_8013B204(Win *arg0, Cursor *arg1) {
+void DrawBalloonTailIf(Win *arg0, Cursor *arg1) {
     if ((AF(arg1, s16, 0xC) == 0) && (AF(arg1, s16, 0) == 2)) {
-        func_8013B274((*(s32 *)((u8 *)g_WorldOtOrg + ((D_800B9A02 * 0x14)) * 1)) + (AF(arg0, u16, 0x1A) * 4), (s32) AF(arg0, s16, 0x1C), (u8 *)arg1 + 8);
+        DrawBalloonTail((*(s32 *)((u8 *)g_WorldOtOrg + ((g_WorkFrame * 0x14)) * 1)) + (AF(arg0, u16, 0x1A) * 4), (s32) AF(arg0, s16, 0x1C), (u8 *)arg1 + 8);
     }
 }
 
 /* the cursor's arrow: a 16 x 16 sprite quadrangle at n / scale along x, held inside one of three bands */
-void func_8013B274(u32 *ot, s16 n, s16 *scale) {
+void DrawBalloonTail(u32 *ot, s16 n, s16 *scale) {
     SVECTOR sv;
     VECTOR v;
     VECTOR w;

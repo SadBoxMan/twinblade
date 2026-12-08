@@ -133,7 +133,7 @@ extern void SetProgress();
 extern void SetFlag();
 extern void EndEvent();
 extern void StartDeadline8();
-extern s32 func_sc03_002_8018151C();
+extern s32 Npc15EnterState_B();
 
 void func_sc03_056_801CBB80(s32 arg0) {
     if (IsEventDone() != 0) {
@@ -141,7 +141,7 @@ void func_sc03_056_801CBB80(s32 arg0) {
         SetFlag(0xED, 1);
         EndEvent(arg0);
         StartDeadline8();
-        func_sc03_002_8018151C(arg0);
+        Npc15EnterState_B(arg0);
     }
 }
 
@@ -154,11 +154,11 @@ void func_sc03_056_801CBBDC(u8 *arg0) {
 
 extern s32 IsEventDone();
 extern void EndEvent();
-extern s32 func_sc03_002_8018151C();
+extern s32 Npc15EnterState_B();
 
 void func_sc03_056_801CBC08(s32 arg0, s32 arg1) {
     if (IsEventDone(arg0, arg1) != 0) {
         EndEvent(arg0);
-        func_sc03_002_8018151C(arg0);
+        Npc15EnterState_B(arg0);
     }
 }

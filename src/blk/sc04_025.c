@@ -99,13 +99,13 @@ typedef struct { char *field_0; s32 field_4; } struct_8_19;
 typedef struct { u32 field_0, field_4, field_8, field_C; u32 *field_10; } struct_14_12;
 extern u8 D_sc04_025_801E8664;
 extern void StartFade();
-extern void func_80175414();
+extern void HudShow();
 extern s32 D_80126B10;
 
 s32 func_sc04_025_801E7B3C(u8 *arg0) {
     D_80126B10 = (s32) &D_sc04_025_801E8664;
     StartFade(0);
-    func_80175414();
+    HudShow();
     AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
     return 0;
 }
@@ -199,11 +199,11 @@ void func_sc04_025_801E7D3C(u8 *arg0) {
 }
 
 extern void NextPhase();
-extern void func_80175414();
+extern void HudShow();
 
 void func_sc04_025_801E7D78(s32 arg0) {
     NextPhase(arg0);
-    func_80175414();
+    HudShow();
 }
 
 extern u8 D_sc04_025_801E7B2C;
@@ -408,7 +408,7 @@ extern s32 D_sc04_025_801E8778[];
 extern s32 D_sc04_025_801E8794[];
 extern s32 GetProgress();
 extern s32 GetProgressBand();
-extern s32 func_sc04_018_80184DD0();
+extern s32 ProgressBucket_2();
 extern s32 GetLateProgressBand();
 extern void AdvanceProgress3A2To3AC();
 
@@ -425,7 +425,7 @@ void func_sc04_025_801E836C(u8 *arg0) {
             AF(arg0, s32 *, 0xE4) = &D_sc04_025_801E8D28;
             return;
         }
-        AF(arg0, s32 *, 0xE4) = (s32 *) D_sc04_025_801E8778[func_sc04_018_80184DD0()];
+        AF(arg0, s32 *, 0xE4) = (s32 *) D_sc04_025_801E8778[ProgressBucket_2()];
         return;
     }
     AF(arg0, s32 *, 0xE4) = (s32 *) D_sc04_025_801E8794[GetLateProgressBand()];
@@ -433,7 +433,7 @@ void func_sc04_025_801E836C(u8 *arg0) {
 }
 
 extern s32 UpdateScript();
-extern void func_sc04_018_80186460();
+extern void OpenStageMenu();
 extern void RunScript();
 extern void MapChangeAction();
 extern u8 D_sc04_025_801E87A8;
@@ -446,7 +446,7 @@ void func_sc04_025_801E8428(u8 *o) {
         switch (UpdateScript(o)) {
         case 1:
             AF(o, u16, 0x34) = 2;
-            func_sc04_018_80186460(1);
+            OpenStageMenu(1);
             break;
         case 2:
             RunScript(o, &D_sc04_025_801E87A8);

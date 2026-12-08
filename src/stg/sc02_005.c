@@ -2,6 +2,7 @@
 #include "gte.h"
 #include "psyq.h"
 #include "game.h"
+#include "actor_kinds.h"
 extern s32 BossPushBackEnterFinale();
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
@@ -20,9 +21,9 @@ extern void StartFade();
 extern s32 FadeStep();
 extern void (*D_sc02_005_801943A4[])();
 extern void (*D_sc02_005_80194454[])();
-void func_sc02_005_8017F1DC(u8 *arg0);
+void RoomEntryActionMain(u8 *arg0);
 extern void (*D_sc02_005_80194464[])();
-void func_sc02_005_8017F358(u8 *arg0);
+void RoomExitActionMain(u8 *arg0);
 extern void EndPlayerActionOf();
 extern void (*D_sc02_005_80194470[])();
 extern void (*D_sc02_005_801944E8[])();
@@ -83,7 +84,7 @@ extern void func_800D0C48();
 extern s32 GetMessageAnswer();
 extern void CloseMessage();
 extern void ResumeHopAbility();
-extern void func_80175414();
+extern void HudShow();
 extern s32 TickTimer();
 extern void SteamKnightLeapStompDrop();
 extern s32 SteamKnightFinaleEnd();
@@ -110,11 +111,11 @@ void SpawnBossGaugeDefault(s32 arg0, s32 arg1) {
     SpawnGaugeFromDef(arg0, arg1, 0xC, 0);
 }
 
-void func_sc02_005_8017BEC0(s32 arg0, s32 arg1, s16 arg2) {
+void SpawnBossGaugeStyle(s32 arg0, s32 arg1, s16 arg2) {
     SpawnGaugeFromDef(arg0, arg1, (s32) arg2, 0);
 }
 
-void func_sc02_005_8017BEE8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void SpawnBossGauge(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     SpawnGaugeFromDef(arg0, arg1, (s32) (s16) arg2, (s32) (s16) arg3);
 }
 
@@ -124,7 +125,7 @@ extern void CircleShapeShiftColor();
 extern void SetShapeCircle();
 extern u8 D_sc02_005_8019AA5C;
 extern u8 D_sc02_005_801D91D4;
-extern s32 func_8013C414();
+extern s32 RelocateMeshPatch();
 extern u8 D_sc02_005_801DA5FC;
 extern u8 D_sc02_005_801DB658;
 extern u8 D_sc02_005_801DC180;
@@ -133,7 +134,7 @@ extern u8 D_sc02_005_801DD2D4;
 extern u8 D_sc02_005_801DDD30;
 extern u8 D_sc02_005_801DE674;
 extern u8 D_sc02_005_801DF3B4;
-extern s32 func_8013C360();
+extern s32 ApplyMeshPatches();
 extern void FreeEffect();
 extern s32 ShowBossNameSC2005();
 extern s32 SpawnEffectOn();
@@ -183,7 +184,7 @@ extern u8 D_sc02_005_80197570;
 extern u8 D_sc02_005_801975AC;
 extern s32 GetStreamState();
 extern s32 RequestBgmPack();
-extern s32 func_sc02_005_8017E4F8();
+extern s32 RootrickTalkCamera_25();
 extern void RoomCameraInit_1();
 extern s16 D_800B9AAC;
 extern void EnableAreaKeep();
@@ -194,17 +195,17 @@ extern s16 g_CameraAngle;
 extern s16 D_80126962;
 extern s16 D_sc02_005_80194556;
 extern s32 FindActorByKindAny();
-extern void func_sc02_005_8017E798();
+extern void SteamKnightEndingCamera_2_6();
 extern s16 g_CameraOfs;
-extern void func_sc02_005_8017E898();
-extern void func_sc02_005_80181270();
-extern void func_sc02_005_801812B4();
+extern void SteamKnightEndingCameraRestore();
+extern void SteamKnightEndingFindArm();
+extern void StartSteamKnightEndingAction_3();
 extern u8 D_sc02_005_80197628;
-extern void func_sc02_005_8017E8E4();
+extern void SteamKnightEndingCamera_3_2();
 extern u8 D_800D5C00;
 extern u8 D_800D6004;
 extern u8 D_sc02_005_80194370;
-extern s32 func_sc02_005_801816CC();
+extern s32 SteamKnightEndingPitchStep();
 extern void func_800D1724();
 extern void StopWithGravity();
 extern void SetCameraTrackBoss();
@@ -223,7 +224,7 @@ extern u8 D_sc02_005_80196288;
 extern s32 SpawnActor();
 extern s32 SpawnPropFrom_13();
 extern void StartRumbleScript();
-extern s32 func_8002AB64();
+extern s32 IncAreaCount();
 extern void (*D_sc02_005_801962C0[])();
 extern void SteamKnightUpperBodyStep();
 extern void BossTakeDamage();
@@ -237,7 +238,7 @@ extern void SteamKnightPartFollowNode();
 extern u16 D_800B99D8;
 extern u16 D_sc02_005_801E4BBC;
 extern void (*D_sc02_005_801964A8[])();
-extern void func_80132F40();
+extern void PutPlayerOnBox();
 extern void SteamKnightPartStompHitPlayer();
 extern void SteamKnightPartSpinHitPlayer();
 extern void SteamKnightPartRandomFlare();
@@ -246,7 +247,7 @@ extern void StepAngleToward();
 extern u8 D_sc02_005_80196208;
 extern void SteamKnightEnterArmAttack();
 extern void SteamKnightEnterLeapStomp();
-extern void func_sc02_005_8017DF00();
+extern void SetStageCameraMode2();
 extern void SetStageCameraMode3();
 extern void SteamKnightLeapStompJump();
 extern s32 MoveCollide();
@@ -280,7 +281,7 @@ extern s32 D_sc02_005_801E4490;
 extern s32 SetupActor();
 extern u8 D_sc02_005_801E44E0;
 extern void StepMime();
-extern s32 func_80132784();
+extern s32 AttachToModelPart();
 extern s32 SteamKnightArmEnterLying();
 extern s32 D_sc02_005_801E43A0;
 extern void SteamKnightPartBreak();
@@ -289,7 +290,7 @@ extern void SteamKnightPartBrokenSmoke();
 extern void SteamKnightPartTumbleSmoke();
 extern s32 SteamKnightPartEnterSettled();
 extern s32 SteamKnightLeapStompEnd();
-extern s32 func_80143994();
+extern s32 SpawnShadowSized();
 extern void SteamKnightDebrisLaunch();
 extern s32 SpawnPropFrom();
 extern s32 SpawnProp();
@@ -324,7 +325,7 @@ extern u8 D_sc02_005_801F1988;
 extern u8 D_sc02_005_801F2138;
 extern s32 AllocActorModel();
 extern void RejectSpawn();
-extern void func_8001C810();
+extern void InitModelKind5();
 extern void DefeatFlashStartFade();
 extern void FreeBossGauge();
 extern s32 DefeatFlashEndStep();
@@ -378,12 +379,12 @@ void NextEffectState_28(void);
 extern void SteamKnightLandSmoke();
 extern s32 IsOnGround();
 extern s32 SteamKnightEnterStagger();
-s32 SteamKnightMoveStep(StageActor *arg0);
+s32 SteamKnightMoveStep(SteamKnightActor *arg0);
 extern s32 SteamKnightClampX();
 extern s32 SteamKnightCheckArenaEnd();
 
 
-void SteamKnightMarkAnimPlaying(StageActor *arg0);
+void SteamKnightMarkAnimPlaying(SteamKnightActor *arg0);
 
 extern s32 D_sc02_005_801E43CC;
 extern s32 D_sc02_005_801E4400;
@@ -449,7 +450,7 @@ extern s32 SpawnFromDef();
 
 s32 SpawnGaugeFromDef(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     FeS14s s;
-    s32 r;
+    StageActor *r;
 
     s.a = 0x6B;
     s.x = -0x94;
@@ -461,8 +462,8 @@ s32 SpawnGaugeFromDef(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s.f = ((s32 *)&D_sc02_005_801942F0)[(s16) arg2];
     r = SpawnFromDef((s32) &s);
     if (r != 0) {
-        AF(r, s32, 0xD4) = arg0;
-        AF(r, s32, 0xD8) = arg1;
+        r->workD4 = arg0;
+        r->workD8 = arg1;
     }
     return r;
 }
@@ -515,7 +516,7 @@ void FreeBossGauge(void) {
     }
 }
 
-void BossGaugeMain(StageActor *arg0) {
+void BossGaugeMain(BossGaugeActor *arg0) {
     D_sc02_005_80194320[arg0->state]();
 }
 
@@ -543,7 +544,7 @@ extern u8 D_sc02_005_80196D94;
 extern B4 D_sc02_005_80196E94, D_sc02_005_80196E90, D_sc02_005_80196E60, D_sc02_005_80196E5C, D_sc02_005_80196E2C, D_sc02_005_80196E28, D_sc02_005_80196DF8, D_sc02_005_80196DF4, D_sc02_005_80196DCC;
 extern void InitSpriteKind0();
 
-void BossGaugeInit(StageActor *o) {
+void BossGaugeInit(BossGaugeActor *o) {
     SpriteRec *m;
     s16 x1;
     s16 y1;
@@ -611,7 +612,7 @@ extern void ApplyMatrixLV();
 extern SV8 D_sc02_005_801E2F00;
 extern u8 D_sc02_005_80196870[];
 extern s32 AllocSpriteInRange();
-extern void func_8001CD9C();
+extern void InitSpriteKind6();
 extern u8 D_sc02_005_801F12E8;
 extern u8 D_sc02_005_801D3230;
 extern s16 D_sc02_005_801D323A;
@@ -730,7 +731,7 @@ extern void SteamKnightPartSetBroken();
 extern V16 D_sc02_005_80196874[];
 extern V16 D_sc02_005_80196880[];
 
-extern void func_sc02_005_80180C3C();
+extern void StartSteamKnightEndingAction_2();
 extern void SpawnMapBreakB();
 extern u16 D_sc02_005_801944F8[];
 extern u8 D_sc02_005_801944F2[];
@@ -842,7 +843,7 @@ extern s32 SteamKnightEnterMove();
 extern u8 D_sc02_005_801E2F60;
 extern u8 D_sc02_005_801E2F64;
 extern u8 D_sc02_005_801E4918;
-extern void func_8001CD50();
+extern void InitSpriteKind5();
 extern u8 D_sc02_005_801E2F28;
 
 typedef struct { s32 w[4]; } W16;
@@ -884,7 +885,7 @@ extern void SetVelFromPush();
 extern void MoveObjByVel();
 extern void AddFallSpeedLimited();
 extern void ApplyFallSpeed();
-extern s32 func_801535F4();
+extern s32 ReactionLandCheck();
 extern void EnterPlayerStanding();
 extern void StartPlayerSlide();
 extern void SpawnEffect();
@@ -913,7 +914,7 @@ typedef struct { u8 pad[6]; u16 f6; } OH06;
 typedef struct { u8 pad[0x12]; s16 f12; } OH12;
 typedef struct { u8 pad[0x76]; s16 f76; } OH76;
 
-extern void func_80175454();
+extern void HudHide();
 typedef struct { SV8 a; u8 rest[12]; } E20;
 extern E20 D_sc02_005_801944F4[];
 extern s32 SteamKnightArmHitPlayer();
@@ -924,10 +925,10 @@ typedef struct { s16 x, y, z; } SV6;
 typedef struct { s16 x, y; s32 col; } Star8;
 typedef struct { SV8 p[3]; CV4 c[3]; s32 code; } TriArg;
 
-void BossGaugeUpdate(StageActor *arg0) {
+void BossGaugeUpdate(BossGaugeActor *arg0) {
     s16 cur = arg0->work108;
-    s32 tgt = *AF(arg0, s16 *, 0xD4);
-    s32 max = *AF(arg0, s16 *, 0xD8);
+    s32 tgt = *arg0->workD4;
+    s32 max = *arg0->workD8;
     s32 half;
     s16 n;
 
@@ -1153,16 +1154,16 @@ extern s16 D_sc02_005_80195AF8[];
 
 extern u8 D_sc02_005_80196328;
 extern u8 D_sc02_005_801E2EF0;
-void SpawnFallDebrisRing(StageActor *o, s32 n, u16 *v);
+void SpawnFallDebrisRing(SteamKnightPartActor *o, s32 n, u16 *v);
 extern s32 GroundDistSqToFocus();
 extern s8 D_sc02_005_80195ABC[];
 
-s32 SteamKnightArmSegmentsHitPlayer(StageActor *o, u8 *p, s32 h);
+s32 SteamKnightArmSegmentsHitPlayer(SteamKnightArmActor *o, u8 *p, s32 h);
 extern s16 D_801274EC;
-void SteamKnightLeapStompPlace(StageActor *o);
+void SteamKnightLeapStompPlace(SteamKnightActor *o);
 extern s32 StartSteamKnightEndingAction_1();
 extern void SteamKnightIntroAppear();
-void SteamKnightIntroDrop(StageActor *arg0);
+void SteamKnightIntroDrop(SteamKnightActor *arg0);
 
 extern u8 D_sc02_005_801E2DE8;
 extern s32 EaseAngleFrac();
@@ -1170,7 +1171,7 @@ extern u16 D_sc02_005_80196B60;
 extern u16 D_sc02_005_80196B62;
 extern u8 D_sc02_005_801E2E00;
 extern u8 D_sc02_005_80194554;
-void func_sc02_005_8017E6FC(void);
+void SteamKnightEndingCamera_2_0(void);
 
 extern s16 D_801274EA;
 extern SV8 D_sc02_005_801E2E9C;
@@ -1182,20 +1183,20 @@ extern u8 D_sc02_005_80196EB0;
 extern void SetFallSpeed();
 extern void PlaySe();
 
-extern void func_sc02_005_80181F68();
+extern void SteamKnightClearStateCount();
 extern s32 D_sc02_005_801E43C0[];
 extern s32 D_sc02_005_801E43C4;
 extern void SpawnPartSpinner();
 
 extern u8 D_sc02_005_801E2DD0;
-extern void func_80142454();
+extern void SpawnHeadMarkerOnPlayer();
 void SteamKnightArmStartSpiral(StageActor *o);
 extern s32 BossClampDamage();
 extern void ShowDamage();
 s32 SteamKnightStartDamageFlash(StageActor *arg0);
 
 extern u8 D_sc02_005_801E2DE0;
-extern s32 func_801289F0();
+extern s32 LoadBlockSC02_010();
 extern u8 D_800D5D4C;
 extern u8 D_sc02_005_801E2DF0;
 extern u8 D_sc02_005_801975C8;
@@ -1219,7 +1220,7 @@ void RingPieceHitPlayer(StageActor *o);
 void RingPiecePlace(StageActor *o);
 s32 RingPieceEnd(StageActor *arg0);
 extern u8 D_sc02_005_80197244;
-void BossSpawnThrowables(u8 *o);
+void BossSpawnThrowables(StageActor *o);
 s32 IntroRelocateBlock2(void);
 s32 IntroRelocateBlock3(void);
 s32 IntroRelocateBlock4(void);
@@ -1229,7 +1230,7 @@ s32 IntroRelocateBlock7(void);
 s32 IntroRelocateBlock8(void);
 s32 IntroRelocateBlock9(void);
 extern u8 D_sc02_005_80196C24;
-void SteamKnightTrackBoxStep(StageActor *o);
+void SteamKnightTrackBoxStep(SteamKnightTrackBoxActor *o);
 
 extern u8 D_sc02_005_801E2F50;
 extern u8 D_sc02_005_801E2F54;
@@ -1243,14 +1244,14 @@ extern u8 D_sc02_005_80196620;
 extern u8 D_sc02_005_80196348;
 extern u8 D_sc02_005_8019637C;
 extern u8 D_sc02_005_801963B8;
-void SteamKnightCoreSetClosed(StageActor *o);
+void SteamKnightCoreSetClosed(SteamKnightCoreActor *o);
 
 extern s32 D_sc02_005_801E44EC;
-void SteamKnightCoreShowOpen(StageActor *o);
+void SteamKnightCoreShowOpen(SteamKnightCoreActor *o);
 extern u8 D_sc02_005_80196338;
-extern void func_8001CA88();
+extern void InitModelKind4();
 extern void SteamKnightSummonRingSetCharge();
-void SteamKnightSummonRingSpawnIntroPieces(StageActor *o);
+void SteamKnightSummonRingSpawnIntroPieces(SteamKnightSummonRingActor *o);
 extern u16 D_sc02_005_80195B4A[];
 extern u8 D_sc02_005_80195B64[];
 extern u8 D_sc02_005_801E2EF8;
@@ -1276,7 +1277,7 @@ extern SV8 D_sc02_005_801E2EB4;
 extern SV8 D_sc02_005_801E2EBC;
 extern SV8 D_sc02_005_801E2EC4;
 extern void SteamKnightSummonRingLaunch();
-extern void func_8001CA1C();
+extern void InitModelKind3();
 extern u8 D_sc02_005_80196910;
 extern u8 D_sc02_005_80196B68;
 extern u8 D_sc02_005_80196B58;
@@ -1322,12 +1323,12 @@ extern void RootrickTalkCamera_14();
 extern u8 D_sc02_005_801973D8;
 extern u8 D_800D5360;
 extern SV8 D_sc02_005_80195AFA[];
-s32 SteamKnightBoxHitsPlayer(StageActor *o);
+s32 SteamKnightBoxHitsPlayer(SteamKnightActor *o);
 
 
 typedef struct { u8 *verts; u32 pad; u32 x; u32 y; u32 z; u32 *start; u32 *end; } CellC77;
 typedef struct { s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteC77;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u8 *g_PrimNext;
 extern u32 g_WorldOtTable[2][0x1000];
 extern SV8 D_sc02_005_801E4A48;
@@ -1365,7 +1366,7 @@ void DrawRoomMeshB(u8 *o) {
     GsSetLsMatrix(&ls);
     GetViewBoundsXZ(&D_sc02_005_801E4A48, &r, AF(o, s32, 0x60));
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     x0 = (r.x + 0x4000) / 512;
     x1 = (r.x + r.z + 0x4000) / 512 + 2;
     x0 = x0 < 0 ? 0 : (x0 > 63 ? 63 : x0);
@@ -1607,7 +1608,7 @@ void RoomCameraInit_1(void) {
     StageCameraDispatch((s32) &g_Camera);
 }
 
-void func_sc02_005_8017DF00(void) {
+void SetStageCameraMode2(void) {
     SetCameraUpdate((s32) StageCameraDispatch, 2);
 }
 
@@ -1619,7 +1620,7 @@ void SetCameraTrackBoss(void) {
     SetCameraUpdate((s32) StageCameraDispatch, 8);
 }
 
-void func_sc02_005_8017DF78(void) {
+void SteamKnightEndingCamera_1_4(void) {
     g_CameraProjTarget = 0x12C;
     g_CameraDistTarget = 0x28A;
     g_CameraAngleTarget = 0x238;
@@ -1719,11 +1720,11 @@ void RootrickTalkCamera_14(void) {
     SelectCamera(2);
 }
 
-void func_sc02_005_8017E424(void) {
+void SetAltCameraMode6(void) {
     SetCameraUpdateOf((s32) &D_80126FA8, (s32) StageCameraDispatch, 6);
 }
 
-void func_sc02_005_8017E454(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void StageCameraPreset(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     g_CameraProjTarget = 0x224;
     g_CameraDistTarget = 0x3A0;
     g_CameraAngleTarget = 0x75;
@@ -1738,7 +1739,7 @@ void func_sc02_005_8017E454(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     SelectMainCamera();
 }
 
-s32 func_sc02_005_8017E4F8(arg0)
+s32 RootrickTalkCamera_25(arg0)
     s32 arg0;
 {
     D_80126E6C = 0x12C;
@@ -1756,7 +1757,7 @@ s32 func_sc02_005_8017E4F8(arg0)
     return SelectCamera(1);
 }
 
-void func_sc02_005_8017E5AC(s32 arg0) {
+void SelectMainCameraOnly(s32 arg0) {
     SelectMainCamera(arg0);
 }
 
@@ -1774,7 +1775,7 @@ void RootrickTalkStageCamera(void) {
     StageCameraDispatch((s32) &g_Camera);
 }
 
-void func_sc02_005_8017E664(void) {
+void SteamKnightEndingCamera_1_2(void) {
     g_CameraProjTarget = 0x1F4;
     g_CameraDistTarget = 0x4B0;
     g_CameraAngleTarget = 0x11C;
@@ -1788,7 +1789,7 @@ void func_sc02_005_8017E664(void) {
     StageCameraDispatch((s32) &g_Camera);
 }
 
-void func_sc02_005_8017E6FC(void) {
+void SteamKnightEndingCamera_2_0(void) {
     g_CameraProjTarget = 0x1F4;
     g_CameraDistTarget = 0x384;
     g_CameraAngleTarget = -0x271;
@@ -1802,7 +1803,7 @@ void func_sc02_005_8017E6FC(void) {
     StageCameraDispatch((s32) &g_Camera);
 }
 
-void func_sc02_005_8017E798(void) {
+void SteamKnightEndingCamera_2_6(void) {
     typedef struct { s32 w[0x29]; } BlkA4;
     B8 a;
     B8 b;
@@ -1821,13 +1822,13 @@ void func_sc02_005_8017E798(void) {
     AF(p, s32, 0x50) = AF(&b, s16, 4);
 }
 
-void func_sc02_005_8017E898(void) {
+void SteamKnightEndingCameraRestore(void) {
     typedef struct { s32 w[0x29]; } BlkA4;
 
     *(BlkA4 *)&g_Camera = *(BlkA4 *)&g_AltCameras;
 }
 
-void func_sc02_005_8017E8E4(void) {
+void SteamKnightEndingCamera_3_2(void) {
     g_CameraProjTarget = 0x118;
     g_CameraDistTarget = 0x258;
     g_CameraAngleTarget = 0x31C;
@@ -1872,11 +1873,11 @@ void StageCameraMode_2(Camera *arg0) {
 }
 
 void StageCameraMode_3(Camera *o) {
-    u8 *p;
+    SteamKnightActor *p;
     StageCameraSetBossDistance(o);
     p = (u8 *)FindActorByKindAny(&g_Player, 0x3D);
-    *(u16 *)&D_801274E8 = AF(p, u16, 6);
-    D_801274EC = AF(p, u16, 0xE);
+    *(u16 *)&D_801274E8 = (u16)p->pos[0].h.i;
+    D_801274EC = (u16)p->pos[2].h.i;
     StageCameraOrbit(o, &D_801274E8);
 }
 
@@ -1900,11 +1901,11 @@ void StageCameraMode_6(void) {
 }
 
 void StageCameraMode_7(Camera *o) {
-    s32 r;
+    SteamKnightActor *r;
     o->angleTo.vy = o->angle.vy = ((u16)o->angle.vy + (u16)o->unkA0) & 0xFFF;
     r = FindActorByKindAny(&g_Player, 0x3D);
-    AF(&D_801274E8, s16, 0) = AF(r, s16, 6);
-    D_801274EA = AF(r, s16, 0xA);
+    AF(&D_801274E8, s16, 0) = r->pos[0].h.i;
+    D_801274EA = r->pos[1].h.i;
     D_801274EC = AF(r, s16, 0xE);
     StageCameraOrbit(o, &D_801274E8);
 }
@@ -1935,8 +1936,8 @@ void StageCameraOrbit(Camera *o, s16 *pos) {
     SV8 r;
     SV8 out;
 
-    o->proj = (s16)EaseValue(AF(o, s16, 0x8), AF(o, s16, 0xC), 4);
-    o->dist = (s16)EaseValue(AF(o, s16, 0x10), AF(o, s16, 0x14), 4);
+    o->proj = (s16)EaseValue((s16)o->proj, (s16)o->projTo, 4);
+    o->dist = (s16)EaseValue((s16)o->dist, (s16)o->distTo, 4);
     o->angle.vx = EaseAngle(o->angle.vx, o->angleTo.vx, 4);
     o->angle.vy = EaseAngle(o->angle.vy, o->angleTo.vy, 4);
     o->angle.vz = EaseAngle(o->angle.vz, o->angleTo.vz, 4);
@@ -1963,10 +1964,10 @@ void StageCameraOrbit(Camera *o, s16 *pos) {
 }
 
 void StageCameraSetBossDistance(u8 *o) {
-    u8 *p;
+    SteamKnightActor *p;
     s32 d;
     p = (u8 *)FindActorByKindAny(&g_Player, 0x3D);
-    d = (s16)(-0x802 - AF(p, s16, 0xA));
+    d = (s16)(-0x802 - p->pos[1].h.i);
     if (d < 0) {
         d = -d;
     }
@@ -2024,16 +2025,16 @@ s32 RoomExitResetProgress(void) {
     return 0;
 }
 
-void func_sc02_005_8017F1DC(u8 *arg0) {
+void RoomEntryActionMain(u8 *arg0) {
     D_sc02_005_80194454[AF(arg0, u8, 0x214)]();
 }
 
-void func_sc02_005_8017F218(u8 *arg0) {
+void RoomEntryActionStep_0(u8 *arg0) {
     AF(arg0, u8, 0x214) = (u8) (AF(arg0, u8, 0x214) + 1);
     ClearWalkCount();
 }
 
-void func_sc02_005_8017F244(s32 arg0) {
+void RoomEntryActionStep_1(s32 arg0) {
     if (AutoWalkFrames(arg0, 0x1E) != 0) {
         if (func_800CF854() != 0) {
             AF(arg0, u8, 0x214) = 3U;
@@ -2046,7 +2047,7 @@ void func_sc02_005_8017F244(s32 arg0) {
     }
 }
 
-void func_sc02_005_8017F2C4(u8 *arg0) {
+void RoomEntryActionWaitMessage(u8 *arg0) {
     if (GetMessageAnswer(AF(arg0, s32, 0x198)) != 0) {
         CloseMessage(AF(arg0, s32, 0x198));
         AF(arg0, u8, 0x4D) = (u8) (AF(arg0, u8, 0x4D) - 1);
@@ -2054,29 +2055,29 @@ void func_sc02_005_8017F2C4(u8 *arg0) {
     }
 }
 
-void func_sc02_005_8017F320(s32 arg0) {
+void RoomEntryActionEnd(s32 arg0) {
     EndPlayerActionOf(arg0);
     ResumeHopAbility(arg0);
-    func_80175414();
+    HudShow();
 }
 
-void func_sc02_005_8017F358(u8 *arg0) {
+void RoomExitActionMain(u8 *arg0) {
     D_sc02_005_80194464[AF(arg0, u8, 0x214)]();
 }
 
-void func_sc02_005_8017F394(u8 *arg0) {
+void RoomExitActionStep_0(u8 *arg0) {
     AF(arg0, u8, 0x214) = (u8) (AF(arg0, u8, 0x214) + 1);
     AF(AF(arg0, void *, 0x20), s16, 0x12) = 0;
     ClearWalkCount();
 }
 
-void func_sc02_005_8017F3C4(s32 arg0) {
+void RoomExitActionWalk(s32 arg0) {
     if (AutoWalkFrames(arg0, 2) != 0) {
         AF(arg0, u8, 0x214) = (u8) (AF(arg0, u8, 0x214) + 1);
     }
 }
 
-void func_sc02_005_8017F408(s32 arg0) {
+void RoomExitActionEnd(s32 arg0) {
     EndPlayerActionOf(arg0);
 }
 
@@ -2162,7 +2163,7 @@ void RootrickTalkActionStep_6(Player *o) {
     v = *(B8 *)&D_sc02_005_801E2DD0;
     if (WalkToPoint(o, &v) != 0) {
         D_801270C8 = 8;
-        func_80142454(-0x80);
+        SpawnHeadMarkerOnPlayer(-0x80);
         o->action204 = 0x20;
         o->phase++;
     }
@@ -2238,7 +2239,7 @@ s32 RootrickTalkSay_11(void) {
 void RootrickTalkActionStep_12(Player *arg0) {
     if (GetMessageAnswer(arg0->message) != 0) {
         CloseMessage(arg0->message);
-        func_80175414();
+        HudShow();
         SelectCamera(0);
         PlaySoundId(0x510, 0x102F);
         arg0->message = OpenMessage((s32) &D_sc02_005_80197300);
@@ -2286,7 +2287,7 @@ void RootrickTalkActionStep_15(Player *o) {
             o->model->rot.vy = (u16)o->action20C + (u16)o->action20E;
         } else {
             o->model->rot.vy = (u16)o->action20C;
-            func_80175454();
+            HudHide();
             o->phase++;
         }
     }
@@ -2320,7 +2321,7 @@ void RootrickTalkActionStep_18(Player *o) {
 
     v = *(B8 *)&D_sc02_005_801E2DE0;
     if (WalkToPoint(o, &v) != 0) {
-        if (func_801289F0() != 0) {
+        if (LoadBlockSC02_010() != 0) {
             SetPlayerMotion(o, &D_800D5D4C);
             EndScene(o);
             o->phase++;
@@ -2409,7 +2410,7 @@ void RootrickTalkActionStep_25(Player *arg0) {
         CloseMessage(arg0->message);
         BeginScene((s32) arg0);
         ShowBossNameSC2005(0);
-        func_sc02_005_8017E4F8();
+        RootrickTalkCamera_25();
         arg0->action204 = 0xA0;
         arg0->phase = (u8) (arg0->phase + 1);
     }
@@ -2447,7 +2448,7 @@ void RootrickTalkActionStep_28(Player *arg0) {
 }
 
 void EventIntroEnd(Player *arg0) {
-    func_80175414(arg0);
+    HudShow(arg0);
     D_801270C8 = 0x16;
     D_800B9AAC = 0x7FFF;
     EnableAreaKeep();
@@ -2477,11 +2478,11 @@ void EventIntroActionStep_1(Player *arg0) {
     EnableAreaKeep();
     EndPlayerActionOf(arg0);
     ResumeHopAbility(arg0);
-    func_80175414();
+    HudShow();
 }
 
 s32 StartSteamKnightEndingAction_1(arg0, arg1)
-StageActor *arg0;
+SteamKnightActor *arg0;
 s32 arg1;
 {
     return SetPlayerAction((s32) SteamKnightEndingActionMain_1, 0x01000000);
@@ -2526,9 +2527,9 @@ void SteamKnightEndingActionStep_1_2(Player *o) {
     o->padHeld &= 0x90;
     o->padPressed &= 0x90;
     if (o->state != 0xD) {
-        func_80175454();
+        HudHide();
         o->action |= 0x1000000;
-        func_sc02_005_8017E664();
+        SteamKnightEndingCamera_1_2();
         t = D_sc02_005_801944F4[o->action20C].a.pad;
         ((struct { s16 v; } *)&g_CameraOfs)->v = ((struct { s16 v; } *)&g_CameraOfsTarget)->v = -0x60;
         ((struct { s16 v; } *)&D_80126974)->v = ((struct { s16 v; } *)&D_8012697A)->v = -0x80;
@@ -2541,7 +2542,7 @@ void SteamKnightEndingActionStep_1_2(Player *o) {
 
 void SteamKnightEndingActionStep_1_3(Player *o) {
     u8 *s = &g_Camera;
-    u8 *q;
+    SteamKnightActor *q;
     s16 d;
     u16 a;
 
@@ -2549,10 +2550,10 @@ void SteamKnightEndingActionStep_1_3(Player *o) {
     switch (o->action20C) {
     case 0:
     case 1:
-        d = D_sc02_005_801944F8[o->action20C * 10] - AF(q, u16, 0xE);
+        d = D_sc02_005_801944F8[o->action20C * 10] - (u16)q->pos[2].h.i;
         break;
     case 2:
-        d = D_sc02_005_8019451C - AF(q, u16, 6);
+        d = D_sc02_005_8019451C - (u16)q->pos[0].h.i;
         break;
     }
     if ((d < 0 ? -d : d) < 0x80) {
@@ -2560,7 +2561,7 @@ void SteamKnightEndingActionStep_1_3(Player *o) {
         if (o->action20C == 2) {
             DisableAreaKeep();
             EndPlayerActionOf(o);
-            func_sc02_005_80180C3C();
+            StartSteamKnightEndingAction_2();
         } else {
             AF(s, s32, 0x10) = AF(s, s32, 0x14) = 0x640;
             a = (AF(s, u16, 0x1A) - 0x6AA) & 0xFFF;
@@ -2579,7 +2580,7 @@ void SteamKnightEndingActionStep_1_4(Player *o) {
             RoomCameraInit_1();
             break;
         case 1:
-            func_sc02_005_8017DF78();
+            SteamKnightEndingCamera_1_4();
             D_80126962 = D_8012696A = 0x800;
             D_80126974 = D_8012697A = g_CameraOfs = g_CameraOfsTarget = 0;
             break;
@@ -2597,7 +2598,7 @@ void SteamKnightEndingActionStep_1_4(Player *o) {
 }
 
 void SteamKnightEndingActionStep_1_5(Player *arg0) {
-    func_80175414(arg0);
+    HudShow(arg0);
     EnableAreaKeep();
     EndPlayerActionOf(arg0);
     ResumeHopAbility(arg0);
@@ -2644,7 +2645,7 @@ void IntroWalkActionStep_3(Player *arg0) {
     ResumeHopAbility(arg0);
 }
 
-void func_sc02_005_80180C3C(s32 arg0) {
+void StartSteamKnightEndingAction_2(s32 arg0) {
     StartPlayerAction((s32) SteamKnightEndingActionMain_2, 0x01000000);
 }
 
@@ -2655,7 +2656,7 @@ void SteamKnightEndingActionMain_2(Player *arg0) {
 void SteamKnightEndingActionStep_2_0(Player *o) {
     *(B8 *)&D_sc02_005_801E4C50 = *(B8 *)&D_sc02_005_80194554;
     D_800B9AAC = 0xFFE;
-    func_sc02_005_8017E6FC();
+    SteamKnightEndingCamera_2_0();
     o->phase++;
 }
 
@@ -2689,7 +2690,7 @@ void SteamKnightEndingActionStep_2_3(Player *o) {
     s32 a;
     s32 b;
     s32 c;
-    s32 r;
+    SteamKnightArmActor *r;
     v = D_sc02_005_801E2E08;
     a = (s16)EaseValueStep((s16)g_CameraProj, 0x118, 0xA);
     b = (s16)EaseValueStep((s16)g_CameraDist, 0x708, 0xA);
@@ -2723,16 +2724,16 @@ void SteamKnightEndingActionStep_2_5(Player *o) {
 }
 
 void SteamKnightEndingActionStep_2_6(Player *arg0) {
-    func_sc02_005_8017E798();
+    SteamKnightEndingCamera_2_6();
     arg0->phase = (u8) (arg0->phase + 1);
 }
 
 void SteamKnightEndingActionStep_2_7(Player *arg0) {
     if (GetMessageAnswer(arg0->message) != 0) {
         CloseMessage(arg0->message);
-        func_sc02_005_8017E898();
+        SteamKnightEndingCameraRestore();
         arg0->action204 = 0x30;
-        func_sc02_005_80181270((s32) arg0);
+        SteamKnightEndingFindArm((s32) arg0);
         g_CameraOfs = 0;
         g_CameraOfsTarget = 0;
         g_CameraDist = 0x190;
@@ -2755,7 +2756,7 @@ void SteamKnightEndingActionWait_2(Player *arg0) {
 
 void SteamKnightEndingActionStep_2_9(Player *arg0) {
     if (FindActorByKindAny(arg0, 0x42) != 0) {
-        func_sc02_005_80181270(arg0);
+        SteamKnightEndingFindArm(arg0);
     }
     if (D_801270C8 == 0x20) {
         arg0->phase = (u8) (arg0->phase + 1);
@@ -2779,20 +2780,20 @@ void SteamKnightEndingActionStep_2_10(Player *o) {
 void SteamKnightEndingActionStep_2_11(Player *arg0) {
     if (D_801270C8 == 0x22) {
         EndPlayerActionOf(arg0);
-        func_sc02_005_801812B4();
+        StartSteamKnightEndingAction_3();
     }
 }
 
-void func_sc02_005_80181270(Player *arg0) {
-    void *temp_v0;
+void SteamKnightEndingFindArm(Player *arg0) {
+    SteamKnightArmActor *temp_v0;
 
     temp_v0 = FindActorByKindAny(arg0, 0x42);
-    (*(s16 *)&D_sc02_005_801E4C50) = AF(temp_v0, u16, 6);
+    (*(s16 *)&D_sc02_005_801E4C50) = (u16)temp_v0->pos[0].h.i;
     D_sc02_005_801E4C52 = AF(temp_v0, u16, 0xA);
     D_sc02_005_801E4C54 = AF(temp_v0, u16, 0xE);
 }
 
-void func_sc02_005_801812B4(void) {
+void StartSteamKnightEndingAction_3(void) {
     StartPlayerAction((s32) SteamKnightEndingActionMain_3, 0x01000000);
 }
 
@@ -2823,7 +2824,7 @@ void SteamKnightEndingActionStep_3_2(Player *arg0) {
     temp_v0 = arg0->action204 - 1;
     arg0->action204 = temp_v0;
     if (temp_v0 == -1) {
-        func_sc02_005_8017E8E4();
+        SteamKnightEndingCamera_3_2();
         arg0->message = OpenMessage((s32) &D_sc02_005_80197628);
         arg0->actionTimer = 0xDC;
         arg0->phase = (u8) (arg0->phase + 1);
@@ -2867,7 +2868,7 @@ void SteamKnightEndingActionStep_3_5(Player *o) {
         }
         AF(o, u8, 0x20D)--;
     }
-    func_sc02_005_801816CC((s32) o, o->action204);
+    SteamKnightEndingPitchStep((s32) o, o->action204);
     if (AF(o, u8, 0x20D) == 0) {
         SetPlayerMotion(o, &D_800D5904);
         StartFace(o, 2);
@@ -2879,7 +2880,7 @@ void SteamKnightEndingActionStep_3_5(Player *o) {
 void EventOutroExit(Player *arg0) {
     ModelObj *temp_v1;
 
-    func_sc02_005_801816CC(arg0, 0xC000);
+    SteamKnightEndingPitchStep(arg0, 0xC000);
     temp_v1 = arg0->model;
     if (temp_v1->rot.vx < 0xC00) {
         temp_v1->rot.vx = 0xC00;
@@ -2900,7 +2901,7 @@ void SteamKnightEndingActionStep_3_8(Player *arg0) {
     EndPlayerActionOf(arg0);
 }
 
-void func_sc02_005_8018169C(u8 *arg0, s32 arg1) {
+void SteamKnightEndingYawStep(u8 *arg0, s32 arg1) {
     void *temp_a2;
 
     temp_a2 = AF(arg0, void *, 0x20);
@@ -2908,7 +2909,7 @@ void func_sc02_005_8018169C(u8 *arg0, s32 arg1) {
     AF(arg0, s32, 0x204) = (s32) (AF(arg0, s32, 0x204) - arg1);
 }
 
-s32 func_sc02_005_801816CC(Player *arg0, s32 arg1) {
+s32 SteamKnightEndingPitchStep(Player *arg0, s32 arg1) {
     s32 temp_v0;
     ModelObj *temp_a2;
 
@@ -2919,9 +2920,9 @@ s32 func_sc02_005_801816CC(Player *arg0, s32 arg1) {
     return temp_v0;
 }
 
-void BossInit(StageActor *o) {
+void BossInit(SteamKnightActor *o) {
     s32 i;
-    s32 v;
+    StageActor *v;
     ModelObj *t;
     u16 h;
 
@@ -2982,11 +2983,11 @@ fail:
 }
 
 void SteamKnightEnterArmAttack(o)
-    StageActor *o;
+    SteamKnightActor *o;
 {
     SetState(o, 3);
     SteamKnightPlayAnim(o, 7, 2);
-    if (AF(o, s16, 0xE0) < 0) {
+    if (o->unkE0 < 0) {
         o->timer = 0x2F;
     } else {
         o->timer = 0x1F;
@@ -2997,20 +2998,20 @@ void SteamKnightEnterArmAttack(o)
     SteamKnightArmStartSpiral(o->ext1);
 }
 
-void SteamKnightArmAttack(StageActor *o) {
+void SteamKnightArmAttack(SteamKnightActor *o) {
     StageActor *s;
     Player *q;
     u16 t;
 
     q = &g_Player;
-    s = (u8 *)o->ext1;
+    s = o->ext1;
     if (o->workE8 & 0x60000) {
         SteamKnightEnterStagger();
         return;
     }
     switch (o->stateCount) {
     case 0:
-        if (AF(o, s16, 0xE0) >= 0) {
+        if (o->unkE0 >= 0) {
             SteamKnightBodyFaceFront(o);
         }
         if (o->index == 4 && o->animTimer == 1) {
@@ -3066,7 +3067,7 @@ void SteamKnightArmAttack(StageActor *o) {
     }
 }
 
-void SteamKnightSummonAttack(StageActor *o) {
+void SteamKnightSummonAttack(SteamKnightActor *o) {
     s32 t;
     if (o->workE8 & 0x60000) {
         SteamKnightEnterStagger(o);
@@ -3102,7 +3103,7 @@ void SteamKnightSummonAttack(StageActor *o) {
     }
 }
 
-void SteamKnightGrabThrow(StageActor *o) {
+void SteamKnightGrabThrow(SteamKnightActor *o) {
     if (o->workE8 & 0x60000) {
         SteamKnightEnterStagger(o);
         return;
@@ -3116,7 +3117,7 @@ void SteamKnightGrabThrow(StageActor *o) {
         break;
     case 1:
         if (o->index == 3) {
-            SteamKnightGrabThrowable(AF(o, s16, 0xE0), 7);
+            SteamKnightGrabThrowable(o->unkE0, 7);
             SteamKnightMarkAnimDone(o);
             o->timer = 4;
             o->stateCount++;
@@ -3146,7 +3147,7 @@ void SteamKnightGrabThrow(StageActor *o) {
     case 5:
         if (o->index == 9) {
             SteamKnightMarkAnimDone(o);
-            SteamKnightThrowThrowable(AF(o, s16, 0xE0));
+            SteamKnightThrowThrowable(o->unkE0);
             o->timer = 0x10;
             o->stateCount++;
         }
@@ -3166,7 +3167,7 @@ void SteamKnightGrabThrow(StageActor *o) {
 }
 
 void SteamKnightEnterLeapStomp(o)
-    StageActor *o;
+    SteamKnightActor *o;
 {
     StopMotion(o);
     ((P8 *)((u8 *)o + 0xE8))->a &= ~1;
@@ -3177,20 +3178,20 @@ void SteamKnightEnterLeapStomp(o)
         D_sc02_005_801E43B0 = z;
     }
     SetState(o, 6);
-    func_sc02_005_80181F68(o);
+    SteamKnightClearStateCount(o);
 }
 
-void func_sc02_005_80181F68(StageActor *arg0, s32 arg1) {
+void SteamKnightClearStateCount(SteamKnightActor *arg0, s32 arg1) {
     arg0->stateCount = 0;
 }
 
-void SteamKnightLeapStompCrouch(StageActor *arg0) {
+void SteamKnightLeapStompCrouch(SteamKnightActor *arg0) {
     SteamKnightPlayAnim(arg0, 0x10, 0);
     arg0->stateCount = 1;
 }
 
 void SteamKnightLeapStompClearSolid(o)
-    StageActor *o;
+    SteamKnightActor *o;
 {
     SteamKnightPlayAnim(o, 0x11, 0);
     SteamKnightPartsClearSolid(o);
@@ -3209,7 +3210,7 @@ void SteamKnightLeapStompJump(o)
     PlaySoundId(0x508, 0);
 }
 
-void SteamKnightLeapStompHide(StageActor *o) {
+void SteamKnightLeapStompHide(SteamKnightActor *o) {
     StopWithHalfGravity(o);
     if (o->workE8 & 0x2000) {
         o->timer = 0x10;
@@ -3221,18 +3222,18 @@ void SteamKnightLeapStompHide(StageActor *o) {
     SteamKnightLeapStompPlace(o);
 }
 
-void SteamKnightLeapStompDrop(StageActor *arg0) {
+void SteamKnightLeapStompDrop(SteamKnightActor *arg0) {
     SteamKnightShowAll();
-    if (AF(arg0, s16, 0xE0) >= 0) {
+    if (arg0->unkE0 >= 0) {
         arg0->model->rot.vy = -0x400;
     }
     arg0->stateCount = 5;
 }
 
-void SteamKnightLeapStompLand(StageActor *o) {
+void SteamKnightLeapStompLand(SteamKnightActor *o) {
     s32 i;
 
-    i = AF(o, s16, 0xE0);
+    i = o->unkE0;
     if (i >= 0) {
         D_801270C8 = D_sc02_005_80195AFA[i].x;
         D_sc02_005_801E43B4++;
@@ -3253,21 +3254,21 @@ void SteamKnightLeapStompLand(StageActor *o) {
 
 extern void SteamKnightCoreRetract();
 void SteamKnightLeapStompSetRecovery(o)
-    StageActor *o;
+    SteamKnightActor *o;
 {
     u32 n;
 
     SteamKnightMarkAnimDone(o);
     SteamKnightPartsRestoreSolid(o);  /* no declaration: the file calls it with one arg before its two-arg definition */
-    AF(o, s16, 0xDC)--;
+    o->unkDC--;
     if (!(o->workE8 & 0x800) && o->hp < 0x81) {
-        if (AF(o, s16, 0xDC) != 0) {
+        if (o->unkDC != 0) {
             n = 0x10;
         } else {
             n = 0x20;
         }
     } else {
-        if (AF(o, s16, 0xDC) != 0) {
+        if (o->unkDC != 0) {
             n = 0x30;
         } else {
             n = 0x60;
@@ -3282,7 +3283,7 @@ void SteamKnightLeapStompSetRecovery(o)
     o->stateCount = 7;
 }
 
-void SteamKnightLeapStompEndRecovery(StageActor *arg0) {
+void SteamKnightLeapStompEndRecovery(SteamKnightActor *arg0) {
     SteamKnightMarkAnimPlaying(arg0);
     arg0->stateCount = 8;
 }
@@ -3293,9 +3294,9 @@ s32 SteamKnightLeapStompEnd(Mover *arg0) {
     return SteamKnightChooseAction(arg0);
 }
 
-void SteamKnightPhaseStart(StageActor *o) {
+void SteamKnightPhaseStart(SteamKnightActor *o) {
     s32 flag;
-    u8 *t;
+    ModelObj *t;
 
     flag = 0;
     switch (o->stateCount) {
@@ -3311,8 +3312,8 @@ void SteamKnightPhaseStart(StageActor *o) {
         }
         break;
     case 1:
-        t = AF(o->ext0, u8 *, 0x20);
-        AF(t, u16, 0x12) -= 0x55;
+        t = o->ext0->model;
+        t->rot.vy -= 0x55;
         o->workE8 &= ~0x20;
         if ((o->index & 3) == 0 && o->animTimer == 1) {
             StartRumbleScript(&D_80062BDC);
@@ -3347,22 +3348,22 @@ void SteamKnightPhaseStart(StageActor *o) {
     }
 }
 
-void SteamKnightKnockedFlying(StageActor *o) {
+void SteamKnightKnockedFlying(SteamKnightActor *o) {
     s32 t;
     s32 n;
 
     if ((o->workE8 & 0x408) == 0) {
-        if (AF(o, s16, 0xDC) != 0) {
+        if (o->unkDC != 0) {
             if (MoveCollide() != 0) {
-                if (AF(o, s16, 0xDC) != 1) {
-                    if (AF(o, s16, 0xDC) == 2) {
+                if (o->unkDC != 1) {
+                    if (o->unkDC == 2) {
                         o->vel[1].w = 0xFFF80000;
                     }
                 } else {
                     o->vel[1].w = 0;
                     o->timer = 0;
                 }
-                AF(o, s16, 0xDC)--;
+                o->unkDC--;
                 SteamKnightSpawnCornerSmoke(o);
             }
         } else {
@@ -3396,7 +3397,7 @@ void SteamKnightKnockedFlying(StageActor *o) {
             StopWithGravity(o);
             o->workE8 &= ~1;
             SteamKnightStopBurstCycle(o);
-            AF(AF(o->ext0, u8 *, 0x20), s16, 0x12) = 0;
+            o->ext0->model->rot.vy = 0;
             SteamKnightArmReattach(o->ext1);
             o->hitData = (s32) &D_sc02_005_80195B3C | 0x40000000;
             o->hitState = 0xA00;
@@ -3420,7 +3421,7 @@ void SteamKnightKnockedFlying(StageActor *o) {
     }
 }
 
-void SteamKnightSidestepXPlus(StageActor *o) {
+void SteamKnightSidestepXPlus(SteamKnightActor *o) {
     o->vel[2].w = 0;
     if (o->workE8 & 0x2000) {
         o->vel[0].w = 0x38000;
@@ -3428,10 +3429,10 @@ void SteamKnightSidestepXPlus(StageActor *o) {
         o->vel[0].w = 0x1C000;
     }
     SteamKnightPlayAnim(o, 1, 0);
-    AF(o, s16, 0xE0) = -1;
+    o->unkE0 = -1;
 }
 
-void SteamKnightSidestepXMinus(StageActor *o) {
+void SteamKnightSidestepXMinus(SteamKnightActor *o) {
     o->vel[2].w = 0;
     if (o->workE8 & 0x2000) {
         o->vel[0].w = -0x38000;
@@ -3439,10 +3440,10 @@ void SteamKnightSidestepXMinus(StageActor *o) {
         o->vel[0].w = -0x1C000;
     }
     SteamKnightPlayAnim(o, 2, 0);
-    AF(o, s16, 0xE0) = -1;
+    o->unkE0 = -1;
 }
 
-void SteamKnightStartHop(StageActor *o) {
+void SteamKnightStartHop(SteamKnightActor *o) {
     s32 f = o->workE8;
     s32 k;
 
@@ -3453,7 +3454,7 @@ void SteamKnightStartHop(StageActor *o) {
             o->vel[0].w = -0x1C000;
         }
         o->vel[2].w = 0;
-        AF(o, s16, 0xE0) = SteamKnightGetTargetPoint(o, 5);
+        o->unkE0 = SteamKnightGetTargetPoint(o, 5);
     } else {
         if (f & 0x2000) {
             o->vel[2].w = 0x38000;
@@ -3461,7 +3462,7 @@ void SteamKnightStartHop(StageActor *o) {
             o->vel[2].w = 0x1C000;
         }
         o->vel[0].w = 0;
-        AF(o, s16, 0xE0) = -1;
+        o->unkE0 = -1;
     }
     k = D_sc02_005_801E4BBC;
     o->workE8 |= 0x1000;
@@ -3472,13 +3473,13 @@ void SteamKnightStartHop(StageActor *o) {
     }
 }
 
-s32 SteamKnightEnterMove(StageActor *arg0) {
+s32 SteamKnightEnterMove(SteamKnightActor *arg0) {
     arg0->workE8 = (s32) (arg0->workE8 | 1);
     SetState(arg0, 2);
     return SteamKnightStartBurstCycle(arg0);
 }
 
-s32 SteamKnightMoveStep(StageActor *arg0) {
+s32 SteamKnightMoveStep(SteamKnightActor *arg0) {
     s32 temp_v1;
 
     MoveOnGround(arg0);
@@ -3492,7 +3493,7 @@ s32 SteamKnightMoveStep(StageActor *arg0) {
 }
 
 s32 SteamKnightEnterStagger(arg0, arg1, arg2)
-    StageActor *arg0;
+    SteamKnightActor *arg0;
     s32 arg1;
     s32 arg2;
 {
@@ -3503,7 +3504,7 @@ s32 SteamKnightEnterStagger(arg0, arg1, arg2)
     StopWithGravity(arg0, arg1);
     arg0->workE8 = (s32) (arg0->workE8 & ~1);
     SteamKnightStopBurstCycle(arg0);
-    AF(AF(arg0->ext0, void *, 0x20), s16, 0x12) = 0;
+    arg0->ext0->model->rot.vy = 0;
     SteamKnightArmReattach(arg0->ext1);
     DropCarriedThrowables();
     SetState(arg0, 0xB);
@@ -3528,7 +3529,7 @@ block_7:
     return (s32) var_v0;
 }
 
-void SteamKnightPartsBrokenStagger(StageActor *o) {
+void SteamKnightPartsBrokenStagger(SteamKnightActor *o) {
     s32 e;
 
     switch (o->stateCount) {
@@ -3614,14 +3615,14 @@ void SteamKnightPartsBrokenStagger(StageActor *o) {
     }
 }
 
-s32 SteamKnightEnterIntro(StageActor *arg0) {
+s32 SteamKnightEnterIntro(SteamKnightActor *arg0) {
     SteamKnightHideAll(arg0);
     StopWithGravity(arg0);
     SetState(arg0, 0xC);
     return ((s32 (*)())SteamKnightPlayAnim)(arg0, 0, 2);
 }
 
-void SteamKnightIntroDrop(StageActor *arg0) {
+void SteamKnightIntroDrop(SteamKnightActor *arg0) {
     SteamKnightShowAll();
     arg0->vel[1].w = 0x100000;
     arg0->stateCount = 1;
@@ -3637,14 +3638,14 @@ s32 SteamKnightIntroLand(Mover *arg0) {
     return PlaySoundId(0x4FB, 0);
 }
 
-void SteamKnightIntroAppear(StageActor *o) {
+void SteamKnightIntroAppear(SteamKnightActor *o) {
     SteamKnightShowAll();
     o->pos[1].h.i = -0x808;
     o->stateCount = 4;
 }
 
 extern void SteamKnightResetPartSpinners();
-void SteamKnightIntroEnd(StageActor *o) {
+void SteamKnightIntroEnd(SteamKnightActor *o) {
     StopWithGravity(o);
     o->workE8 |= 1;
     SteamKnightPlayAnim(o, 0, 0);
@@ -3658,7 +3659,7 @@ void SteamKnightIntroEnd(StageActor *o) {
     AF(o, s16, 0xAE) = -1;
     SetState(o, 1);
     SteamKnightStartBurstCycle((s32) o);
-    func_sc02_005_8017BEE8((s32) &D_sc02_005_801E4398, (s32) &D_sc02_005_801E439C, 0, 0x60);
+    SpawnBossGauge((s32) &D_sc02_005_801E4398, (s32) &D_sc02_005_801E439C, 0, 0x60);
     D_sc02_005_801E43C0[0] = 0;
     D_sc02_005_801E43C4 = 0;
     SteamKnightResetPartSpinners();
@@ -3695,13 +3696,13 @@ s32 SteamKnightFinaleLand(Mover *arg0) {
     return PlaySoundId(0x503, 0);
 }
 
-s32 SteamKnightFinaleEnterStep_3(StageActor *arg0) {
+s32 SteamKnightFinaleEnterStep_3(SteamKnightActor *arg0) {
     arg0->stateCount = 3;
     arg0->timer = 0x20;
     return 0x20;
 }
 
-s32 SteamKnightFinaleSpawnDefeatFlash(StageActor *arg0) {
+s32 SteamKnightFinaleSpawnDefeatFlash(SteamKnightActor *arg0) {
     D_801270C8 = 0x20;
     arg0->stateCount = 5;
     arg0->timer = 0x70;
@@ -3712,7 +3713,7 @@ s32 SteamKnightFinaleSpawnDefeatFlash(StageActor *arg0) {
     return PlaySoundId(0x50D, 0);
 }
 
-void SteamKnightFinaleSmoke(StageActor *o, s32 sh0) {
+void SteamKnightFinaleSmoke(SteamKnightActor *o, s32 sh0) {
     SV8 a;
     SV8 b;
 
@@ -3725,31 +3726,31 @@ void SteamKnightFinaleSmoke(StageActor *o, s32 sh0) {
     SpawnSmokeInBox(&D_sc02_005_801E43C8, &a, &b, (u16) sh0);
 }
 
-void SteamKnightFinaleEnterStep_6(StageActor *arg0) {
+void SteamKnightFinaleEnterStep_6(SteamKnightActor *arg0) {
     arg0->timer = 8;
     arg0->stateCount = 6;
 }
 
-s32 SteamKnightFinaleEnd(StageActor *arg0) {
+s32 SteamKnightFinaleEnd(SteamKnightActor *arg0) {
     D_801270C8 = 0x22;
     arg0->stateCount = 7;
-    return func_8002AB64();
+    return IncAreaCount();
 }
 
-void SteamKnightMain(StageActor *arg0) {
+void SteamKnightMain(SteamKnightActor *arg0) {
     SteamKnightUpperBodyStep();
     BossTakeDamage(arg0);
     D_sc02_005_801962C0[arg0->state](arg0);
     SteamKnightStepBurstCycle(arg0);
 }
 
-void BossHit(StageActor *arg0) {
+void BossHit(SteamKnightActor *arg0) {
     arg0->react = 0;
     arg0->hitCode = 0;
     arg0->hitState = (u16) (arg0->hitState & 0xFFFE);
 }
 
-void BossTakeDamage(StageActor *o) {
+void BossTakeDamage(SteamKnightActor *o) {
     s32 f;
     u16 v;
 
@@ -3773,7 +3774,7 @@ void BossTakeDamage(StageActor *o) {
                     StopWithGravity(o);
                     o->workE8 &= ~1;
                     SteamKnightStopBurstCycle(o);
-                    AF(AF(o->ext0, u8 *, 0x20), s16, 0x12) = 0;
+                    o->ext0->model->rot.vy = 0;
                     SteamKnightArmReattach(o->ext1);
                     o->hitData = (s32)&D_sc02_005_80195B3C | 0x40000000;
                     o->hitState = 0xA00;
@@ -3793,13 +3794,13 @@ void BossTakeDamage(StageActor *o) {
                     }
                 } else {
                     o->workE8 &= ~1;
-                    AF(AF(o->ext0, u8 *, 0x20), s16, 0x12) = 0;
+                    o->ext0->model->rot.vy = 0;
                     SteamKnightArmReattach(o->ext1);
                     DropCarriedThrowables();
                     SteamKnightStopBurstCycle(o);
                     StopWithGravity(o);
                     o->vel[2].w = 0xA8000;
-                    AF(o, s16, 0xDC) = 2;
+                    o->unkDC = 2;
                     o->vel[1].w = 0xFFF40000;
                     SteamKnightPlayAnim(o, 0xC, 3);
                     SetState(o, 0xA);
@@ -3808,7 +3809,7 @@ void BossTakeDamage(StageActor *o) {
                         if (o->workE8 & 0x800) {
                             o->vel[0].w = -o->vel[2].w;
                             o->vel[2].w = 0;
-                            AF(o, s16, 0xE0) = SteamKnightGetTargetPoint(o, 5);
+                            o->unkE0 = SteamKnightGetTargetPoint(o, 5);
                         }
                     }
                     SteamKnightDisablePartHits(o);
@@ -3817,14 +3818,14 @@ void BossTakeDamage(StageActor *o) {
             }
         }
     }
-    if (AF(o, s16, 0xDE) != 0) {
-        if (--AF(o, s16, 0xDE) == 0) {
+    if (o->unkDE != 0) {
+        if (--o->unkDE == 0) {
             SteamKnightEndDamageFlash(o);
         }
     }
 }
 
-void BossLift(StageActor *o) {
+void BossLift(SteamKnightActor *o) {
     o->react = 3;
     o->timer = 0x10;
     o->animTimer = 0;
@@ -3835,7 +3836,7 @@ void BossLift(StageActor *o) {
     SteamKnightFreePartSpinners();
 }
 
-void BossCarry(StageActor *arg0, s32 arg1) {
+void BossCarry(SteamKnightActor *arg0, s32 arg1) {
     TickTimer(arg0, arg1);
     if (arg0->timer == 1) {
         SteamKnightPlayAnim(arg0, 0xB, 2);
@@ -3845,7 +3846,7 @@ void BossCarry(StageActor *arg0, s32 arg1) {
     }
 }
 
-void BossPushBackStart(StageActor *o) {
+void BossPushBackStart(SteamKnightActor *o) {
     u16 k;
 
     SteamKnightPlayAnim(o, 0xC, 2);
@@ -3860,7 +3861,7 @@ void BossPushBackStart(StageActor *o) {
     }
 }
 
-void BossPushBackStep(StageActor *o) {
+void BossPushBackStep(SteamKnightActor *o) {
     s32 d;
     u16 t;
     s16 v;
@@ -3934,7 +3935,7 @@ void BossPushBackStep(StageActor *o) {
     }
 }
 
-s32 SteamKnightChooseAction(StageActor *o) {
+s32 SteamKnightChooseAction(SteamKnightActor *o) {
     s16 n;
     s16 d;
 
@@ -4025,7 +4026,7 @@ void SteamKnightPhase1SwapParts(void) {
     AF(D_sc02_005_801E43F8[0], u16, 0x5C) = 0;
 }
 
-s32 SteamKnightSpawnBody2(StageActor *o) {
+s32 SteamKnightSpawnBody2(SteamKnightActor *o) {
     SpawnDef d;
     u16 *p;
     s32 r;
@@ -4050,17 +4051,17 @@ void SteamKnightBody2Main(StageActor *arg0) {
     D_sc02_005_80196320[arg0->state]();
 }
 
-void SteamKnightCoreSetClosed(StageActor *o) {
+void SteamKnightCoreSetClosed(SteamKnightCoreActor *o) {
     o->react = 0;
     o->hitCode = 0;
     o->hitData = (s32) &D_sc02_005_80196328 | 0x40000000;
     SetState(o, 1);
 }
 
-void SteamKnightCoreOpen(StageActor *o) {
+void SteamKnightCoreOpen(SteamKnightCoreActor *o) {
     SV8 v;
     s32 flag;
-    u8 *p;
+    SpriteRec *p;
     u16 f;
     s32 t;
     s32 a;
@@ -4068,7 +4069,7 @@ void SteamKnightCoreOpen(StageActor *o) {
     s32 e;
 
     D_sc02_005_801D323A += 0x40;
-    func_80132784(o, AF(o, s32, 0x64), 0x15);
+    AttachToModelPart(o, AF(o, s32, 0x64), 0x15);
     f = (u16)o->unkFC;
     if (f & 3) {
         if (f & 1) {
@@ -4086,27 +4087,27 @@ void SteamKnightCoreOpen(StageActor *o) {
             }
         }
     }
-    p = (u8 *)o->ext0;
+    p = o->ext0;
     if (p == 0) {
         return;
     }
     if (o->pos[2].h.i >= 0x13 || (s32)o->model->unk04 < 0) {
-        AF(p, s32, 4) |= 0x80000000;
+        p->unk04 |= 0x80000000;
         return;
     }
-    AF(p, s32, 4) &= 0x7FFFFFFF;
+    p->unk04 &= 0x7FFFFFFF;
     SetRotMatrix((u8 *)o->model + 0x34);
     SetTransMatrix((u8 *)o->model + 0x34);
     v.x = 0;
     v.y = 0x18;
     v.z = -0x68;
-    RotTransSV(&v, p + 8, &flag);
+    RotTransSV(&v, (u8 *)p + 8, &flag);
     e = o->pos[2].h.i;
     if (e < 8) {
-        AF(p, s16, 0x18) = AF(p, s16, 0x1A) = (8 - e) * 0x240;
+        p->unk18[0] = p->unk18[1] = (8 - e) * 0x240;
     } else {
-        AF(p, s16, 0x1A) = 0;
-        AF(p, s16, 0x18) = 0;
+        p->unk18[1] = 0;
+        p->unk18[0] = 0;
     }
     t = D_800B99D8;
     if (t & 0x20) {
@@ -4130,7 +4131,7 @@ void SteamKnightCoreOpen(StageActor *o) {
     }
 }
 
-void SteamKnightCoreShowOpen(StageActor *o) {
+void SteamKnightCoreShowOpen(SteamKnightCoreActor *o) {
     SpriteRec *p;
     SetModelParts(o->model, &D_sc02_005_801F12E8);
     AF(o->model, u8 *, 0x20) = &D_sc02_005_801D3230;
@@ -4139,14 +4140,14 @@ void SteamKnightCoreShowOpen(StageActor *o) {
     if (AF(o, u16, 0xFC) & 1) {
         SteamKnightCoreRetract(o);
     }
-    func_80132784(o, o->parent, 0x15);
+    AttachToModelPart(o, o->parent, 0x15);
     SetShapeCircle(&D_sc02_005_801E44A0, 0x28);
     D_sc02_005_801E44A0 = D_sc02_005_801E2E70;
     D_sc02_005_801E44A4 = D_sc02_005_801E2E74;
     p = (u8 *)AllocSpriteInRange(0x7E, 0x100);
     o->ext0 = p;
     if (p != 0) {
-        func_8001CD9C(p, &D_sc02_005_801E44A0);
+        InitSpriteKind6(p, &D_sc02_005_801E44A0);
         p->unk2C = 0xC010;
         p->unk04 |= 0xD0000000;
     }
@@ -4187,7 +4188,7 @@ s32 SteamKnightCoreStartSmoke(s32 arg0) {
     return PlaySoundId(0x509, 0);
 }
 
-void SteamKnightCoreSmoke(StageActor *o) {
+void SteamKnightCoreSmoke(SteamKnightCoreActor *o) {
     SV8 a;
     SV8 b;
 
@@ -4196,7 +4197,7 @@ void SteamKnightCoreSmoke(StageActor *o) {
             o->stateCount++;
         } else {
             o->model->flags &= 0xFFFE;
-            func_80132784(o, o->parent, 0x15);
+            AttachToModelPart(o, o->parent, 0x15);
             a.x = o->model->coord.coord.t[0] + 0x70;
             a.y = o->model->coord.coord.t[1] - 0x10;
             a.z = o->model->coord.coord.t[2];
@@ -4212,11 +4213,11 @@ void SteamKnightCoreSmoke(StageActor *o) {
     }
 }
 
-void SteamKnightCoreMain(StageActor *arg0) {
+void SteamKnightCoreMain(SteamKnightCoreActor *arg0) {
     D_sc02_005_801963E8[arg0->state]();
 }
 
-void BossCoreHitHook(StageActor *arg0, s32 arg1, s32 arg2) {
+void BossCoreHitHook(SteamKnightCoreActor *arg0, s32 arg1, s32 arg2) {
     arg0->hitState = (u16) (arg0->hitState & 0xFFFE);
     if (arg0->parent->workE8 & 2) {
         arg0->react = 1;
@@ -4233,12 +4234,12 @@ void BossCoreHitHook(StageActor *arg0, s32 arg1, s32 arg2) {
     PlaySoundId(0x4F2, 0);
 }
 
-void BossCoreRecoilHook(StageActor *o) {
+void BossCoreRecoilHook(SteamKnightCoreActor *o) {
     if (o->parent->workE8 & 2) {
-        func_80132784((s32) o, o->parent, 0x15);
+        AttachToModelPart((s32) o, o->parent, 0x15);
     } else {
         StepMime((s32) &D_sc02_005_801E44E0, o->parent);
-        func_80132784((s32) o, o->parent, 0);
+        AttachToModelPart((s32) o, o->parent, 0);
     }
     if (TickTimer(o) != 0) {
         o->react = 0;
@@ -4246,7 +4247,7 @@ void BossCoreRecoilHook(StageActor *o) {
     }
 }
 
-s32 SteamKnightArmSetRiding(StageActor *arg0) {
+s32 SteamKnightArmSetRiding(SteamKnightArmActor *arg0) {
     s32 temp_v0;
 
     AF(arg0, s32 *, 0x58) = &D_sc02_005_801963FC;
@@ -4260,7 +4261,7 @@ s32 SteamKnightArmSetRiding(StageActor *arg0) {
 }
 
 void SteamKnightArmStartSpiral(StageActor *o) {
-    u8 *r;
+    SteamKnightArmTetherActor *r;
 
     SetState(o, 2);
     o->unkFC = (u16)o->parent->model->rot.vy + 0x200;
@@ -4268,17 +4269,17 @@ void SteamKnightArmStartSpiral(StageActor *o) {
     r = (u8 *)SpawnActorArg(0x53, 6, o);
     o->ext0 = r;
     if (r != 0) {
-        AF(r, s32, 0xCC) = (s32)o->parent->ext0;
+        r->ext0 = (s32)o->parent->ext0;
     }
 }
 
-void SteamKnightArmSpiral(StageActor *o) {
+void SteamKnightArmSpiral(SteamKnightArmActor *o) {
     WMtx m;
     SV4 v;
     V4 r;
 
     m = GsIDMATRIX;
-    func_80132784(o, o->parent->ext0, 6);
+    AttachToModelPart(o, o->parent->ext0, 6);
     if (o->stateCount == 0) {
         if (o->workFE < 0xA0) {
             o->workFE += 5;
@@ -4330,7 +4331,7 @@ void SteamKnightArmLaunch(StageActor *o) {
     SetState(o, 3);
 }
 
-void SteamKnightArmFly(StageActor *o) {
+void SteamKnightArmFly(SteamKnightArmActor *o) {
     SV8 a;
     SV8 b;
     s32 hit;
@@ -4384,7 +4385,7 @@ void SteamKnightArmFly(StageActor *o) {
     UpdateModelZYX(o);
 }
 
-s32 SteamKnightArmLandBurst(StageActor *arg0) {
+s32 SteamKnightArmLandBurst(SteamKnightArmActor *arg0) {
     SetState(arg0, 4);
     SteamKnightArmLandDebris(arg0);
     StopMotion(arg0);
@@ -4401,25 +4402,25 @@ void SteamKnightArmStartRetract(StageActor *o) {
     o->timer = 5;
 }
 
-void SteamKnightArmRetract(StageActor *o) {
+void SteamKnightArmRetract(SteamKnightArmActor *o) {
     s32 d[3];
-    u8 *p;
+    StageActor *p;
 
     if (TickTimer(o) != 0) {
         o->pos[0].w = o->pos[1].w = o->pos[2].w = 0;
-        func_80132784(o, o->parent->ext0, 6);
+        AttachToModelPart(o, o->parent->ext0, 6);
         if (o->stateCount != 0) {
             o->stateCount -= 1;
-            d[0] = (AF(o, s16, 0xDC) - o->model->coord.coord.t[0]) >> 2;
-            d[1] = (AF(o, s16, 0xDE) - o->model->coord.coord.t[1]) >> 2;
-            d[2] = (AF(o, s16, 0xE0) - o->model->coord.coord.t[2]) >> 2;
+            d[0] = (o->unkDC - o->model->coord.coord.t[0]) >> 2;
+            d[1] = (o->unkDE - o->model->coord.coord.t[1]) >> 2;
+            d[2] = (o->unkE0 - o->model->coord.coord.t[2]) >> 2;
             o->model->coord.coord.t[0] += d[0] * o->stateCount;
             o->model->coord.coord.t[1] += d[1] * o->stateCount;
             o->model->coord.coord.t[2] += d[2] * o->stateCount;
         } else {
-            p = (u8 *)o->ext0;
+            p = o->ext0;
             if (p != 0) {
-                AF(p, s16, 0xFC) = 1;
+                p->unkFC = 1;
                 o->ext0 = 0;
             }
             AF(o, u8 *, 0x58) = &D_sc02_005_801963FC;
@@ -4448,7 +4449,7 @@ s32 SteamKnightArmReattach(StageActor *arg0) {
     arg0->pos[2].w = 0;
     arg0->pos[1].w = 0;
     arg0->pos[0].w = 0;
-    return func_80132784(arg0, arg0->parent->ext0, 6);
+    return AttachToModelPart(arg0, arg0->parent->ext0, 6);
 }
 
 s32 SteamKnightArmDrop(StageActor *arg0) {
@@ -4463,21 +4464,21 @@ s32 SteamKnightArmDrop(StageActor *arg0) {
     return SetState(arg0, 6);
 }
 
-s32 SteamKnightArmEnterLying(StageActor *arg0) {
+s32 SteamKnightArmEnterLying(SteamKnightArmActor *arg0) {
     return SetState(arg0, 7);
 }
 
-void SteamKnightArmMain(StageActor *arg0) {
+void SteamKnightArmMain(SteamKnightArmActor *arg0) {
     D_sc02_005_80196470[arg0->state]();
 }
 
-void SteamKnightArmHit(StageActor *arg0) {
+void SteamKnightArmHit(SteamKnightArmActor *arg0) {
     arg0->react = 0;
     arg0->hitCode = 0;
     arg0->hitState = (u16) (arg0->hitState & 0xFFFE);
 }
 
-void BossArmBatted(StageActor *o) {
+void BossArmBatted(SteamKnightArmActor *o) {
     SV8 v;
 
     StopMotion(o);
@@ -4491,29 +4492,29 @@ void BossArmBatted(StageActor *o) {
     PlaySoundId(0x505, 0);
 }
 
-void BossArmBattedHit(u8 *o) {
+void BossArmBattedHit(StageActor *o) {
     s16 v;
-    u8 *p;
+    StageActor *p;
 
     MoveCollidePassable(o);
-    v = AF(o, s16, 0x100);
-    if (v < AF(o, s16, 0xA)) {
-        p = AF(o, u8 *, 0x64);
-        AF(o, s16, 0xA) = v;
+    v = o->work100;
+    if (v < o->pos[1].h.i) {
+        p = o->parent;
+        o->pos[1].h.i = v;
         D_sc02_005_801E4398 = 0;
-        AF(p, s16, 0x34) = 4;
-        AF(p, s32, 0x1C) = 0x30;
-        AF(p, s16, 0x76) = 0;
+        p->stateCount = 4;
+        p->timer = 0x30;
+        p->hp = 0;
         StartCameraShake((s32) &D_sc02_005_8019103C);
         StopMotion(o);
-        AF(o, u8, 0xC1) = 0;
-        AF(o, s16, 0x5E) = 0;
+        o->react = 0;
+        o->hitCode = 0;
         SteamKnightArmLandSmoke(o);
         PlaySoundId(0x506, 0);
     }
 }
 
-void SteamKnightPartInit(StageActor *o) {
+void SteamKnightPartInit(SteamKnightPartActor *o) {
     u16 idx;
     u16 *tbl;
     ModelObj *p;
@@ -4567,7 +4568,7 @@ void SteamKnightPartInit(StageActor *o) {
     NextState(o);
 }
 
-void SteamKnightPartBreak(StageActor *o, s32 a1) {
+void SteamKnightPartBreak(SteamKnightPartActor *o, s32 a1) {
     s32 flag;
 
     SteamKnightPartSetBroken(o, (u16)((u16)o->param + 1));
@@ -4579,7 +4580,7 @@ void SteamKnightPartBreak(StageActor *o, s32 a1) {
     flag = 0;
     switch (o->param) {
     case 3:
-        AF(o->ext0, s32, 0xE8) |= 0x2000;
+        o->ext0->workE8 |= 0x2000;
         SteamKnightPartFastModeProp();
         flag = 1;
         break;
@@ -4605,7 +4606,7 @@ void SteamKnightPartBreak(StageActor *o, s32 a1) {
             SteamKnightPartBurstDebris(o);
         }
         if (D_sc02_005_801E4BBC == 0) {
-            AF(o->ext0, s16, 0xFE)++;
+            o->ext0->workFE++;
         }
     }
     AF(o, s16, 0xAE) = -1;
@@ -4619,7 +4620,7 @@ s32 SteamKnightPartForceBroken(StageActor *arg0, s32 arg1) {
     return SetState(arg0, 2);
 }
 
-void SteamKnightPartDetach(StageActor *o) {
+void SteamKnightPartDetach(SteamKnightPartActor *o) {
     s32 n;
     s32 v;
     u8 *cc;
@@ -4635,15 +4636,15 @@ void SteamKnightPartDetach(StageActor *o) {
         D_sc02_005_801E4AA4[o->param].a = 0;
         o->model->parts = &D_sc02_005_801E4AA0[o->param];
         o->model->pose = &g_DefaultPose;
-        func_80132784(o, o->parent, (u16)o->unkFC);
+        AttachToModelPart(o, o->parent, (u16)o->unkFC);
         o->pos[0].h.i = o->model->coord.coord.t[0];
         o->pos[1].h.i = o->model->coord.coord.t[1];
         o->pos[2].h.i = o->model->coord.coord.t[2];
         o->work102 = (u16)o->pos[1].h.i;
         StopWithHalfGravity(o);
         o->vel[1].w = 0xFFE80000;
-        o->vel[0].w = ((o->pos[0].h.i - AF(o->ext0, s16, 0x6)) << 12) + (((u16)o->param & 7) << 16) + 0x40000;
-        o->vel[2].w = ((o->pos[2].h.i - AF(o->ext0, s16, 0xE)) << 12) - (((u16)o->param & 7) << 16) + 0x20000;
+        o->vel[0].w = ((o->pos[0].h.i - o->ext0->pos[0].h.i) << 12) + (((u16)o->param & 7) << 16) + 0x40000;
+        o->vel[2].w = ((o->pos[2].h.i - o->ext0->pos[2].h.i) << 12) - (((u16)o->param & 7) << 16) + 0x20000;
         o->work100 = (u16)o->param;
         SetState(o, 3);
     } else {
@@ -4653,13 +4654,13 @@ void SteamKnightPartDetach(StageActor *o) {
 }
 
 s32 SteamKnightPartEnterSettled(arg0, arg1)
-    StageActor *arg0;
+    SteamKnightPartActor *arg0;
     s32 arg1;
 {
     return SetState(arg0, 4);
 }
 
-void BossPartHit(StageActor *o) {
+void BossPartHit(SteamKnightPartActor *o) {
     o->hp -= (u16)o->hitDamage;
     o->hitState &= 0xFFFE;
     ShowDamage(o, o->hitDamage);
@@ -4677,7 +4678,7 @@ void BossPartHit(StageActor *o) {
     }
 }
 
-void SteamKnightPartRecoil(StageActor *arg0, s32 arg1) {
+void SteamKnightPartRecoil(SteamKnightPartActor *arg0, s32 arg1) {
     u8 temp_v1;
 
     if (TickTimer(arg0, arg1) != 0) {
@@ -4692,12 +4693,12 @@ void SteamKnightPartRecoil(StageActor *arg0, s32 arg1) {
     }
 }
 
-void SteamKnightPartMain(StageActor *arg0) {
+void SteamKnightPartMain(SteamKnightPartActor *arg0) {
     s32 temp_s1;
     u8 temp_v1;
 
     D_sc02_005_801964A8[arg0->state]();
-    temp_s1 = AF(arg0->ext0, s32, 0xE8);
+    temp_s1 = arg0->ext0->workE8;
     if (!(temp_s1 & 0x8000)) {
         SteamKnightPartFollowNode((s32) arg0);
         temp_v1 = arg0->unk74;
@@ -4705,7 +4706,7 @@ void SteamKnightPartMain(StageActor *arg0) {
             D_sc02_005_801E43BC |= temp_v1;
         }
         if ((arg0->param == 0x11) && (arg0->hitState & 0x400)) {
-            func_80132F40((s32) arg0);
+            PutPlayerOnBox((s32) arg0);
         }
         if (((u16)arg0->workFE & 2) && (temp_s1 & 0x20)) {
             SteamKnightPartStompHitPlayer((s32) arg0);
@@ -4770,7 +4771,7 @@ void SteamKnightFreePartSpinners(void) {
     }
 }
 
-void BossNextPhase(StageActor *o) {
+void BossNextPhase(SteamKnightActor *o) {
     ((s32 *) o)[0x3A] &= ~8;
     ((s16 *) o)[0x81] = 0;
     if (D_sc02_005_801E4BBC < 2) {
@@ -4789,7 +4790,7 @@ void BossNextPhase(StageActor *o) {
     }
 }
 
-void BossQueueDamage(StageActor *a, StageActor *o, s32 n0) {
+void BossQueueDamage(SteamKnightCoreActor *a, StageActor *o, s32 n0) {
     s32 r;
 
     if (!(o->workE8 & 4)) {
@@ -4830,15 +4831,15 @@ s32 BossClampDamage(StageActor *o, s32 n) {
     return (s16)(d - lim);
 }
 
-void SteamKnightLeapStompPlace(StageActor *o) {
+void SteamKnightLeapStompPlace(SteamKnightActor *o) {
     s16 n;
     s16 e;
     u16 x;
     u16 z;
     u8 unused[8];
 
-    if (AF(o, s16, 0xE0) < 0) {
-        if (AF(o, s16, 0xDC) != 1) {
+    if (o->unkE0 < 0) {
+        if (o->unkDC != 1) {
             if (o->workE8 & 0x800) {
                 n = ((s16)(g_PlayerTarget - (u16)o->pos[0].h.i) + 0x2A) / 0x54;
                 e = D_80126CB8 - D_sc02_005_80195ACC;
@@ -4878,8 +4879,8 @@ void SteamKnightLeapStompPlace(StageActor *o) {
             o->pos[2].h.i = z;
         }
     } else {
-        o->pos[0].h.i = D_sc02_005_80195AF4[AF(o, s16, 0xE0)].x;
-        o->pos[2].h.i = D_sc02_005_80195AF6[AF(o, s16, 0xE0)].x;
+        o->pos[0].h.i = D_sc02_005_80195AF4[o->unkE0].x;
+        o->pos[2].h.i = D_sc02_005_80195AF6[o->unkE0].x;
     }
 }
 
@@ -4920,13 +4921,13 @@ void StepAngleToward(s32 a, u16 *p, s32 n) {
     }
 }
 
-void SteamKnightResetPattern(StageActor *o) {
+void SteamKnightResetPattern(SteamKnightActor *o) {
     u16 i = D_sc02_005_801E4BBC;
     o->work102 = 0;
     o->work100 = D_sc02_005_801959E0[i]->a;
 }
 
-s32 SteamKnightNextPatternAction(StageActor *o) {
+s32 SteamKnightNextPatternAction(SteamKnightActor *o) {
     P4 *tbl;
     s16 r;
     s32 flag;
@@ -4946,17 +4947,17 @@ s32 SteamKnightNextPatternAction(StageActor *o) {
             }
             break;
         case 3:
-            if ((AF(o, s16, 0xE0) = FindGrabbableThrowable(o)) < 0) {
+            if ((o->unkE0 = FindGrabbableThrowable(o)) < 0) {
                 r = 0;
             }
             break;
         case 4:
-            if ((AF(o, s16, 0xE0) = FindArmTargetThrowable(o)) < 0) {
+            if ((o->unkE0 = FindArmTargetThrowable(o)) < 0) {
                 r = 1;
             }
             break;
         case 9:
-            if ((AF(o, s16, 0xE0) = SteamKnightGetTargetPoint(o, 9)) < 0) {
+            if ((o->unkE0 = SteamKnightGetTargetPoint(o, 9)) < 0) {
                 r = 1;
             }
             break;
@@ -4981,7 +4982,7 @@ s32 SteamKnightNextPatternAction(StageActor *o) {
                 }
                 return 0;
             } else {
-                if ((AF(o, s16, 0xE0) = SteamKnightGetTargetPoint(o, 8)) < 0) {
+                if ((o->unkE0 = SteamKnightGetTargetPoint(o, 8)) < 0) {
                     r = 6;
                 }
             }
@@ -5013,7 +5014,7 @@ s32 SteamKnightTestSummonRange(Mover *o) {
     return 0;
 }
 
-s32 SteamKnightGetTargetPoint(StageActor *o, s32 a1) {
+s32 SteamKnightGetTargetPoint(SteamKnightActor *o, s32 a1) {
     s32 i = D_sc02_005_801E43B4;
     if (D_sc02_005_80195AF8[i * 4] == a1) {
         return i;
@@ -5021,13 +5022,13 @@ s32 SteamKnightGetTargetPoint(StageActor *o, s32 a1) {
     return -1;
 }
 
-void SteamKnightHideAll(StageActor *o) {
+void SteamKnightHideAll(SteamKnightActor *o) {
     AF(o->model, TB, 0x4).top = 1;
-    AF(AF(o->ext0, u8 *, 0x20), TB, 0x4).top = 1;
-    AF(AF(o->ext1, u8 *, 0x20), TB, 0x4).top = 1;
+    AF(o->ext0->model, TB, 0x4).top = 1;
+    AF(o->ext1->model, TB, 0x4).top = 1;
     AF(AF((u8 *)D_sc02_005_801E43A4, u8 *, 0xCC), TB, 0x4).top = 1;
     if (!(o->workE8 & 2)) {
-        AF(AF(AF(o, u8 *, 0xD4), u8 *, 0x20), TB, 0x4).top = 1;
+        AF(o->workD4->model, TB, 0x4).top = 1;
     }
 }
 
@@ -5041,21 +5042,21 @@ void SteamKnightShowAll(u8 *o) {
     }
 }
 
-s32 SteamKnightMarkAnimDone(StageActor *arg0, s32 arg1) {
-    void *temp_v0;
+s32 SteamKnightMarkAnimDone(SteamKnightActor *arg0, s32 arg1) {
+    StageActor *temp_v0;
 
     temp_v0 = arg0->ext0;
     arg0->animTimer = 0;
-    AF(temp_v0, s16, 0x98) = 0;
+    temp_v0->animTimer = 0;
     return (s32) temp_v0;
 }
 
-void SteamKnightMarkAnimPlaying(StageActor *arg0) {
+void SteamKnightMarkAnimPlaying(SteamKnightActor *arg0) {
     arg0->animTimer = 1;
-    AF(arg0->ext0, s16, 0x98) = 1;
+    arg0->ext0->animTimer = 1;
 }
 
-void SteamKnightPlayAnim(StageActor *o, s32 n, s32 k0) {
+void SteamKnightPlayAnim(SteamKnightActor *o, s32 n, s32 k0) {
     s16 k = k0;
     s32 neg = 0;
     P8 *p;
@@ -5093,7 +5094,7 @@ void SteamKnightPlayAnim(StageActor *o, s32 n, s32 k0) {
     }
 }
 
-void SteamKnightPartFollowNode(StageActor *o) {
+void SteamKnightPartFollowNode(SteamKnightPartActor *o) {
     V4 a;
     V4 b;
     V4 c;
@@ -5103,7 +5104,7 @@ void SteamKnightPartFollowNode(StageActor *o) {
         a.y = D_80126B60;
         a.z = D_80126B64;
         WorldToLocal16((u8 *)o->model + 0x34, &a, &c);
-        func_80132784(o, o->parent, (u16)o->unkFC);
+        AttachToModelPart(o, o->parent, (u16)o->unkFC);
         LocalToWorld16((u8 *)o->model + 0x34, &c, &b);
         g_PlayerPosX = b.x;
         D_80126B60 = b.y;
@@ -5112,75 +5113,75 @@ void SteamKnightPartFollowNode(StageActor *o) {
         AF(g_PlayerModel[0], s32, 0x4C) = AF(g_PlayerModel[0], s16, 0xA) = D_80126B62;
         AF(g_PlayerModel[0], s32, 0x50) = AF(g_PlayerModel[0], s16, 0xC) = D_80126B66;
     } else {
-        func_80132784(o, o->parent, (u16)o->unkFC);
+        AttachToModelPart(o, o->parent, (u16)o->unkFC);
     }
 }
 
-s32 SteamKnightCheckPlayerOnTop(StageActor *arg0) {
+s32 SteamKnightCheckPlayerOnTop(SteamKnightActor *arg0) {
     if (!(arg0->workE8 & 0x200)) {
         if (D_80126CB6 < (arg0->pos[1].h.i - 0x30)) {
-            AF(arg0, u16, 0xE6) = (u16) (AF(arg0, u16, 0xE6) + 1);
+            arg0->unkE6 = (u16) ((u16)arg0->unkE6 + 1);
         } else {
-            AF(arg0, u16, 0xE6) = 0U;
+            arg0->unkE6 = 0U;
         }
-        if ((s16) AF(arg0, u16, 0xE6) >= 0x30) {
-            AF(arg0, s16, 0xE4) = 0x10;
+        if ((s16) (u16)arg0->unkE6 >= 0x30) {
+            arg0->unkE4 = 0x10;
             arg0->workE8 = (s32) (arg0->workE8 | 0x200);
         }
     }
 }
 
-void SteamKnightPartSpinHitPlayer(StageActor *arg0) {
+void SteamKnightPartSpinHitPlayer(SteamKnightPartActor *arg0) {
     if (HitBoxEdgesHitPlayer(arg0, 5) != 0) {
         g_PlayerHitKind = 0x4005;
     }
 }
 
-void SteamKnightUpperBodyStep(StageActor *o) {
+void SteamKnightUpperBodyStep(SteamKnightActor *o) {
     s32 fl = o->workE8;
-    u8 *p = (u8 *)o->ext0;
+    StageActor *p = o->ext0;
     s16 d;
-    u8 *t;
+    ModelObj *t;
     s16 x;
     u16 e;
 
     D_sc02_005_801E43B8 = 0;
     if (fl & 1) {
         if (fl & 0x200) {
-            if (AF(o, s16, 0xE6) >= 0x55) {
-                if (AF(o, s16, 0xE4) != 0) {
-                    AF(AF(p, u8 *, 0x20), s16, 0x12) += 0x100;
-                    e = AF(o, u16, 0xE4);
+            if (o->unkE6 >= 0x55) {
+                if (o->unkE4 != 0) {
+                    p->model->rot.vy += 0x100;
+                    e = (u16)o->unkE4;
                     D_sc02_005_801E43B8 = 0x100;
-                    AF(o, s16, 0xE4) = e - 1;
+                    o->unkE4 = e - 1;
                 } else {
                     o->workE8 = fl & ~0x300;
-                    AF(o, s16, 0xE6) = 0;
+                    o->unkE6 = 0;
                 }
             } else {
-                if (AF(o, s16, 0xE6) < 0x48) {
-                    if ((AF(o, s16, 0xE6) & 7) == 0) {
+                if (o->unkE6 < 0x48) {
+                    if ((o->unkE6 & 7) == 0) {
                         SteamKnightSpawnBurst(o, 0x16);
                         SteamKnightSpawnBurst(o, 0x19);
                         PlaySoundId(0x4F0, 0);
                     }
-                } else if (AF(o, s16, 0xE6) == 0x54) {
+                } else if (o->unkE6 == 0x54) {
                     o->workE8 = fl | 0x100;
                     PlaySoundId(0x4EC, 0);
                 }
-                AF(o, s16, 0xE6) += 1;
+                o->unkE6 += 1;
             }
         } else {
-            d = TurnStep(AF(AF(p, u8 *, 0x20), s16, 0x12) + o->model->rot.vy, HeadingToTarget(o), 8);
-            t = AF(p, u8 *, 0x20);
-            x = AF(t, s16, 0x12);
+            d = TurnStep(p->model->rot.vy + o->model->rot.vy, HeadingToTarget(o), 8);
+            t = p->model;
+            x = t->rot.vy;
             D_sc02_005_801E43B8 = d;
-            AF(t, s16, 0x12) = x + d;
+            t->rot.vy = x + d;
         }
     }
 }
 
-s32 SteamKnightCheckArenaEnd(StageActor *o) {
+s32 SteamKnightCheckArenaEnd(SteamKnightActor *o) {
     u32 f = (u32)o->workE8;
     SV8 *e;
     s16 i;
@@ -5189,7 +5190,7 @@ s32 SteamKnightCheckArenaEnd(StageActor *o) {
     u8 unused[8];
 
     if (f & 0x800) {
-        i = AF(o, s16, 0xE0);
+        i = o->unkE0;
         if (i >= 0) {
             e = D_sc02_005_80195AF4;
             if (o->pos[0].h.i < D_sc02_005_80195AF4[i].x) {
@@ -5226,7 +5227,7 @@ s32 SteamKnightCheckArenaEnd(StageActor *o) {
     return 0;
 }
 
-s32 SteamKnightClampX(StageActor *o) {
+s32 SteamKnightClampX(SteamKnightActor *o) {
     s16 v;
 
     if (!(o->workE8 & 0x800)) {
@@ -5248,11 +5249,11 @@ s32 SteamKnightClampX(StageActor *o) {
     return 0;
 }
 
-s32 SteamKnightSpawnParts(StageActor *arg0) {
+s32 SteamKnightSpawnParts(SteamKnightActor *arg0) {
     s32 *var_s1;
     s32 *var_s1_2;
-    s32 temp_v0;
-    s32 temp_v0_2;
+    SteamKnightPartActor *temp_v0;
+    SteamKnightPartActor *temp_v0_2;
     s32 var_s0;
     s32 var_s0_2;
     s32 var_s2;
@@ -5292,7 +5293,7 @@ s32 SteamKnightStartDamageFlash(StageActor *arg0) {
     return (s32) temp_v0;
 }
 
-void SteamKnightPartAddHitList(StageActor *o) {
+void SteamKnightPartAddHitList(SteamKnightPartActor *o) {
     s32 i;
     s32 j;
     s32 n;
@@ -5327,13 +5328,13 @@ void SteamKnightPartAddHitList(StageActor *o) {
     }
 }
 
-s32 SteamKnightEndDamageFlash(StageActor *arg0) {
+s32 SteamKnightEndDamageFlash(SteamKnightActor *arg0) {
     arg0->model->unk80 = &D_sc02_005_801961B8;
-    AF(AF(arg0->ext0, void *, 0x20), s32, 0x80) = &D_sc02_005_801961E0;
+    arg0->ext0->model->unk80 = &D_sc02_005_801961E0;
     return (s32) &D_sc02_005_801961E0;
 }
 
-void SteamKnightPartRemoveHitList(StageActor *o) {
+void SteamKnightPartRemoveHitList(SteamKnightPartActor *o) {
     s32 n;
     u16 id;
     u8 *tbl;
@@ -5393,7 +5394,7 @@ void SteamKnightPartsClearSolid(void) {
     }
 }
 
-s32 SteamKnightPartsRestoreSolid(StageActor *arg0, s32 arg1) {
+s32 SteamKnightPartsRestoreSolid(SteamKnightActor *arg0, s32 arg1) {
     s32 temp_v0;
     s32 var_a1;
     void **var_a0;
@@ -5435,7 +5436,7 @@ s32 SteamKnightOpenPartGroup(void) {
     return (s32) temp_v0;
 }
 
-void SteamKnightStepBurstCycle(StageActor *arg0) {
+void SteamKnightStepBurstCycle(SteamKnightActor *arg0) {
     s16 temp_a0;
     s16 temp_v0;
     s32 temp_a1;
@@ -5476,27 +5477,27 @@ void SteamKnightStepBurstCycle(StageActor *arg0) {
     }
 }
 
-s32 SteamKnightStartBurstCycle(StageActor *arg0) {
+s32 SteamKnightStartBurstCycle(SteamKnightActor *arg0) {
     if ((arg0->unkFC == 0) && ((D_sc02_005_801E43A0 & 0x1540) != 0x1540)) {
         arg0->unkFC = 8;
         arg0->workE8 = (s32) (arg0->workE8 & ~0x40);
     }
 }
 
-void SteamKnightStopBurstCycle(StageActor *arg0) {
+void SteamKnightStopBurstCycle(SteamKnightActor *arg0) {
     arg0->unkFC = 0;
 }
 
-void SteamKnightPartStompHitPlayer(StageActor *arg0) {
+void SteamKnightPartStompHitPlayer(SteamKnightPartActor *arg0) {
     if (HitBoxEdgesHitPlayer(arg0, 1) != 0) {
         g_PlayerHitKind = 0x4002;
         g_PlayerHitDamage = 0xA;
     }
 }
 
-void SteamKnightSpawnBurst(StageActor *arg0, s32 arg1) {
+void SteamKnightSpawnBurst(SteamKnightActor *arg0, s32 arg1) {
     s32 temp_a1_2;
-    s32 temp_v0;
+    StageActor *temp_v0;
     s32 var_a2;
     u32 temp_a1;
 
@@ -5522,17 +5523,17 @@ void SteamKnightSpawnBurst(StageActor *arg0, s32 arg1) {
         }
         temp_v0 = SpawnActorArg(0x51, var_a2 | (temp_a1_2 & 0xFFFF), 0);
         if (temp_v0 != 0) {
-            AF(temp_v0, s32, 0x64) = (s32) (s32)arg0->ext0;
+            temp_v0->parent = (s32) (s32)arg0->ext0;
         }
     }
 }
 
-void SteamKnightSpawnSummonRing(StageActor *arg0) {
-    s32 temp_v0;
+void SteamKnightSpawnSummonRing(SteamKnightActor *arg0) {
+    SteamKnightSummonRingActor *temp_v0;
 
     temp_v0 = SpawnActorArg(0x56, 5, arg0);
     if (temp_v0 != 0) {
-        AF(temp_v0, s32, 0xCC) = (s32) (s32)arg0->ext0;
+        temp_v0->ext0 = (s32) (s32)arg0->ext0;
     }
 }
 
@@ -5631,7 +5632,7 @@ void SteamKnightPartRestore(u8 *o, s32 n0) {
     }
 }
 
-s32 SteamKnightBoxHitsPlayer(StageActor *o) {
+s32 SteamKnightBoxHitsPlayer(SteamKnightActor *o) {
     SV8 a, b;
     u8 *s;
     s32 i;
@@ -5652,14 +5653,14 @@ s32 SteamKnightBoxHitsPlayer(StageActor *o) {
     return 0;
 }
 
-s32 SteamKnightArmHitPlayer(StageActor *o) {
+s32 SteamKnightArmHitPlayer(SteamKnightArmActor *o) {
     if (SteamKnightArmSegmentsHitPlayer(o, &D_sc02_005_801963FC, -8) != 0) {
         return 1;
     }
     return SteamKnightArmSegmentsHitPlayer(o, &D_sc02_005_801963FC, -0x28);
 }
 
-s32 SteamKnightArmSegmentsHitPlayer(StageActor *o, u8 *p, s32 h) {
+s32 SteamKnightArmSegmentsHitPlayer(SteamKnightArmActor *o, u8 *p, s32 h) {
     SV8 a, b;
     a.x = o->pos[0].h.i + AF(p, s16, 4);
     b.x = o->pos[0].h.i + AF(p, s16, 6);
@@ -5675,14 +5676,14 @@ s32 SteamKnightArmSegmentsHitPlayer(StageActor *o, u8 *p, s32 h) {
     return 0;
 }
 
-void SteamKnightPartBurstDebris(StageActor *o) {
+void SteamKnightPartBurstDebris(SteamKnightPartActor *o) {
     B8 v;
 
     v = *(B8 *)&D_sc02_005_801E2EF0;
     SpawnFallDebrisRing(o, 6, (u16 *)&v);
 }
 
-void SteamKnightPartBurstDebrisLarge(StageActor *o) {
+void SteamKnightPartBurstDebrisLarge(SteamKnightPartActor *o) {
     B8 v;
     u8 *p;
     s32 i;
@@ -5704,7 +5705,7 @@ void SteamKnightPartBurstDebrisLarge(StageActor *o) {
     SpawnFallDebrisRing(o, 8, (u16 *)&v);
 }
 
-void SteamKnightStep_14(StageActor *o) {
+void SteamKnightStep_14(SteamKnightActor *o) {
     StopWithGravity(o);
     o->workE8 |= 1;
     SteamKnightPlayAnim(o, 0, 0);
@@ -5720,7 +5721,7 @@ void SteamKnightStep_14(StageActor *o) {
     SteamKnightStartBurstCycle((s32) o);
 }
 
-void SteamKnightIdle(StageActor *arg0) {
+void SteamKnightIdle(SteamKnightActor *arg0) {
     s16 temp_v0;
     s32 temp_v1;
 
@@ -5745,7 +5746,7 @@ void SteamKnightIdle(StageActor *arg0) {
     }
 }
 
-void SteamKnightStep_19(StageActor *o) {
+void SteamKnightStep_19(SteamKnightActor *o) {
     SteamKnightStartHop(o);
     if (o->workE8 & 0x2000) {
         o->timer = 0x18;
@@ -5756,7 +5757,7 @@ void SteamKnightStep_19(StageActor *o) {
     o->workE8 &= ~0x80;
 }
 
-void SteamKnightMove(StageActor *arg0, s32 arg1, s32 arg2) {
+void SteamKnightMove(SteamKnightActor *arg0, s32 arg1, s32 arg2) {
     s16 temp_v0;
 
     if (arg0->workE8 & 0x60000) {
@@ -5776,63 +5777,63 @@ void SteamKnightMove(StageActor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void SteamKnightStep_15(StageActor *arg0) {
-    AF(arg0, s16, 0xE0) = -1;
+void SteamKnightStep_15(SteamKnightActor *arg0) {
+    arg0->unkE0 = -1;
     arg0->workE8 = (s32) (arg0->workE8 | 1);
     SteamKnightEnterArmAttack();
 }
 
-void SteamKnightStep_18(StageActor *arg0) {
+void SteamKnightStep_18(SteamKnightActor *arg0) {
     arg0->workE8 = (s32) (arg0->workE8 & ~1);
     SteamKnightEnterArmAttack();
 }
 
-void SteamKnightStep_16(StageActor *arg0) {
+void SteamKnightStep_16(SteamKnightActor *arg0) {
     arg0->workE8 = (s32) (arg0->workE8 | 1);
     SteamKnightStopBurstCycle((s32) arg0);
     SteamKnightPlayAnim((s32) arg0, 0xE, 2);
     SetState((s32) arg0, 4);
 }
 
-void SteamKnightStep_17(StageActor *arg0, s32 arg1, s32 arg2) {
+void SteamKnightStep_17(SteamKnightActor *arg0, s32 arg1, s32 arg2) {
     arg0->workE8 = (s32) (arg0->workE8 & ~1);
     SetState((s32) arg0, 5, arg2);
     SteamKnightStopBurstCycle((s32) arg0);
 }
 
-void SteamKnightStep_20(StageActor *arg0) {
+void SteamKnightStep_20(SteamKnightActor *arg0) {
     SteamKnightEnterLeapStomp();
-    AF(arg0, s16, 0xDC) = 2;
-    AF(arg0, s16, 0xE0) = -1;
-    func_sc02_005_8017DF00();
+    arg0->unkDC = 2;
+    arg0->unkE0 = -1;
+    SetStageCameraMode2();
 }
 
-void SteamKnightStep_21(StageActor *arg0) {
+void SteamKnightStep_21(SteamKnightActor *arg0) {
     SteamKnightEnterLeapStomp();
-    AF(arg0, s16, 0xDC) = 3;
-    AF(arg0, s16, 0xE0) = -1;
-    func_sc02_005_8017DF00();
+    arg0->unkDC = 3;
+    arg0->unkE0 = -1;
+    SetStageCameraMode2();
 }
 
-void SteamKnightStep_22(StageActor *arg0) {
+void SteamKnightStep_22(SteamKnightActor *arg0) {
     SteamKnightEnterLeapStomp();
-    AF(arg0, s16, 0xDC) = 1;
+    arg0->unkDC = 1;
     SetStageCameraMode3();
 }
 
-void SteamKnightLeapStompStep_0(StageActor *arg0) {
+void SteamKnightLeapStompStep_0(SteamKnightActor *arg0) {
     if (SteamKnightBodyFaceFront() != 0) {
         SteamKnightLeapStompCrouch(arg0);
     }
 }
 
-void SteamKnightLeapStompStep_1(StageActor *arg0) {
+void SteamKnightLeapStompStep_1(SteamKnightActor *arg0) {
     if (arg0->animTimer == 0) {
         SteamKnightLeapStompClearSolid();
     }
 }
 
-void SteamKnightLeapStompStep_2(StageActor *arg0) {
+void SteamKnightLeapStompStep_2(SteamKnightActor *arg0) {
     if (arg0->index == 0xB) {
         SteamKnightLeapStompJump();
     }
@@ -5860,25 +5861,25 @@ void SteamKnightLeapStompStep_5(Mover *arg0) {
     }
 }
 
-void SteamKnightLeapStompStep_6(StageActor *arg0) {
+void SteamKnightLeapStompStep_6(SteamKnightActor *arg0) {
     arg0->workE8 = (s32) (arg0->workE8 & ~0x20);
     if (arg0->index == 6) {
         SteamKnightLeapStompSetRecovery();
     }
 }
 
-void SteamKnightLeapStompStep_7(StageActor *arg0, s32 arg1) {
+void SteamKnightLeapStompStep_7(SteamKnightActor *arg0, s32 arg1) {
     if (TickTimer(arg0, arg1) != 0) {
         SteamKnightLeapStompEndRecovery(arg0);
         SteamKnightCoreExtend(arg0->workD4);
     }
 }
 
-void SteamKnightLeapStomp(StageActor *arg0) {
+void SteamKnightLeapStomp(SteamKnightActor *arg0) {
     D_sc02_005_80196250[arg0->stateCount]();
 }
 
-void SteamKnightRedecide(StageActor *arg0, s32 arg1, s32 arg2) {
+void SteamKnightRedecide(SteamKnightActor *arg0, s32 arg1, s32 arg2) {
     s32 temp_v1;
 
     temp_v1 = arg0->workE8;
@@ -5891,7 +5892,7 @@ void SteamKnightRedecide(StageActor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void SteamKnightDown(StageActor *arg0, s32 arg1) {
+void SteamKnightDown(SteamKnightActor *arg0, s32 arg1) {
     if (arg0->stateCount == 0) {
         if (D_sc02_005_801E4BBC == 2) {
             if ((arg0->index == 0xC) && (arg0->animTimer == 1)) {
@@ -5918,7 +5919,7 @@ void SteamKnightIntroWaitStep_1(Mover *arg0) {
     }
 }
 
-void SteamKnightIntroWaitStep_2(StageActor *arg0) {
+void SteamKnightIntroWaitStep_2(SteamKnightActor *arg0) {
     if (D_801270C8 == 0x16) {
         SteamKnightIntroEnd(arg0);
     }
@@ -5933,7 +5934,7 @@ void SteamKnightIntroWaitStep_4(Mover *arg0) {
     }
 }
 
-void SteamKnightIntroWaitStep_0(StageActor *o) {
+void SteamKnightIntroWaitStep_0(SteamKnightActor *o) {
     s32 *p = &D_801270C8;
     if (*p == 0x16) {
         SteamKnightIntroAppear(o);
@@ -5943,7 +5944,7 @@ void SteamKnightIntroWaitStep_0(StageActor *o) {
     }
 }
 
-void SteamKnightIntroWait(StageActor *arg0) {
+void SteamKnightIntroWait(SteamKnightActor *arg0) {
     D_sc02_005_80196274[arg0->stateCount]();
 }
 
@@ -5954,7 +5955,7 @@ void SteamKnightFinaleStep_0(Mover *arg0, s32 arg1) {
     }
 }
 
-void SteamKnightFinaleStep_1(StageActor *arg0, s32 arg1) {
+void SteamKnightFinaleStep_1(SteamKnightActor *arg0, s32 arg1) {
     arg0->workE8 = (s32) (arg0->workE8 | 0x4000);
     MoveObject((s32) arg0, arg1);
     if (arg0->pos[1].h.i >= 0) {
@@ -5971,7 +5972,7 @@ void SteamKnightFinaleStep_2(Mover *arg0) {
     }
 }
 
-void SteamKnightFinaleStep_3(StageActor *arg0, s32 arg1) {
+void SteamKnightFinaleStep_3(SteamKnightActor *arg0, s32 arg1) {
     TickTimer(arg0, arg1);
     if (arg0->timer == 1) {
         arg0->hp = 0x1E;
@@ -5989,7 +5990,7 @@ void SteamKnightFinaleStep_4(Mover *arg0) {
     }
 }
 
-void SteamKnightFinaleStep_5(StageActor *arg0) {
+void SteamKnightFinaleStep_5(SteamKnightActor *arg0) {
     if (arg0->timer == 0x68) {
         arg0->workE8 = (s32) (arg0->workE8 | 0x8000);
         SteamKnightHideAll((s32) arg0);
@@ -6016,7 +6017,7 @@ void SteamKnightFinaleStep_6(Mover *arg0, s32 arg1) {
 void SteamKnightFinaleIdle(void) {
 }
 
-void SteamKnightFinale(StageActor *arg0) {
+void SteamKnightFinale(SteamKnightActor *arg0) {
     D_sc02_005_801962A0[arg0->stateCount]();
 }
 
@@ -6049,13 +6050,13 @@ void SteamKnightBody2TurnPlayer(void) {
     }
 }
 
-void SteamKnightCoreSetup(StageActor *o) {
+void SteamKnightCoreSetup(SteamKnightCoreActor *o) {
     if (SetupActor(o, &D_sc02_005_80196348) == 0) {
         RejectSpawn(o);
         return;
     }
     o->pos[0].w = o->pos[1].w = o->pos[2].w = 0;
-    func_80132784(o, o->parent, 0);
+    AttachToModelPart(o, o->parent, 0);
     o->model->colour = 0xE000E0;
     o->reactive = 1;
     o->params = &D_sc02_005_8019637C;
@@ -6066,12 +6067,12 @@ void SteamKnightCoreSetup(StageActor *o) {
     InitMime(&D_sc02_005_801E44E0, &D_sc02_005_801963B8, D_sc02_005_801D6D94);
 }
 
-void SteamKnightCoreClosed(StageActor *arg0, s32 arg1, s32 arg2) {
+void SteamKnightCoreClosed(SteamKnightCoreActor *arg0, s32 arg1, s32 arg2) {
     StepMime((s32) &D_sc02_005_801E44E0, arg1, arg2);
-    func_80132784((s32) arg0, arg0->parent, 0);
+    AttachToModelPart((s32) arg0, arg0->parent, 0);
 }
 
-void SteamKnightCoreOpening(StageActor *o) {
+void SteamKnightCoreOpening(SteamKnightCoreActor *o) {
     o->model->flags |= 1;
     StepMime(&D_sc02_005_801E44E0);
     if (D_sc02_005_801E44EC & 0x4000) {
@@ -6081,11 +6082,11 @@ void SteamKnightCoreOpening(StageActor *o) {
         o->hitCode = 0;
         SetState(o, 2);
         o->hitData = (s32)&D_sc02_005_80196338 | 0x40000000;
-        func_80132784(o, o->parent, 0x15);
+        AttachToModelPart(o, o->parent, 0x15);
     }
 }
 
-void SteamKnightArmInit(StageActor *arg0) {
+void SteamKnightArmInit(SteamKnightArmActor *arg0) {
     ModelObj *temp_v0;
 
     temp_v0 = AllocActorModel(arg0);
@@ -6108,17 +6109,17 @@ void SteamKnightArmInit(StageActor *arg0) {
     arg0->pos[1].w = 0;
     arg0->pos[0].w = 0;
     arg0->reactOpts = (s32) ((s32)arg0->reactOpts | 2);
-    func_80132784(arg0, arg0->parent->ext0, 6);
+    AttachToModelPart(arg0, arg0->parent->ext0, 6);
 }
 
-void SteamKnightArmRide(StageActor *arg0) {
-    func_80132784((s32) arg0, arg0->parent->ext0, 6);
+void SteamKnightArmRide(SteamKnightArmActor *arg0) {
+    AttachToModelPart((s32) arg0, arg0->parent->ext0, 6);
 }
 
 void SteamKnightArmEmptyState(void) {
 }
 
-void SteamKnightArmDropFall(StageActor *arg0) {
+void SteamKnightArmDropFall(SteamKnightArmActor *arg0) {
     if (MoveCollide(arg0) != 0) {
         SteamKnightArmLandSmoke(arg0);
         PlaySoundId(0x4EE, 0);
@@ -6127,25 +6128,25 @@ void SteamKnightArmDropFall(StageActor *arg0) {
     }
 }
 
-void SteamKnightArmLie(StageActor *arg0) {
+void SteamKnightArmLie(SteamKnightArmActor *arg0) {
     if (D_801270C8 == 0x1F) {
         arg0->hitState = (u16) (arg0->hitState | 0x200);
     }
 }
 
-void SteamKnightPartIntact(StageActor *arg0) {
+void SteamKnightPartIntact(SteamKnightPartActor *arg0) {
     s16 temp_v1;
 
     temp_v1 = arg0->param;
     if ((temp_v1 < 0xD) && (((s32) D_sc02_005_801E43A0 >> (temp_v1 + 1)) & 1)) {
         SteamKnightPartBreak((s32) arg0, 0);
     }
-    if (AF(arg0->ext0, s32, 0xE8) & 0x8000) {
+    if (arg0->ext0->workE8 & 0x8000) {
         SteamKnightPartDetach((s32) arg0);
     }
 }
 
-void SteamKnightPartBroken(StageActor *arg0) {
+void SteamKnightPartBroken(SteamKnightPartActor *arg0) {
     s16 temp_v0;
 
     temp_v0 = arg0->work100;
@@ -6153,12 +6154,12 @@ void SteamKnightPartBroken(StageActor *arg0) {
         arg0->work100 = (s16) (temp_v0 - 1);
         SteamKnightPartBrokenSmoke();
     }
-    if (AF(arg0->ext0, s32, 0xE8) & 0x8000) {
+    if (arg0->ext0->workE8 & 0x8000) {
         SteamKnightPartDetach((s32) arg0);
     }
 }
 
-void SteamKnightPartTumble(StageActor *arg0) {
+void SteamKnightPartTumble(SteamKnightPartActor *arg0) {
     u16 temp_v0;
     ModelObj *temp_v1;
     ModelObj *temp_v1_2;
@@ -6181,7 +6182,7 @@ void SteamKnightPartTumble(StageActor *arg0) {
     }
 }
 
-void SteamKnightPartSettled(StageActor *arg0) {
+void SteamKnightPartSettled(SteamKnightPartActor *arg0) {
     s16 temp_v0;
 
     temp_v0 = arg0->param;
@@ -6190,15 +6191,15 @@ void SteamKnightPartSettled(StageActor *arg0) {
     }
 }
 
-void SteamKnightStep_23(StageActor *arg0) {
+void SteamKnightStep_23(SteamKnightActor *arg0) {
     arg0->workE8 = (s32) (arg0->workE8 & ~1);
     SteamKnightEnterArmAttack();
 }
 
-void SteamKnightLeapStompStep_8(StageActor *arg0, s32 arg1) {
+void SteamKnightLeapStompStep_8(SteamKnightActor *arg0, s32 arg1) {
     if (arg0->animTimer == 0) {
         StopWithGravity((s32) arg0, arg1);
-        if ((AF(arg0, s16, 0xE0) < 0) && (AF(arg0, s16, 0xDC) != 0)) {
+        if ((arg0->unkE0 < 0) && (arg0->unkDC != 0)) {
             arg0->stateCount = 0;
             return;
         }
@@ -6206,18 +6207,18 @@ void SteamKnightLeapStompStep_8(StageActor *arg0, s32 arg1) {
     }
 }
 
-void BossShadowMain(StageActor *arg0) {
+void BossShadowMain(BossShadowActor *arg0) {
     D_sc02_005_801964BC[arg0->state]();
 }
 
-s32 SpawnBossShadow(StageActor *arg0) {
-    s32 temp_v0;
+s32 SpawnBossShadow(SteamKnightActor *arg0) {
+    StageActor *temp_v0;
     void *temp_v1;
 
-    temp_v0 = func_80143994(arg0, 0x7FFF);
+    temp_v0 = SpawnShadowSized(arg0, 0x7FFF);
     if (temp_v0 != 0) {
-        temp_v1 = AF(temp_v0, void *, 0xCC);
-        AF(temp_v0, s16, 0) = 0x69;
+        temp_v1 = temp_v0->ext0;
+        temp_v0->kind = 0x69;
         if (temp_v1 != NULL) {
             AF(temp_v1, u8, 0x26) = 0xC8;
             AF(temp_v1, u8, 0x25) = 0xC8;
@@ -6270,7 +6271,7 @@ void ThrowableMain(StageActor *arg0) {
     D_sc02_005_801964FC[arg0->state]();
 }
 
-void SteamKnightDebrisInit(StageActor *o) {
+void SteamKnightDebrisInit(SteamKnightDebrisActor *o) {
     u8 unused[16];
     s32 i;
 
@@ -6300,14 +6301,14 @@ void SteamKnightDebrisInit(StageActor *o) {
     }
 }
 
-void SteamKnightDebrisSpinFall(StageActor *o) {
+void SteamKnightDebrisSpinFall(SteamKnightDebrisActor *o) {
     ModelObj *p;
     StageActor *s;
     s16 t;
     s16 v;
 
     p = o->model;
-    s = (u8 *)o->ext0;
+    s = o->ext0;
     if (p->rot.vz != o->workFE) {
         p->rot.vz = p->rot.vz + (u16)o->unkFC;
     }
@@ -6359,14 +6360,14 @@ void SteamKnightDebrisSpinFall(StageActor *o) {
     }
 }
 
-void func_sc02_005_80188F08(StageActor *arg0) {
+void SteamKnightDebrisThrownStart(SteamKnightDebrisActor *arg0) {
     arg0->react = 0;
     arg0->reactMode = 0;
     arg0->hitState = (u16) (arg0->hitState & 0xFFFE);
     SteamKnightDebrisLaunch();
 }
 
-void SteamKnightDebrisLaunch(StageActor *o) {
+void SteamKnightDebrisLaunch(SteamKnightDebrisActor *o) {
     WMtx m;
 
     m = GsIDMATRIX;
@@ -6377,7 +6378,7 @@ void SteamKnightDebrisLaunch(StageActor *o) {
     SetState(o, 3);
 }
 
-void SteamKnightDebrisFlyOff(StageActor *o) {
+void SteamKnightDebrisFlyOff(SteamKnightDebrisActor *o) {
     s32 r;
 
     MoveObject(o);
@@ -6431,16 +6432,16 @@ void SteamKnightDebrisFlyOff(StageActor *o) {
     }
 }
 
-void SteamKnightDebrisMain(StageActor *arg0) {
+void SteamKnightDebrisMain(SteamKnightDebrisActor *arg0) {
     D_sc02_005_801965B0[arg0->state]();
 }
 
-void func_sc02_005_80189240(StageActor *arg0) {
+void SteamKnightDebrisLift(SteamKnightDebrisActor *arg0) {
     arg0->hitState = (u16) (arg0->hitState & 0xFFFE);
     arg0->work104 = (u16) AF(g_PlayerModel[0], u16, 0x12);
 }
 
-void func_sc02_005_80189268(StageActor *o) {
+void SteamKnightDebrisCarry(SteamKnightDebrisActor *o) {
     o->model->rot.vy = 0;
     if ((u16)o->parent->work100 & 1) {
         o->model->rot.vx = (u16)o->work104 + AF(g_PlayerModel[0], u16, 0x12);
@@ -6449,7 +6450,7 @@ void func_sc02_005_80189268(StageActor *o) {
     }
 }
 
-s32 SteamKnightDebrisHitParts(StageActor *o) {
+s32 SteamKnightDebrisHitParts(SteamKnightDebrisActor *o) {
     SV8 a;
     SV8 b;
     SV8 r0;
@@ -6503,14 +6504,14 @@ s32 SteamKnightDebrisHitParts(StageActor *o) {
     return n;
 }
 
-void SteamKnightArmTetherMain(StageActor *arg0) {
+void SteamKnightArmTetherMain(SteamKnightArmTetherActor *arg0) {
     D_sc02_005_801965C0[arg0->state]();
 }
 
 void SteamKnightArmTetherPin(o)
     u8 *o;
 {
-    func_80132784(o, AF(o, s32, 0xCC), AF(o, u16, 0x70));
+    AttachToModelPart(o, AF(o, s32, 0xCC), AF(o, u16, 0x70));
     AF(o, s32, 0xDC) = (AF(AF(AF(o, u8 *, 0x64), u8 *, 0x20), s32, 0x48) - AF(AF(o, u8 *, 0x20), s32, 0x48)) >> 4;
     AF(o, s32, 0xE0) = (AF(AF(AF(o, u8 *, 0x64), u8 *, 0x20), s32, 0x4C) - AF(AF(o, u8 *, 0x20), s32, 0x4C)) >> 4;
     AF(o, s32, 0xE4) = (AF(AF(AF(o, u8 *, 0x64), u8 *, 0x20), s32, 0x50) - AF(AF(o, u8 *, 0x20), s32, 0x50)) >> 4;
@@ -6542,7 +6543,7 @@ void SteamKnightBurstInit(StageActor *o) {
     s32 kind;
     s32 k;
     s32 v;
-    u8 *p;
+    Prop *p;
     ModelObj *q;
 
     v = ClaimBurstSlot();
@@ -6566,7 +6567,7 @@ void SteamKnightBurstInit(StageActor *o) {
             p = (u8 *)SpawnProp(9);
             list[i] = p;
             if (p != 0) {
-                AF(AF(p, u8 *, 0x20), s16, 0x1E) = kind;
+                p->model->unk1E = kind;
             } else {
                 err++;
             }
@@ -6618,13 +6619,13 @@ void SteamKnightBurstStep(StageActor *o) {
                 o->model->rot.vy += 0x200;
                 break;
             }
-            func_80132784(o, o->parent, (u16)o->param);
+            AttachToModelPart(o, o->parent, (u16)o->param);
             D_sc02_005_801E44F8[o->work102][i] = *(WMtx *)((u8 *)o->model + 0x34);
         }
         if (o->work100 == 0) {
             o->model->rot.vy += 0x200;
             o->model->flags &= 0xFFFE;
-            func_80132784(o, o->parent, (u16)o->param);
+            AttachToModelPart(o, o->parent, (u16)o->param);
             if (++o->work104 < 0xC && o->parent->unkFC != 0) {
                 SteamKnightBurstHitPlayer(o);
             }
@@ -6696,10 +6697,10 @@ void SteamKnightFlareSpriteMain(Prop *arg0) {
     D_sc02_005_80196868[arg0->state]();
 }
 
-void SteamKnightPartRandomFlare(StageActor *o) {
+void SteamKnightPartRandomFlare(SteamKnightPartActor *o) {
     u8 *s;
-    u8 *q;
-    u8 *m;
+    Prop *q;
+    SpriteRec *m;
     SV8 v;
     s32 flag;
     s = 0;
@@ -6714,16 +6715,16 @@ void SteamKnightPartRandomFlare(StageActor *o) {
         SetRotMatrix((u8 *)o->model + 0x34);
         SetTransMatrix((u8 *)o->model + 0x34);
         RotTransSV(&v, &v, &flag);
-        AF(q, s16, 6) = v.x;
-        AF(q, s16, 0xA) = v.y;
-        AF(q, s16, 0xE) = v.z;
-        AF(AF(q, u8 *, 0x20), u16, 0x2C) = 0xC020;
+        q->pos[0].h.i = v.x;
+        q->pos[1].h.i = v.y;
+        q->pos[2].h.i = v.z;
+        AF(q->model, u16, 0x2C) = 0xC020;
         if (D_800B99DC & 1) {
-            m = AF(q, u8 *, 0x20);
-            AF(m, s16, 0x18) = AF(m, s16, 0x1A) = AF(m, s16, 0x1C) = -0x2000;
+            m = q->model;
+            m->unk18[0] = m->unk18[1] = m->unk18[2] = -0x2000;
         } else {
-            m = AF(q, u8 *, 0x20);
-            AF(m, s16, 0x18) = AF(m, s16, 0x1A) = AF(m, s16, 0x1C) = 0x2000;
+            m = q->model;
+            m->unk18[0] = m->unk18[1] = m->unk18[2] = 0x2000;
         }
     }
 }
@@ -6736,15 +6737,15 @@ s32 SteamKnightPartFastModeProp(void) {
     return SpawnProp(0x15);
 }
 
-void SteamKnightPartTumbleSmoke(Prop *a0) {
+void SteamKnightPartTumbleSmoke(SteamKnightPartActor *a0) {
     SpawnPropFrom(a0, 0xC);
 }
 
-s32 SpawnPropFrom_13(StageActor *arg0) {
+s32 SpawnPropFrom_13(SteamKnightActor *arg0) {
     return SpawnPropFrom(arg0, 0x13);
 }
 
-void SteamKnightFinaleLandSmoke(StageActor *o) {
+void SteamKnightFinaleLandSmoke(SteamKnightActor *o) {
     WMtx m;
     V16 v;
     s32 i;
@@ -6765,31 +6766,31 @@ void SteamKnightFinaleLandSmoke(StageActor *o) {
     }
 }
 
-void SteamKnightPartRisingSmoke(StageActor *o) {
-    u8 *p;
+void SteamKnightPartRisingSmoke(SteamKnightPartActor *o) {
+    Prop *p;
 
     p = (u8 *) SpawnProp(0xC);
     if (p != 0) {
-        AF(p, s16, 6) = o->model->coord.coord.t[0] + 0x50;
-        AF(p, s16, 0xA) = o->model->coord.coord.t[1] - 0x40;
-        AF(p, s16, 0xE) = o->model->coord.coord.t[2];
-        AF(p, s32, 0x14) = 0xFFF00000;
-        AF(p, s32, 0x18) = 0;
-        AF(p, s32, 0x10) = 0;
+        p->pos[0].h.i = o->model->coord.coord.t[0] + 0x50;
+        p->pos[1].h.i = o->model->coord.coord.t[1] - 0x40;
+        p->pos[2].h.i = o->model->coord.coord.t[2];
+        p->vel[1].w = 0xFFF00000;
+        p->vel[2].w = 0;
+        p->vel[0].w = 0;
         AF(p, s16, 0x34) = -0x5000;
     }
 }
 
-s32 SteamKnightLeapStompRiseSmoke(StageActor *arg0) {
+s32 SteamKnightLeapStompRiseSmoke(SteamKnightActor *arg0) {
     s32 temp_v0;
-    s32 temp_v0_2;
+    Prop *temp_v0_2;
     s32 var_s0;
 
     var_s0 = 0;
     do {
         temp_v0_2 = SteamKnightSpawnSmokeAtCorner(arg0, var_s0);
         if (temp_v0_2 != 0) {
-            AF(temp_v0_2, s16, 0x34) = 0x4000;
+            temp_v0_2->unk34.h.frac = 0x4000;
         }
         var_s0 += 1;
         temp_v0 = var_s0 < 4;
@@ -6797,13 +6798,13 @@ s32 SteamKnightLeapStompRiseSmoke(StageActor *arg0) {
     return temp_v0;
 }
 
-void SteamKnightLandSmoke(StageActor *o) {
+void SteamKnightLandSmoke(SteamKnightActor *o) {
     V16 a;
     V4 r;
     WMtx m;
     s32 i;
     s32 j;
-    s32 q;
+    Prop *q;
 
     a = D_sc02_005_801E2F18;
     for (i = 0; i < 8; i++) {
@@ -6813,15 +6814,15 @@ void SteamKnightLandSmoke(StageActor *o) {
         for (j = 0; j < 4; j++) {
             q = SteamKnightSpawnSmokeAtCorner(o, j);
             if (q != 0) {
-                AF(q, s32, 0x10) = r.x;
-                AF(q, s32, 0x14) = r.y;
-                AF(q, s32, 0x18) = r.z;
+                q->vel[0].w = r.x;
+                q->vel[1].w = r.y;
+                q->vel[2].w = r.z;
             }
         }
     }
 }
 
-s32 SteamKnightSpawnSmokeAtCorner(StageActor *arg0, s32 arg1) {
+s32 SteamKnightSpawnSmokeAtCorner(SteamKnightActor *arg0, s32 arg1) {
     Prop *temp_v0;
     u16 var_v0;
     u16 var_v0_2;
@@ -6845,26 +6846,26 @@ s32 SteamKnightSpawnSmokeAtCorner(StageActor *arg0, s32 arg1) {
     return temp_v0;
 }
 
-void SteamKnightSpawnCornerSmoke(StageActor *o) {
+void SteamKnightSpawnCornerSmoke(SteamKnightActor *o) {
     s32 i;
     s32 j;
-    u8 *p;
+    Prop *p;
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 2; j++) {
             p = (u8 *)SpawnPropFrom(o, 0xC);
             if (p != 0) {
                 if (i != 0) {
-                    AF(p, u16, 6) += 0x68;
+                    p->pos[0].h.i += 0x68;
                 } else {
-                    AF(p, u16, 6) -= 0x68;
+                    p->pos[0].h.i -= 0x68;
                 }
                 if (j != 0) {
-                    AF(p, u16, 0xE) += 0x82;
+                    p->pos[2].h.i += 0x82;
                 } else {
-                    AF(p, u16, 0xE) -= 0x1A;
+                    p->pos[2].h.i -= 0x1A;
                 }
-                AF(p, u16, 0xA) -= 0x10;
+                p->pos[1].h.i -= 0x10;
             }
         }
     }
@@ -6883,7 +6884,7 @@ void ThrowableGrabSmoke(StageActor *o) {
     SV8 a;
     V16 v;
     s32 i;
-    u8 *p;
+    Prop *p;
 
     a = D_sc02_005_801E2F30;
     v = D_sc02_005_801E2F38;
@@ -6891,12 +6892,12 @@ void ThrowableGrabSmoke(StageActor *o) {
     for (i = 0; i < 8; i++) {
         p = (u8 *)SpawnProp(0xC);
         if (p != 0) {
-            AF(p, s16, 6) = a.x + o->model->coord.coord.t[0];
-            AF(p, s16, 0xA) = a.y + o->model->coord.coord.t[1];
-            AF(p, s16, 0xE) = a.z + o->model->coord.coord.t[2];
+            p->pos[0].h.i = a.x + o->model->coord.coord.t[0];
+            p->pos[1].h.i = a.y + o->model->coord.coord.t[1];
+            p->pos[2].h.i = a.z + o->model->coord.coord.t[2];
             m = GsIDMATRIX;
             RotMatrixY(i << 9, &m);
-            ApplyMatrixLV(&m, &v, p + 0x10);
+            ApplyMatrixLV(&m, &v, (u8 *)p + 0x10);
         }
     }
 }
@@ -6913,7 +6914,7 @@ void SpawnSmokeAlongModel(Mover *o, s16 *a) {
     V4 r;
     s32 flag;
     u8 *p;
-    s32 q;
+    Prop *q;
 
     UpdateModelZYX(o);
     p = (u8 *)o->model + 0x34;
@@ -6928,9 +6929,9 @@ void SpawnSmokeAlongModel(Mover *o, s16 *a) {
             gte_rtv0tr();
             gte_stlvnl(&r);
             gte_stflg(&flag);
-            AF(q, s16, 6) = r.x;
-            AF(q, s16, 0xA) = r.y;
-            AF(q, s16, 0xE) = r.z - 8;
+            q->pos[0].h.i = r.x;
+            q->pos[1].h.i = r.y;
+            q->pos[2].h.i = r.z - 8;
         }
     }
 }
@@ -6939,26 +6940,26 @@ void UnusedA7D0(void) {
 }
 
 void SpawnSmokeInBox(u16 *cnt, s16 *base, s16 *range, s32 sh) {
-    u8 *p;
+    Prop *p;
 
     if ((*cnt & (s16)((1 << sh) - 1)) == 0) {
         p = (u8 *)SpawnProp(0xD);
         if (p != 0) {
-            AF(p, s16, 0x6) = base[0] + rand() % (range[0] * 2) - range[0];
-            AF(p, s16, 0xA) = base[1] + rand() % (range[1] * 2) - range[1];
-            AF(p, s16, 0xE) = base[2] + rand() % (range[2] * 2) - range[2];
-            AF(p, s32, 0x10) = AF(p, s32, 0x14) = AF(p, s32, 0x18) = 0;
-            AF(p, s16, 0x34) = base[3];
+            p->pos[0].h.i = base[0] + rand() % (range[0] * 2) - range[0];
+            p->pos[1].h.i = base[1] + rand() % (range[1] * 2) - range[1];
+            p->pos[2].h.i = base[2] + rand() % (range[2] * 2) - range[2];
+            p->vel[0].w = p->vel[1].w = p->vel[2].w = 0;
+            p->unk34.h.frac = base[3];
         }
     }
     (*cnt)++;
 }
 
-void BossSpawnThrowables(u8 *o) {
+void BossSpawnThrowables(StageActor *o) {
     SpawnDef d;
     s32 i;
     s16 z;
-    u8 *r;
+    StageActor *r;
 
     d.y = -0x8C0;
     d.kind = 0x57;
@@ -6970,16 +6971,16 @@ void BossSpawnThrowables(u8 *o) {
         r = (u8 *)SpawnActorFromDef(&d, 0);
         D_sc02_005_801E4A58[i * 2] = (s32)r;
         if (r != 0) {
-            AF(r, u8 *, 0x64) = o;
-            AF(r, s16, 0x100) = i * 2;
+            r->parent = o;
+            r->work100 = i * 2;
         }
         d.z = z;
         d.x = D_sc02_005_80195AD6[-1] - 0x114;
         r = (u8 *)SpawnActorFromDef(&d, 0);
         D_sc02_005_801E4A58[i * 2 + 1] = (s32)r;
         if (r != 0) {
-            AF(r, u8 *, 0x64) = o;
-            AF(r, s16, 0x100) = i * 2 + 1;
+            r->parent = o;
+            r->work100 = i * 2 + 1;
         }
         z += 0x150;
     }
@@ -7010,7 +7011,7 @@ s32 DropCarriedThrowables(void) {
     do {
         temp_s0 = *var_s1;
         if ((temp_s0 != NULL) && (temp_s0->state == 2)) {
-            func_80132784((s32) temp_s0, temp_s0->parent, (s32) (u16)temp_s0->workFE);
+            AttachToModelPart((s32) temp_s0, temp_s0->parent, (s32) (u16)temp_s0->workFE);
             temp_s0->pos[0].h.i = (s16) temp_s0->model->coord.coord.t[0];
             temp_s0->pos[1].h.i = (s16) temp_s0->model->coord.coord.t[1];
             temp_s0->pos[2].h.i = (s16) temp_s0->model->coord.coord.t[2];
@@ -7061,7 +7062,7 @@ void ThrowableFree(StageActor *arg0) {
     FreeActor(arg0);
 }
 
-s32 FindArmTargetThrowable(StageActor *o) {
+s32 FindArmTargetThrowable(SteamKnightActor *o) {
     s32 i;
     u8 *p;
 
@@ -7074,7 +7075,7 @@ s32 FindArmTargetThrowable(StageActor *o) {
     return -1;
 }
 
-s32 FindThrowableInPath(StageActor *o) {
+s32 FindThrowableInPath(SteamKnightActor *o) {
     s32 i;
     u8 *p;
 
@@ -7087,7 +7088,7 @@ s32 FindThrowableInPath(StageActor *o) {
     return -1;
 }
 
-s32 FindGrabbableThrowable(StageActor *o) {
+s32 FindGrabbableThrowable(SteamKnightActor *o) {
     s32 i;
     s32 j;
     u8 *p;
@@ -7122,7 +7123,7 @@ void SteamKnightThrowThrowable(s32 arg0) {
 
     temp_s0 = D_sc02_005_801E4A58[arg0];
     if (temp_s0 != NULL) {
-        func_80132784((s32) temp_s0, temp_s0->parent, (s32) (u16)temp_s0->workFE);
+        AttachToModelPart((s32) temp_s0, temp_s0->parent, (s32) (u16)temp_s0->workFE);
         temp_s0->pos[0].h.i = (s16) temp_s0->model->coord.coord.t[0];
         temp_s0->pos[1].h.i = (s16) temp_s0->model->coord.coord.t[1];
         temp_s0->pos[2].h.i = (s16) (temp_s0->model->coord.coord.t[2] - 0x10);
@@ -7138,7 +7139,7 @@ void SteamKnightThrowThrowable(s32 arg0) {
 }
 
 void BreakThrowable(s32 arg0, s32 arg1) {
-    s32 temp_v0;
+    Prop *temp_v0;
     StageActor *temp_s0;
 
     temp_s0 = D_sc02_005_801E4A58[arg0];
@@ -7150,13 +7151,13 @@ void BreakThrowable(s32 arg0, s32 arg1) {
         if (arg1 != 0) {
             temp_v0 = SpawnPropFrom((s32) temp_s0, 0xC);
             if (temp_v0 != 0) {
-                AF(temp_v0, u16, 0xA) = (u16) (AF(temp_v0, u16, 0xA) + 0x60);
+                temp_v0->pos[1].h.i = (u16) ((u16)temp_v0->pos[1].h.i + 0x60);
             }
         }
     }
 }
 
-void SteamKnightArmLandSmoke(Prop *o) {
+void SteamKnightArmLandSmoke(SteamKnightArmActor *o) {
     WMtx m;
     V16 v;
     s32 i;
@@ -7174,7 +7175,7 @@ void SteamKnightArmLandSmoke(Prop *o) {
     }
 }
 
-void SteamKnightArmLandDebris(StageActor *o) {
+void SteamKnightArmLandDebris(SteamKnightArmActor *o) {
     SV8 a;
     V3 v;
     WMtx m;
@@ -7199,7 +7200,7 @@ void SteamKnightArmLandDebris(StageActor *o) {
     }
 }
 
-void SpawnFallDebrisRing(StageActor *o, s32 n, u16 *v) {
+void SpawnFallDebrisRing(SteamKnightPartActor *o, s32 n, u16 *v) {
     WMtx m;
     s32 i;
     Mover *e;
@@ -7247,14 +7248,14 @@ s32 ClaimBurstSlot(void) {
     return -1;
 }
 
-void BossShadowTint(StageActor *arg0) {
-    void *temp_v1;
+void BossShadowTint(BossShadowActor *arg0) {
+    SpriteRec *temp_v1;
 
     temp_v1 = arg0->ext0;
     if (temp_v1 != NULL) {
-        AF(temp_v1, u8, 0x26) = 0xC8;
-        AF(temp_v1, u8, 0x25) = 0xC8;
-        AF(temp_v1, u8, 0x24) = 0xC8;
+        temp_v1->unk24[2] = 0xC8;
+        temp_v1->unk24[1] = 0xC8;
+        temp_v1->unk24[0] = 0xC8;
     }
 }
 
@@ -7281,7 +7282,7 @@ void ThrowableIdle(void) {
 }
 
 void ThrowableCarried(StageActor *arg0) {
-    func_80132784((s32) arg0, arg0->parent, (s32) (u16)arg0->workFE);
+    AttachToModelPart((s32) arg0, arg0->parent, (s32) (u16)arg0->workFE);
 }
 
 void ThrowableBroken(void) {
@@ -7302,7 +7303,7 @@ void ThrowableKnockedLoose(StageActor *arg0, s32 arg1) {
     temp_v1->flags = (u16) (temp_v1->flags | 1);
 }
 
-void SteamKnightDebrisBlinkFree(StageActor *arg0, s32 arg1) {
+void SteamKnightDebrisBlinkFree(SteamKnightDebrisActor *arg0, s32 arg1) {
     ModelObj *temp_a0;
     ModelObj *temp_v0;
 
@@ -7318,10 +7319,10 @@ void SteamKnightDebrisBlinkFree(StageActor *arg0, s32 arg1) {
     }
 }
 
-void SteamKnightArmTetherInit(StageActor *o) {
+void SteamKnightArmTetherInit(SteamKnightArmTetherActor *o) {
     ModelObj *t;
     s32 i;
-    u8 *p;
+    Prop *p;
 
     t = AllocActorModel();
     o->model = t;
@@ -7334,14 +7335,14 @@ void SteamKnightArmTetherInit(StageActor *o) {
         p = (u8 *) SpawnProp(0xB);
         if (p != 0) {
             AF(p, u8 *, 0x2C) = o;
-            AF(p, s16, 0x30) = i;
+            p->unk30.h.frac = i;
         }
     }
     o->stateCount = 0;
     o->state++;
 }
 
-void SteamKnightArmTetherStep(StageActor *arg0) {
+void SteamKnightArmTetherStep(SteamKnightArmTetherActor *arg0) {
     u16 temp_v1;
 
     temp_v1 = arg0->stateCount;
@@ -7406,20 +7407,20 @@ void SteamKnightBurstSpriteStep_1(Prop *arg0) {
 
 void SmokeSpriteInit(Prop *o) {
     u16 h;
-    u8 *t;
+    SpriteRec *t;
 
-    AF(o->model, u8 *, 0x20) = &D_800D387C;
-    AF(o->model, s32, 4) |= 0x50000000;
-    AF(o->model, u8, 0x27) = 0x9C;
+    o->model->unk20 = &D_800D387C;
+    o->model->unk04 |= 0x50000000;
+    o->model->unk27 = 0x9C;
     h = o->unk34.h.frac & 0x7FFF;
     if (h != 0) {
         t = o->model;
-        AF(t, u16, 0x1A) = h;
+        t->unk18[1] = h;
     } else {
         t = o->model;
-        AF(t, u16, 0x1A) = h = 0x6000;
+        t->unk18[1] = h = 0x6000;
     }
-    AF(t, u16, 0x18) = h;
+    t->unk18[0] = h;
     if ((s16)o->unk34.h.frac & 0x8000) {
         StartSpriteAnim(o->model, (u8 *)o + 0x24, &D_sc02_005_80196710);
     } else {
@@ -7430,9 +7431,9 @@ void SmokeSpriteInit(Prop *o) {
 
 void RingPieceHitSpriteInit(Prop *arg0) {
     InitSpriteKind2(arg0->model, (s32) &D_sc02_005_801921F8, 0x250, 0x1A0);
-    AF(arg0->model, s32, 4) = 0x60000000;
-    AF(arg0->model, u8, 0x27) = 0x14;
-    AF(arg0->model, s16, 0x10) = 0x400;
+    arg0->model->unk04 = 0x60000000;
+    arg0->model->unk27 = 0x14;
+    arg0->model->unk10[0] = 0x400;
     arg0->state = (u16) (arg0->state + 1);
 }
 
@@ -7442,24 +7443,24 @@ void RingPieceHitSpriteStep_1(Prop *arg0) {
     }
 }
 
-void BossShadowStep(StageActor *o) {
-    u8 *s;
+void BossShadowStep(BossShadowActor *o) {
+    SpriteRec *s;
     SV8 unused;
     s16 d;
 
-    s = (u8 *)o->ext0;
+    s = o->ext0;
     if ((s32)o->parent->model->unk04 < 0) {
-        AF(s, s32, 4) |= 0x80000000;
+        s->unk04 |= 0x80000000;
     } else {
         ShadowFollow(o);
     }
-    AF(s, s16, 0x14) = o->parent->model->rot.vy;
-    d = AF(s, u16, 0xA) - (u16)o->parent->pos[1].h.i;
+    s->unk10[2] = o->parent->model->rot.vy;
+    d = (u16)s->unk08[1] - (u16)o->parent->pos[1].h.i;
     if (d < -0x20 || d > 0x400) {
-        AF(s, s16, 0x1A) = 0;
-        AF(s, s16, 0x18) = 0;
+        s->unk18[1] = 0;
+        s->unk18[0] = 0;
     } else {
-        AF(s, s16, 0x18) = AF(s, s16, 0x1A) = -0x8000 - d * 32;
+        s->unk18[0] = s->unk18[1] = -0x8000 - d * 32;
     }
 }
 
@@ -7508,19 +7509,19 @@ void SmokeSpriteStep_1(Prop *arg0, s32 arg1) {
 }
 
 void BoxSmokeSpriteInit(Prop *o) {
-    u8 *t;
+    SpriteRec *t;
     s32 v;
 
-    AF(o->model, u8 *, 0x20) = &D_sc02_005_80196768;
-    AF(o->model, u32, 4) |= 0x50000000;
-    AF(o->model, u8, 0x27) = 0x90;
+    o->model->unk20 = &D_sc02_005_80196768;
+    o->model->unk04 |= 0x50000000;
+    o->model->unk27 = 0x90;
     v = o->unk34.h.frac & 0x7FFF;
     if (v != 0) {
         t = o->model;
-        AF(t, s16, 0x18) = AF(t, s16, 0x1A) = v;
+        t->unk18[0] = t->unk18[1] = v;
     } else {
         t = o->model;
-        AF(t, s16, 0x18) = AF(t, s16, 0x1A) = 0x3000;
+        t->unk18[0] = t->unk18[1] = 0x3000;
     }
     StartSpriteAnim(o->model, (u8 *)o + 0x24, &D_sc02_005_80196774);
     o->state++;
@@ -7532,7 +7533,7 @@ void BoxSmokeSpriteStep_1(Prop *arg0) {
         FreeProp((s32) arg0);
         return;
     }
-    AF(arg0->model, u8, 0x27) = (s8) (AF(arg0, u8, 0x28) - 0x70);
+    arg0->model->unk27 = (s8) (AF(arg0, u8, 0x28) - 0x70);
 }
 
 void SteamKnightFastModePropInit(Prop *arg0) {
@@ -7545,12 +7546,12 @@ void SteamKnightFastModePropStep_1(Prop *arg0) {
 }
 
 void SteamKnightFlareSpriteInit(Prop *arg0) {
-    void *temp_a0;
+    SpriteRec *temp_a0;
 
-    AF(arg0->model, s32 *, 0x20) = &D_sc02_005_8019681C;
+    arg0->model->unk20 = &D_sc02_005_8019681C;
     temp_a0 = arg0->model;
-    AF(temp_a0, s32, 4) = (s32) (AF(temp_a0, s32, 4) | 0x50000000);
-    AF(arg0->model, u8, 0x27) = 0x65;
+    temp_a0->unk04 = (s32) ((s32)temp_a0->unk04 | 0x50000000);
+    arg0->model->unk27 = 0x65;
     StartSpriteAnim((s32) arg0->model, (s32) ((u8 *)arg0 + 0x24), (s32) &D_sc02_005_80196828);
     arg0->state = (u16) (arg0->state + 1);
 }
@@ -7561,7 +7562,7 @@ void SteamKnightFlareSpriteStep_1(Prop *arg0) {
     }
 }
 
-void SteamKnightSummonRingSetCharge(StageActor *o) {
+void SteamKnightSummonRingSetCharge(SteamKnightSummonRingActor *o) {
     SetShapeCircle(&D_sc02_005_801E4918, 0x50);
     *(B4 *)&D_sc02_005_801E4918 = *(B4 *)&D_sc02_005_801E2F50;
     *(B4 *)&D_sc02_005_801E491C = *(B4 *)&D_sc02_005_801E2F54;
@@ -7573,7 +7574,7 @@ void SteamKnightSummonRingSetCharge(StageActor *o) {
     SetState(o, 1);
 }
 
-void SteamKnightSummonRingLaunch(StageActor *o) {
+void SteamKnightSummonRingLaunch(SteamKnightSummonRingActor *o) {
     s32 i;
     s32 d;
     s32 t;
@@ -7581,7 +7582,7 @@ void SteamKnightSummonRingLaunch(StageActor *o) {
     o->pos[0].h.i = 0;
     o->pos[1].h.i = 0;
     o->pos[2].h.i = -0x30;
-    func_80132784(o, o->ext0, (u16)o->param);
+    AttachToModelPart(o, o->ext0, (u16)o->param);
     o->pos[0].h.i = o->model->coord.coord.t[0];
     o->pos[1].h.i = o->model->coord.coord.t[1];
     o->pos[2].h.i = o->model->coord.coord.t[2];
@@ -7599,22 +7600,22 @@ void SteamKnightSummonRingLaunch(StageActor *o) {
     SetState(o, 2);
 }
 
-s32 SteamKnightSummonRingEnterStrike(StageActor *arg0) {
+s32 SteamKnightSummonRingEnterStrike(SteamKnightSummonRingActor *arg0) {
     arg0->timer = 0x20;
     arg0->work102 = (u16) ((u16)arg0->work102 | 2);
     return SetState(arg0, 3);
 }
 
-s32 SteamKnightSummonRingEnterHold(StageActor *arg0) {
+s32 SteamKnightSummonRingEnterHold(SteamKnightSummonRingActor *arg0) {
     return SetState(arg0, 4);
 }
 
-s32 SteamKnightSummonRingEnd(StageActor *arg0) {
+s32 SteamKnightSummonRingEnd(SteamKnightSummonRingActor *arg0) {
     arg0->work102 = (u16) ((u16)arg0->work102 | 1);
     return SetState(arg0, 5);
 }
 
-void SteamKnightSummonRingSpawnIntroPieces(StageActor *o) {
+void SteamKnightSummonRingSpawnIntroPieces(SteamKnightSummonRingActor *o) {
     s32 i;
 
     o->work100 = 0;
@@ -7627,7 +7628,7 @@ void SteamKnightSummonRingSpawnIntroPieces(StageActor *o) {
     SetState(o, 6);
 }
 
-void SteamKnightSummonRingMain(StageActor *arg0) {
+void SteamKnightSummonRingMain(SteamKnightSummonRingActor *arg0) {
     D_sc02_005_801968F4[arg0->state]();
 }
 
@@ -7705,7 +7706,7 @@ void CircleGrowShapeMain(Prop *arg0) {
     D_sc02_005_80196B98[arg0->state]();
 }
 
-s32 DefeatFlashClearScale(StageActor *arg0) {
+s32 DefeatFlashClearScale(DefeatFlashActor *arg0) {
     ModelObj *temp_v0;
 
     temp_v0 = arg0->model;
@@ -7716,18 +7717,18 @@ s32 DefeatFlashClearScale(StageActor *arg0) {
 }
 
 void DefeatFlashStartFade(arg0)
-    StageActor *arg0;
+    DefeatFlashActor *arg0;
 {
-    AF(arg0, u8, 0xFC) = 8;
+    arg0->unkFC = 8;
     SetState(arg0, 2);
 }
 
-s32 DefeatFlashEndStep(StageActor *arg0) {
+s32 DefeatFlashEndStep(DefeatFlashActor *arg0) {
     D_801270C8 = 0x21;
     return SetState(arg0, 3);
 }
 
-void DefeatFlashMain(StageActor *arg0) {
+void DefeatFlashMain(DefeatFlashActor *arg0) {
     D_sc02_005_80196BA0[arg0->state]();
 }
 
@@ -7759,21 +7760,21 @@ void RingPiecePlace(StageActor *o) {
 void SpawnPartSpinner(StageActor *a0, u8 *a1, u8 *a2, s32 *p, s32 a4, s32 a5) {
     u16 n;
     u16 m;
-    u8 *r;
+    StageActor *r;
 
     n = a4;
     m = a5;
     r = (u8 *)SpawnActor(0x7A, a0);
     if (r != 0) {
-        *(B8 *)(r + 0x50) = *(B8 *)a1;
-        *(B8 *)(AF(r, u8 *, 0x20) + 0x10) = *(B8 *)a2;
-        AF(r, s32, 0x1C) = m;
+        *(B8 *)((u8 *)r + 0x50) = *(B8 *)a1;
+        *(B8 *)((u8 *)r->model + 0x10) = *(B8 *)a2;
+        r->timer = m;
         if (n != 0) {
-            AF(r, s16, 0xFC) = n;
+            r->unkFC = n;
         } else {
-            AF(r, s16, 0xFC) = 1;
+            r->unkFC = 1;
         }
-        AF(r, s32 *, 0xCC) = p;
+        r->ext0 = p;
     }
     *p = (s32)r;
 }
@@ -7782,7 +7783,7 @@ void PartSpinnerMain(StageActor *arg0) {
     D_sc02_005_80196BB0[arg0->state]();
 }
 
-void SteamKnightSummonRingInit(StageActor *o) {
+void SteamKnightSummonRingInit(SteamKnightSummonRingActor *o) {
     ModelObj *p;
 
     o->model = p = (u8 *)AllocActorModel();
@@ -7790,7 +7791,7 @@ void SteamKnightSummonRingInit(StageActor *o) {
         RejectSpawn(o);
         return;
     }
-    func_8001CA88(p, &D_sc02_005_801E4918);
+    InitModelKind4(p, &D_sc02_005_801E4918);
     if (o->param != 0) {
         o->unkFC = 0;
         o->workFE = 0;
@@ -7805,7 +7806,7 @@ void SteamKnightSummonRingInit(StageActor *o) {
     }
 }
 
-void SteamKnightSummonRingCharge(StageActor *o) {
+void SteamKnightSummonRingCharge(SteamKnightSummonRingActor *o) {
     ModelObj *p;
 
     p = o->model;
@@ -7820,11 +7821,11 @@ void SteamKnightSummonRingCharge(StageActor *o) {
         ((CV4 *)&D_sc02_005_801E4918)->g += 0x10;
         D_sc02_005_801E491C += 0x10;
         ((CV4 *)&D_sc02_005_801E491C)->g += 8;
-        func_80132784(o, AF(o, s32, 0xCC), (u16)o->param);
+        AttachToModelPart(o, AF(o, s32, 0xCC), (u16)o->param);
     }
 }
 
-void SteamKnightSummonRingFly(StageActor *o) {
+void SteamKnightSummonRingFly(SteamKnightSummonRingActor *o) {
     s16 v;
     s32 z;
     s32 d;
@@ -7850,7 +7851,7 @@ void SteamKnightSummonRingFly(StageActor *o) {
     }
 }
 
-void SteamKnightSummonRingStrike(StageActor *arg0, s32 arg1) {
+void SteamKnightSummonRingStrike(SteamKnightSummonRingActor *arg0, s32 arg1) {
     arg0->work102 = (u16) ((u16)arg0->work102 | 4);
     arg0->workFE = (u16) ((u16)arg0->workFE - 0x40);
     if (TickTimer((s32) arg0, arg1) != 0) {
@@ -7858,7 +7859,7 @@ void SteamKnightSummonRingStrike(StageActor *arg0, s32 arg1) {
     }
 }
 
-void SteamKnightSummonRingHold(StageActor *arg0, s32 arg1) {
+void SteamKnightSummonRingHold(SteamKnightSummonRingActor *arg0, s32 arg1) {
     s16 temp_v0;
     u16 temp_v1;
 
@@ -7882,11 +7883,11 @@ void SteamKnightSummonRingHold(StageActor *arg0, s32 arg1) {
     arg0->workFE = (u16) ((u16)arg0->workFE - 0x40);
 }
 
-void SteamKnightSummonRingFree(StageActor *arg0, s32 arg1) {
+void SteamKnightSummonRingFree(SteamKnightSummonRingActor *arg0, s32 arg1) {
     FreeActor(arg0, arg1);
 }
 
-void SteamKnightSummonRingIntroWait(StageActor *arg0) {
+void SteamKnightSummonRingIntroWait(SteamKnightSummonRingActor *arg0) {
     if (arg0->work100 == 0) {
         D_801270C8 = 0xD;
         FreeActor((s32) arg0);
@@ -7894,18 +7895,18 @@ void SteamKnightSummonRingIntroWait(StageActor *arg0) {
 }
 
 void RingPieceInit(StageActor *o) {
-    u8 *p;
+    ModelObj *p;
     ModelObj *t;
 
     t = AllocActorModel();
-    p = (u8 *)t;
+    p = t;
     o->model = t;
     if (t == 0) {
         RejectSpawn(o);
         return;
     }
-    func_8001CA1C(p, &D_sc02_005_80196910);
-    AF(p, s16, 0x18) = AF(p, s16, 0x1A) = AF(p, s16, 0x1C) = 0x2800;
+    InitModelKind3(p, &D_sc02_005_80196910);
+    p->scale.vx = p->scale.vy = p->scale.vz = 0x2800;
     o->reactive = 1;
     o->reactMask = 0;
     o->params = &D_sc02_005_80196B68;
@@ -7945,10 +7946,10 @@ void RingPieceWaitEnd(StageActor *arg0) {
 }
 
 void CirclePulseShapeInit(Prop *o) {
-    func_8001CD50(o->model, &D_sc02_005_801E4958);
+    InitSpriteKind5(o->model, &D_sc02_005_801E4958);
     o->pos[1].h.i -= 0x100;
-    AF(o->model, s32, 4) |= 0x50000000;
-    AF(o->model, s16, 0x10) = 0x400;
+    o->model->unk04 |= 0x50000000;
+    o->model->unk10[0] = 0x400;
     o->unk2C.h.frac = 8;
     SetShapeCircle(&D_sc02_005_801E4958, 8);
     *(B4 *)&D_sc02_005_801E4958 = *(B4 *)&D_sc02_005_801E2F58;
@@ -7981,18 +7982,18 @@ void CirclePulseShapeStep_2(Prop *arg0) {
 }
 
 void CircleGrowShapeInit(Prop *arg0) {
-    s32 temp_a2;
+    SpriteRec *temp_a2;
 
-    func_8001CD50(arg0->model, (s32) &D_sc02_005_801E4918);
-    temp_a2 = (s32)arg0->model;
+    InitSpriteKind5(arg0->model, (s32) &D_sc02_005_801E4918);
+    temp_a2 = arg0->model;
     arg0->pos[1].h.i = (u16) ((u16)arg0->pos[1].h.i - 0x100);
-    AF(temp_a2, s32, 4) = (s32) (AF(temp_a2, s32, 4) | 0x50000000);
-    AF(arg0->model, s16, 0x10) = 0x400;
+    temp_a2->unk04 = (s32) ((s32)temp_a2->unk04 | 0x50000000);
+    arg0->model->unk10[0] = 0x400;
     arg0->unk2C.h.frac = 0x10;
     SetShapeCircle((s32) &D_sc02_005_801E4918, 0x10);
     *(B4 *) &D_sc02_005_801E4918 = *(B4 *) &D_sc02_005_801E2F60;
     *(B4 *) &D_sc02_005_801E491C = *(B4 *) &D_sc02_005_801E2F64;
-    AF(arg0->model, s16, 0x1E) = 0xC00;
+    arg0->model->unk1E = 0xC00;
     arg0->state = (u16) (arg0->state + 1);
 }
 
@@ -8009,13 +8010,13 @@ void CircleGrowShapeStep_1(Prop *arg0) {
     FreeProp((s32) arg0);
 }
 
-void DefeatFlashInit(StageActor *arg0) {
+void DefeatFlashInit(DefeatFlashActor *arg0) {
     ModelObj *temp_v0;
     ModelObj *temp_v0_2;
     ModelObj *temp_v1;
     ModelObj *temp_v1_2;
-    s32 temp_v1_3;
-    s32 temp_v1_4;
+    ModelObj *temp_v1_3;
+    ModelObj *temp_v1_4;
 
     temp_v0 = AllocActorModel(arg0);
     arg0->model = temp_v0;
@@ -8023,7 +8024,7 @@ void DefeatFlashInit(StageActor *arg0) {
         RejectSpawn(arg0);
         return;
     }
-    func_8001C810(temp_v0, (s32) &D_sc02_005_801F1988);
+    InitModelKind5(temp_v0, (s32) &D_sc02_005_801F1988);
     temp_v0_2 = AllocActorModel();
     arg0->ext0 = temp_v0_2;
     if (temp_v0_2 == 0) {
@@ -8031,24 +8032,24 @@ void DefeatFlashInit(StageActor *arg0) {
         arg0->model->type = 0;
         return;
     }
-    func_8001C810(temp_v0_2, (s32) &D_sc02_005_801F2138);
+    InitModelKind5(temp_v0_2, (s32) &D_sc02_005_801F2138);
     temp_v1 = arg0->model;
     arg0->reactive = 0;
     arg0->pos[1].h.i = (u16) ((u16)arg0->pos[1].h.i - 0x100);
     temp_v1->unk04 = (s32) ((s32)temp_v1->unk04 | 0x50000000);
     temp_v1_2 = arg0->model;
     temp_v1_2->flags = (u16) (temp_v1_2->flags | 0x10);
-    temp_v1_3 = (s32)arg0->ext0;
-    AF(temp_v1_3, s32, 4) = (s32) (AF(temp_v1_3, s32, 4) | 0x50000000);
-    temp_v1_4 = (s32)arg0->ext0;
-    AF(temp_v1_4, u16, 0x2C) = (u16) (AF(temp_v1_4, u16, 0x2C) | 0x10);
+    temp_v1_3 = arg0->ext0;
+    temp_v1_3->unk04 = (s32) ((s32)temp_v1_3->unk04 | 0x50000000);
+    temp_v1_4 = arg0->ext0;
+    temp_v1_4->flags = (u16) (temp_v1_4->flags | 0x10);
     DefeatFlashClearScale(arg0);
 }
 
-void DefeatFlashGrow(StageActor *arg0) {
+void DefeatFlashGrow(DefeatFlashActor *arg0) {
     u16 temp_v1;
     u16 temp_v1_2;
-    void *temp_a1;
+    ModelObj *temp_a1;
     ModelObj *temp_a2;
     ModelObj *temp_v0;
     ModelObj *temp_v1_3;
@@ -8064,34 +8065,34 @@ void DefeatFlashGrow(StageActor *arg0) {
         temp_v0->scale.vy = temp_v1_2;
         temp_v1_3 = arg0->model;
         temp_v1_3->rot.vy = (u16) ((u16)temp_v1_3->rot.vy + 0x100);
-        AF(temp_a1, u16, 0x12) = (u16) (AF(temp_a1, u16, 0x12) - 0x100);
-        AF(temp_a1, s16, 8) = (s16) ((u16)arg0->pos[0].h.i + (u16)arg0->ofs[0]);
-        AF(temp_a1, s16, 0xA) = (s16) ((u16)arg0->pos[1].h.i + (u16)arg0->ofs[1]);
-        AF(temp_a1, s16, 0xC) = (s16) ((u16)arg0->pos[2].h.i + (u16)arg0->ofs[2]);
-        AF(temp_a1, u16, 0x18) = (u16) (u16)arg0->model->scale.vx;
-        AF(temp_a1, u16, 0x1A) = (u16) (u16)arg0->model->scale.vy;
-        AF(temp_a1, u16, 0x1C) = (u16) (u16)arg0->model->scale.vz;
+        temp_a1->rot.vy = (u16) ((u16)temp_a1->rot.vy - 0x100);
+        temp_a1->pos[0] = (s16) ((u16)arg0->pos[0].h.i + (u16)arg0->ofs[0]);
+        temp_a1->pos[1] = (s16) ((u16)arg0->pos[1].h.i + (u16)arg0->ofs[1]);
+        temp_a1->pos[2] = (s16) ((u16)arg0->pos[2].h.i + (u16)arg0->ofs[2]);
+        temp_a1->scale.vx = (u16) (u16)arg0->model->scale.vx;
+        temp_a1->scale.vy = (u16) (u16)arg0->model->scale.vy;
+        temp_a1->scale.vz = (u16) (u16)arg0->model->scale.vz;
         return;
     }
     DefeatFlashStartFade();
 }
 
-void DefeatFlashFadeIn(StageActor *arg0, s32 arg1) {
+void DefeatFlashFadeIn(DefeatFlashActor *arg0, s32 arg1) {
     u16 temp_v1;
     u8 temp_v0;
     ModelObj *temp_v1_2;
-    void *temp_v1_3;
+    ModelObj *temp_v1_3;
 
     temp_v1 = arg0->stateCount;
     switch (temp_v1) {                              /* irregular */
     case 0:
-        temp_v0 = AF(arg0, u8, 0xFC) + 0x10;
-        AF(arg0, u8, 0xFC) = temp_v0;
+        temp_v0 = arg0->unkFC + 0x10;
+        arg0->unkFC = temp_v0;
         if ((u32) (temp_v0 & 0xFF) >= 0xF1U) {
             temp_v1_2 = arg0->model;
             temp_v1_2->unk04 = (s32) ((s32)temp_v1_2->unk04 | 0x80000000);
             temp_v1_3 = arg0->ext0;
-            AF(temp_v1_3, s32, 4) = (s32) (AF(temp_v1_3, s32, 4) | 0x80000000);
+            temp_v1_3->unk04 = (s32) ((s32)temp_v1_3->unk04 | 0x80000000);
             arg0->timer = 8;
             arg0->stateCount = (u16) (arg0->stateCount + 1);
             FreeBossGauge();
@@ -8103,16 +8104,16 @@ void DefeatFlashFadeIn(StageActor *arg0, s32 arg1) {
         }
         break;
     }
-    DrawFadeWhite((s32) AF(arg0, u8, 0xFC), 1);
+    DrawFadeWhite((s32) arg0->unkFC, 1);
 }
 
-void DefeatFlashFadeOut(StageActor *arg0) {
+void DefeatFlashFadeOut(DefeatFlashActor *arg0) {
     u32 temp_v1;
     u8 temp_v0;
 
-    temp_v0 = AF(arg0, u8, 0xFC) - 3;
+    temp_v0 = arg0->unkFC - 3;
     temp_v1 = temp_v0 & 0xFF;
-    AF(arg0, u8, 0xFC) = temp_v0;
+    arg0->unkFC = temp_v0;
     if (temp_v1 >= 9U) {
         DrawFadeWhite((s32) temp_v1, 1);
         return;
@@ -8217,14 +8218,14 @@ void SpawnIntroDirectorAlt(void) {
 
 extern void (*D_sc02_005_80196C64[])();
 extern u8 D_sc02_005_80196C44;
-extern u16 D_800B99DA;
+extern u16 g_WorkStageTick;
 void IntroDirectorMain(StageActor *o) {
     s16 r[4];
     u16 *q;
 
     D_sc02_005_80196C64[o->state](o);
     if (D_801270C8 < 0x17) {
-        q = (u16 *)&D_sc02_005_80196C44 + (D_800B99DA & 7) * 2;
+        q = (u16 *)&D_sc02_005_80196C44 + (g_WorkStageTick & 7) * 2;
         r[0] = q[0];
         r[1] = q[1];
         r[2] = 6;
@@ -8412,17 +8413,17 @@ void IntroDirectorPatchAt21(StageActor *arg0) {
 void IntroDirectorIdle(void) {
 }
 
-void SteamKnightDropMain(StageActor *arg0) {
+void SteamKnightDropMain(SteamKnightDropActor *arg0) {
     D_sc02_005_80196C9C[arg0->state]();
 }
 
-void SteamKnightDropInit(StageActor *arg0) {
+void SteamKnightDropInit(SteamKnightDropActor *arg0) {
     AF(arg0, s32 *, 0x58) = &D_sc02_005_80196C14;
     arg0->timer = 0x18;
     arg0->state = (u16) (arg0->state + 1);
 }
 
-void SteamKnightDropAppear(StageActor *o) {
+void SteamKnightDropAppear(SteamKnightDropActor *o) {
     ModelObj *p;
     u16 a;
 
@@ -8462,12 +8463,12 @@ void SteamKnightDropAppear(StageActor *o) {
         AF(o, s16, 0x12) = D_80126B6A >> 1;
         AF(o, s16, 0x16) = 4;
         o->vel[2].h.i = D_80126B72 >> 1;
-        o->ext0 = func_80143994(o, 0x3000);
+        o->ext0 = SpawnShadowSized(o, 0x3000);
     }
     o->state += 1;
 }
 
-void SteamKnightDropFall(StageActor *arg0) {
+void SteamKnightDropFall(SteamKnightDropActor *arg0) {
     s16 temp_v0;
     s16 var_s2;
     ModelObj *temp_s3;
@@ -8498,7 +8499,7 @@ void SteamKnightDropFall(StageActor *arg0) {
     arg0->vel[1].w = (s32) (arg0->vel[1].w + 0x1C000);
 }
 
-void SteamKnightDropBreakEnd(StageActor *arg0) {
+void SteamKnightDropBreakEnd(SteamKnightDropActor *arg0) {
     s16 *temp_v0_2;
     s32 temp_v0;
 
@@ -8514,7 +8515,7 @@ void SteamKnightDropBreakEnd(StageActor *arg0) {
     }
 }
 
-void SteamKnightDropWaitPhase(StageActor *arg0) {
+void SteamKnightDropWaitPhase(SteamKnightDropActor *arg0) {
     s16 *temp_v0;
 
     if (D_801270C8 >= 0x16) {
@@ -8825,7 +8826,7 @@ void MapBreakSpawnPieces(StageActor *base, SpawnDef *e, U12 *tbl, SV8 *ref, s32 
     SV8 b;
     s16 n = n0;
     s16 i;
-    u8 *r;
+    StageActor *r;
 
     m = GsIDMATRIX;
     RotMatrixY(e->unkC, &m);
@@ -8845,9 +8846,9 @@ void MapBreakSpawnPieces(StageActor *base, SpawnDef *e, U12 *tbl, SV8 *ref, s32 
             b.z = a.z - ref->z;
             VectorNormalSS(&b, &b);
             ApplyMatrixSV(&m, &b, &b);
-            AF(r, s32, 0x10) = (b.x << 9) + (b.x << 8);
-            AF(r, s32, 0x14) = AF(r, s32, 0xDC) = (b.y << 9) + (b.y << 8);
-            AF(r, s32, 0x18) = (b.z << 9) + (b.z << 8);
+            r->vel[0].w = (b.x << 9) + (b.x << 8);
+            r->vel[1].w = r->message = (b.y << 9) + (b.y << 8);
+            r->vel[2].w = (b.z << 9) + (b.z << 8);
         }
     }
 }
@@ -8931,7 +8932,7 @@ void IntroDustSpray(s32 n0, s16 *pos, void *dir, s32 ang0) {
     s32 ang = ang0;
     SV8 v;
     u8 m[0x20];
-    u8 *p;
+    Prop *p;
     u32 r;
 
     for (i = 0; i < n; i++) {
@@ -8943,12 +8944,12 @@ void IntroDustSpray(s32 n0, s16 *pos, void *dir, s32 ang0) {
             v.z = 0;
             RotMatrixYXZ(&v, m);
             ApplyMatrixSV(m, dir, &v);
-            AF(p, s16, 0x6) = pos[0] + v.x;
-            AF(p, s16, 0xA) = pos[1] + v.y;
-            AF(p, s16, 0xE) = pos[2] + v.z;
-            AF(p, s32, 0x10) = v.x << 11;
-            AF(p, s32, 0x14) = v.y << 11;
-            AF(p, s32, 0x18) = v.z << 11;
+            p->pos[0].h.i = pos[0] + v.x;
+            p->pos[1].h.i = pos[1] + v.y;
+            p->pos[2].h.i = pos[2] + v.z;
+            p->vel[0].w = v.x << 11;
+            p->vel[1].w = v.y << 11;
+            p->vel[2].w = v.z << 11;
         }
     }
 }
@@ -8977,7 +8978,7 @@ void IntroDustSpriteStep_1(Prop *arg0) {
     s32 pad[4];
     u16 temp_v0;
     u8 temp_v0_2;
-    void *temp_s0;
+    SpriteRec *temp_s0;
 
     temp_s0 = arg0->model;
     temp_v0 = arg0->unk2C.h.frac - 1;
@@ -8987,17 +8988,17 @@ void IntroDustSpriteStep_1(Prop *arg0) {
         return;
     }
     MoveProp();
-    temp_v0_2 = AF(temp_s0, u8, 0x26) - 2;
-    AF(temp_s0, u8, 0x26) = temp_v0_2;
-    AF(temp_s0, u8, 0x25) = temp_v0_2;
-    AF(temp_s0, u8, 0x24) = temp_v0_2;
+    temp_v0_2 = temp_s0->unk24[2] - 2;
+    temp_s0->unk24[2] = temp_v0_2;
+    temp_s0->unk24[1] = temp_v0_2;
+    temp_s0->unk24[0] = temp_v0_2;
 }
 
-void DropShardSlowMain(StageActor *arg0) {
+void DropShardSlowMain(DropShardSlowActor *arg0) {
     D_sc02_005_80196CDC[arg0->state]();
 }
 
-void DropShardSlowInit(StageActor *o) {
+void DropShardSlowInit(DropShardSlowActor *o) {
     V3 v;
     u8 **q;
 
@@ -9016,19 +9017,19 @@ void DropShardSlowInit(StageActor *o) {
         v.z = -(((rand() & 0xF) + 0x28) << 12);
         SetLocalVelocity(o, &v);
         o->accel[1] = 0x1C000;
-        AF(o, s16, 0xDC) = (rand() & 0x7F) - 0x40;
+        o->unkDC = (rand() & 0x7F) - 0x40;
         o->timer = 0x12;
         o->state++;
     }
 }
 
-void DropShardSlowFly(StageActor *arg0, s32 arg1) {
+void DropShardSlowFly(DropShardSlowActor *arg0, s32 arg1) {
     s32 temp_v0;
     ModelObj *temp_s0;
 
     temp_s0 = arg0->model;
     MoveObject((s32) arg0, arg1);
-    temp_s0->rot.vz = (u16) ((u16)temp_s0->rot.vz + AF(arg0, u16, 0xDC));
+    temp_s0->rot.vz = (u16) ((u16)temp_s0->rot.vz + arg0->unkDC);
     temp_v0 = arg0->timer - 1;
     arg0->timer = temp_v0;
     if (temp_v0 == -1) {
@@ -9036,15 +9037,15 @@ void DropShardSlowFly(StageActor *arg0, s32 arg1) {
     }
 }
 
-void DropShardSlowFree(StageActor *arg0, s32 arg1) {
+void DropShardSlowFree(DropShardSlowActor *arg0, s32 arg1) {
     FreeActor(arg0, arg1);
 }
 
-void DropShardFastMain(StageActor *arg0) {
+void DropShardFastMain(DropShardFastActor *arg0) {
     D_sc02_005_80196CE8[arg0->state]();
 }
 
-void DropShardFastInit(StageActor *o) {
+void DropShardFastInit(DropShardFastActor *o) {
     V3 v;
     u8 **q;
 
@@ -9071,19 +9072,19 @@ void DropShardFastInit(StageActor *o) {
         o->accel[1] = 0x1C000;
         o->vel[0].w >>= 4;
         o->vel[2].w >>= 4;
-        AF(o, s16, 0xDC) = (rand() & 0x1FF) - 0x100;
+        o->unkDC = (rand() & 0x1FF) - 0x100;
         o->timer = 0x14;
         o->state++;
     }
 }
 
-void DropShardFastFly(StageActor *arg0, s32 arg1) {
+void DropShardFastFly(DropShardFastActor *arg0, s32 arg1) {
     s32 temp_v0;
     ModelObj *temp_s0;
 
     temp_s0 = arg0->model;
     MoveObject((s32) arg0, arg1);
-    temp_s0->rot.vx = (u16) ((u16)temp_s0->rot.vx + AF(arg0, u16, 0xDC));
+    temp_s0->rot.vx = (u16) ((u16)temp_s0->rot.vx + arg0->unkDC);
     temp_v0 = arg0->timer - 1;
     arg0->timer = temp_v0;
     if (temp_v0 == -1) {
@@ -9091,15 +9092,15 @@ void DropShardFastFly(StageActor *arg0, s32 arg1) {
     }
 }
 
-void DropShardFastFree(StageActor *arg0, s32 arg1) {
+void DropShardFastFree(DropShardFastActor *arg0, s32 arg1) {
     FreeActor(arg0, arg1);
 }
 
-void SteamKnightTrackBoxMain(StageActor *arg0) {
+void SteamKnightTrackBoxMain(SteamKnightTrackBoxActor *arg0) {
     D_sc02_005_80196CF4[arg0->state]();
 }
 
-void SteamKnightTrackBoxInit(StageActor *o) {
+void SteamKnightTrackBoxInit(SteamKnightTrackBoxActor *o) {
     ModelObj *t;
 
     t = AllocActorModel();
@@ -9109,14 +9110,14 @@ void SteamKnightTrackBoxInit(StageActor *o) {
         o->hitData = (s32) &D_sc02_005_80196C24 | 0x10000000;
         o->hitState = 0x800;
         SteamKnightTrackBoxStep(o);
-        AF(o, s16, 0xDE) = AF(D_801270CC, s16, 6);
+        o->unkDE = AF(D_801270CC, s16, 6);
         o->pos[1].h.i = -0x880;
-        AF(o, s16, 0xDC) = AF(((UXY *) &D_801270CC)->w, s16, 0xE);
+        o->unkDC = AF(((UXY *) &D_801270CC)->w, s16, 0xE);
         o->state++;
     }
 }
 
-void SteamKnightTrackBoxStep(StageActor *o) {
+void SteamKnightTrackBoxStep(SteamKnightTrackBoxActor *o) {
     u8 *p;
     s32 add;
     s32 *q;
@@ -9142,89 +9143,89 @@ void SteamKnightTrackBoxStep(StageActor *o) {
     o->hitState = 0x800;
     if (*q < 0x1B) {
         if (o->pos[2].h.i < AF(D_801270CC, s16, 0xE)) {
-            AF(o, s16, 0xDC) = AF(D_801270CC, s16, 0xE);
+            o->unkDC = AF(D_801270CC, s16, 0xE);
         }
-        o->pos[0].h.i = AF(o, s16, 0xDE);
-        o->pos[2].h.i = AF(o, s16, 0xDC) + add;
+        o->pos[0].h.i = o->unkDE;
+        o->pos[2].h.i = o->unkDC + add;
     } else {
         if (AF(D_801270CC, s16, 0x6) < o->pos[0].h.i) {
-            AF(o, s16, 0xDE) = AF(D_801270CC, s16, 0x6);
+            o->unkDE = AF(D_801270CC, s16, 0x6);
         }
-        o->pos[0].h.i = AF(o, s16, 0xDE) - add;
-        o->pos[2].h.i = AF(o, s16, 0xDC);
+        o->pos[0].h.i = o->unkDE - add;
+        o->pos[2].h.i = o->unkDC;
     }
 }
 
 s32 IntroRelocateBlock1(void) {
-    return func_8013C414((s32) &D_sc02_005_8019AA5C, (s32) &D_sc02_005_801D91D4);
+    return RelocateMeshPatch((s32) &D_sc02_005_8019AA5C, (s32) &D_sc02_005_801D91D4);
 }
 
 s32 IntroRelocateBlock2(void) {
-    return func_8013C414((s32) &D_sc02_005_8019AA5C, (s32) &D_sc02_005_801DA5FC);
+    return RelocateMeshPatch((s32) &D_sc02_005_8019AA5C, (s32) &D_sc02_005_801DA5FC);
 }
 
 s32 IntroRelocateBlock3(void) {
-    return func_8013C414((s32) &D_sc02_005_8019AA5C, (s32) &D_sc02_005_801DB658);
+    return RelocateMeshPatch((s32) &D_sc02_005_8019AA5C, (s32) &D_sc02_005_801DB658);
 }
 
 s32 IntroRelocateBlock4(void) {
-    return func_8013C414((s32) &D_sc02_005_8019AA5C, (s32) &D_sc02_005_801DC180);
+    return RelocateMeshPatch((s32) &D_sc02_005_8019AA5C, (s32) &D_sc02_005_801DC180);
 }
 
 s32 IntroRelocateBlock5(void) {
-    return func_8013C414((s32) &D_sc02_005_8019AA5C, (s32) &D_sc02_005_801DCD04);
+    return RelocateMeshPatch((s32) &D_sc02_005_8019AA5C, (s32) &D_sc02_005_801DCD04);
 }
 
 s32 IntroRelocateBlock6(void) {
-    return func_8013C414((s32) &D_sc02_005_8019AA5C, (s32) &D_sc02_005_801DD2D4);
+    return RelocateMeshPatch((s32) &D_sc02_005_8019AA5C, (s32) &D_sc02_005_801DD2D4);
 }
 
 s32 IntroRelocateBlock7(void) {
-    return func_8013C414((s32) &D_sc02_005_8019AA5C, (s32) &D_sc02_005_801DDD30);
+    return RelocateMeshPatch((s32) &D_sc02_005_8019AA5C, (s32) &D_sc02_005_801DDD30);
 }
 
 s32 IntroRelocateBlock8(void) {
-    return func_8013C414((s32) &D_sc02_005_8019AA5C, (s32) &D_sc02_005_801DE674);
+    return RelocateMeshPatch((s32) &D_sc02_005_8019AA5C, (s32) &D_sc02_005_801DE674);
 }
 
 s32 IntroRelocateBlock9(void) {
-    return func_8013C414((s32) &D_sc02_005_8019AA5C, (s32) &D_sc02_005_801DF3B4);
+    return RelocateMeshPatch((s32) &D_sc02_005_8019AA5C, (s32) &D_sc02_005_801DF3B4);
 }
 
 s32 MapBreakBApplyBlock1(void) {
-    return func_8013C360((s32) &D_sc02_005_801D91D4);
+    return ApplyMeshPatches((s32) &D_sc02_005_801D91D4);
 }
 
 s32 MapBreakBApplyBlock2(void) {
-    return func_8013C360((s32) &D_sc02_005_801DA5FC);
+    return ApplyMeshPatches((s32) &D_sc02_005_801DA5FC);
 }
 
 s32 MapBreakBApplyBlock3(void) {
-    return func_8013C360((s32) &D_sc02_005_801DB658);
+    return ApplyMeshPatches((s32) &D_sc02_005_801DB658);
 }
 
 s32 MapBreakApplyBlock1(void) {
-    return func_8013C360((s32) &D_sc02_005_801DC180);
+    return ApplyMeshPatches((s32) &D_sc02_005_801DC180);
 }
 
 s32 MapBreakApplyBlock2(void) {
-    return func_8013C360((s32) &D_sc02_005_801DCD04);
+    return ApplyMeshPatches((s32) &D_sc02_005_801DCD04);
 }
 
 s32 MapBreakApplyBlock3(void) {
-    return func_8013C360((s32) &D_sc02_005_801DD2D4);
+    return ApplyMeshPatches((s32) &D_sc02_005_801DD2D4);
 }
 
 s32 MapBreakApplyBlock4(void) {
-    return func_8013C360((s32) &D_sc02_005_801DDD30);
+    return ApplyMeshPatches((s32) &D_sc02_005_801DDD30);
 }
 
 s32 MapBreakBApplyBlock4(void) {
-    return func_8013C360((s32) &D_sc02_005_801DE674);
+    return ApplyMeshPatches((s32) &D_sc02_005_801DE674);
 }
 
 s32 IntroApplyBlock9(void) {
-    return func_8013C360((s32) &D_sc02_005_801DF3B4);
+    return ApplyMeshPatches((s32) &D_sc02_005_801DF3B4);
 }
 
 void SceneLightsInit(StageActor *o) {
@@ -9485,7 +9486,7 @@ void SceneLightsMain(StageActor *arg0) {
     D_sc02_005_80196CFC[arg0->state]();
 }
 
-s32 func_sc02_005_801900B0(void) {
+s32 PickByRestart(void) {
     if (func_800CF854() == 0) {
         return 8;
     }
@@ -9564,11 +9565,11 @@ s32 ShowBossNameSC2005(s32 arg0) {
 }
 
 void NextEffectState_28(void) {
-    s32 temp_v0;
+    Effect *temp_v0;
 
     temp_v0 = FindEffectByKind((s32) &g_Player, 0x28);
     if (temp_v0 != 0) {
-        AF(temp_v0, u16, 2) = (u16) (AF(temp_v0, u16, 2) + 1);
+        temp_v0->state = (u16) (temp_v0->state + 1);
     }
 }
 
@@ -9597,7 +9598,7 @@ void PushAwayReactionStep_2(u8 *o) {
     V3 v;
     V3 d;
     u8 *p;
-    u8 *q;
+    SteamKnightActor *q;
     s32 t;
 
     ClearPlayerHittable(o);
@@ -9611,9 +9612,9 @@ void PushAwayReactionStep_2(u8 *o) {
     }
     q = (u8 *)FindActorByKindAny(o, 0x3D);
     if (D_801270C8 < 0x1B) {
-        v.x = d.x = AF(q, s16, 6) - AF(o, s16, 6);
+        v.x = d.x = q->pos[0].h.i - AF(o, s16, 6);
         t = AF(o, s16, 0xE) + 0x180;
-        v.z = d.z = AF(q, s16, 0xE) - t;
+        v.z = d.z = q->pos[2].h.i - t;
         if (d.x < 0) d.x = -d.x;
         if (d.z < 0) d.z = -d.z;
         if (d.x > 0x20) {
@@ -9628,9 +9629,9 @@ void PushAwayReactionStep_2(u8 *o) {
         }
         v.y = 0;
     } else {
-        v.z = d.z = AF(q, s16, 0xE) - AF(o, s16, 0xE);
+        v.z = d.z = q->pos[2].h.i - AF(o, s16, 0xE);
         t = AF(o, s16, 6) - 0x180;
-        v.x = d.x = AF(q, s16, 6) - t;
+        v.x = d.x = q->pos[0].h.i - t;
         if (d.x < 0) d.x = -d.x;
         if (d.z < 0) d.z = -d.z;
         if (d.x > 0x20) {
@@ -9654,7 +9655,7 @@ void PushAwayReactionStep_2(u8 *o) {
         AF(o, s16, 0xB8) = AF(o, s16, 0xBA);
         AF(o, s32, 0x234)++;
     }
-    switch (func_801535F4(o)) {
+    switch (ReactionLandCheck(o)) {
     case 0:
         break;
     case 1:

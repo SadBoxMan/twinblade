@@ -43,7 +43,6 @@ ScrollWind_SpinShotFlight = 0x800CDEB4; // type:func
 ScrollWind_SpinShotFree = 0x800CDF64; // type:func
 ScrollWind_SpinShotTravelMatrix = 0x800CDF84; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
-func_80020F34 = 0x80020F34; // type:func
 D_801152B0 = 0x801152B0;
 D_801152B4 = 0x801152B4;
 D_801202A0 = 0x801202A0;

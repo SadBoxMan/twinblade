@@ -104,6 +104,9 @@ StageRotMatrix = 0x8017DD28; // type:func
 StageSin = 0x8017DF0C; // type:func
 StageCos = 0x8017DFC8; // type:func
 SpawnBurn = 0x8017FB28; // type:func
+// ---- r1086 naming batch (docs/r1086_stage_names.csv, his sitting Mon 7 Dec 2026)
+ChestOpenLid = 0x8017E44C; // type:func
+ChestCloseLid = 0x8017E45C; // type:func
 // Outside symbols (the EXE and its bss: from the first splat pass, plain names)
 D_80000004 = 0x80000004;
 D_80000006 = 0x80000006;
@@ -134,8 +137,8 @@ g_Daytime = 0x80078EAE;
 g_PrimNext = 0x800A5E60;
 g_WorldOtTable = 0x800A6610;
 GsIDMATRIX = 0x800AE620;
-D_800B99DA = 0x800B99DA;
-D_800B9A02 = 0x800B9A02;
+g_WorkStageTick = 0x800B99DA;
+g_WorkFrame = 0x800B9A02;
 func_800D0C48 = 0x800D0C48; // type:func
 func_800D1E28 = 0x800D1E28; // type:func
 func_800D1EBC = 0x800D1EBC; // type:func

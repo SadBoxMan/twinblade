@@ -503,7 +503,7 @@ void Sublime_RingUpdate(u8 *arg0) {
 extern u8 D_ovl21_800CC250[];
 extern s32 D_ovl21_800CC254;
 extern s32 func_80146578();
-extern void func_8001CD04();
+extern void InitSpriteKind4();
 extern void SetShapeCircle();
 
 void Sublime_RingInit(u8 *arg0) {
@@ -516,7 +516,7 @@ void Sublime_RingInit(u8 *arg0) {
     AF(arg0, s32, 0x20) = temp_v0;
     o = (u8 *) temp_v0;
     if (temp_v0 != 0) {
-        func_8001CD04(temp_v0, p);
+        InitSpriteKind4(temp_v0, p);
         if (AF(arg0, s32, 0x50) == 0) {
             SetShapeCircle(p, 0x20);
             D_ovl21_800CC254 = 0;

@@ -2,6 +2,7 @@
 #include "gte.h"
 #include "psyq.h"
 #include "game.h"
+#include "actor_kinds.h"
 extern void TowerOfDeathOpenRandomFaces();
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
@@ -38,7 +39,7 @@ extern void (*D_sc06_029_801901D8[])();
 extern void TowerOfDeathCameraDispatch();
 extern void (*D_sc06_029_801901E0[])();
 extern s32 FinalStateStartCmd();
-extern void func_sc06_029_8018B20C();
+extern void NextEffectState_28();
 extern void RoomCameraUpdate_1();
 extern void (*D_sc06_029_8019073C[])();
 extern void (*D_sc06_029_801908F8[])();
@@ -87,7 +88,7 @@ extern s8 D_sc06_029_801E19A3;
 extern u8 D_sc06_029_801E1990[];
 extern s32 FreeEffect();
 extern void SetObjTimer();
-extern void func_801495C4();
+extern void ObjPoint16ToScreenOtz();
 extern s32 TickObjTimer();
 extern void ShockArcFxDraw();
 extern s32 D_sc06_029_801E2018;
@@ -103,7 +104,7 @@ void SpawnBossGaugeDefault(s32 arg0, s32 arg1) {
     SpawnGaugeFromDef(arg0, arg1, 0xC, 0);
 }
 
-void func_sc06_029_8017BEE0(s32 arg0, s32 arg1, s16 arg2) {
+void SpawnBossGaugeStyle(s32 arg0, s32 arg1, s16 arg2) {
     SpawnGaugeFromDef(arg0, arg1, (s32) arg2, 0);
 }
 
@@ -121,7 +122,7 @@ extern s32 DamagePlayerAndReset();
 
 extern s32 D_sc06_029_801DCCA0;
 extern void SetClock();
-extern s8 D_80078EC0;
+extern s8 g_LuminaSelection;
 extern void SetFlag80();
 extern void SetFlag();
 extern void ClearPlayerActionFlag01();
@@ -163,7 +164,7 @@ extern s32 SetState();
 extern s16 D_801152A0;
 extern void (*D_sc06_029_80190D64[])();
 extern s32 OutroPadPlaceSprite();
-extern u16 D_800B99DA;
+extern u16 g_WorkStageTick;
 extern u8 D_sc06_029_801D79E4;
 extern u8 D_sc06_029_80190D44[];
 extern s32 QueueImage();
@@ -185,7 +186,7 @@ extern void (*D_sc06_029_801922EC[])();
 extern u8 D_sc06_029_801D812C;
 extern s32 AllocActorModel();
 extern void RejectSpawn();
-extern void func_8001C810();
+extern void InitModelKind5();
 extern void HideModel();
 extern u8 D_sc06_029_801D7334;
 extern void KnockbackReactionStep_1();
@@ -230,7 +231,7 @@ extern u8 D_sc06_029_801904F4;
 extern u8 D_sc06_029_80190510;
 extern u8 D_sc06_029_8019060C;
 extern s32 GetFlag();
-extern void func_8002959C();
+extern void CountCrestEvent();
 extern s32 *D_sc06_029_80190680;
 extern u8 D_sc06_029_801904D4;
 extern s32 *D_sc06_029_801DFD8C;
@@ -332,7 +333,7 @@ extern s32 SpawnFromDef();
 
 s32 SpawnGaugeFromDef(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     FeS14s s;
-    s32 r;
+    StageActor *r;
 
     s.a = 0x6B;
     s.x = -0x94;
@@ -344,8 +345,8 @@ s32 SpawnGaugeFromDef(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s.f = ((s32 *)&D_sc06_029_8018FF78)[(s16) arg2];
     r = SpawnFromDef((s32) &s);
     if (r != 0) {
-        AF(r, s32, 0xD4) = arg0;
-        AF(r, s32, 0xD8) = arg1;
+        r->workD4 = arg0;
+        r->workD8 = arg1;
     }
     return r;
 }
@@ -399,7 +400,7 @@ void FreeBossGauge(void) {
     }
 }
 
-void BossGaugeMain(StageActor *arg0) {
+void BossGaugeMain(BossGaugeActor *arg0) {
     D_sc06_029_8018FFA8[arg0->state]();
 }
 
@@ -418,7 +419,7 @@ extern s8 D_sc06_029_801D9934[];
 extern void DrawPrimG4Mtx();
 
 extern s32 rand();
-extern WMtx D_800AF648;
+extern WMtx g_WorkWsm;
 extern SMtx D_sc06_029_801DFD94;
 extern SMtx D_sc06_029_801DFDB4;
 extern s32 D_sc06_029_801DFDA8[];
@@ -454,7 +455,7 @@ extern s32 GetItemGiven();
 extern void GiveItem();
 
 extern u8 *AllocActorSprite();
-extern void func_8001CD9C();
+extern void InitSpriteKind6();
 extern u8 *D_sc06_029_801DDB28;
 extern s32 FindFreeBeamGlowSlot();
 extern void TowerOfDeathFaceBeamHitBox();
@@ -532,7 +533,7 @@ extern u8 D_sc06_029_801D7178;
 extern B4 D_sc06_029_801D7278, D_sc06_029_801D7274, D_sc06_029_801D7244, D_sc06_029_801D7240, D_sc06_029_801D7210, D_sc06_029_801D720C, D_sc06_029_801D71DC, D_sc06_029_801D71D8, D_sc06_029_801D71B0;
 extern void InitSpriteKind0();
 
-void BossGaugeInit(StageActor *o) {
+void BossGaugeInit(BossGaugeActor *o) {
     SpriteRec *m;
     s16 x1;
     s16 y1;
@@ -627,7 +628,7 @@ extern void StoreImage();
 extern s32 TowerOfDeathSpawnBeamNearPlayer();
 
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 extern s32 D_sc06_029_801909F0[];
 extern s32 PathHitsModel();
@@ -636,7 +637,7 @@ extern SV8 D_sc06_029_801DDB40[];
 extern void FaceWaveDraw();
 
 extern s32 TakeDamage();
-extern s32 func_8016B3F4();
+extern s32 ShowBossHitBurst();
 
 extern void GetPartLocalMatrix();
 extern void RotTransSV();
@@ -647,7 +648,7 @@ extern CV *D_sc06_029_801D72F8[];
 
 extern XY D_sc06_029_8019094C[];
 extern s32 g_CameraProj;
-extern u8 D_800AF630;
+extern u8 g_Work;
 
 extern u8 D_800D3918;
 extern SV8 D_sc06_029_801DDB48;
@@ -695,7 +696,7 @@ extern u8 D_sc06_029_801913E4;
 extern s16 D_sc06_029_801913E6;
 
 
-extern void func_8001CD50();
+extern void InitSpriteKind5();
 extern u8 D_sc06_029_801E0000[];
 extern s32 D_sc06_029_801E0004;
 
@@ -730,10 +731,10 @@ typedef struct {
 typedef struct { u32 tag; u32 code; } PMODE;
 typedef struct { u8 pad[0x10]; XY t[13]; } FANUV;
 
-void BossGaugeUpdate(StageActor *arg0) {
+void BossGaugeUpdate(BossGaugeActor *arg0) {
     s16 cur = arg0->work108;
-    s32 tgt = *AF(arg0, s16 *, 0xD4);
-    s32 max = *AF(arg0, s16 *, 0xD8);
+    s32 tgt = *arg0->workD4;
+    s32 max = *arg0->workD8;
     s32 half;
     s16 n;
 
@@ -867,7 +868,7 @@ s32 DimStageMesh(void) {
     return 0;
 }
 
-s32 func_sc06_029_8017C918(void) {
+s32 BrightenStageMesh(void) {
     D_sc06_029_801DCCA0 += 4;
     if (D_sc06_029_801DCCA0 >= 0x80) {
         D_sc06_029_801DCCA0 = 0x80;
@@ -916,7 +917,7 @@ void DrawRoomMeshM(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     al = D_sc06_029_801DCCA0;
     c1 = (al << 16) | (al << 8) | al;
     al2 = al * 2;
@@ -1394,7 +1395,7 @@ void RoomExitActionMain(u8 *arg0) {
 
 void EventGrantFinalState(s32 arg0) {
     SetFlag80(arg0);
-    D_80078EC0 = 6;
+    g_LuminaSelection = 6;
     SetFlag(0x16, 1);
     SetFlag(0x17, 1);
     SetFlag(0x18, 1);
@@ -1416,14 +1417,14 @@ void EventGrantFinalState(s32 arg0) {
 
 extern void func_800CCB78();
 void RoomExitActionStep_1(u8 *o) {
-    s32 r;
+    Effect *r;
     s16 y;
 
     r = FindEffectByKind(o, 0x3B);
     if (r != 0) {
         func_800CCB78(r);
     }
-    if ((D_800B99DA & 0x1F) == 0) {
+    if ((g_WorkStageTick & 0x1F) == 0) {
         SpawnEffectOn(0x3C, o, 0, 0);
     }
     y = AF(o, s16, 0xA);
@@ -1521,8 +1522,8 @@ void EaseCameraAroundPoint(Camera *o, SV8 *a, SV8 *b, s32 dy) {
     SV8 out;
     SV8 r;
 
-    o->proj = (s16)EaseValue(AF(o, s16, 8), AF(o, s16, 0xC), 4);
-    o->dist = (s16)EaseValue(AF(o, s16, 0x10), AF(o, s16, 0x14), 4);
+    o->proj = (s16)EaseValue((s16)o->proj, (s16)o->projTo, 4);
+    o->dist = (s16)EaseValue((s16)o->dist, (s16)o->distTo, 4);
     o->angle.vx = EaseAngle(o->angle.vx, o->angleTo.vx, 4);
     o->angle.vy = EaseAngle(o->angle.vy, o->angleTo.vy, 4);
     o->angle.vz = EaseAngle(o->angle.vz, o->angleTo.vz, 4);
@@ -1547,15 +1548,15 @@ void EaseCameraAroundPoint(Camera *o, SV8 *a, SV8 *b, s32 dy) {
 
 extern void (*D_sc06_029_801906C4[])();
 extern SV8 D_sc06_029_801901E8[];
-extern void TowerOfDeathScrollTexture(StageActor *o);
-void TowerOfDeathUpdate(StageActor *o) {
+extern void TowerOfDeathScrollTexture(TowerOfDeathActor *o);
+void TowerOfDeathUpdate(TowerOfDeathActor *o) {
     D_sc06_029_801906C4[o->state](o);
     LocalToWorld((u8 *)g_PlayerModel + 0x34, &D_sc06_029_801901E8[0], &D_sc06_029_801DDB40[0]);
     LocalToWorld((u8 *)g_PlayerModel + 0x34, &D_sc06_029_801901E8[1], &D_sc06_029_801DDB40[1]);
     TowerOfDeathScrollTexture(o);
 }
 
-void BossCoreInit(StageActor *o) {
+void BossCoreInit(TowerOfDeathActor *o) {
     s32 i;
     s32 *q;
 
@@ -1574,7 +1575,7 @@ void BossCoreInit(StageActor *o) {
     }
     D_sc06_029_801DDBF4 = AllocActorSprite();
     if (D_sc06_029_801DDBF4 != 0) {
-        func_8001CD9C(D_sc06_029_801DDBF4, D_sc06_029_80190450);
+        InitSpriteKind6(D_sc06_029_801DDBF4, D_sc06_029_80190450);
         AF(D_sc06_029_801DDBF4, u16, 0x2C) = 0xC010;
         AF(D_sc06_029_801DDBF4, s32, 4) |= 0xD0000000;
         D_sc06_029_80190450[0] = 0;
@@ -1597,7 +1598,7 @@ void BossCoreInit(StageActor *o) {
     o->work100 = 2;
 }
 
-void BossIntro(StageActor *arg0) {
+void BossIntro(TowerOfDeathActor *arg0) {
     if (GetPlayerAction() == 0) {
         TakePlayerControlNoStop();
         StartEvent(arg0, (s32) &D_sc06_029_80190534);
@@ -1608,7 +1609,7 @@ void BossIntro(StageActor *arg0) {
     DrawFadeWhite(0xFF, 0);
 }
 
-void TowerOfDeathIntroScript(StageActor *arg0) {
+void TowerOfDeathIntroScript(TowerOfDeathActor *arg0) {
     s32 var_a1;
     void **var_a0;
     void *temp_v0;
@@ -1635,7 +1636,7 @@ void TowerOfDeathIntroScript(StageActor *arg0) {
 void TowerOfDeathEmptyState3(void) {
 }
 
-void TowerOfDeathEnterSpinPattern(StageActor *arg0) {
+void TowerOfDeathEnterSpinPattern(TowerOfDeathActor *arg0) {
     arg0->state = 5;
     arg0->workEC = 0;
     arg0->stateCount = (s16) (arg0->work100 * 4);
@@ -1644,7 +1645,7 @@ void TowerOfDeathEnterSpinPattern(StageActor *arg0) {
     }
 }
 
-void TowerOfDeathSpinPattern(StageActor *arg0) {
+void TowerOfDeathSpinPattern(TowerOfDeathActor *arg0) {
     s32 i;
 
     switch (arg0->stateCount) {
@@ -1744,7 +1745,7 @@ void TowerOfDeathSpinPattern(StageActor *arg0) {
     arg0->work104 = (u16)arg0->workFE;
 }
 
-void TowerOfDeathEnterArcPattern(StageActor *arg0) {
+void TowerOfDeathEnterArcPattern(TowerOfDeathActor *arg0) {
     arg0->state = 7;
     arg0->workEC = 0;
     arg0->stateCount = (s16) (arg0->work100 * 4);
@@ -1753,7 +1754,7 @@ void TowerOfDeathEnterArcPattern(StageActor *arg0) {
     }
 }
 
-void TowerOfDeathArcPattern(StageActor *o) {
+void TowerOfDeathArcPattern(TowerOfDeathActor *o) {
     switch (o->stateCount) {
     case 0:
         o->ext0 = SpawnActorArg(0x2C1, 0, AF(D_sc06_029_801DDB2C[3], s32, 0xCC));
@@ -1922,7 +1923,7 @@ void TowerOfDeathCloseFence(s32 arg0) {
     }
 }
 
-void TowerOfDeathEnterBeamPattern(StageActor *arg0) {
+void TowerOfDeathEnterBeamPattern(TowerOfDeathActor *arg0) {
     arg0->state = 9;
     arg0->workEC = 0;
     arg0->stateCount = (s16) (arg0->work100 * 4);
@@ -1932,7 +1933,7 @@ void TowerOfDeathEnterBeamPattern(StageActor *arg0) {
     }
 }
 
-void TowerOfDeathBeamPattern(StageActor *o) {
+void TowerOfDeathBeamPattern(TowerOfDeathActor *o) {
     s32 i;
     s32 v;
 
@@ -2040,12 +2041,12 @@ void TowerOfDeathBeamPattern(StageActor *o) {
         o->state = 0xA;
         break;
     }
-    v = D_sc06_029_80190704[D_800B99DA & 1];
+    v = D_sc06_029_80190704[g_WorkStageTick & 1];
     o->work104 = (u16)o->workFE;
     D_sc06_029_801DFD4C = v;
 }
 
-void TowerOfDeathKeepBeams(StageActor *o, s32 n) {
+void TowerOfDeathKeepBeams(TowerOfDeathActor *o, s32 n) {
     u8 avail[8];
     u8 found[0x8];
     s32 i;
@@ -2091,7 +2092,7 @@ void TowerOfDeathKeepBeams(StageActor *o, s32 n) {
     }
 }
 
-s32 TowerOfDeathSpawnBeamNearPlayer(StageActor *o, s32 n) {
+s32 TowerOfDeathSpawnBeamNearPlayer(TowerOfDeathActor *o, s32 n) {
     u8 idx[4];
     s32 d[4];
     SV8 v;
@@ -2129,7 +2130,7 @@ s32 TowerOfDeathSpawnBeamNearPlayer(StageActor *o, s32 n) {
     return SpawnActorArg(0x2EF, idx[best], D_sc06_029_801DDB2C[n]) != 0;
 }
 
-void TowerOfDeathRoundEnd(StageActor *arg0) {
+void TowerOfDeathRoundEnd(TowerOfDeathActor *arg0) {
     s32 temp_v1;
 
     temp_v1 = arg0->workE0;
@@ -2144,7 +2145,7 @@ void TowerOfDeathRoundEnd(StageActor *arg0) {
     arg0->workFE = 0;
 }
 
-void TowerOfDeathScramble(StageActor *o) {
+void TowerOfDeathScramble(TowerOfDeathActor *o) {
     u8 *p;
     s32 i;
     s32 j;
@@ -2222,7 +2223,7 @@ void TowerOfDeathScramble(StageActor *o) {
     }
 }
 
-void TowerOfDeathOpenRandomFaces(StageActor *o) {
+void TowerOfDeathOpenRandomFaces(TowerOfDeathActor *o) {
     s16 a[5][5];
     s16 b[5];
     s32 i;
@@ -2279,14 +2280,14 @@ void TowerOfDeathOpenRandomFaces(StageActor *o) {
     }
 }
 
-void TowerOfDeathDefeated(StageActor *arg0) {
+void TowerOfDeathDefeated(TowerOfDeathActor *arg0) {
     s32 var_a2;
     void **var_a1;
-    void *temp_a0;
+    StageActor *temp_a0;
     void *temp_v1;
-    void *temp_v1_2;
-    void *temp_v1_3;
-    void *temp_v1_4;
+    StageActor *temp_v1_2;
+    StageActor *temp_v1_3;
+    StageActor *temp_v1_4;
 
     var_a2 = 0;
     var_a1 = &D_sc06_029_801DDB2C;
@@ -2303,19 +2304,19 @@ void TowerOfDeathDefeated(StageActor *arg0) {
     temp_v1_2 = arg0->ext0;
     arg0->workE0 = (s32) (arg0->workE0 | 0x2000);
     if (temp_v1_2 != NULL) {
-        AF(temp_v1_2, s32, 0xE0) = 1;
+        temp_v1_2->workE0 = 1;
     }
     temp_v1_3 = arg0->ext1;
     if (temp_v1_3 != NULL) {
-        AF(temp_v1_3, s32, 0xE0) = 1;
+        temp_v1_3->workE0 = 1;
     }
-    temp_v1_4 = AF(arg0, void *, 0xD4);
+    temp_v1_4 = arg0->workD4;
     if (temp_v1_4 != NULL) {
-        AF(temp_v1_4, s32, 0xE0) = 1;
+        temp_v1_4->workE0 = 1;
     }
-    temp_a0 = AF(arg0, void *, 0xD8);
+    temp_a0 = arg0->workD8;
     if (temp_a0 != NULL) {
-        AF(temp_a0, s32, 0xE0) = 1;
+        temp_a0->workE0 = 1;
     }
     FinalStateEndCmd();
     LoadImage((s32) &D_sc06_029_80190490, (s32) &D_sc06_029_801DDBF8);
@@ -2330,7 +2331,7 @@ void EventAfterBoss(Mover *arg0) {
         AF(arg0, s16, 0x34) = 0;
         if (!(GetFlag(0x11D) & 0xFF)) {
             D_sc06_029_80190680 = &D_sc06_029_801904F4;
-            func_8002959C();
+            CountCrestEvent();
         } else {
             D_sc06_029_80190680 = &D_sc06_029_80190510;
         }
@@ -2338,7 +2339,7 @@ void EventAfterBoss(Mover *arg0) {
     }
 }
 
-void BossCollapseSequence(StageActor *o) {
+void BossCollapseSequence(TowerOfDeathActor *o) {
     struct { s16 x, y, z, kind, unk8, unkA, unkC, unkE; s32 unk10; } d;
     SV8 v;
     s32 i;
@@ -2407,7 +2408,7 @@ void BossCollapseSequence(StageActor *o) {
             StartCameraShake(&D_sc06_029_801904A4);
         }
     case 4:
-        if (!(D_800B99DA & 3)) {
+        if (!(g_WorkStageTick & 3)) {
             PlaySoundId(0x9C8, 0);
         }
         for (i = 2; i < 5; i++) {
@@ -2447,7 +2448,7 @@ void BossCollapseSequence(StageActor *o) {
 void TowerOfDeathDone(void) {
 }
 
-s32 BossIntroWait(StageActor *arg0) {
+s32 BossIntroWait(TowerOfDeathActor *arg0) {
     s16 temp_v0;
 
     DrawFadeWhite((s32) AF(arg0, u8, 0x10A), 0);
@@ -2456,7 +2457,7 @@ s32 BossIntroWait(StageActor *arg0) {
     return (temp_v0 << 0x10) < 1;
 }
 
-void BossIntroCall_1(StageActor *arg0) {
+void BossIntroCall_1(TowerOfDeathActor *arg0) {
     FinalStateStartCmd(arg0);
 }
 
@@ -2464,8 +2465,8 @@ void BossIntroCall_3(void) {
     ShowBossNameSC6029(5);
 }
 
-void BossIntroCall_4(StageActor *arg0) {
-    func_sc06_029_8018B20C(arg0);
+void BossIntroCall_4(TowerOfDeathActor *arg0) {
+    NextEffectState_28(arg0);
 }
 
 void BossIntroCall_2(void) {
@@ -2475,12 +2476,12 @@ void BossIntroCall_2(void) {
 }
 
 extern s32 TurnStep();
-extern void func_sc06_029_8018618C();
+extern void BossIntroSetHeading();
 void BossIntroHook(void) {
-    func_sc06_029_8018618C((s16)TurnStep(AF(g_PlayerModel, s16, 0x12), 0, 0x10));
+    BossIntroSetHeading((s16)TurnStep(AF(g_PlayerModel, s16, 0x12), 0, 0x10));
 }
 
-s32 EventAfterBossWait(StageActor *o) {
+s32 EventAfterBossWait(TowerOfDeathActor *o) {
     if (o->pos[1].w > 0x57FFFFF) {
         o->pos[1].w = 0x5800000;
         PlaySoundId(0x9C7, 0);
@@ -2490,7 +2491,7 @@ s32 EventAfterBossWait(StageActor *o) {
     return 0;
 }
 
-s32 TowerOfDeathLightWeakFace(StageActor *o, s32 n) {
+s32 TowerOfDeathLightWeakFace(TowerOfDeathActor *o, s32 n) {
     u8 buf[4];
     s32 cnt;
     s32 i;
@@ -2531,7 +2532,7 @@ s32 TowerOfDeathLightWeakFace(StageActor *o, s32 n) {
     return 1;
 }
 
-void TowerOfDeathDropWeakPoint(StageActor *o) {
+void TowerOfDeathDropWeakPoint(TowerOfDeathActor *o) {
     s32 i;
     s32 j;
     u8 *p;
@@ -2599,7 +2600,7 @@ s32 TowerOfDeathAllSegmentsIdle(void) {
     return 1;
 }
 
-void TowerOfDeathScrollTexture(StageActor *o) {
+void TowerOfDeathScrollTexture(TowerOfDeathActor *o) {
     typedef struct { s16 x, y, w, h; } Rect;
     Rect r;
     s32 n;
@@ -2614,7 +2615,7 @@ void TowerOfDeathScrollTexture(StageActor *o) {
     if (n == 0 && (D_800B99D8 & 0x1F)) {
         return;
     }
-    if ((D_800B99DA % 3) & 0xFFFF) {
+    if ((g_WorkStageTick % 3) & 0xFFFF) {
         return;
     }
     m = (n + 1) & 0xF;
@@ -2639,8 +2640,8 @@ void TowerOfDeathScrollTexture(StageActor *o) {
 
 void TowerOfDeathSpawnDebris(u8 *s, s32 n) {
     s32 out;
-    u8 *p;
-    u8 *q;
+    Prop *p;
+    Prop *q;
     s16 sgn;
     s32 a;
     s32 t;
@@ -2657,23 +2658,23 @@ void TowerOfDeathSpawnDebris(u8 *s, s32 n) {
         }
         AngleToVec2(&out, sgn * (rand() % 1024), 0x180);
         t = out;
-        AF(p, s16, 6) = AF(s, u16, 0) + t;
-        AF(p, s16, 0xA) = AF(s, u16, 2) + sgn * (rand() % 128);
-        AF(p, s16, 0xE) = AF(s, u16, 4) + (t >> 16);
-        AF(p, u16, 0x34) = ((rand() % 0x2FFF + 0x5000) & 0x7FF0) | (rand() & 1);
-        AF(AF(p, u8 *, 0x20), u16, 0x2C) = 0xC010;
+        p->pos[0].h.i = AF(s, u16, 0) + t;
+        p->pos[1].h.i = AF(s, u16, 2) + sgn * (rand() % 128);
+        p->pos[2].h.i = AF(s, u16, 4) + (t >> 16);
+        p->unk34.h.frac = ((rand() % 0x2FFF + 0x5000) & 0x7FF0) | (rand() & 1);
+        p->model->unk2C = 0xC010;
         q = (u8 *)SpawnProp(0x22);
         if (q == 0) {
             continue;
         }
-        AF(q, s16, 6) = AF(p, s16, 6);
-        AF(q, s16, 0xA) = AF(p, s16, 0xA);
-        AF(q, s16, 0xE) = AF(p, s16, 0xE);
-        AF(q, s32, 0x14) = -0x80000 - ((rand() % 9) << 16);
+        q->pos[0].h.i = p->pos[0].h.i;
+        q->pos[1].h.i = p->pos[1].h.i;
+        q->pos[2].h.i = p->pos[2].h.i;
+        q->vel[1].w = -0x80000 - ((rand() % 9) << 16);
         a = rand();
-        AF(q, u16, 0x34) = (((a % 4) << 12) + 0x2000) | (rand() & 1);
-        AF(AF(q, u8 *, 0x20), u16, 0x2C) = AF(AF(p, u8 *, 0x20), u16, 0x2C);
-        AF(AF(q, u8 *, 0x20), u32, 4) |= 0x40000000;
+        q->unk34.h.frac = (((a % 4) << 12) + 0x2000) | (rand() & 1);
+        q->model->unk2C = p->model->unk2C;
+        q->model->unk04 |= 0x40000000;
     }
 }
 
@@ -2698,12 +2699,12 @@ void RoomCameraUpdate_1(Camera *arg0) {
     D_sc06_029_8019073C[arg0->mode]();
 }
 
-void TowerOfDeathSegmentUpdate(StageActor *arg0) {
+void TowerOfDeathSegmentUpdate(TowerOfDeathSegmentActor *arg0) {
     D_sc06_029_801907B4[arg0->state]();
     TowerOfDeathSegmentStepFaces((s32) arg0);
 }
 
-void TowerOfDeathSegmentInit(StageActor *arg0) {
+void TowerOfDeathSegmentInit(TowerOfDeathSegmentActor *arg0) {
     ModelObj *temp_v1;
 
     if (SetupActor(arg0, (s32) &D_sc06_029_80190780) != 0) {
@@ -2722,23 +2723,23 @@ void TowerOfDeathSegmentInit(StageActor *arg0) {
 }
 
 void TowerOfDeathSegmentIdle(o)
-    StageActor *o;
+    TowerOfDeathSegmentActor *o;
 {
     s32 f;
 
     if (o->workE0 & 4) {
-        AF(o->ext0, s32, 0xE0) |= 4;
-        AF(o->ext1, s32, 0xE0) |= 4;
-        AF(AF(o, u8 *, 0xD4), s32, 0xE0) |= 4;
-        AF(AF(o, u8 *, 0xD8), s32, 0xE0) |= 4;
+        o->ext0->workE0 |= 4;
+        o->ext1->workE0 |= 4;
+        o->workD4->workE0 |= 4;
+        o->workD8->workE0 |= 4;
         o->work100 = 1;
         o->workE0 &= ~4;
     }
     if (o->workE0 & 8) {
-        AF(o->ext0, s32, 0xE0) |= 8;
-        AF(o->ext1, s32, 0xE0) |= 8;
-        AF(AF(o, u8 *, 0xD4), s32, 0xE0) |= 8;
-        AF(AF(o, u8 *, 0xD8), s32, 0xE0) |= 8;
+        o->ext0->workE0 |= 8;
+        o->ext1->workE0 |= 8;
+        o->workD4->workE0 |= 8;
+        o->workD8->workE0 |= 8;
         o->work100 = 0;
         o->workE0 &= ~8;
     }
@@ -2756,7 +2757,7 @@ void TowerOfDeathSegmentIdle(o)
     }
 }
 
-void TowerOfDeathSegmentSpinPos(StageActor *arg0) {
+void TowerOfDeathSegmentSpinPos(TowerOfDeathSegmentActor *arg0) {
     s32 temp_a0_2;
     s32 temp_v0;
     s32 temp_v1;
@@ -2800,7 +2801,7 @@ void TowerOfDeathSegmentSpinPos(StageActor *arg0) {
     }
 }
 
-void TowerOfDeathSegmentSpinNeg(StageActor *arg0) {
+void TowerOfDeathSegmentSpinNeg(TowerOfDeathSegmentActor *arg0) {
     s32 temp_a0_2;
     s32 temp_v0;
     s32 temp_v1;
@@ -2844,7 +2845,7 @@ void TowerOfDeathSegmentSpinNeg(StageActor *arg0) {
     }
 }
 
-void TowerOfDeathSegmentSink(StageActor *arg0) {
+void TowerOfDeathSegmentSink(TowerOfDeathSegmentActor *arg0) {
     s32 temp_v0;
 
     TowerOfDeathSegmentIdle();
@@ -2855,7 +2856,7 @@ void TowerOfDeathSegmentSink(StageActor *arg0) {
     }
 }
 
-void TowerOfDeathSegmentResetFaces(StageActor *o) {
+void TowerOfDeathSegmentResetFaces(TowerOfDeathSegmentActor *o) {
     u8 *p;
     s32 i;
 
@@ -2867,7 +2868,7 @@ void TowerOfDeathSegmentResetFaces(StageActor *o) {
     }
 }
 
-void TowerOfDeathSegmentStepFaces(StageActor *o) {
+void TowerOfDeathSegmentStepFaces(TowerOfDeathSegmentActor *o) {
     SMtx unused;
     SV8 sv;
     u8 *p;
@@ -2885,7 +2886,7 @@ void TowerOfDeathSegmentStepFaces(StageActor *o) {
         D_sc06_029_801DFD94.t[0] = o->model->coord.workm.t[0];
         D_sc06_029_801DFD94.t[1] = o->model->coord.workm.t[1];
         D_sc06_029_801DFD94.t[2] = o->model->coord.workm.t[2];
-        gte_SetRotMatrix(&D_800AF648);
+        gte_SetRotMatrix(&g_WorkWsm);
         gte_ldclmv(&D_sc06_029_801DFD94);
         gte_rtir();
         gte_stclmv(&D_sc06_029_801DFDB4);
@@ -2895,7 +2896,7 @@ void TowerOfDeathSegmentStepFaces(StageActor *o) {
         gte_ldclmv((u8 *)&D_sc06_029_801DFD94 + 4);
         gte_rtir();
         gte_stclmv((u8 *)&D_sc06_029_801DFDB4 + 4);
-        gte_SetTransMatrix(&D_800AF648);
+        gte_SetTransMatrix(&g_WorkWsm);
         gte_ldlv0(D_sc06_029_801DFDA8);
         gte_rtv0tr();
         gte_stlvnl(D_sc06_029_801DFDC8);
@@ -2917,7 +2918,7 @@ void TowerOfDeathSegmentStepFaces(StageActor *o) {
                 } else {
                     D_sc06_029_801DDBF0 = (u8 *)SpawnActorArg(0x2EA, p[6] & 0xF, o);
                 }
-                c = (rsin((D_800B99DA << 6) & 0x7C0) * 96 >> 12) + 0x60;
+                c = (rsin((g_WorkStageTick << 6) & 0x7C0) * 96 >> 12) + 0x60;
                 D_sc06_029_80190450[0] = D_sc06_029_80190450[1] = D_sc06_029_80190450[2] = c;
             }
         } else if (s == &D_sc06_029_801903C8) {
@@ -2950,7 +2951,7 @@ void TowerOfDeathSegmentStepFaces(StageActor *o) {
     } while (i < 4);
 }
 
-void TowerOfDeathSegmentResetFaceMarks(StageActor *o) {
+void TowerOfDeathSegmentResetFaceMarks(TowerOfDeathSegmentActor *o) {
     typedef struct { s16 a, b, c, pad; s32 d, e; } E;
     s32 i;
     E *e;
@@ -2965,7 +2966,7 @@ void TowerOfDeathSegmentResetFaceMarks(StageActor *o) {
     }
 }
 
-void TowerOfDeathSegmentFaceTrackPlayer(StageActor *o, s32 i) {
+void TowerOfDeathSegmentFaceTrackPlayer(TowerOfDeathSegmentActor *o, s32 i) {
     SV8 sv;
     SV8 q[4];
     SV8 r;
@@ -3013,7 +3014,7 @@ void TowerOfDeathSegmentFaceTrackPlayer(StageActor *o, s32 i) {
     DrawQuadFT4MinZ(q, 0x3BC, 0x180, 0x170, 0x101, 0xF, 0xF, -6, 0);
 }
 
-void TowerOfDeathSegmentOpenFace(StageActor *o, u8 *p) {
+void TowerOfDeathSegmentOpenFace(TowerOfDeathSegmentActor *o, u8 *p) {
     SV8 v[4];
     SV8 w;
     SpawnDef d;
@@ -3195,7 +3196,7 @@ void ArcFenceInit(StageActor *o) {
     for (i = 0; i < 8; i++) {
         p = AllocActorSprite();
         if (p != 0) {
-            func_8001CD9C(p, &D_sc06_029_80190900);
+            InitSpriteKind6(p, &D_sc06_029_80190900);
             p->unk04 |= 0x50000000;
             p->unk2C = 0xC030;
             p->unk18[1] = 0x400;
@@ -3243,7 +3244,7 @@ void ArcFenceRun(StageActor *o) {
             o->stateCount++;
         }
         if (AF(D_sc06_029_801DDB28, s16, 0x100) == 2) {
-            if (!(D_800B99DA & 0x7F)) {
+            if (!(g_WorkStageTick & 0x7F)) {
                 ArcFenceHideEnd(o, 0);
                 o->stateCount = 4;
             }
@@ -3423,7 +3424,7 @@ void ArcFenceDrawArc(StageActor *o, SV8 *v0, SV8 *v1, s32 *cnt) {
     n = *cnt;
     e = &D_sc06_029_8019094C[n];
     *cnt = n + 1;
-    w = &D_800AF630;
+    w = &g_Work;
     if (e->x == 0) {
         *cnt = 1;
         e = &D_sc06_029_8019094C[0];
@@ -3499,7 +3500,7 @@ s32 ArcFenceSegmentHit(StageActor *o, SV8 *a, SV8 *b) {
     return 0;
 }
 
-void func_sc06_029_801838BC(SV8 *a, SV8 *b) {
+void PlaySound9CFByDistance(SV8 *a, SV8 *b) {
     V3 v;
     s32 l;
     s32 r;
@@ -3577,7 +3578,7 @@ void WeakPointHit(StageActor *o) {
     if (o->hitState & 1) {
         o->hitDamage = 0x28;
         TakeDamage(o);
-        func_8016B3F4(o);
+        ShowBossHitBurst(o);
         PlaySoundId(0xB7C, 0);
         d = D_sc06_029_801DDB28;
         o->hitState = 0;
@@ -3607,11 +3608,11 @@ void TowerOfDeathWeakPointFlash(StageActor *o) {
     }
 }
 
-void TowerOfDeathFaceBeamUpdate(StageActor *arg0) {
+void TowerOfDeathFaceBeamUpdate(TowerOfDeathFaceBeamActor *arg0) {
     D_sc06_029_80190A00[arg0->state]();
 }
 
-void TowerOfDeathFaceBeamInit(StageActor *o) {
+void TowerOfDeathFaceBeamInit(TowerOfDeathFaceBeamActor *o) {
     u8 *m[4];
     ModelObj *t;
     s32 i;
@@ -3631,12 +3632,12 @@ void TowerOfDeathFaceBeamInit(StageActor *o) {
     o->model->pose = &D_sc06_029_80190808 + ((u16)o->param & 0xF) * 12;
     o->model->flags |= 0x10;
     o->workE8 = 0;
-    AF(o, s16, 0xEC) = -0x50;
-    AF(o, s16, 0xEE) = 0x50;
-    AF(o, s16, 0xF0) = -0x50;
-    AF(o, s16, 0xF2) = 0x50;
-    AF(o, s16, 0xF4) = 0;
-    AF(o, s16, 0xF6) = 0;
+    o->unkEC = -0x50;
+    o->unkEE = 0x50;
+    o->unkF0 = -0x50;
+    o->unkF2 = 0x50;
+    o->unkF4 = 0;
+    o->unkF6 = 0;
     o->hitData = (s32)((u8 *)o + 0xE8) | 0x70000000;
     for (i = 0; i < 8; i++) {
         a = i << 9;
@@ -3659,7 +3660,7 @@ void TowerOfDeathFaceBeamInit(StageActor *o) {
         p = AllocActorSprite();
         m[i] = p;
         if (p != 0) {
-            func_8001CD9C(p, &D_sc06_029_801DFF24);
+            InitSpriteKind6(p, &D_sc06_029_801DFF24);
             AF(p, s16, 0x18) = 0x1000;
             AF(p, s16, 0x1A) = 0x1000;
             AF(p, u32, 4) |= 0x50000000;
@@ -3678,7 +3679,7 @@ void TowerOfDeathFaceBeamInit(StageActor *o) {
     o->state++;
 }
 
-void TowerOfDeathFaceBeamFire(StageActor *o) {
+void TowerOfDeathFaceBeamFire(TowerOfDeathFaceBeamActor *o) {
     SpriteRec *p;
     s32 r;
 
@@ -3716,7 +3717,7 @@ void TowerOfDeathFaceBeamFire(StageActor *o) {
             if (o->workFE != -1) {
                 p = AllocActorSprite();
                 if (p != 0) {
-                    func_8001CD9C(p, &D_sc06_029_801DFD4C);
+                    InitSpriteKind6(p, &D_sc06_029_801DFD4C);
                     p->unk18[0] = 0x1000;
                     p->unk18[1] = 0x1000;
                     p->unk2C = 0xC020;
@@ -3769,7 +3770,7 @@ void TowerOfDeathFaceBeamFire(StageActor *o) {
     o->model->rot.vy = (u16)o->parent->model->rot.vy + 0xE00;
 }
 
-void TowerOfDeathFaceBeamFree(StageActor *arg0) {
+void TowerOfDeathFaceBeamFree(TowerOfDeathFaceBeamActor *arg0) {
     s16 temp_v1;
     s32 temp_a0;
     s32 temp_a0_2;
@@ -3814,7 +3815,7 @@ s32 FindFreeBeamGlowSlot(void) {
 void TowerOfDeathFaceBeamDrawTubeQuad(u8 *v, s32 n);
 void TowerOfDeathFaceBeamPlaceSprite(s32 arg0, s32 arg1);
 
-void TowerOfDeathFaceBeamHitBox(StageActor *o) {
+void TowerOfDeathFaceBeamHitBox(TowerOfDeathFaceBeamActor *o) {
     WMtx m;
     SV8 v[5]; /* v[4] is never used; the original frame has these 8 bytes (natural: LuciDin 14 Nov, r687b) */
     s32 flag;
@@ -3894,7 +3895,7 @@ void TowerOfDeathFaceBeamHitBox(StageActor *o) {
         v[0].z = o->workE0 - 0x177;
         RotTransSV(&v[0], D_sc06_029_801DFD38[o->workFE] + 8, &flag);
     }
-    gte_SetRotMatrix(&D_800AF648);
+    gte_SetRotMatrix(&g_WorkWsm);
     gte_ldclmv(&m);
     gte_rtir();
     gte_stclmv(&m);
@@ -3904,7 +3905,7 @@ void TowerOfDeathFaceBeamHitBox(StageActor *o) {
     gte_ldclmv((u8 *)&m + 4);
     gte_rtir();
     gte_stclmv((u8 *)&m + 4);
-    gte_SetTransMatrix(&D_800AF648);
+    gte_SetTransMatrix(&g_WorkWsm);
     gte_ldlv0(m.t);
     gte_rtv0tr();
     gte_stlvnl(m.t);
@@ -3942,8 +3943,8 @@ void TowerOfDeathFaceBeamDrawTubeQuad(u8 *v, s32 n) {
     s32 c;
 
     pk = g_PrimNext;
-    c = D_sc06_029_801909F0[n * 2 + (D_800B99DA & 1)];
-    base = g_WorldOtTable[D_800B9A02];
+    c = D_sc06_029_801909F0[n * 2 + (g_WorkStageTick & 1)];
+    base = g_WorldOtTable[g_WorkFrame];
     g_PrimNext = pk + 0x24;
     AF(pk, u8, 3) = 8;
     AF(pk, s32, 4) = c;
@@ -4151,8 +4152,8 @@ void CollapseRayDraw(StageActor *o) {
     q.p[3].x += q.p[1].x;
     q.p[3].y += q.p[1].y;
     q.p[3].z += q.p[1].z;
-    gte_SetRotMatrix(&D_800AF648);
-    gte_SetTransMatrix(&D_800AF648);
+    gte_SetRotMatrix(&g_WorkWsm);
+    gte_SetTransMatrix(&g_WorkWsm);
     for (i = 0, v = q.p; i < 4; i++, v++) {
         gte_ldv0(v);
         gte_rtps();
@@ -4185,7 +4186,7 @@ void CollapseRayUpdate(StageActor *arg0) {
     D_sc06_029_80190A20[arg0->state]();
 }
 
-void TowerOfDeathOrbMain(StageActor *arg0) {
+void TowerOfDeathOrbMain(TowerOfDeathOrbActor *arg0) {
     D_sc06_029_80190A28[arg0->state]();
 }
 
@@ -4251,7 +4252,7 @@ s32 DrawFaceQuadFT4(SV8 *v, u32 x0, u32 y0, u32 cx, s32 cy, s32 w0, s32 h0, s32 
     s32 u;
 
     p = (FT4 *)g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     g_PrimNext = (u8 *)(p + 1);
     *(u32 *)&p->r0 = 0x808080;
     ((u8 *)p)[3] = 9;
@@ -4319,7 +4320,7 @@ void DrawQuadFT4MinZ(SV8 *v, u32 x, u32 y, s32 cx0, s32 cy0, s32 w0, s32 h0, s32
     s32 t;
     s32 k;
 
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     p = g_PrimNext;
     g_PrimNext = p + 0x28;
     p[3] = 9;
@@ -4402,7 +4403,7 @@ void CollapseRayInit(StageActor *o) {
 }
 
 extern u8 D_sc06_029_801A0734;
-void TowerOfDeathOrbInit(StageActor *o) {
+void TowerOfDeathOrbInit(TowerOfDeathOrbActor *o) {
     typedef struct { u8 pad[0x2C]; u16 flags; u8 pad2[0x52]; void *link; } Sub;
     ModelObj *r;
     u8 *p;
@@ -4414,8 +4415,8 @@ void TowerOfDeathOrbInit(StageActor *o) {
         return;
     }
     InitModel(r, &D_sc06_029_801A0734);
-    AF(o, s16, 0xDC) = AF(o, s16, 0xDE) = AF(o, s16, 0xE0) = 0x80;
-    AF(o, s16, 0xE2) = -2;
+    o->unkDC = o->unkDE = o->unkE0 = 0x80;
+    o->unkE2 = -2;
     AF(o, Sub *, 0x20)->flags |= 0x80;
     AF(o, Sub *, 0x20)->link = (u8 *)o + 0xDC;
     p = D_sc06_029_801DDBF4;
@@ -4424,14 +4425,14 @@ void TowerOfDeathOrbInit(StageActor *o) {
     o->state++;
 }
 
-void TowerOfDeathOrbPulse(StageActor *o) {
+void TowerOfDeathOrbPulse(TowerOfDeathOrbActor *o) {
     u8 *m = (u8 *)o->model->unk80;
     u8 *b;
     s32 s;
     s16 a;
     u8 c;
     s16 d;
-    s = rsin((D_800B99DA << 6) & 0x7C0);
+    s = rsin((g_WorkStageTick << 6) & 0x7C0);
     a = (s * 128 >> 12) + 0x80;
     c = (s * 96 >> 12) + 0x60;
     d = (s * 1024 >> 12) + 0x800;
@@ -4457,7 +4458,7 @@ void FinalStateWait(void) {
 
 void FinalStateInit(StageActor *arg0) {
     SetFlag80((s32) &g_Player);
-    D_80078EC0 = 6;
+    g_LuminaSelection = 6;
     SetFlag(0x16, 1);
     SetFlag(0x17, 1);
     SetFlag(0x18, 1);
@@ -4477,7 +4478,7 @@ void FinalStateInit(StageActor *arg0) {
 
 extern void func_800CCB78();
 void FinalStateKeep() {
-    s32 r;
+    Effect *r;
     s16 y;
 
     D_80126D20 = 0xBA;
@@ -4485,7 +4486,7 @@ void FinalStateKeep() {
     if (r != 0) {
         func_800CCB78(r);
     }
-    if (!(D_800B99DA & 0x1F)) {
+    if (!(g_WorkStageTick & 0x1F)) {
         SpawnEffectOn(0x3C, (s32) &g_Player, 0, 0);
     }
     y = D_80126B62;
@@ -4525,7 +4526,7 @@ s32 FinalStateEndCmd(void) {
     return var_v0;
 }
 
-void func_sc06_029_8018618C(s32 arg0, s32 arg1, s32 arg2) {
+void BossIntroSetHeading(s32 arg0, s32 arg1, s32 arg2) {
     D_801152A0 = (s16) arg0;
 }
 
@@ -4544,7 +4545,7 @@ void OutroPadUpdate(StageActor *arg0) {
 extern u8 D_sc06_029_80190A44;
 extern u8 *OutroPadSprite();
 void OutroPadInit(StageActor *o) {
-    s32 v;
+    SpriteRec *v;
 
     v = OutroPadSprite(o, &D_sc06_029_80190A44, 0x2E0, 0x1C0, 0xA5);
     o->ext0 = v;
@@ -4602,13 +4603,13 @@ void OutroPadDone(void) {
 
 s32 OutroPadLight(StageActor *arg0) {
     AF(arg0->ext0, u8, 0x27) = 0xA7;
-    return QueueImage((s32) ((D_sc06_029_80190D44[(D_800B99DA & 0x1F)] * 0x10) + &D_sc06_029_801D79E4));
+    return QueueImage((s32) ((D_sc06_029_80190D44[(g_WorkStageTick & 0x1F)] * 0x10) + &D_sc06_029_801D79E4));
 }
 
 extern u8 D_sc06_029_801D78E4;
 void OutroPadCycleImage(StageActor *o) {
     AF(o->ext1, u8, 0x27) = 0xA8;
-    QueueImage((s32) ((D_sc06_029_80190D44[(D_800B99DA & 0x1F)] * 0x10) + &D_sc06_029_801D78E4));
+    QueueImage((s32) ((D_sc06_029_80190D44[(g_WorkStageTick & 0x1F)] * 0x10) + &D_sc06_029_801D78E4));
 }
 
 extern void InitSpriteKind2();
@@ -4643,7 +4644,7 @@ s32 OutroPadPlaceSprite(StageActor *arg0, s32 arg1) {
 s32 OutroPadOccupied(StageActor *o) {
     SV8 a;
     SV8 b;
-    u8 *m;
+    StageActor *m;
     s32 h;
     s32 y;
     s32 d;
@@ -4659,14 +4660,14 @@ s32 OutroPadOccupied(StageActor *o) {
         a.x = (u16)o->pos[0].h.i;
         a.y = 0;
         a.z = (u16)o->pos[2].h.i;
-        b.x = AF(m, u16, 6);
+        b.x = (u16)m->pos[0].h.i;
         b.y = 0;
-        b.z = AF(m, u16, 0xE);
+        b.z = (u16)m->pos[2].h.i;
         if (SVecDistSq(&a, &b) >= 0x1FA5) {
             return 0;
         }
         y = o->pos[1].h.i + o->parent->pos[1].h.i;
-        h = AF(m, s16, 0xA);
+        h = m->pos[1].h.i;
         d = h - y;
         if ((d >= 0 ? d : y - h) < 0x10) {
             return 1;
@@ -4675,11 +4676,11 @@ s32 OutroPadOccupied(StageActor *o) {
     return 0;
 }
 
-void ClosingDirectorMain(StageActor *arg0) {
+void ClosingDirectorMain(ClosingDirectorActor *arg0) {
     D_sc06_029_80192174[arg0->state]();
 }
 
-void ClosingDirectorInit(StageActor *o) {
+void ClosingDirectorInit(ClosingDirectorActor *o) {
     ModelObj *t;
     s32 n;
 
@@ -4705,7 +4706,7 @@ void ClosingDirectorInit(StageActor *o) {
     o->state = n;
 }
 
-void EventClosing(StageActor *o) {
+void EventClosing(ClosingDirectorActor *o) {
     switch (o->stateCount) {
     case 0:
         break;
@@ -4751,7 +4752,7 @@ void ClosingDirectorWait_1(Mover *arg0) {
     TickTimer(arg0);
 }
 
-void ClosingDirectorCall_3(StageActor *arg0) {
+void ClosingDirectorCall_3(ClosingDirectorActor *arg0) {
     StageActor *temp_a0;
 
     SetScript(D_sc06_029_801DFF6C, arg0->workF8);
@@ -4763,15 +4764,15 @@ void ClosingDirectorCall_3(StageActor *arg0) {
     }
 }
 
-void ClosingDirectorCall_1(StageActor *arg0) {
+void ClosingDirectorCall_1(ClosingDirectorActor *arg0) {
     SetScript(D_sc06_029_801DFF70, arg0->workF8);
 }
 
-void ClosingDirectorCall_2(StageActor *arg0) {
+void ClosingDirectorCall_2(ClosingDirectorActor *arg0) {
     SetScript(D_sc06_029_801DFF74, arg0->workF8);
 }
 
-void ClosingSetScript35F(StageActor *arg0) {
+void ClosingSetScript35F(ClosingDirectorActor *arg0) {
     SetScript(D_sc06_029_801DFF78, arg0->workF8);
 }
 
@@ -4817,7 +4818,7 @@ s32 ClosingDirectorWait_2(void) {
     return AF(D_sc06_029_801DFF6C, s16, 0x98) == 0;
 }
 
-void ClosingShow35F(StageActor *arg0, s32 arg1, s32 arg2) {
+void ClosingShow35F(ClosingDirectorActor *arg0, s32 arg1, s32 arg2) {
     ShowModel(D_sc06_029_801DFF78, arg1, arg2);
 }
 
@@ -4825,7 +4826,7 @@ void ClosingHide35F(StageActor *arg0, s32 arg1, s32 arg2) {
     HideModel(D_sc06_029_801DFF78, arg1, arg2);
 }
 
-s32 ClosingMove35FFor10A(StageActor *arg0) {
+s32 ClosingMove35FFor10A(ClosingDirectorActor *arg0) {
     u16 temp_v0;
 
     MoveObject(D_sc06_029_801DFF78);
@@ -4955,7 +4956,7 @@ void ClosingDirectorCall_17(void) {
 }
 
 void ClosingDirectorCall_18(StageActor *arg0) {
-    func_sc06_029_8018B20C(arg0);
+    NextEffectState_28(arg0);
 }
 
 extern s32 HeadingTo();
@@ -5287,7 +5288,7 @@ void ClosingDirectorSpawnPropRing(StageActor *o) {
     SV8 a;
     SV8 b;
     WMtx m;
-    u8 *p;
+    Prop *p;
     s32 i;
 
     a.x = 0;
@@ -5300,13 +5301,13 @@ void ClosingDirectorSpawnPropRing(StageActor *o) {
         if (p == 0) {
             continue;
         }
-        AF(p, s16, 6) = b.x;
-        AF(p, s16, 0xA) = b.y;
-        AF(p, s16, 0xE) = b.z;
-        AF(p, s32, 0x10) = rcos(i << 9) * 320;
-        AF(p, s32, 0x18) = rsin(i << 9) * 320;
-        AF(p, u16, 0x34) = (((rand() % 3) << 12) + 0x4000) | 1;
-        AF(AF(p, u8 *, 0x20), u16, 0x2C) = 0xC004;
+        p->pos[0].h.i = b.x;
+        p->pos[1].h.i = b.y;
+        p->pos[2].h.i = b.z;
+        p->vel[0].w = rcos(i << 9) * 320;
+        p->vel[2].w = rsin(i << 9) * 320;
+        p->unk34.h.frac = (((rand() % 3) << 12) + 0x4000) | 1;
+        p->model->unk2C = 0xC004;
     }
 }
 
@@ -5327,7 +5328,7 @@ s32 ClosingDirectorWait_13(StageActor *o) {
         g_Player.pos[1].w += v.y;
         g_Player.pos[2].w += v.z;
         AF(g_PlayerModel, u16, 0x12) += 0x200;
-        if (!(D_800B99DA & 1)) {
+        if (!(g_WorkStageTick & 1)) {
             ClosingDirectorSpawnPropBehind((u8 *)p + 4, &v);
         }
         if (PosSVecDistSq((u8 *)p + 4, &D_sc06_029_8019125C) < 0x401) {
@@ -5346,7 +5347,7 @@ s32 ClosingDirectorWait_13(StageActor *o) {
         AF(r, s32, 8) += v.y;
         AF(r, s32, 0xC) += v.z;
         AF(AF(r, u8 *, 0x20), u16, 0x12) += 0x200;
-        if (!(D_800B99DA & 1)) {
+        if (!(g_WorkStageTick & 1)) {
             ClosingDirectorSpawnPropBehind(r + 4, &v);
         }
         if (PosSVecDistSq(D_sc06_029_801DFF70 + 4, &D_sc06_029_80191264) < 0x401) {
@@ -5365,7 +5366,7 @@ s32 ClosingDirectorWait_13(StageActor *o) {
 }
 
 void ClosingDirectorHook_4(StageActor *arg0, s32 arg1) {
-    if (!((D_800B99DA % 60) & 0xFFFF)) {
+    if (!((g_WorkStageTick % 60) & 0xFFFF)) {
         StartCameraShake((s32) &D_sc06_029_8018CCC4, arg1);
         PlaySoundId(0xB5F, 0);
     }
@@ -5418,7 +5419,7 @@ void ClosingDirectorHook_2(void) {
     }
 }
 
-s32 func_sc06_029_80188470(void) {
+s32 ClosingDirectorWait(void) {
     return DimStageMesh() != 0;
 }
 
@@ -5457,17 +5458,17 @@ s32 ClosingDirectorWait_14(StageActor *arg0) {
 }
 
 void ClosingDirectorSpawnPropBehind(s32 *a, s32 *b) {
-    u8 *p;
+    Prop *p;
 
     p = (u8 *)SpawnProp(0x22);
     if (p != 0) {
-        AF(p, s32, 4) = a[0];
-        AF(p, s32, 8) = a[1];
-        AF(p, s32, 0xC) = a[2];
-        AF(p, s32, 0x10) = -(b[0] >> 1);
-        AF(p, s32, 0x18) = -(b[2] >> 1);
-        AF(p, s16, 0x34) = 0x3000;
-        AF(AF(p, u8 *, 0x20), u16, 0x2C) = 0xC004;
+        p->pos[0].w = a[0];
+        p->pos[1].w = a[1];
+        p->pos[2].w = a[2];
+        p->vel[0].w = -(b[0] >> 1);
+        p->vel[2].w = -(b[2] >> 1);
+        p->unk34.h.frac = 0x3000;
+        p->model->unk2C = 0xC004;
     }
 }
 
@@ -5477,16 +5478,16 @@ void ClosingDirectorHook_1(void) {
     s32 i;
     s32 a;
     s32 x;
-    u8 *p;
+    Prop *p;
     s32 r;
     s32 b;
 
     if (D_sc06_029_801DFFDC < 3) {
-        if (D_800B99DA & 1) {
+        if (g_WorkStageTick & 1) {
             return;
         }
     } else {
-        if (!(D_800B99DA & 3)) {
+        if (!(g_WorkStageTick & 3)) {
             return;
         }
     }
@@ -5500,14 +5501,14 @@ void ClosingDirectorHook_1(void) {
         v.y = (rand() % 9) * 0x10000 - 0x300000;
         p = (u8 *)SpawnProp(0x22);
         if (p != 0) {
-            AF(p, s16, 6) = x;
-            AF(p, s16, 0xA) = -0x102;
-            AF(p, s16, 0xE) = rand() % 128 - 0x40;
+            p->pos[0].h.i = x;
+            p->pos[1].h.i = -0x102;
+            p->pos[2].h.i = rand() % 128 - 0x40;
             r = rand();
             b = rand();
-            AF(p, s16, 0x34) = ((r % 4) << 12) + 0x4000 | (b & 1);
-            AF(AF(p, u8 *, 0x20), s32, 4) |= 0x60000000;
-            ApplyMatrixLV(&m, &v, p + 0x10);
+            p->unk34.h.frac = ((r % 4) << 12) + 0x4000 | (b & 1);
+            p->model->unk04 |= 0x60000000;
+            ApplyMatrixLV(&m, &v, (u8 *)p + 0x10);
         }
     }
 }
@@ -5626,9 +5627,9 @@ void OutroThrownObjGlow(StageActor *o) {
     aim_80188D90(o, &m);
     q.p[0].z = q.p[2].z = q.p[3].z = 0;
     q.p[1].x = q.p[1].y = q.p[1].z = 0;
-    if (D_800B99DA & 1) {
+    if (g_WorkStageTick & 1) {
         q.c[1].r = 0xA0;
-    } else if (D_800B99DA & 2) {
+    } else if (g_WorkStageTick & 2) {
         q.c[1].r = 0xC0;
     } else {
         q.c[1].r = 0x80;
@@ -5728,7 +5729,7 @@ void OutroStrandInit(SV8 *o) {
     AF(o, s32, 0x1AC) = rand() % 64 + 0x40;
 }
 
-void OutroStrandDraw(StageActor *o, SV8 *w) {
+void OutroStrandDraw(OutroSwirlActor *o, SV8 *w) {
     WMtx m;
     s32 flag;
     s32 flag2;
@@ -5759,12 +5760,12 @@ void OutroStrandDraw(StageActor *o, SV8 *w) {
     w[1].x = AF(w, u16, 0x1AA) + r;
     c = o->workE0;
     m = GsIDMATRIX;
-    ot = (u32 *)g_WorldOtTable + (D_800B9A02 << 12);
+    ot = (u32 *)g_WorldOtTable + (g_WorkFrame << 12);
     RotMatrixZ(AF(w, s16, 0x1A8), &m);
     m.t[0] = AF(w, s16, 0x1A4);
     m.t[1] = -0xF2;
     m.t[2] = AF(w, s16, 0x1A6);
-    gte_SetRotMatrix(&D_800AF648);
+    gte_SetRotMatrix(&g_WorkWsm);
     gte_ldclmv(&m.m[0][0]);
     gte_rtir();
     gte_stclmv(&m.m[0][0]);
@@ -5774,7 +5775,7 @@ void OutroStrandDraw(StageActor *o, SV8 *w) {
     gte_ldclmv(&m.m[0][2]);
     gte_rtir();
     gte_stclmv(&m.m[0][2]);
-    gte_SetTransMatrix(&D_800AF648);
+    gte_SetTransMatrix(&g_WorkWsm);
     gte_ldlv0(m.t);
     gte_rtv0tr();
     gte_stlvnl(m.t);
@@ -5820,13 +5821,13 @@ void OutroStrandDraw(StageActor *o, SV8 *w) {
     }
 }
 
-void OutroOrbStep(StageActor *o) {
+void OutroOrbStep(OutroSwirlActor *o) {
     u8 unused[16];
-    u8 *p;
-    u8 *q;
+    SpriteRec *p;
+    Prop *q;
 
-    p = (u8 *)o->ext0;
-    if (!(D_800B99DA & 1)) {
+    p = o->ext0;
+    if (!(g_WorkStageTick & 1)) {
         D_sc06_029_801E0001 = 0x20;
     } else {
         D_sc06_029_801E0001 = 0;
@@ -5834,15 +5835,15 @@ void OutroOrbStep(StageActor *o) {
     switch (o->stateCount) {
     case 0:
         if (D_sc06_029_801DFFDC == 1) {
-            AF(p, u32, 4) &= 0x7FFFFFFF;
+            p->unk04 &= 0x7FFFFFFF;
             o->stateCount++;
             PlaySoundId(0xCA1, 0);
         }
         break;
     case 1:
-        AF(p, s16, 0xE) -= 0x40;
-        if (AF(p, s16, 0xE) < -0x2FF) {
-            AF(p, s16, 0xE) = -0x300;
+        p->unk0E -= 0x40;
+        if (p->unk0E < -0x2FF) {
+            p->unk0E = -0x300;
             o->stateCount++;
         }
         break;
@@ -5853,23 +5854,23 @@ void OutroOrbStep(StageActor *o) {
         }
         break;
     case 3:
-        AF(p, s16, 0xA) -= 0x40;
+        p->unk08[1] -= 0x40;
         if (TickTimer(o)) {
             ZeroFill(p, 0x38);
             FreeActor(o);
         }
         break;
     case 4:
-        if (D_800B99DA & 1) {
+        if (g_WorkStageTick & 1) {
             return;
         }
         q = (u8 *)SpawnProp(0x22);
         if (q != 0) {
-            AF(q, s16, 6) = rand() % 128 - 0x40;
-            AF(q, s16, 0xA) = rand() % 128 - 0x182;
-            AF(q, s16, 0xE) = rand() % 128 - 0x40;
-            AF(q, u16, 0x34) = ((rand() % 5) << 12) + 0x3000 | (rand() & 1);
-            AF(AF(q, u8 *, 0x20), u16, 0x2C) = 0xC008;
+            q->pos[0].h.i = rand() % 128 - 0x40;
+            q->pos[1].h.i = rand() % 128 - 0x182;
+            q->pos[2].h.i = rand() % 128 - 0x40;
+            q->unk34.h.frac = ((rand() % 5) << 12) + 0x3000 | (rand() & 1);
+            q->model->unk2C = 0xC008;
         }
         if (TickTimer(o)) {
             ZeroFill(p, 0x38);
@@ -5879,7 +5880,7 @@ void OutroOrbStep(StageActor *o) {
     }
 }
 
-void OutroSwirlUpdate(StageActor *arg0) {
+void OutroSwirlUpdate(OutroSwirlActor *arg0) {
     D_sc06_029_801922F4[arg0->state]();
 }
 
@@ -6154,7 +6155,7 @@ void OutroThrownObjInit(StageActor *arg0) {
         RejectSpawn((s32) arg0);
         return;
     }
-    func_8001C810(temp_v0, (s32) &D_sc06_029_801D812C);
+    InitModelKind5(temp_v0, (s32) &D_sc06_029_801D812C);
     SetModelCullBox(arg0->model, 0x7FFF, 0x7FFF);
     HideModel((s32) arg0);
     arg0->accel[1] = 0xC000;
@@ -6175,7 +6176,7 @@ void LightColumnInit(StageActor *o) {
         RejectSpawn(o);
         return;
     }
-    func_8001C810(p, &D_800DF2E0);
+    InitModelKind5(p, &D_800DF2E0);
     p->unk80 = &D_sc06_029_8019127C;
     p->scale.vx = p->scale.vy = p->scale.vz = 0;
     p->unk04 |= 0x60000000;
@@ -6214,7 +6215,7 @@ void LightColumnGrow(StageActor *o) {
     }
 }
 
-void OutroSwirlInit(StageActor *o) {
+void OutroSwirlInit(OutroSwirlActor *o) {
     SpriteRec *m;
     u8 *q;
     s32 i;
@@ -6229,7 +6230,7 @@ void OutroSwirlInit(StageActor *o) {
         SetShapeCircle(q, 0x80);
         AF(q, s32, 0) = 0x402040;
         D_sc06_029_801E0004 = 0;
-        func_8001CD50(m, q);
+        InitSpriteKind5(m, q);
         m->unk10[0] = -0x400;
         m->unk2C = 0xC008;
         m->unk08[1] = -0x102;
@@ -6246,7 +6247,7 @@ void OutroSwirlInit(StageActor *o) {
     }
 }
 
-void OutroStrandsStep(StageActor *o) {
+void OutroStrandsStep(OutroSwirlActor *o) {
     u8 *p;
     s32 i;
     u16 s;
@@ -6442,12 +6443,12 @@ s32 ShowBossNameSC6029(s32 arg0) {
     return SpawnEffectOn(0x28, 0, arg0, 0);
 }
 
-void func_sc06_029_8018B20C(void) {
-    s32 temp_v0;
+void NextEffectState_28(void) {
+    Effect *temp_v0;
 
     temp_v0 = FindEffectByKind((s32) &g_Player, 0x28);
     if (temp_v0 != 0) {
-        AF(temp_v0, u16, 2) = (u16) (AF(temp_v0, u16, 2) + 1);
+        temp_v0->state = (u16) (temp_v0->state + 1);
     }
 }
 
@@ -6555,14 +6556,14 @@ void ShockSparkFxMain(Effect *arg0) {
 void ShockSparkFxInit(Effect *o) {
     u8 *p;
     ModelObj *e;
-    u8 *q;
+    ModelObj *q;
 
     p = (o->arg0 << 6) + &D_sc06_029_801E19A4;
     e = (u8 *)AllocSprite16To3E();
     q = e;
     o->model = e;
     if (e != 0) {
-        func_8001CD9C(e, p);
+        InitSpriteKind6(e, p);
         SetShapeCircle(p, 0x10);
         ShockSparkFxSetColor(p);
         e->unk04 |= 0x50000000;
@@ -6577,7 +6578,7 @@ void ShockSparkFxInit(Effect *o) {
                 o->vel[2].h.i = -o->vel[2].h.i;
             }
         } else {
-            AF(q, s16, 0x18) = AF(q, s16, 0x1A) = 0x4000;
+            q->scale.vx = q->scale.vy = 0x4000;
         }
         o->state++;
     } else {
@@ -6643,7 +6644,7 @@ void ShockArcFxMain(Effect *arg0) {
 
 void ShockArcFxInit(Effect *arg0) {
     s32 pad[10];
-    func_801495C4(arg0->owner, (s32) ((u8 *)arg0 + 4));
+    ObjPoint16ToScreenOtz(arg0->owner, (s32) ((u8 *)arg0 + 4));
     SetObjTimer((s32) arg0, 3);
     arg0->state = (u16) (arg0->state + 1);
 }

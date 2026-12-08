@@ -19,8 +19,8 @@ extern s32 MdecOutSync(void);
 extern u32 MdecStatus(void);
 extern u16 D_800B99E4;
 extern u16 D_800B99E6;
-extern u16 D_800B99E8;
-extern s32 D_800B9A18;
+extern u16 g_WorkTimer;
+extern s32 g_WorkVsyncMode;
 extern void (*g_TitleSteps[])(void);
 extern u8 D_800D52BC[];
 extern TitleMovie g_TitleMovies[];
@@ -72,21 +72,21 @@ extern s32 TitleMovieExists(void);
 extern void GsInitGraph2(s32 w, s32 h, s32 a, s32 b, s32 c);
 extern void GsDefDispBuff2(s32 a, s32 b, s32 c, s32 d);
 extern void GsInit3D(void);
-extern u8 D_800B9A11;
+extern u8 g_WorkDrawHideMask;
 extern s16 g_TitleCursor;
 extern s32 g_TitleIdleFrames;
 extern s32 D_800EC688;
 extern s32 g_TitlePressStartOn;
 extern s32 g_TitleBlinkCounter;
 extern s32 g_ClutFadeDivider;
-extern s16 D_800AF7BC;
-extern s16 D_800AF7BE;
-extern s16 D_800AF7C0;
+extern s16 g_WorkScreenWidth;
+extern s16 g_WorkScreenHeight;
+extern s16 g_WorkScreenFlags;
 extern u8 D_800AF6DC;
 extern u8 D_800AF680;
 
 void TitleInit(void) {
-    D_800B9A11 = 1;
+    g_WorkDrawHideMask = 1;
     ClearObjectPools();
     ClearDebugText();
     InitMovieSound();
@@ -117,7 +117,7 @@ void TitleMovieAndScreen(void) {
         TitlePlayMovie();
     }
     TitleInitScreen();
-    D_800B9A18 = 0;
+    g_WorkVsyncMode = 0;
     g_TitleFadeInDone = 0;
     ClutListSetWhite(g_TitleImageList);
     D_800EC6A4 = 1;
@@ -206,14 +206,14 @@ void TitleFadeOut(void) {
 
 void TitleRestoreScreen(void) {
     SetScreenMode2(1);
-    D_800B9A18 = 2;
+    g_WorkVsyncMode = 2;
     NextStep();
 }
 
 void TitleFinish(void) {
     QueueImage(D_800D52BC);
     D_800B99E6 = 1;
-    D_800B99E8 = g_TitleResult;
+    g_WorkTimer = g_TitleResult;
 }
 
 typedef struct {
@@ -238,7 +238,7 @@ extern TitleSprt D_800EC828[2];
 extern TitleSprt D_800EC858[2];
 
 void DrawTitle(void) {
-    Work *w = &D_800AF630;
+    Work *w = &g_Work;
     TitleSprt *p;
     TitleSprt *q;
     TitleSprt *p1, *p2, *p3, *p4, *p5, *p6;
@@ -545,9 +545,9 @@ s32 ClutListFadeOut(void *arg) {
 
 void TitleInitScreen(void) {
     RECT r[3];
-    D_800AF7BC = 0x280;
-    D_800AF7BE = 0x1E0;
-    D_800AF7C0 = 1;
+    g_WorkScreenWidth = 0x280;
+    g_WorkScreenHeight = 0x1E0;
+    g_WorkScreenFlags = 1;
     GsInitGraph2(0x280, 0x1E0, 5, 0, 0);
     GsDefDispBuff2(0, 0, 0, 0);
     ResetGraph(1);

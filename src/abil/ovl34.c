@@ -26,7 +26,7 @@ extern void RotateMatrixX();
 extern void SetIdentityRot();
 extern s32 MulMatrix();
 extern s32 RotMatrixY();
-extern void func_80020F34();
+extern void ScaleMatrixFast();
 extern void InitModel();
 extern s32 func_8014659C();
 extern void func_80146CA0();
@@ -572,7 +572,7 @@ void ScrollWind_SpinTopFollow(u8 *arg0) {
     SetIdentityRot(temp_s0);
     RotMatrixY(AF(temp_s1, s16, 0x12), temp_s0);
     MulMatrix(temp_s0, AF(temp_s2, void *, 0x20) + 0x34);
-    func_80020F34(temp_s0, temp_s1 + 0x18);
+    ScaleMatrixFast(temp_s0, temp_s1 + 0x18);
     AF(temp_s1, u16, 0x2C) = (u16) (AF(temp_s1, u16, 0x2C) | 1);
 }
 

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "gte.h"
 #include "game.h"
+#include "actor_kinds.h"
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
 void UnusedBE9C(void) {
@@ -70,7 +71,7 @@ extern u8 D_sc03_121_801AAFFC;
 extern s32 TickObjTimer();
 extern void EnterPlayerStanding();
 extern void HitPlayerFatal();
-extern u8 D_80078EC0;
+extern u8 g_LuminaSelection;
 extern u8 g_Camera;
 extern s32 g_CameraProjTarget;
 extern s32 g_CameraDistTarget;
@@ -141,7 +142,7 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
 typedef struct { u32 x; u32 y; u32 z; u32 n; u32 *poly; } ChunkDCM;
 typedef struct { s32 zbox; s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteDCM;
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
 void DrawRoomMeshC(u8 *obj) {
@@ -176,7 +177,7 @@ void DrawRoomMeshC(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -504,7 +505,7 @@ typedef struct { SV8 v[4]; s32 a, b, c, d, e, f; } Q;
 typedef struct { s16 x, y, z, a, b, c, d, e; s32 f; } FeS14s;
 extern s32 AllocActorModel();
 extern void RejectSpawn();
-extern void func_8001CA1C();
+extern void InitModelKind3();
 extern u8 D_sc03_121_8019BCA0;
 extern u8 D_sc03_121_8019BCAC;
 
@@ -637,7 +638,7 @@ void GrabTimeoutStep_3(void) {
 }
 
 void RoomStart(void) {
-    D_80078EC0 &= 0x7F;
+    g_LuminaSelection &= 0x7F;
 }
 
 void RoomEntryTask(SceneTask *arg0) {
@@ -689,7 +690,7 @@ void StartRoomEntryAction(void) {
     StartPlayerActionScript((s32) &D_sc03_121_80185C40, 0x01000000);
 }
 
-void func_sc03_121_8017D39C(void) {
+void StartRoomExitAction(void) {
     StartPlayerActionScript((s32) &D_sc03_121_80185C44, 0x01000000);
 }
 
@@ -716,26 +717,26 @@ void RoomCameraMode_0(Camera *arg0) {
     EaseCameraAroundPoint(arg0, (s32) &D_sc03_121_80185C5C);
 }
 
-void EaseCameraAroundPoint(Camera *arg0, u8 *arg1) {
+void EaseCameraAroundPoint(Camera *arg0, Vec3s *arg1) {
     FeMtx m;
     FeSv v;
     FeSv o;
 
-    arg0->proj = (s16) EaseValue(AF(arg0, s16, 8), AF(arg0, s16, 0xC), 4);
-    arg0->dist = (s16) EaseValue(AF(arg0, s16, 0x10), AF(arg0, s16, 0x14), 4);
+    arg0->proj = (s16) EaseValue((s16)arg0->proj, (s16)arg0->projTo, 4);
+    arg0->dist = (s16) EaseValue((s16)arg0->dist, (s16)arg0->distTo, 4);
     arg0->angle.vx = EaseAngle(arg0->angle.vx, arg0->angleTo.vx, 4);
     arg0->angle.vy = EaseAngle(arg0->angle.vy, arg0->angleTo.vy, 4);
     arg0->angle.vz = EaseAngle(arg0->angle.vz, arg0->angleTo.vz, 4);
     arg0->ofs.x = EaseValue(arg0->ofs.x, arg0->ofsTo.x, 0x10);
     arg0->ofs.y = EaseValue(arg0->ofs.y, arg0->ofsTo.y, 0x10);
     arg0->ofs.z = EaseValue(arg0->ofs.z, arg0->ofsTo.z, 0x10);
-    arg0->base.vrx = arg0->ofs.x + AF(arg1, s16, 0);
-    arg0->base.vry = arg0->ofs.y + AF(arg1, s16, 2);
-    arg0->base.vrz = arg0->ofs.z + AF(arg1, s16, 4);
+    arg0->base.vrx = arg0->ofs.x + arg1->x;
+    arg0->base.vry = arg0->ofs.y + arg1->y;
+    arg0->base.vrz = arg0->ofs.z + arg1->z;
     RotMatrixZYX((u8 *)arg0 + 0x18, &m);
-    m.t[0] = arg0->ofs.x + AF(arg1, s16, 0);
-    m.t[1] = arg0->ofs.y + AF(arg1, s16, 2);
-    m.t[2] = arg0->ofs.z + AF(arg1, s16, 4);
+    m.t[0] = arg0->ofs.x + arg1->x;
+    m.t[1] = arg0->ofs.y + arg1->y;
+    m.t[2] = arg0->ofs.z + arg1->z;
     v.x = 0;
     v.y = 0;
     v.z = arg0->dist;
@@ -773,7 +774,7 @@ s32 WaveSoldierPathBlocked(StageActor *o) {
     return hit;
 }
 
-s32 func_sc03_121_8017D788(u8 *o, s32 d0, s32 f0) {
+s32 WaveSoldierProbeGround(u8 *o, s32 d0, s32 f0) {
     s16 d = d0;
     SV8 p;
     SV8 q;
@@ -1200,7 +1201,7 @@ void WaveSoldierPileOn(StageActor *arg0) {
 }
 
 extern OtRef g_WorldOtOrg[];
-extern u8 D_800AF648;
+extern u8 g_WorkWsm;
 extern u8 *AllocPrim();
 
 
@@ -1385,18 +1386,18 @@ void WaveSoldierGoHome(StageActor *o) {
 }
 
 void WaveSoldierDissolve(StageActor *o) {
-    u8 *p;
+    ParticleFxActor *p;
     s32 i;
     if (++o->timer < 0x5B) {
         MoveCollide();
         p = (u8 *)SpawnKind205(o, 0);
         if (p != 0) {
-            AF(p, s16, 0x16) = -0xC;
-            AF(p, s16, 0x12) = (rand() & 7) - 4;
-            AF(p, s16, 0x1A) = (rand() & 7) - 4;
-            AF(p, s16, 6) += (rand() & 0x1F) - 0x10;
-            AF(p, s16, 0xE) += (rand() & 0x1F) - 0x10;
-            AF(p, s16, 0xA) -= (rand() & 0x1F) + 0x50;
+            p->vel[1].h.i = -0xC;
+            p->vel[0].h.i = (rand() & 7) - 4;
+            p->vel[2].h.i = (rand() & 7) - 4;
+            p->pos[0].h.i += (rand() & 0x1F) - 0x10;
+            p->pos[2].h.i += (rand() & 0x1F) - 0x10;
+            p->pos[1].h.i -= (rand() & 0x1F) + 0x50;
         }
     } else {
         o->animTimer = 0;
@@ -1439,7 +1440,7 @@ void SoldierThrowInit(StageActor *o) {
         RejectSpawn(o);
         return;
     }
-    func_8001CA1C(r, &D_sc03_121_80185E00);
+    InitModelKind3(r, &D_sc03_121_80185E00);
     SetScript(o, &D_sc03_121_80185E18);
     o->model->rot.vy = (u16)o->parent->model->rot.vy;
     StopWithGravity(o);
@@ -1711,7 +1712,7 @@ void WaveSoldierLandedIdle(StageActor *arg0) {
 }
 
 void SoldierThrowExpire(StageActor *arg0) {
-    s32 temp_v0_2;
+    ParticleFxActor *temp_v0_2;
     s32 temp_v1;
     ModelObj *temp_v0;
 
@@ -1727,9 +1728,9 @@ void SoldierThrowExpire(StageActor *arg0) {
     }
     temp_v0_2 = SpawnKind205((s32) arg0, 0);
     if (temp_v0_2 != 0) {
-        AF(temp_v0_2, s16, 0x16) = -8;
-        AF(temp_v0_2, s16, 0x12) = (s16) ((rand() & 7) - 4);
-        AF(temp_v0_2, s16, 0x1A) = (s16) ((rand() & 7) - 4);
+        temp_v0_2->vel[1].h.i = -8;
+        temp_v0_2->vel[0].h.i = (s16) ((rand() & 7) - 4);
+        temp_v0_2->vel[2].h.i = (s16) ((rand() & 7) - 4);
     }
 }
 
@@ -2264,7 +2265,7 @@ void ShrinkingBitSetup(StageActor *o) {
         RejectSpawn(o);
         return;
     }
-    func_8001CA1C(r, &D_sc03_121_8019BCA0);
+    InitModelKind3(r, &D_sc03_121_8019BCA0);
     SetScript(o, &D_sc03_121_8019BCAC);
     o->state++;
     if (o->param != 0) {
@@ -2304,14 +2305,14 @@ void DrawBattleEndBeam(o)
     u8 *prim;
     u8 *poly;
 
-    SetRotMatrix(&D_800AF648);
-    SetTransMatrix(&D_800AF648);
+    SetRotMatrix(&g_WorkWsm);
+    SetTransMatrix(&g_WorkWsm);
     v.x = AF(o, s16, 6);
     v.y = AF(o, s16, 0xA);
     v.z = AF(o, s16, 0xE);
     otz = RotTransPers(&v, &s[1], &p, &flag);
     if (otz > 0 && flag >= 0) {
-        ot = g_WorldOtOrg[D_800B9A02].ot + otz;
+        ot = g_WorldOtOrg[g_WorkFrame].ot + otz;
         prim = AllocPrim(0x30);
         if (prim != 0) {
             poly = prim + 0xC;
@@ -2361,7 +2362,7 @@ void BattleEndBeamInit(StageActor *o) {
         RejectSpawn(o);
         return;
     }
-    func_8001CA1C(r, &D_sc03_121_8019BCBC);
+    InitModelKind3(r, &D_sc03_121_8019BCBC);
     SetScript(o, &D_sc03_121_8019BCD4);
     o->state++;
     p.x = D_sc03_121_8019BCE4[o->param * 2].x;

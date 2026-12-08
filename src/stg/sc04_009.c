@@ -2,6 +2,7 @@
 #include "gte.h"
 #include "psyq.h"
 #include "game.h"
+#include "actor_kinds.h"
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
 void UnusedBE9C(void) {
@@ -81,7 +82,7 @@ extern void func_800D0C48();
 extern void func_800D1E28();
 
 extern s32 D_sc04_009_80182588[];
-extern s32 func_8013B7F4();
+extern s32 ReloadRoomMesh();
 extern u8 D_sc04_009_80194F24;
 extern s32 * ContinuePointCanTalk();
 extern s32 D_sc04_009_80198114;
@@ -134,7 +135,7 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
 typedef struct { u32 x; u32 y; u32 z; u32 n; u32 *poly; } ChunkDCM;
 typedef struct { s32 zbox; s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteDCM;
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
 void DrawRoomMeshC(u8 *obj) {
@@ -169,7 +170,7 @@ void DrawRoomMeshC(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -610,26 +611,26 @@ void RoomCameraMode_0(Camera *o) {
     EaseCameraAroundPoint(o, &v);
 }
 
-void EaseCameraAroundPoint(Camera *arg0, u8 *arg1) {
+void EaseCameraAroundPoint(Camera *arg0, Vec3s *arg1) {
     FeMtx m;
     FeSv v;
     FeSv o;
 
-    arg0->proj = (s16) EaseValue(AF(arg0, s16, 8), AF(arg0, s16, 0xC), 4);
-    arg0->dist = (s16) EaseValue(AF(arg0, s16, 0x10), AF(arg0, s16, 0x14), 4);
+    arg0->proj = (s16) EaseValue((s16)arg0->proj, (s16)arg0->projTo, 4);
+    arg0->dist = (s16) EaseValue((s16)arg0->dist, (s16)arg0->distTo, 4);
     arg0->angle.vx = EaseAngle(arg0->angle.vx, arg0->angleTo.vx, 4);
     arg0->angle.vy = EaseAngle(arg0->angle.vy, arg0->angleTo.vy, 4);
     arg0->angle.vz = EaseAngle(arg0->angle.vz, arg0->angleTo.vz, 4);
     arg0->ofs.x = EaseValue(arg0->ofs.x, arg0->ofsTo.x, 0x10);
     arg0->ofs.y = EaseValue(arg0->ofs.y, arg0->ofsTo.y, 0x10);
     arg0->ofs.z = EaseValue(arg0->ofs.z, arg0->ofsTo.z, 0x10);
-    arg0->base.vrx = arg0->ofs.x + AF(arg1, s16, 0);
-    arg0->base.vry = arg0->ofs.y + AF(arg1, s16, 2);
-    arg0->base.vrz = arg0->ofs.z + AF(arg1, s16, 4);
+    arg0->base.vrx = arg0->ofs.x + arg1->x;
+    arg0->base.vry = arg0->ofs.y + arg1->y;
+    arg0->base.vrz = arg0->ofs.z + arg1->z;
     RotMatrixZYX((u8 *)arg0 + 0x18, &m);
-    m.t[0] = arg0->ofs.x + AF(arg1, s16, 0);
-    m.t[1] = arg0->ofs.y + AF(arg1, s16, 2);
-    m.t[2] = arg0->ofs.z + AF(arg1, s16, 4);
+    m.t[0] = arg0->ofs.x + arg1->x;
+    m.t[1] = arg0->ofs.y + arg1->y;
+    m.t[2] = arg0->ofs.z + arg1->z;
     v.x = 0;
     v.y = 0;
     v.z = arg0->dist;
@@ -640,7 +641,7 @@ void EaseCameraAroundPoint(Camera *arg0, u8 *arg1) {
 }
 
 s32 RestartRoomSeq(s32 arg0) {
-    return func_8013B7F4(D_sc04_009_80182588[arg0], 0);
+    return ReloadRoomMesh(D_sc04_009_80182588[arg0], 0);
 }
 
 void SwitchPairMain(StageActor *arg0) {
@@ -698,12 +699,12 @@ void SwitchTargetSetStruck(StageActor *arg0) {
     temp_v1->workFE = (u16) ((u16)temp_v1->workFE - 1);
 }
 
-extern void func_8001CA1C();
+extern void InitModelKind3();
 extern u8 D_sc04_009_80182614;
 extern u8 D_sc04_009_801826D4;
 
 void SwitchTargetShowMarker(StageActor *o) {
-    func_8001CA1C(o->model, &D_sc04_009_80182614);
+    InitModelKind3(o->model, &D_sc04_009_80182614);
     o->model->scale.vx = 0x2800;
     o->model->scale.vy = 0x2800;
     o->model->unk04 |= 0x50000000;
@@ -897,18 +898,18 @@ void AnchorEmitterSpriteInit(Prop *arg0) {
 }
 
 void AnchorEmitterSpriteStep_1(Prop *arg0) {
-    void *temp_s1;
+    SpriteRec *temp_s1;
 
     temp_s1 = arg0->model;
     if (TickObjTimer((s32) arg0) != 0) {
-        AF(temp_s1, s32, 4) = (s32) (AF(temp_s1, s32, 4) & 0x7FFFFFFF);
+        temp_s1->unk04 = (s32) ((s32)temp_s1->unk04 & 0x7FFFFFFF);
         SetObjTimer((s32) arg0, 0x10);
         arg0->state = (u16) (arg0->state + 1);
     }
 }
 
 void AnchorEmitterSpriteStep_2(Prop *o) {
-    u8 *p;
+    SpriteRec *p;
     SV8 v;
     u16 a;
 
@@ -917,27 +918,27 @@ void AnchorEmitterSpriteStep_2(Prop *o) {
     o->unk2C.h.frac = a;
     v.z = rsin((s16)a) / 256;
     v.x = v.y = 0;
-    RotateSVectorY(AF(p, s16, 0x12), &v, &v);
+    RotateSVectorY(p->unk10[1], &v, &v);
     o->pos[0].h.i = o->vel[0].h.i + v.x;
     o->pos[2].h.i = o->vel[2].h.i + v.z;
     o->pos[1].h.i -= (s16)o->unk30.h.frac;
     o->unk2C.h.i += 0x10;
-    AF(p, s16, 0x18) = AF(p, s16, 0x1A) = AF(p, s16, 0x1A) + o->unk2C.h.i;
-    AF(p, u8, 0x24) = AF(p, u8, 0x25) = AF(p, u8, 0x26) = AF(p, u8, 0x26) - 4;
+    p->unk18[0] = p->unk18[1] = p->unk18[1] + o->unk2C.h.i;
+    p->unk24[0] = p->unk24[1] = p->unk24[2] = p->unk24[2] - 4;
     if (TickObjTimer(o) != 0) {
         FreeProp(o);
     }
 }
 
-void ChestMain(StageActor *arg0) {
+void ChestMain(ChestActor *arg0) {
     D_sc04_009_80194ED0[arg0->state]();
 }
 
-void ChestInit(StageActor *arg0) {
+void ChestInit(ChestActor *arg0) {
     StageActor *temp_v0;
 
     if (SetupActor(arg0, (s32) &D_sc04_009_80194BC0) != 0) {
-        if (!(GetFlag(D_sc04_009_80194C28[AF(arg0->message, u16, 0xA)]) & 0xFF)) {
+        if (!(GetFlag(D_sc04_009_80194C28[arg0->message->unk0A]) & 0xFF)) {
             arg0->ext0 = SpawnTalkMarker(arg0, (s32) &ChestCanOpen);
         } else {
             arg0->param = (u16) ((u16)arg0->param | 0x4000);
@@ -953,7 +954,7 @@ void ChestInit(StageActor *arg0) {
     }
 }
 
-void ChestAlignLid(StageActor *arg0) {
+void ChestAlignLid(ChestActor *arg0) {
     arg0->link->model->rot.vy = (s16) (((u16)arg0->model->rot.vy + 0x800) & 0xFFF);
     arg0->state = 2;
 }
@@ -961,24 +962,24 @@ void ChestAlignLid(StageActor *arg0) {
 void ChestIdle(void) {
 }
 
-void ChestStartOpen(StageActor *arg0) {
+void ChestStartOpen(ChestActor *arg0) {
     s32 *var_a1;
     s32 var_v0;
-    void *temp_s0;
+    ChestRec *temp_s0;
 
     temp_s0 = arg0->message;
-    if (!(AF(temp_s0, u16, 8) & 0x8000)) {
+    if (!(temp_s0->unk08 & 0x8000)) {
         if (GetFlag(0x1D) & 0xFF) {
-            D_sc04_009_80194E0C = AF(temp_s0, s32, 4);
+            D_sc04_009_80194E0C = temp_s0->unk04;
             if (!(AF(temp_s0, u16, 8) & 0x4000)) {
-                var_v0 = D_sc04_009_80194D70[AF(temp_s0, u16, 0xC)];
+                var_v0 = D_sc04_009_80194D70[temp_s0->unk0C];
                 goto block_6;
             }
             D_sc04_009_80194DF8 = 0;
             SetFlag(D_sc04_009_80194D70[AF(temp_s0, u16, 0xC)], 1);
             D_sc04_009_80194DF4 = 2;
         } else {
-            D_sc04_009_80194E0C = AF(temp_s0, s32, 0);
+            D_sc04_009_80194E0C = temp_s0->unk00;
             var_v0 = D_sc04_009_80194CEC[AF(temp_s0, u16, 0xC)];
 block_6:
             D_sc04_009_80194DF4 = 0;
@@ -987,25 +988,25 @@ block_6:
         RunScript((s32) arg0, (s32) &D_sc04_009_80194E20);
     } else {
         var_a1 = &D_sc04_009_80194E8C;
-        *var_a1 = AF(temp_s0, s32, 0);
+        *var_a1 = temp_s0->unk00;
         RunScript((s32) arg0, (s32) (var_a1 - 7));
     }
     arg0->state = 4;
     arg0->param = (u16) ((u16)arg0->param | 0x8000);
 }
 
-void ChestFinishOpen(StageActor *arg0) {
-    void *temp_s2;
+void ChestFinishOpen(ChestActor *arg0) {
+    ChestRec *temp_s2;
 
     temp_s2 = arg0->message;
     if (UpdateScript((s32) arg0) != 0) {
         EndEvent((s32) arg0);
-        if (GetFlag(D_sc04_009_80194C28[AF(temp_s2, u16, 0xA)]) & 0xFF) {
-            if (D_sc04_009_80194C28[AF(temp_s2, u16, 0xA)] == 0x54) {
+        if (GetFlag(D_sc04_009_80194C28[temp_s2->unk0A]) & 0xFF) {
+            if (D_sc04_009_80194C28[temp_s2->unk0A] == 0x54) {
                 SetProgress(0x5A);
                 SetFlag(0xEA, 1);
             }
-            if ((AF(temp_s2, u16, 8) & 0x4000) && (GetFlag(0x1D) & 0xFF)) {
+            if ((temp_s2->unk08 & 0x4000) && (GetFlag(0x1D) & 0xFF)) {
                 UploadFlagImages(0);
             }
             if (ChestAllFlagsSet() == 1) {
@@ -1018,16 +1019,16 @@ void ChestFinishOpen(StageActor *arg0) {
     }
 }
 
-void ChestRemoveMarker(StageActor *arg0) {
+void ChestRemoveMarker(ChestActor *arg0) {
     arg0->state = 2;
     FreeActor(arg0->ext0);
 }
 
-void func_sc04_009_8017E210(u8 *arg0) {
+void ChestOpenLid(u8 *arg0) {
     AF(AF(arg0, void *, 0x6C), s16, 0xFE) = 1;
 }
 
-void func_sc04_009_8017E220(u8 *arg0) {
+void ChestCloseLid(u8 *arg0) {
     AF(AF(arg0, void *, 0x6C), s16, 0xFE) = 2;
 }
 
@@ -1130,11 +1131,11 @@ s32 *ChestCanOpen(StageActor *o) {
     return r;
 }
 
-void ContinuePointMain(StageActor *arg0) {
+void ContinuePointMain(ContinuePointActor *arg0) {
     D_sc04_009_80195024[arg0->state]();
 }
 
-void ContinuePointInit(StageActor *arg0) {
+void ContinuePointInit(ContinuePointActor *arg0) {
     StageActor *temp_v0;
 
     if (SetupActor((s32) arg0, (s32) ((((u16)arg0->param & 0xF) * 0x34) + &D_sc04_009_80194F24)) != 0) {
@@ -1155,7 +1156,7 @@ void ContinuePointInit(StageActor *arg0) {
     }
 }
 
-void ContinuePointFaceAway(StageActor *arg0) {
+void ContinuePointFaceAway(ContinuePointActor *arg0) {
     arg0->link->model->rot.vy = (s16) (((u16)arg0->model->rot.vy + 0x800) & 0xFFF);
     arg0->state = 2;
 }
@@ -1163,19 +1164,19 @@ void ContinuePointFaceAway(StageActor *arg0) {
 void ContinuePointIdle(void) {
 }
 
-void ContinuePointTalk(StageActor *arg0) {
+void ContinuePointTalk(ContinuePointActor *arg0) {
     arg0->state = 4;
     RunScript((s32) arg0, (s32) &D_sc04_009_80194FD4);
 }
 
-void ContinuePointWaitScript(StageActor *arg0) {
+void ContinuePointWaitScript(ContinuePointActor *arg0) {
     if (UpdateScript(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 2;
     }
 }
 
-void ContinuePointPartWait(StageActor *arg0, s32 arg1) {
+void ContinuePointPartWait(ContinuePointActor *arg0, s32 arg1) {
     s16 temp_v1;
 
     if (arg0->work100 != (s16)arg0->parent->id) {
@@ -1197,7 +1198,7 @@ void ContinuePointPartWait(StageActor *arg0, s32 arg1) {
     }
 }
 
-void ContinuePointPartPlay(StageActor *arg0, s32 arg1, s32 arg2) {
+void ContinuePointPartPlay(ContinuePointActor *arg0, s32 arg1, s32 arg2) {
     if (arg0->animTimer == 0) {
         if (arg0->workFE == 2) {
             PlaySoundId(0x888, 0, arg2);
@@ -1208,11 +1209,11 @@ void ContinuePointPartPlay(StageActor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void func_sc04_009_8017E8F4(StageActor *arg0) {
+void ContinuePointOpenPart(ContinuePointActor *arg0) {
     arg0->link->workFE = 1;
 }
 
-void func_sc04_009_8017E904(StageActor *arg0) {
+void ContinuePointClosePart(ContinuePointActor *arg0) {
     arg0->link->workFE = 2;
 }
 

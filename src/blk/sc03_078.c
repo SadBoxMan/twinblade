@@ -99,13 +99,13 @@ typedef struct { char *field_0; s32 field_4; } struct_8_19;
 typedef struct { u32 field_0, field_4, field_8, field_C; u32 *field_10; } struct_14_12;
 extern u8 D_sc03_078_801EFE3C;
 extern void StartFade();
-extern void func_80175414();
+extern void HudShow();
 extern s32 *D_80126B10;
 
 s32 func_sc03_078_801EF47C(u8 *arg0) {
     D_80126B10 = &D_sc03_078_801EFE3C;
     StartFade(0);
-    func_80175414();
+    HudShow();
     AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
     return 0;
 }
@@ -197,11 +197,11 @@ void func_sc03_078_801EF66C(u8 *arg0) {
 }
 
 extern void NextPhase();
-extern void func_80175414();
+extern void HudShow();
 
 void func_sc03_078_801EF6A8(s32 arg0) {
     NextPhase(arg0);
-    func_80175414();
+    HudShow();
 }
 
 extern u8 D_sc03_078_801EF46C;
@@ -361,7 +361,7 @@ extern s32 D_sc03_078_801EFEC4[];
 extern s32 D_sc03_078_801EFEE0[];
 extern s32 GetProgress();
 extern s32 GetProgressBand();
-extern s32 func_80187890();
+extern s32 ProgressBucket_2();
 extern s32 GetLateProgressBand();
 
 void func_sc03_078_801EFBC0(u8 *arg0) {
@@ -373,7 +373,7 @@ void func_sc03_078_801EFBC0(u8 *arg0) {
         return;
     }
     if (temp_v0 < 0x384) {
-        AF(arg0, s32, 0xE4) = D_sc03_078_801EFEC4[func_80187890()];
+        AF(arg0, s32, 0xE4) = D_sc03_078_801EFEC4[ProgressBucket_2()];
         return;
     }
     AF(arg0, s32, 0xE4) = D_sc03_078_801EFEE0[GetLateProgressBand()];

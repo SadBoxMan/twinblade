@@ -73,6 +73,9 @@ SpinPlatformSlowStop = 0x8017D9D8; // type:func
 SpinPlatformSpeedUp = 0x8017DAA0; // type:func
 SpinArmStep_1 = 0x8017DC54; // type:func
 PlainTalkerStartEvent = 0x8017DD8C; // type:func
+// ---- r1086 naming batch (docs/r1086_stage_names.csv, his sitting Mon 7 Dec 2026)
+ContinuePointOpenPart = 0x8017E150; // type:func
+ContinuePointClosePart = 0x8017E160; // type:func
 // Outside symbols (the EXE and its bss: from the first splat pass, plain names)
 EaseAngle = 0x80012ABC; // type:func
 EaseValue = 0x80012C6C; // type:func
@@ -86,7 +89,7 @@ SaveContinuePoint = 0x800296F8; // type:func
 PlaySoundId = 0x8002D4C8; // type:func
 g_PrimNext = 0x800A5E60;
 g_WorldOtTable = 0x800A6610;
-D_800B9A02 = 0x800B9A02;
+g_WorkFrame = 0x800B9A02;
 func_800D0C48 = 0x800D0C48; // type:func
 func_800D1E28 = 0x800D1E28; // type:func
 func_800D1EBC = 0x800D1EBC; // type:func

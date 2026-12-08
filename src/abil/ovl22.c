@@ -166,7 +166,7 @@ void BO_FlyInit(u8 *arg0) {
     BO_FlyFree(arg0);
 }
 
-extern u16 D_800B99DA;
+extern u16 g_WorkStageTick;
 extern s32 func_80146E98();
 
 extern void func_80146E90();
@@ -178,7 +178,7 @@ void BO_FlyOrbit(u8 *arg0) {
 
     m = AF(arg0, u8 *, 0x20);
     if (AF(arg0, s32, 0x54) != 0) {
-        v = D_800B99DA & 1;
+        v = g_WorkStageTick & 1;
         if (v) {
             v = 0x100;
         } else {
@@ -213,7 +213,7 @@ void BO_FlyHover(u8 *arg0) {
     s32 v;
     u8 *m = AF(arg0, u8 *, 0x20);
 
-    v = D_800B99DA & 1;
+    v = g_WorkStageTick & 1;
     if (v) {
         v = 0x140;
     } else {

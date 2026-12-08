@@ -16,8 +16,8 @@ extern void CutDrawPic1(s32 a, s32 b);
 extern void CutDrawPic2(s32 a, s32 b);
 extern u16 D_800B99E4;
 extern u16 D_800B99E6;
-extern s16 D_800B99E8;
-extern u8 D_800B9A11;
+extern s16 g_WorkTimer;
+extern u8 g_WorkDrawHideMask;
 extern char g_CutPic1Path[];
 extern char g_CutPic2Path[];
 extern char D_800CFAB4[];
@@ -34,7 +34,7 @@ extern s32 D_800D1370;
 extern s32 g_CutSubStep;
 
 void CutDebugMain(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
 
     D_800CFAB4[11] = D_800B99E4 + '0';
     SetDebugText(1, (s32)D_800CFAB4, 0x60, 0x64, 0, 0);
@@ -49,13 +49,13 @@ void CutDebugMain(void) {
 }
 
 void CutDebugInit(void) {
-    D_800B9A11 = 1;
+    g_WorkDrawHideMask = 1;
     ClearObjectPools();
     ClearDebugText();
     D_800D1364 = 0;
     QueueImage(g_CutDebugFontUpload);
     StartFade(0);
-    D_800B99E8 = 0;
+    g_WorkTimer = 0;
     NextStep();
 }
 
@@ -66,7 +66,7 @@ void CutDebugFadeIn(void) {
 }
 
 void CutDebugHold(void) {
-    if (++D_800B99E8 > 0x80 || TestPadsAny(0, 0x800) != 0) {
+    if (++g_WorkTimer > 0x80 || TestPadsAny(0, 0x800) != 0) {
         StartFade(4);
         NextStep();
     }
@@ -176,7 +176,7 @@ extern CutSprt *g_PrimNext;
 extern u32 D_800AA60C[][0x1000];
 
 void CutDrawPic1(s32 a, s32 b) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     CutSprt *p;
 
     a -= 160;
@@ -239,7 +239,7 @@ void CutDrawPic1(s32 a, s32 b) {
 }
 
 void CutDrawPic2(s32 a, s32 b) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     CutSprt *p;
 
     a -= 160;

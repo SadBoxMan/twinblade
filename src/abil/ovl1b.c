@@ -68,9 +68,9 @@ void Mint_Cleanup(void) {
 extern u8 D_ovl1b_800CB558[];
 extern void SetShapeCircle();
 extern u8 *func_801465C0();
-extern void func_8001CD50();
+extern void InitSpriteKind5();
 
-extern u16 D_800B99DA;
+extern u16 g_WorkStageTick;
 extern void SetScaleMatrix();
 extern void func_8012F14C();
 extern void func_800D20C0();
@@ -85,7 +85,7 @@ static inline void Mint_RingFaceCamera(u8 *arg0, u8 *mat, AVec *v) {
     AF(arg0, u16, 0xA) = v->vy;
     AF(arg0, u16, 0xE) = v->vz;
     func_800D23D0(&r);
-    r.vz = (D_800B99DA & 0x1F) << 7;
+    r.vz = (g_WorkStageTick & 0x1F) << 7;
     RotMatrixYXZ(&r, &m);
     MulMatrix(mat, &m);
 }
@@ -140,7 +140,7 @@ static inline void Mint_RingPlace(u8 *arg0) {
     AF(arg0, u16, 0xA) = pv->vy;
     AF(arg0, u16, 0xE) = pv->vz;
     func_800D23D0(&ang);
-    ang.vz = (D_800B99DA & 0x1F) << 7;
+    ang.vz = (g_WorkStageTick & 0x1F) << 7;
     RotMatrixYXZ(&ang, &m);
     MulMatrix(arg0 + 0x38, &m);
 }
@@ -201,7 +201,7 @@ void Mint_RingInit(u8 *arg0) {
     }
     o = func_801465C0();
     if (o != NULL) {
-        func_8001CD50(o, D_ovl1b_800CB558);
+        InitSpriteKind5(o, D_ovl1b_800CB558);
         AF(o, u8 *, 0x34) = arg0 + 0x38;
         AF(o, s16, 0x1A) = 0;
         AF(o, s16, 0x18) = 0;

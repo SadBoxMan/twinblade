@@ -71,7 +71,7 @@ void DKick_Air(u8 *arg0) {
 extern void func_80149374();
 extern u8 D_ovl26_800CC3C4;
 extern s32 func_8014659C();
-extern void func_8001C810();
+extern void InitModelKind5();
 extern void func_80146CA0();
 extern AObj68 D_8011F9D0[];
 
@@ -104,7 +104,7 @@ void DKick_AfterImageInit(u8 *arg0) {
     temp_v0 = func_8014659C();
     AF(arg0, void *, 0x20) = temp_v0;
     if (temp_v0 != 0) {
-        func_8001C810(temp_v0, &D_ovl26_800CC3C4);
+        InitModelKind5(temp_v0, &D_ovl26_800CC3C4);
         AF(temp_v0, s32, 4) |= 0x50000000;
         func_80149374(temp_s2, arg0 + 4);
         AF(temp_v0, AMtx, 0x34) = AF(AF(temp_s2, void *, 0x20), AMtx, 0x34);
@@ -114,7 +114,7 @@ void DKick_AfterImageInit(u8 *arg0) {
     DKick_AfterImageFree(arg0);
 }
 
-extern u16 D_800B99DA;
+extern u16 g_WorkStageTick;
 
 void DKick_AfterImageFollow(u8 *arg0) {
     u8 *s;
@@ -128,7 +128,7 @@ void DKick_AfterImageFollow(u8 *arg0) {
     func_80149374(s, arg0 + 4);
     AF(m, AMtx, 0x34) = AF(AF(s, u8 *, 0x20), AMtx, 0x34);
     AF(m, s32, 4) &= 0x7FFFFFFF;
-    if (D_800B99DA & 1) {
+    if (g_WorkStageTick & 1) {
         AF(m, s32, 4) |= 0x80000000;
     }
 }

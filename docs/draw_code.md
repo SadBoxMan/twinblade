@@ -368,7 +368,8 @@ ones carry the blend in their own tpage.
 | 0x800277DC | DrawPolyFT3 | POLY_FT3 | FT3 TGE, 28 | the record's colour with its code byte; depth max SZ >> 2 when g_SortAttr & 0x8000 |
 | 0x800279AC | DrawPolyFT4 | POLY_FT4 | FT4 TGE, 32 | the same |
 
-What "env map" looks like in play is **Unconfirmed** (the name reads the screen-space uv; no capture checked it).
+~~What "env map" looks like in play is **Unconfirmed** (the name reads the screen-space uv; no capture checked it).~~
+[r1076: the Fire Scroll's is seen, end of this section; the Water Scroll's is not.]
 
 **Which models use it (r759, `tools/draw_census.py`).** The env-map builders run only for a lit (attr bit 0x40
 clear) model of kind 5 (InitTransModel, the one kind that sorts through SortTransObject) with attr 0x10000 or 0x20000.
@@ -389,6 +390,16 @@ blend rate. So the open row's static half is closed. **Unconfirmed**: (a) the lo
 the Water or Fire Scroll technique active); (b) a +4 value copied from data or a variable rather than a constant
 (the C read covers constants only; no such write to a kind-5 model was seen, but not every non-constant +4 store
 was traced to its object).
+
+**r1076 (Sun 6 Dec 2026; stored dumps, no game run): the Fire Scroll aura is seen.** LuciDin's Frost Dragon replay, map 0x3067,
+E: captures/r854c_75m9_corr (and r854c_75m6_pose), slot 3 = 0x33. At v10713 the live 0x68 kind 0x10 (state 1, its model at
+scale 0x1000) owns model **0x800AFBF0: kind 5, attr 0x50020000**. The GPU log holds **39 packets** (POLY_GT3 0x36 / POLY_GT4 0x3E,
+of the mesh's 80 primitives: the front faces) with **tpage 0x0038, CLUT 0x48D6 = (352, 291)** and every uv in u 0xE0-0xFF, v
+0x60-0x7F: exactly g_EnvMapTex[1] = (0x238, 0x160, 32, 32) and D_8006389C[1] = 0x23 (row 0x100 + 0x23), abr 1. Their box is x -16..14,
+y -23..7, round Musashi; in other dumps it is smaller (v10585 8 x 8) as the aura grows and shrinks. The texture's 16 colours run
+yellow, orange, red, black. On screen (the frame buffer): **a small see-through shell of red and yellow fire round
+Musashi's body**. The three fireballs round him are the kind-0x11 sprites and the line of flames ahead of him the kind-0x12
+sprites, not this model. The Water Scroll's barrier (texture 0) stays **look only**: docs/r1076_p2a_dumps.md.
 
 ### 5.3 The preset sorter (Musashi's first two parts)
 
@@ -650,6 +661,34 @@ y -110 to -151 (the clip is y -110..+109 about the offset), and the whole frame 
 DrawFadeWhite (the shot is a white field): nothing of the pieces can be seen. The look stays **Unconfirmed (look only)**:
 it needs the room after A254's defeat (A451's own set-up).
 
+**r1076 (Sun 6 Dec 2026; stored dumps, no game run): the look is seen, with A451's own `al`.** LuciDin's SC06_029 drive
+(E: captures/r854d_dr105_look, RAM / VRAM / GPU log every 32nd vblank, v6121-v51121) plays on past the defeat. D_801DCCA0
+reads 0 to v25353, **0x80 from v25385**, **0x74 at v28233, 0x34 at v28265, 0 from v28297** (one -4 step a field frame, 0x40 in
+32 vblanks). The four pieces (E1000040, then POLY_F4 0x2A, then POLY_FT4 0x2E with CLUT 0x7880 / tpage 0x00A9) are in 60 logged
+frames with `al` above 0: `2AFFFFFF` / `2E808080` from v26377 (all four in view from v28009, y -36..31, two of them cut by the screen's sides),
+`2AF0F0F0` / `2E787878` at v28233, `2A707070` / `2E383838` at v28265 (the level of the field frame before the RAM dump).
+In the frame buffer (drawn half y 240-479) they are **two-panel grilles in the left and right walls**: plain at v28201, dimmer
+at v28233 and v28265, and at v28297, where both packets are colour 0, **black openings** (a 28 x 35 patch inside the right
+pair: mean 5-bit RGB 7.9 / 6.3 / 5.2, 6.8 / 5.3 / 4.2, 3.0 / 2.3 / 1.8, then 100% black). So at `al` 0x80 the grilles
+cover the openings and DimStageMesh fades them away. In the drive's other 831 logged frames with the pieces (`al` 0, the fight before it
+included) both packets are colour 0, so the walls show the openings. What the openings are for is not read (AI-Unconfirmed).
+
+**What the letters look like (r1076, Sun 6 Dec 2026; stored draw lists on E:, no game run).** One logged frame per room, the room
+packets' colour words, and the frame itself:
+
+| letter | dump | packets | on screen |
+|---|---|---|---|
+| B | SC03_012/capture_151 | 1,070 FT4 + 59 FT3, all 0x808080 | a plainly lit room |
+| E | r854b_38_SC03_090 v5193, r854b_48_SC03_104 v5673 | unlit FT3 / FT4 **colour 000000** (88, 89); 145 / 96 Gouraud | a black room with soft pools of light |
+| F | SC03_006/capture_102, 103 (night) | unlit FT3 / FT4 **colour 0x600000 = (0, 0, 0x60)**; Gouraud with b 0x80 | a dark blue room, one lit patch on Musashi (docs/time_of_day.md 5) |
+| G | r854b_39_SC03_092 v5273 | FT4 in **36 grey levels** (0x80 down to 0x54 and lower) | far walls fade to black |
+| K | r854b_59_SC03_116 v5233 | 110 Gouraud, no flat room quad in view | lit strips of floor, dark past them |
+| L | r854b_50_SC03_107 v5593 | FT4 in **81 grey levels** (0x32 down to 0) | a dim tunnel, black in the distance |
+| M | r854d_dr105_look | above | the fading wall grilles |
+
+'D', 'I' (r550) and 'J' (r782) have their own notes. 'C', 'H' and 'N' copy the record's colours, so they have no look of their own.
+r854b_37_SC03_089 (an 'E' image) is drawn at 0x808080 throughout, which fits 6.2.2's scan finding no 'E' block in it.
+
 #### 6.2.2 Evidence
 
 * **Matched C (proof in full).** Every body above is matched, placed C (`make check-stg`): the files and lines are
@@ -725,7 +764,7 @@ it needs the room after A254's defeat (A451's own set-up).
   or 5 elsewhere would run record [4] / [5]'s hook and load the 'K' block with renderer slot 0xD = 0.
 * ~~What the depth-ramp CLUTs of 'D' and 'I' look like~~: distance-fog ramps, read from VRAM by r550 ('D' and 'I'
   above). Still open: the type-3 blend of 'M' on screen, **Unconfirmed (look only; r751 checked that no file on disc
-  settles it)**: the packets are read (DrawBlendQuadMesh, level D_801DCCA0 stepped 0x80 / -4 / +4), what they look
+  settles it; **r1076: seen, 6.2.1's 'M' notes**)**: the packets are read (DrawBlendQuadMesh, level D_801DCCA0 stepped 0x80 / -4 / +4), what they look
   like needs a run: a capture of SC06_029's four wall pieces with `al` above 0, i.e. the room entered as the game
   enters it, not by a debug warp (r550's warp to SC06_029 also traps in the port about 300 vblanks after the load, a
   separate port issue).
@@ -1103,7 +1142,8 @@ between copies):
   doorway record on disc leads there, and the block is a copy of SC03_116's mesh; r1051: no record is built at run
   time either, every RequestMapChange argument is a record on disc; a debug scene jump is the only fringe way in).
   ~~The look of the 'D' / 'I' depth
-  CLUTs~~ (r550). Left: 'M''s type-3 blend on screen (**Unconfirmed**, needs a capture of SC06_029 entered normally);
+  CLUTs~~ (r550). ~~Left: 'M''s type-3 blend on screen (**Unconfirmed**, needs a capture of SC06_029 entered normally)~~
+  (**seen by r1076** in LuciDin's stored drive, 6.2.1: four wall grilles that fade away to black openings);
   ~~'B' types 8-15~~: closed by r759 (6.4, `tools/draw_census.py`): no loaded 'B' block holds them; the only 574
   records are in SC01_005 / SC01_006's unreferenced grid block. ~~Which shop-room file holds which 'N' block~~ and
   ~~what loads SC03_111's 'C' block~~: closed by r764 (6.4.1, `tools/draw_census.py --subrooms --ram` / `--unref`):
@@ -1119,14 +1159,16 @@ between copies):
   primitive G3 / G4 mesh: the Water Scroll barrier (ovl32, 0x40010000, texture 0) and the Fire Scroll aura (ovl33,
   0x50020000, texture 1); no stage, engine or EXE model. Left: what they look like on screen (**Unconfirmed**, look
   only: needs a capture of Musashi with either technique active), and attribute values copied from data, which the
-  constant read cannot rule out (**Unconfirmed**, none seen).
+  constant read cannot rule out (**Unconfirmed**, none seen). [r1076: the Fire Scroll aura's look is seen, 5.2; the Water
+  Scroll barrier's is left.]
 * ~~Which map surfaces use the odd-type depth push~~: closed as far as static data goes by r759 (6.4): types 3 / 7 in
   65 blocks of 50 images (type 5 never, type 1 twice), listed per block by `tools/draw_census.py`; 67% of the pushed
   records are level (the floor layer of r737's pedestal), 15% vertical, 18% other. What the vertical and other
   pushed surfaces are on screen is **Unconfirmed** (look only: a capture of SC06_010, SC03_112 or SC05_003 with an
   actor beside one). **r782: SC06_010's 'J' set proven on the GPU** (6.4 r782: a ring of 16 vertical quads linked +128 OT
   entries behind the type-2 quads of its own plane, 21 grey levels darker); SC03_112 / SC05_003 and the 'C' sets not
-  captured.
+  captured. [r1076 fold: stale; r798 (6.4) proved SC03_112's and SC05_003's 'C' sets on the GPU, 128 entries back, no
+  exception.]
 * Notes for asset work, kept from r11: the per-chunk box is what the map exporter's chunk directories are, and the
   8-case type switch is the set of polygon kinds the map packets hold; the odd types are depth-pushed layers (above),
   which the map exporter should keep as a flag rather than read as semi-transparency. r759 (6.4) adds two for the

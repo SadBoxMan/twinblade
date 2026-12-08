@@ -30,7 +30,7 @@ extern u16 D_80115112;
 extern u16 D_80115116;
 extern void (*D_sc01_004_8018C2BC[])();
 extern void TickPlayTime();
-extern void func_801754A8();
+extern void HudFrame();
 extern void StageModeNop();
 extern void (*D_sc01_004_8018C2EC[])();
 
@@ -46,7 +46,7 @@ extern s32 D_sc01_004_80190248;
 extern s32 D_sc01_004_80190250;
 extern void func_800D24A0();
 extern void StageMenuLoadPage();
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u16 D_80115114;
 extern void func_800D2624();
 
@@ -126,7 +126,7 @@ void DrawRoomMeshC(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -429,13 +429,13 @@ s32 RoomExitStep_2_0(SceneTask *arg0) {
     return 0;
 }
 
-extern s8 D_800B9A15;
+extern s8 g_WorkPauseBlock;
 extern s32 D_801151D0;
 extern s32 D_sc01_004_8019024C;
 extern s32 D_801151C8[];
 extern s32 GetMessageAnswer();
 extern s32 GetPadPressedDirWide();
-extern s32 func_8014168C();
+extern s32 GetColumnEntry();
 extern s32 StageMenuConfirm();
 extern void CloseMessage0();
 extern void StageMenuDraw();
@@ -512,7 +512,7 @@ extern u16 D_80115122;
 extern u16 D_80115120;
 extern s32 GetPadHeldDirWide();
 
-extern u8 D_800B9A13;
+extern u8 g_WorkPauseMenu;
 extern void *g_SubscreenHook;
 void SubscreenFrame(void);
 extern u8 D_sc01_004_801802EA;
@@ -592,7 +592,7 @@ extern u8 *func_800D29F8();
 
 extern OtE804 g_FrontOt[];
 extern s32 DrawMessage0();
-extern s32 DrawChoiceCursor();
+extern s32 DrawBalloonFrame();
 extern u8 D_sc01_004_8018BB58;
 extern u8 D_sc01_004_8018BB6C;
 extern u8 D_sc01_004_8018C2B0;
@@ -685,8 +685,8 @@ s16 GetStageMenuChoice(void) {
 void OpenStageMenu(s32 arg0, s32 arg1) {
     extern void StageMenuFrame(void);
 
-    D_800B9A15 = 1;
-    D_800B9A13 = 4;
+    g_WorkPauseBlock = 1;
+    g_WorkPauseMenu = 4;
     g_Subscreen.unk0 = 3;
     D_80115112 = 0;
     D_80115126 = arg0;
@@ -695,9 +695,9 @@ void OpenStageMenu(s32 arg0, s32 arg1) {
 }
 
 void CloseStageMenu(s32 arg0) {
-    D_800B9A15 = 1;
+    g_WorkPauseBlock = 1;
     D_80115112 = 7;
-    D_800B9A13 = 1;
+    g_WorkPauseMenu = 1;
     g_Subscreen.unk0 = 0;
     D_80115126 = arg0;
     D_sc01_004_80190118 = 0;
@@ -706,7 +706,7 @@ void CloseStageMenu(s32 arg0) {
 
 void StageMenuFrame(void) {
     TickPlayTime();
-    func_801754A8();
+    HudFrame();
     D_sc01_004_8018C2BC[D_80115112]();
     StageModeNop();
     D_80115116 += 1;
@@ -844,10 +844,10 @@ void StageMenuStep_2(void) {
     u16 *h;
     s16 x;
 
-    D_801151D0 = D_801151C8[D_800B9A02];
+    D_801151D0 = D_801151C8[g_WorkFrame];
     st = StageMenuInput();
     StageMenuDraw();
-    r = func_8014168C(D_8011511A);
+    r = GetColumnEntry(D_8011511A);
     c = D_80115138[(u16) D_8011511A];
     if (D_80115126 != 4) {
         if (D_sc01_004_80190248 != 0) {
@@ -868,7 +868,7 @@ void StageMenuStep_2(void) {
     x = st;
     if (x < 0) {
         CloseMessage0();
-        D_800B9A15 = 0;
+        g_WorkPauseBlock = 0;
         if (x == -1) {
             PlaySoundId(0x474, 0);
         }
@@ -881,7 +881,7 @@ void StageMenuStep_3(void) {
     u8 unused[8];
     u16 k;
 
-    D_801151D0 = D_801151C8[D_800B9A02];
+    D_801151D0 = D_801151C8[g_WorkFrame];
     if (D_sc01_004_80190248 != 0) {
         if (GetMessageAnswer(D_sc01_004_8019024C) != 0) {
             D_sc01_004_80190248 = 0;
@@ -889,11 +889,11 @@ void StageMenuStep_3(void) {
     } else if (GetPadPressedDirWide(0) & 0x50) {
         k = D_8011511A;
         if (D_80115138[k] == 8) {
-            StageMenuConfirm(0xF, (s16) func_8014168C((s16) k));
+            StageMenuConfirm(0xF, (s16) GetColumnEntry((s16) k));
         }
         if (D_sc01_004_80190110 != 0) {
             CloseMessage0();
-            D_800B9A15 = 0;
+            g_WorkPauseBlock = 0;
             PlaySoundId(0x474, 0);
             D_80115112++;
         } else {
@@ -905,7 +905,7 @@ void StageMenuStep_3(void) {
 }
 
 void StageMenuStep_4(void) {
-    if (D_80115114 == (D_800B9A02 ^ 1)) {
+    if (D_80115114 == (g_WorkFrame ^ 1)) {
         func_800D2624();
         return;
     }
@@ -932,7 +932,7 @@ s32 StageMenuInput(void) {
         D_sc01_004_80190248 = 0;
     }
     rep = GetPadHeldDirWide(0);
-    r = func_8014168C(*(s16 *)D_80115118.p2);
+    r = GetColumnEntry(*(s16 *)D_80115118.p2);
     cur = *(u16 *)D_80115118.p2;
     kind = D_80115138[cur];
     if (btn & 0x40) {
@@ -1028,7 +1028,7 @@ void StageMenuDraw(void) {
     p = D_801151D0;
     r = D_80115134;
     if (D_80115126 != 4) {
-        p = DrawMessage0(p, &g_FrontOt[D_800B9A02], 2);
+        p = DrawMessage0(p, &g_FrontOt[g_WorkFrame], 2);
         if (D_80115126 == 0 || D_80115126 == 3) {
             tbl = &D_sc01_004_8018BB6C;
         } else {
@@ -1043,7 +1043,7 @@ void StageMenuDraw(void) {
             }
         }
         p = (s32)func_800D27DC(2, p, tbl, 1, 0);
-        p = DrawChoiceCursor(p, g_FrontOtOrg[D_800B9A02].ot + 2, &D_sc01_004_8018C2B0, 0);
+        p = DrawBalloonFrame(p, g_FrontOtOrg[g_WorkFrame].ot + 2, &D_sc01_004_8018C2B0, 0);
     }
     c = *(u16 *)&D_8011511A == 0 ? 1 : (D_80115126 == 2 || D_80115126 == 3) ? 3 : 2;
     n = c;
@@ -1054,7 +1054,7 @@ void StageMenuDraw(void) {
     }
     SetDrawMode(p, 0, 0, 0x15, 0);
     *(u32 *)p = 0x2000000;
-    addPrim(&g_FrontOtOrg[((U16RE804 *)&D_800B9A02)->v].ot[2], p);
+    addPrim(&g_FrontOtOrg[((U16RE804 *)&g_WorkFrame)->v].ot[2], p);
     p += 0x28;
     ((S32R *)&D_801151D0)->v = p;
 }
@@ -1246,7 +1246,7 @@ SprtE804 *StageMenuDrawCursor(SprtE804 *p, u16 *tbl, s16 id, u8 *obj, s32 col) {
     p->clut = 0x4056;
     p->code = col | 0x64000000;
     if (kind < 6) {
-        k = func_8014168C(id) * 2;
+        k = GetColumnEntry(id) * 2;
     } else {
         k = (*(u8 *)&D_80115148[id] - D_80115140[id].v) * 2;
     }
@@ -1255,7 +1255,7 @@ SprtE804 *StageMenuDrawCursor(SprtE804 *p, u16 *tbl, s16 id, u8 *obj, s32 col) {
     p->y = uv[1];
     p->h = 8;
     p->w = 8;
-    addPrim(&g_FrontOtOrg[((U16RE804 *)&D_800B9A02)->v].ot[2], p);
+    addPrim(&g_FrontOtOrg[((U16RE804 *)&g_WorkFrame)->v].ot[2], p);
     p++;
     if (kind >= 6) {
         cur = D_8011511A;
@@ -1281,7 +1281,7 @@ SprtE804 *StageMenuDrawCursor(SprtE804 *p, u16 *tbl, s16 id, u8 *obj, s32 col) {
                 p->x = *(s32 *)(obj + 8) + *(s32 *)(obj + 0xC) - 13;
                 p->w = 8;
                 p->h = 8;
-                addPrim(&g_FrontOtOrg[((U16RE804 *)&D_800B9A02)->v].ot[2], p);
+                addPrim(&g_FrontOtOrg[((U16RE804 *)&g_WorkFrame)->v].ot[2], p);
                 p++;
             }
         }
@@ -1381,7 +1381,7 @@ s32 StageMenuConfirm(s32 arg0, s32 arg1) {
         (*q)++;
         break;
     case 8:
-        t = func_8014168C(1);
+        t = GetColumnEntry(1);
         if ((s16)t == 0) {
             SetFlag(0xE8, 1);
         }
@@ -1440,7 +1440,7 @@ s32 StageMenuConfirm(s32 arg0, s32 arg1) {
 s32 StageMenuIsChoiceUnset(void) {
     s32 r;
     if (GetVar(D_sc01_004_801802EA) & 0xFF) {
-        r = !(GetVar(D_sc01_004_801802E4[(s16) func_8014168C(1)]) & 0xFF);
+        r = !(GetVar(D_sc01_004_801802E4[(s16) GetColumnEntry(1)]) & 0xFF);
         return r;
     }
     r = 0;

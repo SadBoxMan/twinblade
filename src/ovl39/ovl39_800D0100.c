@@ -25,12 +25,12 @@ extern s16 g_AltTitleCursor;
 extern s32 D_800EC8B0;
 
 void AltTitleMain(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     g_AltTitleSteps[w->step]();
 }
 
 void AltTitleInit(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     w->unkA3E1 = 1;
     ClearObjectPools();
     ClearDebugText();
@@ -66,7 +66,7 @@ extern void StartFade(s32 a);
 extern void PlaySoundId(s32 a, s32 b);
 
 void AltTitleMenu(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     u16 pad;
     pad = GetPadPressedDir(0);
     if (pad & 0x4000) {
@@ -103,7 +103,7 @@ void AltTitleMenu(void) {
 }
 
 void AltTitleFadeOutFinish(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     RECT r;
     if (FadeStep(4)) {
         switch (g_AltTitleCursor) {
@@ -134,7 +134,7 @@ void AltTitleFadeOutFinish(void) {
 }
 
 void AltTitleInit2(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     s32 unused[4];
     ClearObjectPools();
     ClearDebugText();
@@ -150,7 +150,7 @@ void AltTitleInit2(void) {
 }
 
 void AltTitleQueueImages(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     s32 unused;
     ClearDebugText();
     QueueImage(D_800D93FC);
@@ -158,7 +158,7 @@ void AltTitleQueueImages(void) {
 }
 
 void AltTitleFadeIn(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     DrawAltTitleHigh();
     g_AltTitleBrightness += 4;
     if (g_AltTitleBrightness >= 0x80) {
@@ -185,7 +185,7 @@ extern TitleSprt D_800EC944;
 extern TitleSprt D_800EC98C;
 
 void AltTitleMenu2(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     s32 moved;
     DrawAltTitleHigh();
     D_800EC888 = GetPadPressedDir(0);
@@ -233,7 +233,7 @@ void AltTitleMenu2(void) {
 }
 
 void AltTitleBlinkChoice(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     DrawAltTitleHigh();
     D_800EC898++;
     if (D_800EC898 & 4) {
@@ -247,7 +247,7 @@ void AltTitleBlinkChoice(void) {
 }
 
 void AltTitleFadeOut(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     g_AltTitleBrightness -= 4;
     if (g_AltTitleBrightness < 0) {
         g_AltTitleBrightness = 0;
@@ -260,7 +260,7 @@ void AltTitleFadeOut(void) {
 }
 
 void AltTitleFinish(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     QueueImage(D_800D4E6C);
     switch (g_AltTitleCursor) {
     case 0:
@@ -302,7 +302,7 @@ void AltTitleLoadPicture(void) {
 }
 
 void DrawAltTitleLow(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     setlen(&D_800EC8B4, 5);
     D_800EC8B4.tpage = 0xE100010A;
     D_800EC8B4.code = 0x64;
@@ -369,7 +369,7 @@ extern TitleSprt D_800EC914;
 extern TitleSprt D_800EC92C;
 
 void DrawAltTitleHigh(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     setlen(&D_800EC8B4, 5);
     D_800EC8B4.tpage = 0xE100008A;
     D_800EC8B4.code = 0x64;

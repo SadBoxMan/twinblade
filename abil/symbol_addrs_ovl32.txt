@@ -47,9 +47,6 @@ ScrollWater_ShardFade = 0x800CE134; // type:func
 ScrollWater_EndShardUpdate = 0x800CE188; // type:func
 ScrollWater_BreakShardFade = 0x800CE1C4; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
-func_8001C810 = 0x8001C810; // type:func
-func_80020F34 = 0x80020F34; // type:func
-D_800B99DA = 0x800B99DA;
 D_800B9A08 = 0x800B9A08;
 func_800D20C0 = 0x800D20C0; // type:func
 func_800D21C4 = 0x800D21C4; // type:func

@@ -12,9 +12,7 @@ DKick_AfterImageInit = 0x800CB0B0; // type:func
 DKick_AfterImageFollow = 0x800CB188; // type:func
 DKick_AfterImageFree = 0x800CB24C; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
-func_8001C810 = 0x8001C810; // type:func
 D_80078EC1 = 0x80078EC1;
-D_800B99DA = 0x800B99DA;
 D_8011F9D0 = 0x8011F9D0;
 func_8014659C = 0x8014659C; // type:func
 func_801466F0 = 0x801466F0; // type:func

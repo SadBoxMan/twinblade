@@ -32,10 +32,10 @@ extern s32 D_800AEFD0[];
 extern s32 RequestLoad(s32 kind, s32 id, s32 *file, s32 dest, LoadParam *param);
 extern u16 D_800B99F6;          /* Work +0xA3C6: the stage step */
 extern s16 D_800B9A08;          /* Work +0xA3D8: the map id */
-extern u8 D_800B9A10;
-extern u8 D_800B9A11;
-extern u8 D_800B9A17;
-extern u8 D_800B9A64;
+extern u8 g_WorkMapLive;
+extern u8 g_WorkDrawHideMask;
+extern u8 g_WorkPauseAllowed;
+extern u8 g_WorkDemoActive;
 extern s16 D_800B99F2;
 extern void (*D_8018D7A4[])(void);
 extern void SetGameState(s32 a);
@@ -53,67 +53,67 @@ extern s32 func_800CF854(void);
 extern void func_800CFBBC(void);
 extern s32 func_800D0588(void);
 extern void func_800D0630(void);
-void func_801282EC(void);
-void func_801285E4(void);
-void func_80128678(void);
-void func_80128714(void);
-void func_80128A28(void);
-void func_80128AF4(void);
+void StageTrialEnd(void);
+void StageEnter(void);
+void StagePlay(void);
+void StageLeave(void);
+void StageLoadScreen(void);
+void StageSaveScreen(void);
 void SetMapOtDepth(void);
 void InitProps(void);
 void ClearProps(void);
 void InitCameras(s32 a);
 void InitCameraShake(void);
-void func_8013E558(void);
-void func_8013E67C(void);
+void OpenFreezeScreen(void);
+void OpenPauseScreen(void);
 void LoadRoom(void);
-void func_80145CEC(void);
-void func_80146074(void);
+void InitPlayer(void);
+void StageStartNop(void);
 void ClearHudSlots(void);
-void func_80175308(void);
-void func_80175494(void);
+void HudInit(void);
+void HudOff(void);
 void InitMessages(void);
-void func_80178608(void);
-s32 func_801288B0(void);
-s32 func_801288E8(void);
-s32 func_80128940(void);
-s32 func_80128998(void);
-s32 func_801289F0(void);
+void ResetActors(void);
+s32 LoadBlockSC03_066(void);
+s32 LoadBlockSC07_003(void);
+s32 LoadBlockSC07_004(void);
+s32 LoadBlockSC02_009(void);
+s32 LoadBlockSC02_010(void);
 
-void func_80128178(void) {
-    func_801285E4();
+void StageEnterStub(void) {
+    StageEnter();
 }
 
-void func_80128198(void) {
-    func_80128678();
+void StagePlayStub(void) {
+    StagePlay();
 }
 
-void func_801281B8(void) {
-    func_80128714();
+void StageLeaveStub(void) {
+    StageLeave();
 }
 
-void func_801281D8(void) {
-    func_8013E67C();
+void PauseMenuStub(void) {
+    OpenPauseScreen();
 }
 
-void func_801281F8(void) {
-    func_8013E558();
+void FreezeScreenStub(void) {
+    OpenFreezeScreen();
 }
 
 s32 GetStageLoadAddr(void) {
     return D_801EBC68;
 }
 
-void func_80128228(void) {
-    func_80128A28();
+void LoadScreenStub(void) {
+    StageLoadScreen();
 }
 
-void func_80128248(void) {
-    func_80128AF4();
+void SaveScreenStub(void) {
+    StageSaveScreen();
 }
 
-void func_80128268(void) {
-    func_801282EC();
+void TrialEndStub(void) {
+    StageTrialEnd();
 }
 
 /* the stage's step: one handler per stage step (0-8) */
@@ -123,11 +123,11 @@ void StageStep(void) {
     }
 }
 
-void func_801282CC(void) {
+void GoTrialEnd(void) {
     SetGameState(0x11);
 }
 
-void func_801282EC(void) {
+void StageTrialEnd(void) {
     ClearObjectPoolsAlt();
     ClearDebugText();
     ClearProps();
@@ -142,23 +142,23 @@ void LoadMapExtras(void) {
     switch (D_800B9A08) {
     case 0x300E:
         if (func_800CF854() == 0) {
-            r = func_80128998();
+            r = LoadBlockSC02_009();
         } else {
-            r = func_801289F0();
+            r = LoadBlockSC02_010();
         }
         break;
     case 0x30A0:
         if (t < 0x640) {
-            r = func_801288E8();
+            r = LoadBlockSC07_003();
         } else {
-            r = func_80128940();
+            r = LoadBlockSC07_004();
         }
         break;
     case 0x3014:
         if (t != 0x4B0 || (GetFlag(0x138) & 0xFF) != 0) {
             r = 1;
         } else {
-            r = func_801288B0();
+            r = LoadBlockSC03_066();
         }
         break;
     default:
@@ -179,40 +179,40 @@ void StageStart(void) {
     func_800CFBBC();
     ClearDebugText();
     DisableFog();
-    D_800B9A17 = 0;
-    D_800B9A10 = 0;
+    g_WorkPauseAllowed = 0;
+    g_WorkMapLive = 0;
     InitCameraShake();
     InitCameras(0);
     func_800D0630();
-    func_80145CEC();
+    InitPlayer();
     LoadRoom();
     NextGameStateStep();
 }
 
-void func_801284B8(void) {
+void StageStartMusic(void) {
     if (func_800D0588() != 0) {
         ClearDebugText();
         NextGameStateStep();
     }
 }
 
-void func_801284F0(void) {
-    func_80175308();
+void StageStartHud(void) {
+    HudInit();
     ClearHudSlots();
-    if (D_800B9A64 != 0) {
-        func_80175494();
+    if (g_WorkDemoActive != 0) {
+        HudOff();
     }
     NextGameStateStep();
 }
 
-void func_8012853C(void) {
-    func_80146074();
+void StageStartEmpty(void) {
+    StageStartNop();
     NextGameStateStep();
 }
 
-void func_80128564(void) {
+void StageStartActors(void) {
     SetSpadStack();
-    func_80178608();
+    ResetActors();
     ResetSpadStack();
     if (D_800B9A08 == 0x300A) {
         PlaySoundId(6, 0);
@@ -222,7 +222,7 @@ void func_80128564(void) {
 }
 
 void ClearWorkA3E1(void) {
-    D_800B9A11 = 0;
+    g_WorkDrawHideMask = 0;
 }
 
 /* the stage's hooks: a mode overlay fills them in (zero in the file) */
@@ -233,7 +233,7 @@ extern s16 (*D_8018D4E8)(void);
 extern s32 D_801ED340;
 extern s32 D_801ED344;
 extern s16 D_800B9A00;
-extern u16 D_800B99DA;
+extern u16 g_WorkStageTick;
 extern s32 D_801EF3F8;
 extern s32 g_ArchiveFileLoc[][2];
 extern s16 D_8018D7BC[];
@@ -260,7 +260,7 @@ extern s32 func_800D18DC(void);
 extern s32 func_800D19F0(void);
 extern void func_800D1754(void);
 extern void TickPlayTime(void);
-extern void func_8014607C(void);
+extern void UpdatePlayerFrame(void);
 extern void ClearRumbleScript(void);
 extern void StopPadRumble(void);
 extern void ModeGoTitle(void);
@@ -275,12 +275,12 @@ extern u8 *AllocSpriteInRange(s32 a, s32 b);
 extern void InitSpriteKind3(u8 *o, void *p, s16 x, s16 y);
 extern void DrawDemoLogo(void);
 extern void StepRumbleScript(void);
-void func_801287B8(void);
+void StageFrame(void);
 void UpdateProps(void);
 void UpdateCamera(void);
 void DrawBgLayers(void);
-void func_8013BC7C(s32 *p);
-void RunSeqHook(void);
+void DrawRoomMesh(s32 *p);
+void RunRoomFrameHook(void);
 void UpdateCameraShake(void);
 void UpdateMessages(void);
 void FindFloorBelowPlayer(Player *p);
@@ -291,45 +291,45 @@ void UpdateObj68s(void);
 void UpdateEffects(void);
 void UpdateSwordTrails(void);
 void UpdateHudSlots(void);
-void func_801754A8(void);
+void HudFrame(void);
 void UpdateActors(void);
 Prop *SpawnProp(u16 kind);
 Prop *AllocProp(void);
 
-void func_801285E4(void) {
+void StageEnter(void) {
     SetSpadStack();
     D_801ED344 = func_800D18DC();
     ResetSpadStack();
-    func_8014607C();
+    UpdatePlayerFrame();
     SetSpadStack();
-    func_801287B8();
+    StageFrame();
     ResetSpadStack();
     if (D_801ED344 != 0) {
         NextGameState();
     }
 }
 
-void func_80128678(void) {
+void StagePlay(void) {
     SetSpadStack();
     TickPlayTime();
     ResetSpadStack();
-    func_8014607C();
+    UpdatePlayerFrame();
     SetSpadStack();
-    func_801287B8();
+    StageFrame();
     ResetSpadStack();
     SetSpadStack();
     func_800D1754();
     ResetSpadStack();
 }
 
-void func_80128714(void) {
+void StageLeave(void) {
     SetSpadStack();
     D_801ED344 = func_800D19F0();
     ResetSpadStack();
     if (D_801ED344 == 0) {
-        func_8014607C();
+        UpdatePlayerFrame();
         SetSpadStack();
-        func_801287B8();
+        StageFrame();
         ResetSpadStack();
     } else {
         ClearRumbleScript();
@@ -337,7 +337,7 @@ void func_80128714(void) {
     }
 }
 
-void func_801287B8(void) {
+void StageFrame(void) {
     UpdateCamera();
     UpdateActors();
     FindFloorBelowPlayer(&g_Player);
@@ -352,48 +352,48 @@ void func_801287B8(void) {
     StepRumbleScript();
     DrawBgLayers();
     UpdateHudSlots();
-    func_801754A8();
+    HudFrame();
     {
         s32 *p = &D_801EF3F8;
         if (*p == 0) {
-            func_8013BC7C(p);
+            DrawRoomMesh(p);
         }
     }
-    RunSeqHook();
+    RunRoomFrameHook();
     UpdateMessages();
-    D_800B99DA++;
-    if (D_800B9A64 != 0) {
+    g_WorkStageTick++;
+    if (g_WorkDemoActive != 0) {
         DrawDemoLogo();
     }
 }
 
-s32 func_801288B0(void) {
+s32 LoadBlockSC03_066(void) {
     return RequestLoad(0, 0, D_800AEFD0, D_801EBC68, NULL);
 }
 
-s32 func_801288E8(void) {
+s32 LoadBlockSC07_003(void) {
     g_SoundLoadTable.unk0 = 0x60;
     g_SoundLoadTable.unk4 = g_SoundLoadBuf;
     return RequestLoad(0, 0, D_800AF558, D_801EBC68, &g_SoundLoadTable);
 }
 
-s32 func_80128940(void) {
+s32 LoadBlockSC07_004(void) {
     g_SoundLoadTable.unk0 = 0x5E;
     g_SoundLoadTable.unk4 = g_SoundLoadBuf;
     return RequestLoad(0, 0, D_800AF560, D_801EBC68, &g_SoundLoadTable);
 }
 
-s32 func_80128998(void) {
+s32 LoadBlockSC02_009(void) {
     g_SoundLoadTable.unk0 = 0xD;
     g_SoundLoadTable.unk4 = g_SoundLoadBuf;
     return RequestLoad(0, 0, D_800AECB0, D_801EBC68, &g_SoundLoadTable);
 }
 
-s32 func_801289F0(void) {
+s32 LoadBlockSC02_010(void) {
     return RequestLoad(0, 0, D_800AECB8, D_801EBC68, NULL);
 }
 
-void func_80128A28(void) {
+void StageLoadScreen(void) {
     s16 r;
     switch (D_800B99F6) {
     case 1:
@@ -415,7 +415,7 @@ void func_80128A28(void) {
     }
 }
 
-void func_80128AF4(void) {
+void StageSaveScreen(void) {
     switch (D_800B99F6) {
     case 0:
         D_801ED340 = GetSaveRequest();
@@ -466,7 +466,7 @@ void SetMapOtDepth(void) {
     SetOtDepthLimit(n);
 }
 
-s32 func_80128C98(s32 i) {
+s32 LoadStageCodeBlock(s32 i) {
     s16 n = D_8018D7BC[i];
     if (n < 0) {
         return 1;
@@ -474,7 +474,7 @@ s32 func_80128C98(s32 i) {
     return RequestLoad(0, 0, g_ArchiveFileLoc[n], D_801EBC68, NULL);
 }
 
-s32 func_80128CFC(s32 i) {
+s32 LoadStageDataBlock(s32 i) {
     s16 n = D_8018D7CC[i];
     if (n < 0) {
         return 1;
@@ -553,7 +553,7 @@ s32 StepSpriteAnim(u8 *o, AnimPlayer *p) {
     return 0;
 }
 
-void func_80128FAC(u16 *n) {
+void DebugUnknownProp(u16 *n) {
     SetDebugText(4, (s32)D_801EBC6C, 0x80, 0x90, 0, 0);
     SetDebugNumber(5, *n, 0xA8, 0x90, 0x40, 0);
 }
@@ -566,9 +566,9 @@ void UpdateProps(void) {
             if (e->kind != 0) {
                 g_PropHandlers[e->kind](e);
                 if (e->model != NULL) {
-                    *(u16 *)(e->model + 8) = e->pos[0].h.i;
-                    *(u16 *)(e->model + 0xA) = e->pos[1].h.i;
-                    *(u16 *)(e->model + 0xC) = e->pos[2].h.i;
+                    e->model->unk08[0] = e->pos[0].h.i;
+                    e->model->unk08[1] = e->pos[1].h.i;
+                    e->model->unk08[2] = e->pos[2].h.i;
                 }
             }
         }
@@ -586,7 +586,7 @@ Prop *SpawnPropAt(u16 kind, u16 *pos) {
 }
 
 Prop *SpawnProp(u16 kind) {
-    u8 *m = AllocSpriteInRange(0x7E, 0x100);
+    SpriteRec *m = AllocSpriteInRange(0x7E, 0x100);
     Prop *e;
     if (m == NULL) {
         return NULL;
@@ -672,7 +672,7 @@ void FreeAllProps(void) {
 
 void FreeProp(Prop *e) {
     if (e->model != NULL) {
-        ZeroFill(e->model, *(u16 *)e->model == 1 ? 0x84 : 0x38);
+        ZeroFill(e->model, e->model->unk00 == 1 ? 0x84 : 0x38);
     }
     e->kind = 0;
 }
@@ -749,7 +749,7 @@ void SetupBgLayers(void) {
 void DrawBgLayers(void) {
     GsMAP *map = (GsMAP *)0x1F800000;
     GsBG *bg = (GsBG *)0x1F800010;
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     BgLayer *l;
     s32 i;
     if (g_BgLayersOn != 0) {
@@ -814,7 +814,7 @@ void InitBgLayerMap(BgLayer *l) {
     l->bg.y = l->y;
     l->bg.w = l->w;
     l->bg.h = l->h;
-    if (D_800AF630.state == 0) {
+    if (g_Work.state == 0) {
         l->bg.scrollx = l->bg.scrolly = 0;
     }
     l->bg.r = l->bg.g = l->bg.b = 0x80;
@@ -912,7 +912,7 @@ void UpdateCamera(void) {
     Camera *c;
     MATRIX unused;                  /* the original's frame has room for one */
     UpdateCameraFocus();
-    w = &D_800AF630;
+    w = &g_Work;
     b = &g_CameraBlend;
     if (g_CameraIndex == 1) {
         c = &g_AltCameras[0];
@@ -1560,13 +1560,13 @@ s32 TargetInFront(Mover *m, s16 range);
 s32 GroundDistSqTo(Mover *m, SVECTOR *p);
 
 extern StageActor g_ActorSlots[97];   /* the actor table; slot 0 is never handed out */
-extern ModelObj D_800B3DF0[];       /* the end of the model pool */
+extern ModelObj g_WorkModelSlot134[];       /* the end of the model pool */
 extern u8 *AllocModelInRange(s32 a, s32 b);
 void FreeActor(StageActor *a);
 
 extern u8 g_Daytime[];         /* nonzero: init values taken as they are (else x1.5) */
 extern void InitModel(u8 *o, void *data);
-extern void func_8001C810(u8 *o, void *data);
+extern void InitModelKind5(u8 *o, void *data);
 void RejectSpawn(StageActor *a);
 StageActor *FindFreeActorAfter(StageActor *a);
 StageActor *InitSpawnedActor(SpawnDef *d, StageActor *a, StageActor *parent);
@@ -1597,7 +1597,7 @@ extern void AddPrim(void *ot, void *p);
 extern void SetLineF2(LINE_F2 *p);
 extern void RotTransSV(SVECTOR *in, SVECTOR *out, s32 *flag);
 extern u8 D_8018D848[];
-void func_8012D098(StageActor *a, s32 n);
+void DebugDrawHitBox(StageActor *a, s32 n);
 s32 PointHitsPlayer(SVECTOR *p, s32 r, s32 x);
 s32 ActorSegmentHitsPlayer(StageActor *a, SVECTOR *p0, SVECTOR *p1);
 s32 SegmentHitsPlayer(StageActor *a, SVECTOR *w0, SVECTOR *w1);
@@ -1941,7 +1941,7 @@ u8 *AllocActorModel(void) {
 /* the next free model after this actor's */
 ModelObj *NextFreeModel(StageActor *a) {
     ModelObj *o;
-    ModelObj *end = D_800B3DF0;
+    ModelObj *end = g_WorkModelSlot134;
     for (o = a->model + 1; o != end; o++) {
         if (o->type == 0) {
             return o;
@@ -2038,7 +2038,7 @@ s32 SetupActor(StageActor *a, ActorInit *init) {
     return 1;
 }
 
-/* the same with func_8001C810's kind of model */
+/* the same with InitModelKind5's kind of model */
 s32 SetupActorTrans(StageActor *a, ActorInit *init) {
     ModelObj *o;
     a->init = init;
@@ -2055,7 +2055,7 @@ s32 SetupActorTrans(StageActor *a, ActorInit *init) {
             RejectSpawn(a);
             return 0;
         }
-        func_8001C810(o, init->model);
+        InitModelKind5(o, init->model);
     }
     if (init->hitData != 0) {
         a->hitData = init->hitData | 0x60000000;
@@ -2146,7 +2146,7 @@ done:
 }
 
 /* spawn from a definition into the last free actor */
-StageActor *func_8012C820(SpawnDef *d) {
+StageActor *SpawnActorFromDefLast(SpawnDef *d) {
     StageActor *a = FindLastFreeActor();
     if (a == NULL) {
         return 0;
@@ -2206,7 +2206,7 @@ void RejectSpawn(StageActor *a) {
     FreeActor(a);
 }
 
-s32 func_8012CB64(SVECTOR *p, s32 x0, s32 x1, s32 z0, s32 z1) {
+s32 PointInRectXZ(SVECTOR *p, s32 x0, s32 x1, s32 z0, s32 z1) {
     if (p->vx >= x0 && p->vx < x1 && p->vz >= z0 && p->vz < z1) return 1;
     return 0;
 }
@@ -2314,7 +2314,7 @@ s32 CollidePath(SVECTOR *from, SVECTOR *to, s32 mode) {
 }
 
 /* a small red marker triangle at a point, 0x20 in front of its depth */
-void func_8012CFA8(SVECTOR *v) {
+void DebugDrawMarker(SVECTOR *v) {
     POLY_F3 *p;
     s32 sxy;
     s32 dummy;
@@ -2323,8 +2323,8 @@ void func_8012CFA8(SVECTOR *v) {
     p = (POLY_F3 *)AllocPrim(sizeof(POLY_F3));
     *(u32 *)&p->r0 = 0xFF;
     SetPolyF3(p);
-    SetRotMatrix(&D_800AF630.wsm);
-    SetTransMatrix(&D_800AF630.wsm);
+    SetRotMatrix(&g_Work.wsm);
+    SetTransMatrix(&g_Work.wsm);
     z = (RotTransPers(v, &sxy, &dummy, &flag) >> 2) - 0x20;
     if (z > 0) {
         *(s32 *)&p->x0 = sxy;
@@ -2332,7 +2332,7 @@ void func_8012CFA8(SVECTOR *v) {
         p->y1 = p->y0;
         p->x2 = p->x0;
         p->y2 = p->y0 + 8;
-        AddPrim(g_WorldOt[D_800AF630.frame].org + z, p);
+        AddPrim(g_WorldOt[g_Work.frame].org + z, p);
     }
 }
 
@@ -2340,8 +2340,8 @@ extern void DebugDrawLine();
 
 /* the actor's hit box (or the box n points at) drawn as 12 white lines (debug drawing)
    PORT NOTE: void, as the original (the return-delay slot holds lui v0): the file's s32 prototype becomes void and
-   func_8012D38C calls it through ((s32 (*)())func_8012D098)(a, 0) */
-void func_8012D098(StageActor *a, s32 n) {
+   DebugDrawActorHitBox calls it through ((s32 (*)())DebugDrawHitBox)(a, 0) */
+void DebugDrawHitBox(StageActor *a, s32 n) {
     SVECTOR v[8];
     SVECTOR in;
 
@@ -2383,11 +2383,11 @@ void func_8012D098(StageActor *a, s32 n) {
     }
 }
 
-s32 func_8012D38C(StageActor *a) {
-    return ((s32 (*)())func_8012D098)(a, 0);
+s32 DebugDrawActorHitBox(StageActor *a) {
+    return ((s32 (*)())DebugDrawHitBox)(a, 0);
 }
 
-void func_8012D3AC(void) {
+void UnusedD3AC(void) {
 }
 
 /* a line between two world points, in the colour given (debug drawing) */
@@ -2399,11 +2399,11 @@ void DebugDrawLine(SVECTOR *a, SVECTOR *b, u32 colour) {
     p = (LINE_F2 *)AllocPrim(sizeof(LINE_F2));
     *(u32 *)&p->r0 = colour;
     SetLineF2(p);
-    SetRotMatrix(&D_800AF630.wsm);
-    SetTransMatrix(&D_800AF630.wsm);
+    SetRotMatrix(&g_Work.wsm);
+    SetTransMatrix(&g_Work.wsm);
     z = RotTransPers(a, (s32 *)&p->x0, &dummy, &flag);
     if (z > 0 && flag >= 0 && RotTransPers(b, (s32 *)&p->x1, &dummy, &flag) > 0 && flag >= 0) {
-        AddPrim(g_WorldOt[D_800AF630.frame].org + z, p);
+        AddPrim(g_WorldOt[g_Work.frame].org + z, p);
     }
 }
 
@@ -2420,15 +2420,15 @@ void DebugDrawActorLine(StageActor *a, SVECTOR *p0, SVECTOR *p1, u32 colour) {
     p = (LINE_F2 *)AllocPrim(sizeof(LINE_F2));
     *(u32 *)&p->r0 = colour;
     SetLineF2(p);
-    SetRotMatrix(&D_800AF630.wsm);
-    SetTransMatrix(&D_800AF630.wsm);
+    SetRotMatrix(&g_Work.wsm);
+    SetTransMatrix(&g_Work.wsm);
     z = RotTransPers(&w0, (s32 *)&p->x0, &dummy, &flag);
     if (z > 0 && flag >= 0 && RotTransPers(&w1, (s32 *)&p->x1, &dummy, &flag) > 0 && flag >= 0) {
-        AddPrim(g_WorldOt[D_800AF630.frame].org + z, p);
+        AddPrim(g_WorldOt[g_Work.frame].org + z, p);
     }
 }
 
-void func_8012D5DC(void) {
+void UnusedD5DC(void) {
 }
 
 /* the hit test of ActorSegmentHitsPlayer, also leaving v in Musashi's +0x40 */
@@ -2628,11 +2628,11 @@ s32 SegmentHitsPlayer(StageActor *a, SVECTOR *w0, SVECTOR *w1) {
     return 0;
 }
 
-void func_8012DFBC(void) {
+void UnusedDFBC(void) {
     VECTOR unused;
 }
 
-void func_8012DFCC(void) {
+void UnusedDFCC(void) {
 }
 
 void CarryPlayer(StageActor *a) {
@@ -2677,11 +2677,11 @@ void CarryPlayerClipped(StageActor *a) {
     }
 }
 
-s32 func_8012E27C(void) {
+s32 UnusedE27C(void) {
     return 1;
 }
 
-void func_8012E284(void) {
+void UnusedE284(void) {
 }
 
 /* a draw-mode primitive at a depth: semi-transparency mode abr from there on */
@@ -2689,7 +2689,7 @@ void AddDrawModeAt(s32 z, s32 abr) {
     u32 *ot;
     u8 *p;
     if (z > 0) {
-        ot = g_WorldOt[D_800AF630.frame].org + z;
+        ot = g_WorldOt[g_Work.frame].org + z;
         p = AllocPrim(0xC);
         SetDrawMode(p, 0, 0, GetTPage(0, abr, 0, 0), NULL);
         AddPrim(ot, p);
@@ -2698,15 +2698,15 @@ void AddDrawModeAt(s32 z, s32 abr) {
 
 /* the GTE's matrices: world to screen */
 inline void LoadWorldScreenMatrix(void) {
-    SetRotMatrix(&D_800AF630.wsm);
-    SetTransMatrix(&D_800AF630.wsm);
+    SetRotMatrix(&g_Work.wsm);
+    SetTransMatrix(&g_Work.wsm);
 }
 
 /* squash and stretch: ease the scale toward a target set by Musashi's +0x188 (1.0 at 0, a third more at 0x90), then
    give the model that height and the inverse width. The quotient goes back into t (a global pseudo the allocator
    cannot tie), k is set before d (sched1's tie-break), o1 is the block's own temporary and abs() is one insn
    (docs/decomp_recipes.md) */
-void func_8012E364(Mover *m) {
+void SquashWhileAbsorbed(Mover *m) {
     s32 t;
     s32 d;
     s32 old;
@@ -2754,7 +2754,7 @@ s32 EaseScaleNormal(Mover *m) {
     return 1;
 }
 
-void func_8012E4C8(StageActor *a) {
+void AbsorbLostHit(StageActor *a) {
     a->model->scale.vx = a->model->scale.vz = 0x1000;
     a->hitDamage = 0;
     a->hitState |= 1;
@@ -2835,7 +2835,7 @@ s32 IsOnScreen(Mover *m, s32 lim) {
     v[0] = m->pos[0].h.i;
     v[1] = m->pos[1].h.i;
     v[2] = m->pos[2].h.i;
-    mt = &D_800AF630.wsm;
+    mt = &g_Work.wsm;
     gte_SetRotMatrix(mt);
     gte_SetTransMatrix(mt);
     gte_ldlv0(v);
@@ -3019,7 +3019,7 @@ s32 ProjectPointOtz(SVECTOR *v, SVECTOR *out) {
 s32 ProjectPoint(SVECTOR *v, s32 *sxy) {
     MATRIX *mt;
     s32 flag;
-    mt = &D_800AF630.wsm;
+    mt = &g_Work.wsm;
     gte_SetRotMatrix(mt);
     gte_SetTransMatrix(mt);
     gte_ldv0(v);

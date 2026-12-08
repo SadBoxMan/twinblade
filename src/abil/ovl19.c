@@ -37,7 +37,7 @@ extern s32 Shrink_Cleanup();
 void Shrink_UpdateLights(void);
 extern s32 D_ovl19_800CC580;
 
-extern u16 D_800B99DA;
+extern u16 g_WorkStageTick;
 extern s32 D_ovl19_800CC830;
 extern void Shrink_RingFlickerColor();
 extern s32 rcos();
@@ -133,7 +133,7 @@ s32 Shrink_Cleanup(s32 arg0) {
 
 extern s32 D_ovl19_800CC834;
 extern s32 func_80146578();
-extern void func_8001CD9C();
+extern void InitSpriteKind6();
 extern void SetShapeCircle();
 extern void func_800D1FC8();
 
@@ -169,7 +169,7 @@ void Shrink_UpdateLights(void) {
     u16 *t;
     u8 c;
 
-    t = &D_800B99DA;
+    t = &g_WorkStageTick;
     D_ovl19_800CC580 = rsin((*t & 7) << 9);
     D_ovl19_800CC584 = 0;
     D_ovl19_800CC588 = rcos((*t & 7) << 9);
@@ -419,7 +419,7 @@ void Shrink_RingInit(u8 *arg0) {
     temp_v0 = func_80146578(arg0);
     AF(arg0, void *, 0x20) = temp_v0;
     if (temp_v0 != 0) {
-        func_8001CD9C(temp_v0, p);
+        InitSpriteKind6(temp_v0, p);
         SetShapeCircle(p, 0x60);
         AF(temp_v0, s16, 0x1A) = 0x3000;
         AF(temp_v0, s16, 0x18) = 0x3000;
@@ -466,7 +466,7 @@ void Shrink_RingScaleOut(u8 *arg0) {
     Shrink_RingFlickerColor(arg0);
     t = AF(arg0, u16, 0x60) - 0x100;
     AF(arg0, s16, 0x60) = t;
-    if (D_800B99DA & 1) {
+    if (g_WorkStageTick & 1) {
         v = (s16) t / 2;
     } else {
         v = t;
@@ -483,7 +483,7 @@ void Shrink_RingFlickerColor(void) {
     s32 var_v1;
 
     var_v1 = 0xFF0000;
-    if (!(D_800B99DA & 3)) {
+    if (!(g_WorkStageTick & 3)) {
         var_v1 = 0xFFFF;
     }
     D_ovl19_800CC830 = var_v1;

@@ -27,7 +27,6 @@ BO_PuffFade = 0x800CBD78; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
 D_80078EC1 = 0x80078EC1;
 D_80078EC8 = 0x80078EC8;
-D_800B99DA = 0x800B99DA;
 func_800D20C0 = 0x800D20C0; // type:func
 func_800D23D0 = 0x800D23D0; // type:func
 func_8012F14C = 0x8012F14C; // type:func

@@ -78,7 +78,7 @@ extern void func_80146AB4();
 extern s32 func_801465C0();
 extern void InitSpriteKind3();
 extern void func_80128EA8();
-extern void func_8001CD9C();
+extern void InitSpriteKind6();
 
 void Toxin_EffectInit(u8 *arg0) {
     s32 pad[6];
@@ -127,7 +127,7 @@ fail:
             return;
         }
         AF(arg0, u8 *, 0x34) = o;
-        func_8001CD9C(o, Toxin_Ring);
+        InitSpriteKind6(o, Toxin_Ring);
         AF(o, u16, 0x2C) = 0x8001;
         AF(o, s32, 4) |= 0xE0000000;
     }

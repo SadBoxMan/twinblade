@@ -2,6 +2,7 @@
 #include "gte.h"
 #include "psyq.h"
 #include "game.h"
+#include "actor_kinds.h"
 extern s32 DragonChargeShapeClearRays();
 extern void WeakPointBurstFxDraw();
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
@@ -57,7 +58,7 @@ extern void (*D_sc04_011_801942E4[])();
 extern u8 D_sc04_011_801942DC;
 extern void RoomCameraUpdate();
 extern void (*D_sc04_011_8019433C[])();
-void FrostDragonBeamResetScroll(StageActor *arg0);
+void FrostDragonBeamResetScroll(FrostDragonBeamActor *arg0);
 extern void (*D_sc04_011_801947F4[])();
 extern void (*D_sc04_011_80194840[])();
 extern void (*D_sc04_011_801948D0[])();
@@ -216,9 +217,9 @@ extern s16 D_sc04_011_801F141A;
 extern s32 RayFanFindFree();
 extern void RayFanSetRay();
 extern void PosToSVec();
-extern s32 func_sc04_011_8018E738();
+extern s32 SealedRaysBurstScreen();
 extern s32 DragonChargeShapeFindRaySlot();
-extern void func_sc04_011_8018E960();
+extern void DragonChargeShapeSetRay();
 
 extern s16 D_sc04_011_801F1314;
 
@@ -311,11 +312,11 @@ extern u8 D_sc04_011_80194538;
 extern s32 FrostDragonShowSegments();
 extern s32 FrostDragonShatterSegments();
 extern void FrostDragonMeasureToTarget();
-extern void func_80175454();
-extern void func_80175414();
+extern void HudHide();
+extern void HudShow();
 extern void (*D_sc04_011_801947D8[])();
 extern void FrostDragonQueueDamage();
-extern void func_8016B3F4();
+extern void ShowBossHitBurst();
 extern s32 StepAngleToward();
 extern u8 g_DefaultPose;
 extern u8 D_sc04_011_801AA158;
@@ -376,7 +377,7 @@ extern void StartFadeWhite();
 extern s32 FadeWhiteStep();
 extern s32 SpawnEffectOn();
 
-extern void func_sc04_011_8018E82C();
+extern void DragonChargeShapeInitRays();
 
 extern s32 D_8011F9C4;
 void StartRoomEntryAction(void);
@@ -427,7 +428,7 @@ extern s32 ArenaRuinLanded();
 extern void FloorTileDropDust();
 
 extern s32 SelectCamera_0();
-extern void func_sc04_011_8018FC84();
+extern void NextEffectState_28();
 extern u8 D_sc04_011_801944EC[];
 extern void FrostDragonMarkHeadTarget();
 extern u8 D_sc04_011_80194A50;
@@ -460,7 +461,7 @@ extern u8 D_sc04_011_80193F7C;
 extern s32 D_sc04_011_80193F94[];
 extern void IceBlockFxFollowOwner();
 extern void QueueImage();
-extern void func_sc04_011_8017F8D0();
+extern void IceBlockFxSetColor();
 extern s32 IceBlockFxFadeColor();
 extern void ClearEffectKind();
 
@@ -468,13 +469,13 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
 typedef struct { u32 x; u32 y; u32 z; u32 n; u32 *poly; } ChunkDCM;
 typedef struct { s32 zbox; s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteDCM;
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02[];
+extern u16 g_WorkFrame[];
 extern u32 g_WorldOtTable[2][0x1000];
 typedef struct { u32 addr : 24; u32 len : 8; } PTAG;
 typedef struct { s16 m[3][3]; s32 t[3]; } MAT3;
 typedef struct { PTAG tag; u8 r0, g0, b0, code; s16 x0, y0, x1, y1, x2, y2, x3, y3; } PF4;
 typedef union { s32 w; XY s; } UXY;
-extern s32 D_800AF648[];
+extern s32 g_WorkWsm[];
 
 typedef struct { u16 x, y, z, pad; } UV4;
 typedef struct { u8 r, g, b, cd; } CV4;
@@ -484,7 +485,7 @@ typedef struct { s16 x, y, z, pad; } SV4;
 typedef struct { SV4 p[4]; CV4 c[4]; s32 code; } QuadArg;
 typedef struct { s32 x, y, z, pad; } V4;
 extern s8 D_sc04_011_80193E18[];
-extern u16 D_800B99DA;
+extern u16 g_WorkStageTick;
 extern void SetScaleMatrix();
 extern void SetMatrixTrans();
 extern void DrawPrimG4Mtx();
@@ -522,7 +523,7 @@ void WarpFxDrawRing(u8 *arg0) {
     q.c[1].r = q.c[1].g = q.c[1].b = 0;
     v = (AF(arg0, s16, 0x12) >> 5) + 0x20;
     q.c[0].r = q.c[0].g = q.c[0].b = q.c[2].r = q.c[2].g = q.c[2].b = q.c[3].r = q.c[3].g = q.c[3].b = v;
-    if (D_800B99DA & 1) {
+    if (g_WorkStageTick & 1) {
         q.c[0].r = q.c[2].r = q.c[3].r = v >> 1;
     }
     q.code = 0x50000000;
@@ -573,7 +574,7 @@ void WarpFxDrawRing(u8 *arg0) {
     }
 }
 
-void func_sc04_011_8017C524(u8 *arg0) {
+void WarpInFxMain(u8 *arg0) {
     D_sc04_011_80193E58[AF(arg0, u16, 2)]();
 }
 
@@ -772,7 +773,7 @@ extern E40 D_sc04_011_801EFE60[];
 extern CV D_sc04_011_801ED994;
 extern CV D_sc04_011_801ED9A0;
 extern CV D_sc04_011_801ED9A4;
-extern void func_8001CD9C();
+extern void InitSpriteKind6();
 
 extern s16 D_sc04_011_80193E94; extern s16 D_sc04_011_80193E88; extern s16 D_sc04_011_80193E7C; extern u8 D_sc04_011_801EED00; extern u8 *AllocActorSprite(); extern void SjisToGlyphs(); extern void InitTextSprite(); extern s16 D_sc04_011_801EED28; extern s16 D_sc04_011_801EED38; extern s16 D_sc04_011_801EED32; extern s16 D_sc04_011_801EED2A; extern s16 D_sc04_011_801EED42; extern s16 D_sc04_011_801EED3A; extern s16 D_sc04_011_801EED66; extern s16 D_sc04_011_801EED5E; extern s16 D_sc04_011_801EED76; extern s16 D_sc04_011_801EED6E; extern s16 D_sc04_011_801EED90; extern s16 D_sc04_011_801EEDA0; extern s16 D_sc04_011_801EED9A; extern s16 D_sc04_011_801EED92; extern s16 D_sc04_011_801EEDAA; extern s16 D_sc04_011_801EEDA2; extern s16 D_sc04_011_801EED94; extern s16 D_sc04_011_801EED60; extern s16 D_sc04_011_801EED2C; extern u8 D_sc04_011_801EED50; extern u8 D_sc04_011_801EED48; extern u8 D_sc04_011_801EED54; extern u8 D_sc04_011_801EED4C; extern u8 D_sc04_011_801EED51; extern u8 D_sc04_011_801EED49; extern u8 D_sc04_011_801EED56; extern u8 D_sc04_011_801EED52; extern u8 D_sc04_011_801EED4E; extern u8 D_sc04_011_801EED4A; extern u8 D_sc04_011_801EED84; extern u8 D_sc04_011_801EED7C; extern u8 D_sc04_011_801EED85; extern u8 D_sc04_011_801EED7D; extern u8 D_sc04_011_801EED89; extern u8 D_sc04_011_801EED81; extern u8 D_sc04_011_801EEDBC; extern u8 D_sc04_011_801EEDB8; extern u8 D_sc04_011_801EEDB4; extern u8 D_sc04_011_801EEDB0; extern u8 D_sc04_011_801EEDBD; extern u8 D_sc04_011_801EEDB9; extern u8 D_sc04_011_801EEDB5; extern u8 D_sc04_011_801EEDB1; extern u8 D_sc04_011_801EEDBE; extern u8 D_sc04_011_801EEDBA; extern u8 D_sc04_011_801EEDB6; extern u8 D_sc04_011_801EEDB2; extern u8 D_sc04_011_801EED8A; extern u8 D_sc04_011_801EED86; extern u8 D_sc04_011_801EED82; extern u8 D_sc04_011_801EED7E; extern s32 D_sc04_011_801EED8C; extern s32 D_sc04_011_801EED58; extern s32 D_sc04_011_801EEDC0;
 typedef struct { u8 b[4]; } B4;
@@ -803,7 +804,7 @@ extern void FrostDragonInitDefeatQuads();
 extern void FrostDragonUpdateDefeatGlows();
 extern void FrostDragonDrawDefeatQuads();
 extern s32 FrostDragonRewardTouched();
-extern void func_8001C810();
+extern void InitModelKind5();
 typedef struct { s32 a, b; } P8;
 extern s32 D_sc04_011_801E4928[];
 extern P8 D_sc04_011_801F0020[];
@@ -845,7 +846,7 @@ extern u8 D_sc04_011_801946AC[];
 extern u8 D_sc04_011_801947A8;
 extern u8 D_sc04_011_801947C0;
 extern void FrostDragonSegmentFinishInit();
-extern s32 func_80135004();
+extern s32 LineHitsMapEnds();
 extern u8 *D_sc04_011_801EFD70[];
 extern s32 FrostDragonBeamPlaceSprite();
 extern B4 D_sc04_011_801EFDC0;
@@ -900,9 +901,9 @@ extern u8 D_sc04_011_801F00C6[];
 extern u8 D_sc04_011_80194B6A[];
 
 extern void FrostDragonSegmentStepPulse();
-extern void func_sc04_011_80186020();
+extern void FrostDragonSegmentSwingTilt();
 extern void FrostDragonSegmentTestContact();
-extern void func_80132784();
+extern void AttachToModelPart();
 
 extern void FrostDragonEnterCorridorRun();
 extern u8 D_sc04_011_80194CB4;
@@ -969,7 +970,7 @@ extern u8 D_sc04_011_80193F58;
 extern s32 func_800D21C4();
 extern void IceBlockFxStoreOffset();
 extern void ObjLocalToWorld16();
-s32 FrostDragonBoxTouchesPlayer(StageActor *arg0, s32 arg1, s32 arg2);
+s32 FrostDragonBoxTouchesPlayer(FrostDragonActor *arg0, s32 arg1, s32 arg2);
 extern CV4 D_sc04_011_801ED9B8;
 
 void WarpStreakFxInit(Effect *arg0) {
@@ -1049,7 +1050,7 @@ void SpawnBossGaugeDefault(s32 arg0, s32 arg1) {
     SpawnHudGauge(arg0, arg1, 0xC, 0);
 }
 
-void func_sc04_011_8017CAA4(s32 arg0, s32 arg1, s16 arg2) {
+void SpawnBossGaugeStyle(s32 arg0, s32 arg1, s16 arg2) {
     SpawnHudGauge(arg0, arg1, (s32) arg2, 0);
 }
 
@@ -1059,7 +1060,7 @@ void FrostDragonShowGauge(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 s32 SpawnHudGauge(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     FeS14s s;
-    s32 r;
+    StageActor *r;
 
     s.a = 0x6B;
     s.x = -0x94;
@@ -1071,8 +1072,8 @@ s32 SpawnHudGauge(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s.f = ((s32 *)&D_sc04_011_80193E98)[(s16) arg2];
     r = SpawnFromDef((s32) &s);
     if (r != 0) {
-        AF(r, s32, 0xD4) = arg0;
-        AF(r, s32, 0xD8) = arg1;
+        r->workD4 = arg0;
+        r->workD8 = arg1;
     }
     return r;
 }
@@ -1125,11 +1126,11 @@ void FreeBossGauge(void) {
     }
 }
 
-void BossGaugeMain(StageActor *arg0) {
+void BossGaugeMain(BossGaugeActor *arg0) {
     D_sc04_011_80193EC8[arg0->state]();
 }
 
-void BossGaugeInit(StageActor *o) {
+void BossGaugeInit(BossGaugeActor *o) {
     SpriteRec *m;
     s16 x1;
     s16 y1;
@@ -1187,10 +1188,10 @@ void BossGaugeInit(StageActor *o) {
 }
 
 
-void BossGaugeUpdate(StageActor *arg0) {
+void BossGaugeUpdate(BossGaugeActor *arg0) {
     s16 cur = arg0->work108;
-    s32 tgt = *AF(arg0, s16 *, 0xD4);
-    s32 max = *AF(arg0, s16 *, 0xD8);
+    s32 tgt = *arg0->workD4;
+    s32 max = *arg0->workD8;
     s32 half;
     s16 n;
 
@@ -1305,7 +1306,7 @@ void DrawRoomMeshC(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02[0]];
+    ot = g_WorldOtTable[g_WorkFrame[0]];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -1726,14 +1727,14 @@ extern void StoreImage();
 extern s32 FrostDragonPlaceGlowOnModel(s32 arg0, s32 arg1);
 extern s32 D_sc04_011_801EFD1C;
 extern void FrostDragonSpawnColorPuffs(void);
-extern s32 FrostDragonSetDefeatModel(StageActor *arg0);
+extern s32 FrostDragonSetDefeatModel(FrostDragonActor *arg0);
 extern u16 D_sc04_011_801948D8[];
 
 extern void SetVelFromPushKeepAxes();
 extern void MoveObjByVel();
 extern void AddFallSpeedLimited();
 extern void ApplyFallSpeed();
-extern s32 func_801535F4();
+extern s32 ReactionLandCheck();
 extern void ClearObjPush();
 extern u16 D_sc04_011_801EFD24;
 extern s32 FrostDragonClampDamage();
@@ -1752,7 +1753,7 @@ void StunThrownReactionStep_2(s32 arg0) {
         AddFallSpeedLimited(arg0, 0x18000);
         ApplyFallSpeed(arg0);
     }
-    r = func_801535F4(arg0);
+    r = ReactionLandCheck(arg0);
     switch (r) {
     case 0:
         break;
@@ -1901,7 +1902,7 @@ void IceBlockFxStep_1(Effect *arg0) {
         SpawnEffect(0x40, (s32) arg0, 0, 0, /* extra? */ 0, /* extra? */ 3, /* extra? */ temp_s5);
         SpawnEffect(0x40, (s32) arg0, 0, 0, /* extra? */ 0, /* extra? */ 4, /* extra? */ temp_s5);
         SpawnEffect(0x40, (s32) arg0, 0, 0, /* extra? */ 0, /* extra? */ 5, /* extra? */ temp_s5);
-        func_sc04_011_8017F8D0((s32) &D_sc04_011_80193F7C);
+        IceBlockFxSetColor((s32) &D_sc04_011_80193F7C);
         PlaySe(0x7F4);
         temp_s6->unk04 = (s32) ((s32)temp_s6->unk04 | 0x80000000);
     }
@@ -2042,7 +2043,7 @@ void IceShardFxMove(Effect *arg0) {
     p->rot.vz += arg0->mtx.t[2];
 }
 
-void func_sc04_011_8017F8D0(u8 *arg0) {
+void IceBlockFxSetColor(u8 *arg0) {
     AF(arg0, s32, 0) = 0x80404080;
 }
 
@@ -2053,7 +2054,7 @@ s32 IceBlockFxFadeColor(u8 *p) {
     t = p[3] - 2;
     p[3] = t;
     if (t & 0xFF) {
-    if (D_800B99DA & 1) {
+    if (g_WorkStageTick & 1) {
         v = (u8)t;
     } else {
         v = (u8)t + 0x40;
@@ -2190,7 +2191,7 @@ extern s32 D_sc04_011_801EFCA8[];
 extern s32 D_sc04_011_801EFCF8[];
 extern u8 *ArenaPostShapeFindSlot();
 extern CV D_sc04_011_801ED9A8;
-extern void func_8001CD50();
+extern void InitSpriteKind5();
 extern SV8 D_sc04_011_801ED9AC;
 
 extern void FrostDragonGrowDefeatGlows();
@@ -2221,7 +2222,7 @@ void RoomExitActionStep_0(s32 arg0) {
     s32 i;
     StageActor *p;
 
-    func_80175454();
+    HudHide();
     BumpSub2Copy(arg0);
     for (i = 0; i < 0x60; i++) {
         p = (u8 *)&g_Actors + i * 0x10C;
@@ -2257,7 +2258,7 @@ void RoomCameraInit(void) {
     RoomCameraUpdate((s32) &g_Camera);
 }
 
-void func_sc04_011_8017FF04(void) {
+void RoomCameraPreset(void) {
     g_CameraProjTarget = 0x12C;
     g_CameraDistTarget = 0x2EE;
     g_CameraAngleTarget = 0x155;
@@ -2395,8 +2396,8 @@ void EaseCameraAroundPoint(Camera *o, s16 *v) {
     SV8 s;
     SV8 r;
 
-    o->proj = (s16)EaseValue(AF(o, s16, 8), AF(o, s16, 0xC), 10);
-    o->dist = (s16)EaseValue(AF(o, s16, 0x10), AF(o, s16, 0x14), 10);
+    o->proj = (s16)EaseValue((s16)o->proj, (s16)o->projTo, 10);
+    o->dist = (s16)EaseValue((s16)o->dist, (s16)o->distTo, 10);
     o->angle.vx = EaseAngle(o->angle.vx, o->angleTo.vx, 10);
     o->angle.vy = EaseAngle(o->angle.vy, o->angleTo.vy, 10);
     o->angle.vz = EaseAngle(o->angle.vz, o->angleTo.vz, 10);
@@ -2430,18 +2431,18 @@ void RoomCameraLoadTargets(u8 *a) {
     D_8012697A = AF(a, s16, 0x10);
 }
 
-s32 FrostDragonFinishInit(StageActor *arg0) {
+s32 FrostDragonFinishInit(FrostDragonActor *arg0) {
     return SetState(arg0, 1);
 }
 
 void FrostDragonEnterWaitIntro(o)
-    StageActor *o;
+    FrostDragonActor *o;
 {
     FrostDragonSetScript(o, &D_sc04_011_801DEC6C);
     SetState(o, 2);
 }
 
-void FrostDragonWaitIntroCall_2(StageActor *arg0, s32 arg1, s32 arg2) {
+void FrostDragonWaitIntroCall_2(FrostDragonActor *arg0, s32 arg1, s32 arg2) {
     arg0->timer = 0x40;
     PlaySoundId(0x7F2, 0, arg2);
 }
@@ -2458,7 +2459,7 @@ s32 FrostDragonWaitIntroWait_1(Mover *o) {
 
 extern u8 D_sc04_011_80194460;
 void BossCoverSetBreak(s32 arg0);
-void FrostDragonWaitIntroCall_3(StageActor *o) {
+void FrostDragonWaitIntroCall_3(FrostDragonActor *o) {
     s32 t;
     D_sc04_011_801EFD40 = (D_sc04_011_801EFD40 | 0x20) & 0xFFF7;
     FrostDragonStartSwim(o, &D_sc04_011_80194460);
@@ -2473,7 +2474,7 @@ void FrostDragonWaitIntroWait_2(Mover *arg0) {
     TickTimer(arg0);
 }
 
-s32 FrostDragonWaitIntroWait_3(StageActor *o) {
+s32 FrostDragonWaitIntroWait_3(FrostDragonActor *o) {
     if (FrostDragonSwimStep(o, -0x40) != 0) {
         return 1;
     }
@@ -2481,7 +2482,7 @@ s32 FrostDragonWaitIntroWait_3(StageActor *o) {
     return 0;
 }
 
-void FrostDragonWaitIntroCall_4(StageActor *arg0) {
+void FrostDragonWaitIntroCall_4(FrostDragonActor *arg0) {
     FrostDragonStartCircle(arg0);
     FrostDragonStartPitchWobble(arg0);
     arg0->work100 = 0;
@@ -2509,13 +2510,13 @@ s32 FrostDragonWaitIntroWait_4(Mover *o) {
     return 0;
 }
 
-void FrostDragonWaitIntroCall_5(StageActor *arg0) {
+void FrostDragonWaitIntroCall_5(FrostDragonActor *arg0) {
     FrostDragonStartSwim(arg0, (s32) &D_sc04_011_80194468);
     arg0->timer = 0x10;
     PlaySoundId(0x9C3, 0);
 }
 
-s32 FrostDragonWaitIntroWait_5(StageActor *o) {
+s32 FrostDragonWaitIntroWait_5(FrostDragonActor *o) {
     if (FrostDragonSwimStep(o, 0x20) != 0) {
         return 1;
     }
@@ -2524,7 +2525,7 @@ s32 FrostDragonWaitIntroWait_5(StageActor *o) {
 }
 
 extern u8 D_sc04_011_801DECA4;
-void FrostDragonWaitIntroCall_6(StageActor *o) {
+void FrostDragonWaitIntroCall_6(FrostDragonActor *o) {
     D_sc04_011_801EFD40 &= 0xFFFB;
     FrostDragonRestoreAllSegments(o);
     o->pos[0].h.i = -0x40;
@@ -2533,18 +2534,18 @@ void FrostDragonWaitIntroCall_6(StageActor *o) {
     FrostDragonSetScript(o, &D_sc04_011_801DECA4);
 }
 
-s32 func_sc04_011_801809D4(StageActor *arg0) {
+s32 FrostDragonWaitIntroWait_7(FrostDragonActor *arg0) {
     return arg0->animTimer == 0;
 }
 
-void FrostDragonWaitIntroCall_7(StageActor *arg0) {
+void FrostDragonWaitIntroCall_7(FrostDragonActor *arg0) {
     FrostDragonSelectAltCamera();
     ShowBossNameSC4011(3);
     arg0->timer = 0xC0;
     arg0->unk84 = 0x28;
 }
 
-s32 FrostDragonWaitIntroWait_6(StageActor *arg0, s32 arg1, s32 arg2) {
+s32 FrostDragonWaitIntroWait_6(FrostDragonActor *arg0, s32 arg1, s32 arg2) {
     s32 temp_v0;
     u16 temp_v0_2;
 
@@ -2560,25 +2561,25 @@ s32 FrostDragonWaitIntroWait_6(StageActor *arg0, s32 arg1, s32 arg2) {
     temp_v0 = TickTimer((s32) arg0);
     if (temp_v0 != 0) {
         SelectCamera_0();
-        func_sc04_011_8018FC84();
+        NextEffectState_28();
     }
     return temp_v0;
 }
 
-void FrostDragonEnterSwimChase(StageActor *o) {
+void FrostDragonEnterSwimChase(FrostDragonActor *o) {
     u16 f;
-    AF(o, s16, 0xF4) = 0;
+    o->unkF4 = 0;
     FrostDragonStartSwim(o, &D_sc04_011_80194470);
     FrostDragonStartPitchWobble(o);
     f = D_sc04_011_801EFD40;
-    AF(o, s16, 0xE0) = 0x10;
-    AF(o, s16, 0xF2) = 0;
+    o->unkE0 = 0x10;
+    o->unkF2 = 0;
     D_sc04_011_801EFD40 = f | 0x200;
     SetState(o, 3);
     o->stateCount = 3;
 }
 
-void FrostDragonSwimChase(StageActor *o) {
+void FrostDragonSwimChase(FrostDragonActor *o) {
     typedef struct { u8 p0[0x34]; u16 st; u8 p1[0xF2 - 0x36]; u16 f2; u16 f4; } ObjS;
     SV8 s;
     Player *pl = &g_Player;
@@ -2607,7 +2608,7 @@ void FrostDragonSwimChase(StageActor *o) {
             s.z = (u16)pl->pos[2].h.i;
             FrostDragonStopPitchWobble(o);
             FrostDragonSetSwimTarget(o, &s);
-            AF(o, s16, 0xE0) = 0x10;
+            o->unkE0 = 0x10;
             o->stateCount = 0;
         }
         return;
@@ -2615,8 +2616,8 @@ void FrostDragonSwimChase(StageActor *o) {
     if (FrostDragonSwimStep(o, 0) != 0) {
         switch (o->stateCount) {
         case 0:
-            AF(o, u16, 0xF4)++;
-            AF(o, u16, 0xF2)++;
+            o->unkF4++;
+            o->unkF2++;
             o->stateCount++;
             PlaySoundId(0x992, 0);
             break;
@@ -2633,7 +2634,7 @@ void FrostDragonSwimChase(StageActor *o) {
                 FrostDragonEnterArenaBreak(o);
                 return;
             }
-            AF(o, s16, 0xF4) = 0;
+            o->unkF4 = 0;
             FrostDragonStartPitchWobble(o);
             o->stateCount = 3;
             break;
@@ -2645,16 +2646,16 @@ void FrostDragonSwimChase(StageActor *o) {
             o->stateCount = 4;
             return;
         }
-        FrostDragonSetSwimTarget(o, &((SV8 *)&D_sc04_011_80194470)[AF(o, s16, 0xF4)]);
-        AF(o, s16, 0xE0) = 0x10;
+        FrostDragonSetSwimTarget(o, &((SV8 *)&D_sc04_011_80194470)[o->unkF4]);
+        o->unkE0 = 0x10;
         return;
     }
-    n = AF(o, s16, 0xE0);
+    n = o->unkE0;
     if (n != 0) {
-        AF(o, s16, 0xE0) = n - 1;
+        o->unkE0 = n - 1;
     } else {
         FrostDragonAimAtTarget(o);
-        AF(o, s16, 0xE0) = 0x10;
+        o->unkE0 = 0x10;
     }
     if (o->stateCount == 0 && !(D_sc04_011_801EFD40 & 1)) {
         e = (u8 *)D_sc04_011_801EFC4C[D_sc04_011_801EFD20];
@@ -2665,7 +2666,7 @@ void FrostDragonSwimChase(StageActor *o) {
     }
 }
 
-s32 FrostDragonEnterArenaBreak(StageActor *arg0) {
+s32 FrostDragonEnterArenaBreak(FrostDragonActor *arg0) {
     void *temp_v1;
 
     temp_v1 = D_sc04_011_801EFC4C[D_sc04_011_801EFD20];
@@ -2676,14 +2677,14 @@ s32 FrostDragonEnterArenaBreak(StageActor *arg0) {
     AF(AF(temp_v1, void *, 0x20), s16, 0x10) = 0;
     arg0->workFE = 0;
     FrostDragonAlignBody();
-    AF(arg0, s16, 0xF4) = 0;
-    AF(arg0, s16, 0xF2) = 0;
+    arg0->unkF4 = 0;
+    arg0->unkF2 = 0;
     FrostDragonSetSwimTarget(arg0, (s32) &D_sc04_011_80194490);
     D_sc04_011_801EFD40 &= 0xFDFF;
     return SetState(arg0, 4);
 }
 
-void FrostDragonArenaBreak(StageActor *o) {
+void FrostDragonArenaBreak(FrostDragonActor *o) {
     s32 i;
     s32 *p;
     u16 n;
@@ -2694,14 +2695,14 @@ void FrostDragonArenaBreak(StageActor *o) {
             case 0:
                 o->unk84 = 0;
             case 1:
-                n = AF(o, u16, 0xF4) + 1;
-                AF(o, u16, 0xF4) = n;
+                n = (u16)o->unkF4 + 1;
+                o->unkF4 = n;
                 FrostDragonSetSwimTarget(o, &D_sc04_011_80194490 + (s16)n * 8);
                 o->stateCount++;
                 break;
             case 2:
                 ArenaRockBreak(D_sc04_011_801EFCA4);
-                AF(o, s16, 0xF2) = 0x20;
+                o->unkF2 = 0x20;
                 FrostDragonSetSwimTarget(o, &D_sc04_011_80194470);
                 o->stateCount++;
                 SpawnActor(0x3D8, o);
@@ -2729,7 +2730,7 @@ void FrostDragonArenaBreak(StageActor *o) {
         switch (o->stateCount) {
         case 4:
             if (TickTimer(o) != 0) {
-                AF(o, s16, 0xF2) = 0xC0;
+                o->unkF2 = 0xC0;
                 for (i = 0x10, p = D_sc04_011_801EFCE8; i < 0x14; i++) {
                     FloorTileRelease(*p++);
                 }
@@ -2737,30 +2738,30 @@ void FrostDragonArenaBreak(StageActor *o) {
             }
             break;
         case 5:
-            if (AF(o, s16, 0xF2) == 0) {
+            if (o->unkF2 == 0) {
                 FrostDragonEnterCircleChase(o);
             }
             break;
         }
     }
-    if (AF(o, s16, 0xF2) != 0) {
-        if ((AF(o, u16, 0xF2) & 0xF) == 0) {
+    if (o->unkF2 != 0) {
+        if (((u16)o->unkF2 & 0xF) == 0) {
             StartCameraShake(&D_sc04_011_80190B88);
         }
-        AF(o, u16, 0xF2)--;
+        o->unkF2--;
     }
 }
 
-s32 FrostDragonEnterCircleChase(StageActor *arg0) {
-    AF(arg0, s16, 0xF4) = 0;
+s32 FrostDragonEnterCircleChase(FrostDragonActor *arg0) {
+    arg0->unkF4 = 0;
     FrostDragonStartSwim(arg0, (s32) &D_sc04_011_801944A8);
     FrostDragonStopPitchWobble(arg0);
-    AF(arg0, s16, 0xF2) = 0;
+    arg0->unkF2 = 0;
     FrostDragonClearTargets();
     return SetState(arg0, 5);
 }
 
-void FrostDragonCircleChase(StageActor *o) {
+void FrostDragonCircleChase(FrostDragonActor *o) {
     SV8 v;
     Player *p = &g_Player;
     s16 t;
@@ -2769,7 +2770,7 @@ void FrostDragonCircleChase(StageActor *o) {
         switch (o->stateCount) {
         case 0:
         case 2:
-            if (AF(o, s16, 0xF2) != 0) {
+            if (o->unkF2 != 0) {
                 FrostDragonEnterCorridorRun(o);
             } else {
                 v.x = (u16)p->pos[0].h.i;
@@ -2781,8 +2782,8 @@ void FrostDragonCircleChase(StageActor *o) {
             break;
         case 1:
         case 3:
-            AF(o, u16, 0xF4) = (AF(o, u16, 0xF4) + 1) & 1;
-            FrostDragonSetSwimTarget(o, &D_sc04_011_801944A8 + AF(o, u16, 0xF4) * 8);
+            o->unkF4 = ((u16)o->unkF4 + 1) & 1;
+            FrostDragonSetSwimTarget(o, &D_sc04_011_801944A8 + (u16)o->unkF4 * 8);
             o->stateCount = (o->stateCount + 1) & 3;
             PlaySoundId(0x992, 0);
             break;
@@ -2790,16 +2791,16 @@ void FrostDragonCircleChase(StageActor *o) {
     } else {
         FrostDragonAimAtTarget(o);
     }
-    t = AF(o, s16, 0xF2);
+    t = o->unkF2;
     if (t == 0 && p->pos[2].h.i >= 0xA01 && p->pos[1].h.i >= -0x73F) {
-        AF(o, s16, 0xF2) = t + 1;
+        o->unkF2 = t + 1;
     }
 }
 
-void FrostDragonEnterCorridorRun(StageActor *o) {
+void FrostDragonEnterCorridorRun(FrostDragonActor *o) {
     SV8 v;
 
-    AF(o, s16, 0xF4) = 0;
+    o->unkF4 = 0;
     v.x = 0x500;
     v.y = -0xE00;
     v.z = D_sc04_011_801944B8[0] + 0x200;
@@ -2809,7 +2810,7 @@ void FrostDragonEnterCorridorRun(StageActor *o) {
     o->stateCount = 3;
 }
 
-void FrostDragonCorridorRun(StageActor *o) {
+void FrostDragonCorridorRun(FrostDragonActor *o) {
     SV8 s;
     Player *pl = &g_Player;
     s16 n;
@@ -2824,7 +2825,7 @@ void FrostDragonCorridorRun(StageActor *o) {
                 StartCameraShake(&D_sc04_011_80190B88);
                 s.x = 0x500;
                 s.y = -0xB00;
-                s.z = D_sc04_011_801944B8[AF(o, s16, 0xF4)] - 0x100;
+                s.z = D_sc04_011_801944B8[o->unkF4] - 0x100;
                 FrostDragonSetSwimTarget(o, &s);
                 ((ObjS *)o)->state = 1;
                 if (GroundDistSqToPlayer(D_sc04_011_801EFC4C[D_sc04_011_801EFD20]) < 0x24000) {
@@ -2832,16 +2833,16 @@ void FrostDragonCorridorRun(StageActor *o) {
                 }
                 break;
             case 1:
-                if ((s16)++AF(o, u16, 0xF4) >= 8) {
+                if ((s16)++o->unkF4 >= 8) {
                     FrostDragonClearSegmentModes();
                     ((ObjS *)o)->state = 6;
                     D_sc04_011_801EFD40 |= 8;
                 } else {
                     s.x = 0x500;
                     s.y = -0xB00;
-                    t = D_sc04_011_801944B8[AF(o, s16, 0xF4)];
+                    t = D_sc04_011_801944B8[o->unkF4];
                     s.z = t + 0x580;
-                    if ((s16)D_sc04_011_801944B8[AF(o, s16, 0xF4)] + 0xE0 < pl->pos[2].h.i) {
+                    if ((s16)D_sc04_011_801944B8[o->unkF4] + 0xE0 < pl->pos[2].h.i) {
                         s.z = t + 0x280;
                     }
                     FrostDragonSetSwimTarget(o, &s);
@@ -2851,14 +2852,14 @@ void FrostDragonCorridorRun(StageActor *o) {
             case 2:
                 s.x = 0x600;
                 s.y = -0xB00;
-                s.z = D_sc04_011_801944B8[AF(o, s16, 0xF4)] + 0x180;
+                s.z = D_sc04_011_801944B8[o->unkF4] + 0x180;
                 FrostDragonSetSwimTarget(o, &s);
                 o->stateCount = 3;
                 break;
             case 3:
                 s.x = 0x500;
                 s.y = -0x700;
-                s.z = D_sc04_011_801944B8[AF(o, s16, 0xF4)];
+                s.z = D_sc04_011_801944B8[o->unkF4];
                 D_sc04_011_801EFD18 = SpawnSegmentShadow(D_sc04_011_801EFC4C[D_sc04_011_801EFD20], &s);
                 FrostDragonSetSwimTarget(o, &s);
                 o->unk84 = 0;
@@ -2878,7 +2879,7 @@ void FrostDragonCorridorRun(StageActor *o) {
                 FrostDragonStartCircle(o);
                 FrostDragonStartPitchWobble(o);
                 o->work100 = 0;
-                n = ++AF(o, u16, 0xF4);
+                n = ++o->unkF4;
                 if ((s16)D_sc04_011_801944B8[n] + 0xC0 < pl->pos[2].h.i || n == 7) {
                     o->timer = 0x18;
                 } else {
@@ -2905,7 +2906,7 @@ void FrostDragonCorridorRun(StageActor *o) {
         if (TickTimer(o) != 0) {
             s.x = 0x500;
             s.y = -0x700;
-            s.z = D_sc04_011_801944B8[AF(o, s16, 0xF4)];
+            s.z = D_sc04_011_801944B8[o->unkF4];
             FrostDragonStopPitchWobble(o);
             FrostDragonSetSwimTarget(o, &s);
             o->stateCount = 0;
@@ -2934,7 +2935,7 @@ s32 FrostDragonFinishReturnSwim(StageActor *arg0) {
     return SetState(arg0, 7);
 }
 
-void FrostDragonBreakRuin(StageActor *o) {
+void FrostDragonBreakRuin(FrostDragonActor *o) {
     u8 unused[8];
     u16 t = D_sc04_011_801EFD20;
 
@@ -2955,7 +2956,7 @@ void FrostDragonBreakRuin(StageActor *o) {
             } else {
                 ArenaRuinThrowRubble(D_sc04_011_801EFD14);
             }
-            AF(o, s16, 0xF4) = 0;
+            o->unkF4 = 0;
             FrostDragonSetSwimTarget(o, &D_sc04_011_801944D8);
             StartCameraShake(&D_sc04_011_80190B88);
             o->stateCount++;
@@ -2990,24 +2991,24 @@ void FrostDragonBreakRuin(StageActor *o) {
     }
 }
 
-s32 FrostDragonEnterPosedAttack(StageActor *arg0) {
+s32 FrostDragonEnterPosedAttack(FrostDragonActor *arg0) {
     FrostDragonResetSway(arg0);
     ChainKeyStartPitchWave(1, 0x20);
     ChainKeyStartRollWave(3, 0x30);
     FrostDragonClearTargets();
-    AF(arg0, s16, 0xF2) = 0;
-    arg0->timer = (s32) ((AF(arg0, s16, 0xF6) * 6) + 0x10);
+    arg0->unkF2 = 0;
+    arg0->timer = (s32) ((arg0->unkF6 * 6) + 0x10);
     return SetState(arg0, 8);
 }
 
-void FrostDragonPosedAttack(StageActor *o) {
+void FrostDragonPosedAttack(FrostDragonActor *o) {
     typedef struct { u8 pad[0x1C]; s32 f1C; u8 pad2[0x14]; u16 st; } ObjS;
     u8 unused[8];
     s16 t;
 
     switch (o->stateCount) {
     case 0:
-        FrostDragonTurnToPlayer(D_sc04_011_801EFC4C[D_sc04_011_801EFD20], (u16)(0x18 - AF(o, s16, 0xF6) * 4));
+        FrostDragonTurnToPlayer(D_sc04_011_801EFC4C[D_sc04_011_801EFD20], (u16)(0x18 - o->unkF6 * 4));
         FrostDragonSwayKeys(o);
         ChainKeyStepPitchWave(1);
         ChainKeyStepRollWave(3);
@@ -3025,12 +3026,12 @@ void FrostDragonPosedAttack(StageActor *o) {
         break;
     case 1:
         if (o->animTimer == 0) {
-            ((ObjS *)o)->f1C = AF(o, s16, 0xF6) * 8;
+            ((ObjS *)o)->f1C = o->unkF6 * 8;
             ((ObjS *)o)->st++;
             D_sc04_011_801EFD40 &= ~0x800;
         } else {
             if (o->index == 0x28) {
-                AF(o, s16, 0xF2) = 0x20;
+                o->unkF2 = 0x20;
             }
             if (o->index == 0x24) {
                 PlaySoundId(0x889, 0);
@@ -3061,31 +3062,31 @@ void FrostDragonPosedAttack(StageActor *o) {
         }
         break;
     }
-    t = AF(o, s16, 0xF2);
+    t = o->unkF2;
     if (t > 0) {
         if ((t & 0xF) == 0) {
             StartCameraShake(&D_sc04_011_80190B88);
         }
-        AF(o, s16, 0xF2)--;
+        o->unkF2--;
     }
     if (FrostDragonGetHeadHp() == 0) {
         FrostDragonEnterWeakPointPosed(o);
     }
 }
 
-s32 FrostDragonEnterSpitVolley(StageActor *o) {
+s32 FrostDragonEnterSpitVolley(FrostDragonActor *o) {
     u16 f;
 
     FrostDragonSetKeyPose(o, &D_sc04_011_80194C3C);
     o->timer = 0x18;
     f = D_sc04_011_801EFD40;
-    AF(o, s16, 0xF2) = 5;
+    o->unkF2 = 5;
     D_sc04_011_801F161E = 0;
     D_sc04_011_801EFD40 = (f & 0xFFFE) | 2;
     return SetState(o, 9);
 }
 
-void FrostDragonSpitVolley(StageActor *o) {
+void FrostDragonSpitVolley(FrostDragonActor *o) {
     typedef struct { u8 pad[0x34]; u16 s34; u8 pad2[0xF2 - 0x36]; s16 sF2; } ObjS;
     Player *pl = &g_Player;
 
@@ -3109,7 +3110,7 @@ void FrostDragonSpitVolley(StageActor *o) {
     case 2:
         if (TickTimer(o) != 0) {
             FrostDragonSpawnSpit();
-            o->timer = (AF(o, s16, 0xF6) - 1) * 2 + 1;
+            o->timer = (o->unkF6 - 1) * 2 + 1;
             o->stateCount++;
         }
         break;
@@ -3145,19 +3146,19 @@ void FrostDragonSpitVolley(StageActor *o) {
     FrostDragonSegmentAimYawAtPlayer(0);
 }
 
-void FrostDragonEnterBeamAttack(StageActor *o, s32 a) {
+void FrostDragonEnterBeamAttack(FrostDragonActor *o, s32 a) {
     if (a < 0) {
-        AF(o, s16, 0xE2) = rand() & 1;
+        o->unkE2 = rand() & 1;
     } else {
-        AF(o, s16, 0xE2) = a & 1;
+        o->unkE2 = a & 1;
     }
-    SetParamValues(D_sc04_011_801944E8[AF(o, s16, 0xE2) * 3], 2);
+    SetParamValues(D_sc04_011_801944E8[o->unkE2 * 3], 2);
     D_sc04_011_801EFD40 |= 0x20;
     FrostDragonSetKeyPose(o, &D_sc04_011_80194C14);
     SetState(o, 0xA);
 }
 
-void FrostDragonBeamAttack(StageActor *o) {
+void FrostDragonBeamAttack(FrostDragonActor *o) {
     SV8 a;
     SV8 b;
     s16 v;
@@ -3169,7 +3170,7 @@ void FrostDragonBeamAttack(StageActor *o) {
             o->pos[0].h.i = 0x508;
             o->pos[1].h.i = -0x76C;
             o->pos[2].h.i = 0x18CD;
-            FrostDragonStartPose(o, D_sc04_011_801944E8[AF(o, s16, 0xE2) * 3], o->model->rot.vy);
+            FrostDragonStartPose(o, D_sc04_011_801944E8[o->unkE2 * 3], o->model->rot.vy);
             FrostDragonSpawnChargeProp(D_sc04_011_801EFC4C[0], D_sc04_011_801EFC48);
             FrostDragonChargePulse();
             o->stateCount++;
@@ -3206,13 +3207,13 @@ void FrostDragonBeamAttack(StageActor *o) {
     FrostDragonSegmentContactHit(D_sc04_011_801EFC4C[0], &a, &b);
 }
 
-s32 FrostDragonEnterBeamHold(StageActor *arg0) {
-    FrostDragonSetScript(arg0, (*(s32 *)&D_sc04_011_801944EC[(AF(arg0, s16, 0xE2) * 0xC)]));
+s32 FrostDragonEnterBeamHold(FrostDragonActor *arg0) {
+    FrostDragonSetScript(arg0, (*(s32 *)&D_sc04_011_801944EC[(arg0->unkE2 * 0xC)]));
     FrostDragonMarkHeadTarget();
     return SetState(arg0, 0xB);
 }
 
-void FrostDragonBeamHold(StageActor *o) {
+void FrostDragonBeamHold(FrostDragonActor *o) {
     s16 n;
     s16 c;
 
@@ -3223,8 +3224,8 @@ void FrostDragonBeamHold(StageActor *o) {
             break;
         }
         if (o->animTimer != 0) break;
-        FrostDragonSetScript(o, D_sc04_011_801944F0[AF(o, s16, 0xE2)].x);
-        AF(o, s16, 0xF2) = 0;
+        FrostDragonSetScript(o, D_sc04_011_801944F0[o->unkE2].x);
+        o->unkF2 = 0;
         o->stateCount++;
         break;
     case 1:
@@ -3233,9 +3234,9 @@ void FrostDragonBeamHold(StageActor *o) {
             break;
         }
         if ((o->animFlags & 0x400) && o->index == 0) {
-            n = AF(o, u16, 0xF6) - 1;
-            c = AF(o, u16, 0xF2) + 1;
-            AF(o, s16, 0xF2) = c;
+            n = (u16)o->unkF6 - 1;
+            c = (u16)o->unkF2 + 1;
+            o->unkF2 = c;
             if (n <= 0) n = 1;
             if (c == n) {
                 FrostDragonClearTargets();
@@ -3254,60 +3255,60 @@ void FrostDragonBeamHold(StageActor *o) {
         ChainKeyStartPitchWave(1, 0x20);
         ChainKeyStartRollWave(3, 0x30);
         FrostDragonClearTargets();
-        AF(o, s16, 0xF2) = 0;
-        o->timer = AF(o, s16, 0xF6) * 6 + 0x10;
+        o->unkF2 = 0;
+        o->timer = o->unkF6 * 6 + 0x10;
         SetState(o, 8);
         break;
     }
 }
 
-void FrostDragonEnterWeakPoint(StageActor *o) {
-    u8 *p;
+void FrostDragonEnterWeakPoint(FrostDragonActor *o) {
+    SpriteRec *p;
     void **w;
 
-    AF(o, u16, 0xE2) |= rand() & 2;
-    FrostDragonSetScript(o, D_sc04_011_80194500[AF(o, s16, 0xE2)][0]);
+    o->unkE2 |= rand() & 2;
+    FrostDragonSetScript(o, D_sc04_011_80194500[o->unkE2][0]);
     w = &D_sc04_011_801EFC54;
     p = (u8 *)FrostDragonAllocGlow(*w);
     o->ext1 = p;
     if (p != 0) {
         FrostDragonPlaceGlowOnModel((s32)*w, (s32)p);
-        AF(p, s16, 0x18) = AF(p, s16, 0x1A) = 0x1400;
+        p->unk18[0] = p->unk18[1] = 0x1400;
     }
     SetState(o, 0xC);
 }
 
-void FrostDragonEnterWeakPointPosed(StageActor *o) {
-    u8 *p;
+void FrostDragonEnterWeakPointPosed(FrostDragonActor *o) {
+    SpriteRec *p;
     void **w;
 
     o->pos[0].h.i = 0x508;
     o->pos[1].h.i = -0x76C;
     o->pos[2].h.i = 0x18CD;
-    AF(o, s16, 0xE2) = 0;
+    o->unkE2 = 0;
     if ((o->model->rot.vy & 0xFFF) < 0x800) {
-        AF(o, s16, 0xE2) = 1;
+        o->unkE2 = 1;
     }
-    AF(o, u16, 0xE2) |= rand() & 2;
-    FrostDragonStartPose(o, D_sc04_011_80194500[AF(o, s16, 0xE2)][0], 0);
+    o->unkE2 |= rand() & 2;
+    FrostDragonStartPose(o, D_sc04_011_80194500[o->unkE2][0], 0);
     w = &D_sc04_011_801EFC54;
     p = (u8 *)FrostDragonAllocGlow(*w);
     o->ext1 = p;
     if (p != 0) {
         FrostDragonPlaceGlowOnModel((s32)*w, (s32)p);
-        AF(p, s16, 0x18) = AF(p, s16, 0x1A) = 0x1400;
+        p->unk18[0] = p->unk18[1] = 0x1400;
     }
     SetState(o, 0xC);
 }
 
-void FrostDragonWeakPointPhase(StageActor *o) {
+void FrostDragonWeakPointPhase(FrostDragonActor *o) {
     u8 *t;
 
     switch (o->stateCount) {
     case 0:
     case 1:
         if (o->animTimer == 0) {
-            FrostDragonSetScript(o, D_sc04_011_80194500[AF(o, s16, 0xE2)][o->stateCount + 1]);
+            FrostDragonSetScript(o, D_sc04_011_80194500[o->unkE2][o->stateCount + 1]);
             o->stateCount++;
         }
         FrostDragonPlaceGlowOnModel(D_sc04_011_801EFC54, o->ext1);
@@ -3317,8 +3318,8 @@ void FrostDragonWeakPointPhase(StageActor *o) {
             FrostDragonMarkWeakTarget();
             o->hp = 100;
             o->timer = 0x80;
-            AF(o, s16, 0xF2) = 1;
-            AF(o, s16, 0xE2) = AF(o, s16, 0xE2) >> 1;
+            o->unkF2 = 1;
+            o->unkE2 = o->unkE2 >> 1;
             StartCameraShake(&D_sc04_011_80190B88);
             FrostDragonSlamDebrisPair(D_sc04_011_801EFC4C[0]);
             FrostDragonSlamDebrisPair(D_sc04_011_801EFC54);
@@ -3333,7 +3334,7 @@ void FrostDragonWeakPointPhase(StageActor *o) {
         break;
     case 3:
         if (o->hp == 0) {
-            *(s16 *)&D_sc04_011_801EFD28 = --AF(o, s16, 0xF6) * 100;
+            *(s16 *)&D_sc04_011_801EFD28 = --o->unkF6 * 100;
             FrostDragonWeakPointBurst();
             t = (u8 *)o->ext1;
             if (t != 0) {
@@ -3341,7 +3342,7 @@ void FrostDragonWeakPointPhase(StageActor *o) {
             }
             FrostDragonGlowFlash();
             o->stateCount++;
-            if (AF(o, s16, 0xF6) == 0) {
+            if (o->unkF6 == 0) {
                 u16 d = D_sc04_011_801EFD40;
                 o->timer = 8;
                 D_sc04_011_801EFD40 = d | 0x100;
@@ -3353,8 +3354,8 @@ void FrostDragonWeakPointPhase(StageActor *o) {
                 FrostDragonEndWeakPoint(o);
                 break;
             }
-            if ((o->timer & 0xF) == 0 && AF(o, s16, 0xF2) != 0) {
-                AF(o, s16, 0xF2)--;
+            if ((o->timer & 0xF) == 0 && o->unkF2 != 0) {
+                o->unkF2--;
                 StartCameraShake(&D_sc04_011_80190B88);
             }
             FrostDragonPlaceGlowOnModel(D_sc04_011_801EFC54, o->ext1);
@@ -3365,7 +3366,7 @@ void FrostDragonWeakPointPhase(StageActor *o) {
         break;
     case 4:
         if (TickTimer(o) != 0) {
-            if (AF(o, s16, 0xF6) == 0) {
+            if (o->unkF6 == 0) {
                 FrostDragonDefeat(o);
             } else {
                 FrostDragonEndWeakPoint(o);
@@ -3381,23 +3382,23 @@ void FrostDragonWeakPointPhase(StageActor *o) {
     }
 }
 
-s32 FrostDragonEndWeakPoint(StageActor *arg0) {
+s32 FrostDragonEndWeakPoint(FrostDragonActor *arg0) {
     FrostDragonClearGlow(arg0);
     FrostDragonResetHeadHp();
     FrostDragonClearTargets();
-    FrostDragonSetScript(arg0, D_sc04_011_80194530[AF(arg0, s16, 0xE2)]);
+    FrostDragonSetScript(arg0, D_sc04_011_80194530[arg0->unkE2]);
     return SetState(arg0, 0xD);
 }
 
-s32 FrostDragonEnterReturnSwim(StageActor *arg0) {
-    AF(arg0, s16, 0xF4) = 0;
+s32 FrostDragonEnterReturnSwim(FrostDragonActor *arg0) {
+    arg0->unkF4 = 0;
     FrostDragonStartSwim(arg0, (s32) &D_sc04_011_80194538);
     FrostDragonShowSegments();
     D_sc04_011_801EFD40 |= 0x20;
     return SetState(arg0, 0xE);
 }
 
-void FrostDragonReturnSwim(StageActor *o) {
+void FrostDragonReturnSwim(FrostDragonActor *o) {
     u8 unused[8];
     StageActor *e;
 
@@ -3405,8 +3406,8 @@ void FrostDragonReturnSwim(StageActor *o) {
     case 0:
     case 1:
         if (FrostDragonSwimStep(o, 0) != 0) {
-            AF(o, s16, 0xF4)++;
-            FrostDragonSetSwimTarget(o, &D_sc04_011_80194538 + AF(o, s16, 0xF4) * 8);
+            o->unkF4++;
+            FrostDragonSetSwimTarget(o, &D_sc04_011_80194538 + o->unkF4 * 8);
             o->stateCount++;
         } else {
             FrostDragonAimAtTarget(o);
@@ -3436,34 +3437,34 @@ void FrostDragonReturnSwim(StageActor *o) {
     }
 }
 
-s32 FrostDragonDefeat(StageActor *arg0) {
-    SetParamValues(*(s32 *)&D_sc04_011_80194554[(AF(arg0, s16, 0xE2) * 0xC)], 2);
-    FrostDragonSetScript(arg0, *(s32 *)&D_sc04_011_80194550[(AF(arg0, s16, 0xE2) * 0xC)]);
+s32 FrostDragonDefeat(FrostDragonActor *arg0) {
+    SetParamValues(*(s32 *)&D_sc04_011_80194554[(arg0->unkE2 * 0xC)], 2);
+    FrostDragonSetScript(arg0, *(s32 *)&D_sc04_011_80194550[(arg0->unkE2 * 0xC)]);
     FrostDragonClearGlow(arg0);
     SetState(arg0, 0xF);
     func_800D0C48(1);
     return GiveItem(0x18);
 }
 
-void FrostDragonDefeatEvent(StageActor *o) {
+void FrostDragonDefeatEvent(FrostDragonActor *o) {
     switch (o->stateCount) {
     case 0:
         if (o->animTimer != 0) {
             break;
         }
-        FrostDragonSetScript(o, *(s32 *)&D_sc04_011_80194554[AF(o, s16, 0xE2) * 0xC]);
-        AF(o, s16, 0xF2) = 0;
+        FrostDragonSetScript(o, *(s32 *)&D_sc04_011_80194554[o->unkE2 * 0xC]);
+        o->unkF2 = 0;
         o->work10A = 0;
         StartEvent(o, &D_sc04_011_801945A4);
         o->stateCount++;
         break;
     case 1:
-        o->pos[0].h.i += rsin(AF(o, s16, 0xF2)) >> 9;
-        AF(o, s16, 0xF2) += 0x400;
+        o->pos[0].h.i += rsin(o->unkF2) >> 9;
+        o->unkF2 += 0x400;
         if (o->animTimer != 0) {
             break;
         }
-        FrostDragonSetScript(o, *(s32 *)&D_sc04_011_80194558[AF(o, s16, 0xE2) * 0xC]);
+        FrostDragonSetScript(o, *(s32 *)&D_sc04_011_80194558[o->unkE2 * 0xC]);
         o->stateCount++;
         FrostDragonAddDefeatGlows(D_sc04_011_801EFC4C);
         break;
@@ -3512,31 +3513,31 @@ void FrostDragonDefeatEvent(StageActor *o) {
     IsEventDone(o);
 }
 
-s32 func_sc04_011_80183008(void) {
+s32 FrostDragonDefeatEventWait_4(void) {
     return 0;
 }
 
-s16 func_sc04_011_80183010(StageActor *arg0) {
+s16 FrostDragonDefeatEventWait_5(FrostDragonActor *arg0) {
     return arg0->work10A;
 }
 
-void FrostDragonDefeatEventCall(StageActor *arg0) {
+void FrostDragonDefeatEventCall(FrostDragonActor *arg0) {
     FrostDragonShatterSegments();
-    AF(arg0, s16, 0xF2) = 0x20;
+    arg0->unkF2 = 0x20;
     PlaySoundId(0x8C2, 0);
 }
 
-s32 FrostDragonDefeatEventWait_1(StageActor *o) {
+s32 FrostDragonDefeatEventWait_1(FrostDragonActor *o) {
     FrostDragonDrawDefeatQuads(D_sc04_011_801EFC4C, 1);
     FrostDragonGrowDefeatGlows(D_sc04_011_801EFC4C);
-    if (AF(o, s16, 0xF2) < 0x60) {
-        AF(o, s16, 0xF2) += 1;
+    if (o->unkF2 < 0x60) {
+        o->unkF2 += 1;
     } else {
-        AF(o, s16, 0xF2) += 8;
+        o->unkF2 += 8;
     }
-    if (AF(o, s16, 0xF2) >= 0x100) AF(o, s16, 0xF2) = 0xFF;
+    if (o->unkF2 >= 0x100) o->unkF2 = 0xFF;
     DrawFadeWhite(AF(o, u8, 0xF2), 1);
-    if (AF(o, s16, 0xF2) == 0xFF) {
+    if (o->unkF2 == 0xFF) {
         if (D_sc04_011_801EFD14 != 0) {
             ArenaRuinClear(D_sc04_011_801EFD14);
             D_sc04_011_801EFD14 = 0;
@@ -3549,12 +3550,12 @@ s32 FrostDragonDefeatEventWait_1(StageActor *o) {
     return 0;
 }
 
-void func_sc04_011_8018314C(StageActor *arg0) {
+void FrostDragonDefeatEventCall_2(FrostDragonActor *arg0) {
     arg0->timer = 0x10;
     arg0->unk84 = 0;
 }
 
-s32 FrostDragonDefeatEventWait_2(StageActor *o) {
+s32 FrostDragonDefeatEventWait_2(FrostDragonActor *o) {
 
     DrawFadeWhite(AF(o, u8, 0xF2), 1);
     if (o->timer != 0) {
@@ -3577,20 +3578,20 @@ s32 FrostDragonDefeatEventWait_2(StageActor *o) {
             o->unk84 = 1;
         }
     }
-    if (AF(o, s16, 0xF2) != 0) {
-        AF(o, s16, 0xF2) -= 2;
-        if (AF(o, s16, 0xF2) < 0) {
-            AF(o, s16, 0xF2) = 0;
+    if (o->unkF2 != 0) {
+        o->unkF2 -= 2;
+        if (o->unkF2 < 0) {
+            o->unkF2 = 0;
         }
     }
-    if (AF(o, s16, 0xF2) != 0 || o->unk84 == 0) {
+    if (o->unkF2 != 0 || o->unk84 == 0) {
         return 0;
     }
     return 1;
 }
 
 extern s32 GetItemGiven();
-s32 FrostDragonDefeatEventWait_3(StageActor *o) {
+s32 FrostDragonDefeatEventWait_3(FrostDragonActor *o) {
     if (GetItemGiven() != 0) {
         o->model->unk04 |= 0x80000000;
         FrostDragonClearGlow(o);
@@ -3603,12 +3604,12 @@ void RoomExit(void) {
     func_800D1724((s32) &D_sc04_011_80194270);
 }
 
-void FrostDragonTick(StageActor *arg0) {
+void FrostDragonTick(FrostDragonActor *arg0) {
     D_sc04_011_8019466C[arg0->state]();
     FrostDragonApplyDamage((s32) arg0);
 }
 
-void FrostDragonStartSwim(StageActor *o, s32 p) {
+void FrostDragonStartSwim(FrostDragonActor *o, s32 p) {
     u8 *e;
 
     e = (u8 *)D_sc04_011_801EFC4C[0];
@@ -3625,7 +3626,7 @@ void FrostDragonStartSwim(StageActor *o, s32 p) {
     o->work104 = 0;
 }
 
-s32 FrostDragonSwimStep(StageActor *o, s32 d0) {
+s32 FrostDragonSwimStep(FrostDragonActor *o, s32 d0) {
     s16 d = d0;
     u8 unused[8];
     V3 v;
@@ -3666,10 +3667,10 @@ s32 FrostDragonSwimStep(StageActor *o, s32 d0) {
     return r;
 }
 
-s32 FrostDragonSetSwimTarget(StageActor *arg0, s32 arg1) {
-    AF(arg0, u16, 0xE4) = (u16) AF(arg1, u16, 0);
-    AF(arg0, u16, 0xE6) = (u16) AF(arg1, u16, 2);
-    AF(arg0, u16, 0xE8) = (u16) AF(arg1, u16, 4);
+s32 FrostDragonSetSwimTarget(FrostDragonActor *arg0, s32 arg1) {
+    arg0->unkE4 = (u16) AF(arg1, u16, 0);
+    arg0->unkE6 = (u16) AF(arg1, u16, 2);
+    arg0->unkE8 = (u16) AF(arg1, u16, 4);
     FrostDragonAimAtTarget(arg0, arg1);
     return ((s32 (*)())FrostDragonMeasureToTarget)(arg0);
 }
@@ -3706,7 +3707,7 @@ void FrostDragonMeasureToTarget(u8 *o) {
     }
 }
 
-s32 FrostDragonReachedTarget(StageActor *o, u8 *e) {
+s32 FrostDragonReachedTarget(FrostDragonActor *o, u8 *e) {
     s16 dv[3];
     u8 unused[0x18];
     s32 lim;
@@ -3714,40 +3715,40 @@ s32 FrostDragonReachedTarget(StageActor *o, u8 *e) {
     s16 d;
     u16 ov;
     s32 b;
-    d = AF(o, s16, 0xEA);
-    if (d != 0) AF(o, s16, 0xEA) = d - 1;
-    switch (AF(o, s16, 0xE2)) {
+    d = o->unkEA;
+    if (d != 0) o->unkEA = d - 1;
+    switch (o->unkE2) {
     case 0:
-        ov = AF(o, u16, 0xE4);
+        ov = o->unkE4;
         d = AF(e, u16, 0x6);
         d = ov - d;
         dv[0] = d;
-        lim = AF(o, s16, 0xEC);
+        lim = o->unkEC;
         break;
     case 1:
-        ov = AF(o, u16, 0xE6);
+        ov = o->unkE6;
         d = AF(e, u16, 0xA);
         d = ov - d;
         dv[1] = d;
-        lim = AF(o, s16, 0xEE);
+        lim = o->unkEE;
         break;
     case 2:
-        ov = AF(o, u16, 0xE8);
+        ov = o->unkE8;
         d = AF(e, u16, 0xE);
         d = ov - d;
         dv[2] = d;
-        lim = AF(o, s16, 0xF0);
+        lim = o->unkF0;
         break;
     default:
-        return AF(o, s16, 0xEA) == 0;
+        return o->unkEA == 0;
     }
     if (lim == 0) return 1;
     l2 = (s16)lim;
     if (d == 0 || (s16)(d ^ l2) < 0) return 1;
-    return AF(o, s16, 0xEA) == 0;
+    return o->unkEA == 0;
 }
 
-void FrostDragonStartCircle(StageActor *o) {
+void FrostDragonStartCircle(FrostDragonActor *o) {
     u8 *e = (u8 *)D_sc04_011_801EFC4C[0];
 
     D_sc04_011_801EFD20 = 0;
@@ -3764,7 +3765,7 @@ void FrostDragonStartCircle(StageActor *o) {
     o->work106 = AF(AF(e, u8 *, 0x20), u16, 0x12);
 }
 
-void FrostDragonSwimCircle(StageActor *o) {
+void FrostDragonSwimCircle(FrostDragonActor *o) {
     V3 v;
     u8 *e;
     u16 n;
@@ -3804,7 +3805,7 @@ void FrostDragonSwimCircle(StageActor *o) {
     }
 }
 
-void FrostDragonAimAtTarget(StageActor *o) {
+void FrostDragonAimAtTarget(FrostDragonActor *o) {
     WMtx m;
     SV8 s;
     u8 *e;
@@ -3823,19 +3824,19 @@ void FrostDragonAimAtTarget(StageActor *o) {
     o->work100 = (ratan2(s.z, s.y) + 0x400) & 0xFFF;
 }
 
-void FrostDragonStartPitchWobble(StageActor *o) {
+void FrostDragonStartPitchWobble(FrostDragonActor *o) {
     u16 f = D_sc04_011_801EFD40;
     o->work104 = -0x20;
     D_sc04_011_801EFD40 = f | 0x40;
 }
 
-void FrostDragonStopPitchWobble(StageActor *o) {
+void FrostDragonStopPitchWobble(FrostDragonActor *o) {
     u16 f = D_sc04_011_801EFD40;
     o->work104 = 0;
     D_sc04_011_801EFD40 = f & 0xFFBF;
 }
 
-void FrostDragonStepPitchWobble(StageActor *arg0, s32 arg1) {
+void FrostDragonStepPitchWobble(FrostDragonActor *arg0, s32 arg1) {
     u16 temp_v0;
 
     if (D_sc04_011_801EFD40 & 0x40) {
@@ -3866,18 +3867,18 @@ s32 FrostDragonTurnToPlayer(s32 arg0, s32 arg1) {
     return StepAngleToward(var_a0, AF(D_sc04_011_801EFC48, s32, 0x20) + 0x12, arg1 & 0xFFFF);
 }
 
-void FrostDragonResetSway(StageActor *arg0) {
+void FrostDragonResetSway(FrostDragonActor *arg0) {
     arg0->work108 = 0;
-    AF(arg0, s16, 0xE2) = 0;
+    arg0->unkE2 = 0;
 }
 
-void FrostDragonSwayKeys(StageActor *o) {
+void FrostDragonSwayKeys(FrostDragonActor *o) {
     s16 a[5];
     u8 *p;
     s32 i;
 
     p = (u8 *)o->ext0;
-    o->work108 = rsin(AF(o, s16, 0xE2) += 0x20) >> 3;
+    o->work108 = rsin(o->unkE2 += 0x20) >> 3;
     a[4] = 0;
     a[3] = o->work108 / 4 * 3;
     a[2] = -(o->work108 >> 1);
@@ -3892,7 +3893,7 @@ s32 FrostDragonSpawnSpit(void) {
     return SpawnActor(0x2A9, (*(s32 *)D_sc04_011_801EFC4C));
 }
 
-void FrostDragonApplyDamage(StageActor *o) {
+void FrostDragonApplyDamage(FrostDragonActor *o) {
     u16 f = D_sc04_011_801EFD40;
 
     if (f & 0x80) {
@@ -3957,14 +3958,14 @@ s32 FrostDragonWeakPointBurst(void) {
 }
 
 void FrostDragonWaitIntroCall_1(void) {
-    func_80175454();
+    HudHide();
 }
 
 void FrostDragonWaitIntroCall_8(void) {
-    func_80175414();
+    HudShow();
 }
 
-void FrostDragonSegmentInit(StageActor *o) {
+void FrostDragonSegmentInit(FrostDragonSegmentActor *o) {
     u16 n;
     u16 m;
     u16 *tb;
@@ -4042,14 +4043,14 @@ void FrostDragonSegmentInit(StageActor *o) {
 }
 
 extern void FrostDragonSegmentInitTilt();
-void FrostDragonSegmentFinishInit(StageActor *o) {
+void FrostDragonSegmentFinishInit(FrostDragonSegmentActor *o) {
     if (o->param == 1) {
         FrostDragonSegmentInitTilt(o);
     }
     SetState(o, 1);
 }
 
-void FrostDragonSegmentTick(StageActor *arg0) {
+void FrostDragonSegmentTick(FrostDragonSegmentActor *arg0) {
     ModelObj *temp_a0;
     ModelObj *temp_v0;
 
@@ -4063,7 +4064,7 @@ void FrostDragonSegmentTick(StageActor *arg0) {
     temp_a0->unk04 = (s32) ((s32)temp_a0->unk04 & 0x7FFFFFFF);
 }
 
-void FrostDragonSegmentHeadHit(StageActor *o) {
+void FrostDragonSegmentHeadHit(FrostDragonSegmentActor *o) {
     u8 *w = D_sc04_011_801EFC54;
     u8 *p;
     s16 t;
@@ -4085,7 +4086,7 @@ void FrostDragonSegmentHeadHit(StageActor *o) {
     FrostDragonQueueDamage(o, o->hitDamage, 1);
 }
 
-void FrostDragonSegmentRecoil_1(StageActor *o) {
+void FrostDragonSegmentRecoil_1(FrostDragonSegmentActor *o) {
     s16 s;
     void *g;
 
@@ -4095,7 +4096,7 @@ void FrostDragonSegmentRecoil_1(StageActor *o) {
     }
     FrostDragonSegmentStepPulse(o);
     if (o->param == 1) {
-        func_sc04_011_80186020(o);
+        FrostDragonSegmentSwingTilt(o);
     }
     if (o->unk86 & 0x10) {
         return;
@@ -4104,7 +4105,7 @@ void FrostDragonSegmentRecoil_1(StageActor *o) {
         g = D_sc04_011_801EFC48;
         o->pos[0].h.i = o->pos[1].h.i = o->pos[2].h.i = 0;
         o->model->rot.vx = o->model->rot.vy = AF(o->model, s16, 0x14) = 0;
-        func_80132784(o, g, (u16)o->param);
+        AttachToModelPart(o, g, (u16)o->param);
     }
     s = o->param;
     if (s == 0 || s == 2) {
@@ -4119,17 +4120,17 @@ void FrostDragonSegmentRecoil_1(StageActor *o) {
     }
 }
 
-void FrostDragonSegmentWeakPointHit(StageActor *arg0) {
+void FrostDragonSegmentWeakPointHit(FrostDragonSegmentActor *arg0) {
     arg0->react = 1;
     arg0->timer = 8;
     arg0->hitState = (u16) (arg0->hitState & 0xFFFE);
     FrostDragonQueueDamage((s32) arg0, 0x64, 1);
-    func_8016B3F4((s32) arg0);
+    ShowBossHitBurst((s32) arg0);
     FrostDragonClearTargets();
     PlaySoundId(0xB36, 0);
 }
 
-void FrostDragonSegmentRecoil_2(StageActor *o) {
+void FrostDragonSegmentRecoil_2(FrostDragonSegmentActor *o) {
     s16 s;
     void *g;
 
@@ -4139,7 +4140,7 @@ void FrostDragonSegmentRecoil_2(StageActor *o) {
     }
     FrostDragonSegmentStepPulse(o);
     if (o->param == 1) {
-        func_sc04_011_80186020(o);
+        FrostDragonSegmentSwingTilt(o);
     }
     if (o->unk86 & 0x10) {
         return;
@@ -4148,7 +4149,7 @@ void FrostDragonSegmentRecoil_2(StageActor *o) {
         g = D_sc04_011_801EFC48;
         o->pos[0].h.i = o->pos[1].h.i = o->pos[2].h.i = 0;
         o->model->rot.vx = o->model->rot.vy = AF(o->model, s16, 0x14) = 0;
-        func_80132784(o, g, (u16)o->param);
+        AttachToModelPart(o, g, (u16)o->param);
     }
     s = o->param;
     if (s == 0 || s == 2) {
@@ -4179,7 +4180,7 @@ s16 FrostDragonGetHeadHp(void) {
     return AF(D_sc04_011_801EFC4C[0], s16, 0x76);
 }
 
-void FrostDragonSegmentTestContact(StageActor *o, s32 x0, s32 y0) {
+void FrostDragonSegmentTestContact(FrostDragonSegmentActor *o, s32 x0, s32 y0) {
     s16 x = x0;
     s16 y = y0;
     SV8 a;
@@ -4291,7 +4292,7 @@ void FrostDragonSegmentTrailStep(u8 *o, u8 *p) {
     v[2] = AF(AF(p, u8 *, 0x20), u16, 0x14);
 }
 
-void FrostDragonSetKeyPose(StageActor *o, SV8 *e) {
+void FrostDragonSetKeyPose(FrostDragonActor *o, SV8 *e) {
     s32 n;
     s32 c;
 
@@ -4707,7 +4708,7 @@ void FrostDragonSegmentStartPulse(s32 arg0) {
     }
 }
 
-void FrostDragonSegmentStepPulse(StageActor *o) {
+void FrostDragonSegmentStepPulse(FrostDragonSegmentActor *o) {
     s16 t;
 
     if (o->unk86 & 1) {
@@ -4772,14 +4773,14 @@ s32 FrostDragonClearSegmentModes(void) {
     return temp_v0;
 }
 
-void FrostDragonSegmentInitTilt(StageActor *o) {
+void FrostDragonSegmentInitTilt(FrostDragonSegmentActor *o) {
     ModelObj *p = o->model;
     D_sc04_011_801EFD48 = 0;
     D_sc04_011_801EFD44 = (u16)p->rot.vx;
     D_sc04_011_801EFD4C = 0x60;
 }
 
-void func_sc04_011_80186020(StageActor *o) {
+void FrostDragonSegmentSwingTilt(FrostDragonSegmentActor *o) {
     typedef struct { u8 pad[0x20]; u8 *p20; } ObjS;
     s16 v;
 
@@ -4809,19 +4810,19 @@ void func_sc04_011_80186020(StageActor *o) {
     }
 }
 
-void FrostDragonSpawnCover(StageActor *arg0) {
-    s32 temp_v0;
+void FrostDragonSpawnCover(FrostDragonActor *arg0) {
+    StageActor *temp_v0;
 
     temp_v0 = SpawnActor(0x214, arg0);
     if (temp_v0 != 0) {
-        AF(temp_v0, s16, 6) = 0x60;
-        AF(temp_v0, s16, 0xA) = -0x540;
-        AF(temp_v0, s16, 0xE) = 0x900;
+        temp_v0->pos[0].h.i = 0x60;
+        temp_v0->pos[1].h.i = -0x540;
+        temp_v0->pos[2].h.i = 0x900;
     }
     D_sc04_011_801EFCA0 = temp_v0;
 }
 
-void FrostDragonSpawnRockAndBlocks(StageActor *o) {
+void FrostDragonSpawnRockAndBlocks(FrostDragonActor *o) {
     s32 i;
     D_sc04_011_801EFCA4 = SpawnActor(0x255, o);
     for (i = 0x10; i < 0x14; i++) {
@@ -4829,7 +4830,7 @@ void FrostDragonSpawnRockAndBlocks(StageActor *o) {
     }
 }
 
-void FrostDragonSpawnArena(StageActor *o) {
+void FrostDragonSpawnArena(FrostDragonActor *o) {
     s32 i;
 
     for (i = 0; i < 16; i++) {
@@ -4842,7 +4843,7 @@ void FrostDragonSpawnArena(StageActor *o) {
     D_sc04_011_801EFD1C = SpawnActor(0x291, o);
 }
 
-s32 FrostDragonSpawnSegments(StageActor *arg0) {
+s32 FrostDragonSpawnSegments(FrostDragonActor *arg0) {
     s32 *var_s1;
     s32 temp_v0;
     StageActor *var_a2;
@@ -4861,7 +4862,7 @@ s32 FrostDragonSpawnSegments(StageActor *arg0) {
     return temp_v0;
 }
 
-s32 FrostDragonStartPose(StageActor *o, s32 a1, s32 a2_0) {
+s32 FrostDragonStartPose(FrostDragonActor *o, s32 a1, s32 a2_0) {
     s16 a2 = a2_0;
     D_sc04_011_801EFD40 &= 0xFFFB;
     FrostDragonRestoreFrontSegments(o);
@@ -4871,12 +4872,12 @@ s32 FrostDragonStartPose(StageActor *o, s32 a1, s32 a2_0) {
     FrostDragonSetScript(o, a1);
 }
 
-void FrostDragonSetScript(StageActor *arg0, s32 arg1) {
+void FrostDragonSetScript(FrostDragonActor *arg0, s32 arg1) {
     SetScript();
     D_sc04_011_801EFD40 |= 0x10;
 }
 
-void FrostDragonClearPosed(StageActor *o) {
+void FrostDragonClearPosed(FrostDragonActor *o) {
     u16 f = D_sc04_011_801EFD40;
     o->animTimer = 0;
     D_sc04_011_801EFD40 = f & 0xFFEF;
@@ -5028,7 +5029,7 @@ s32 FrostDragonShowSegments(void) {
     }
 }
 
-void FrostDragonQueueDamage(StageActor *o, s32 a1, s32 a2) {
+void FrostDragonQueueDamage(FrostDragonSegmentActor *o, s32 a1, s32 a2) {
     s32 r;
 
     D_sc04_011_801EFD40 |= 0x80;
@@ -5088,14 +5089,14 @@ s32 FrostDragonEndFlash(void) {
 }
 
 extern s32 D_sc04_011_801EFCF4[];
-void FrostDragonDropCorridorStep(StageActor *o) {
+void FrostDragonDropCorridorStep(FrostDragonActor *o) {
     s16 n;
     s32 i;
     s32 *p;
     s32 *b;
     s32 *b2;
 
-    n = AF(o, s16, 0xF4);
+    n = o->unkF4;
     if (n != 0) {
         b = D_sc04_011_801EFCF4;
         p = &b[n];
@@ -5159,7 +5160,7 @@ s32 FrostDragonShatterSegments(void) {
     return temp_v0;
 }
 
-s32 FrostDragonSetDefeatModel(StageActor *arg0) {
+s32 FrostDragonSetDefeatModel(FrostDragonActor *arg0) {
     s32 var_v0;
 
     SetModelParts(arg0->model, (s32) &D_sc04_011_801AA158);
@@ -5167,7 +5168,7 @@ s32 FrostDragonSetDefeatModel(StageActor *arg0) {
     arg0->pos[0].h.i = 0x500;
     arg0->pos[1].h.i = -0x9C0;
     arg0->pos[2].h.i = 0x18A0;
-    AF(arg0, s16, 0xF4) = 0;
+    arg0->unkF4 = 0;
     var_v0 = FrostDragonAllocGlow(arg0);
     arg0->ext1 = var_v0;
     if (var_v0 != 0) {
@@ -5176,7 +5177,7 @@ s32 FrostDragonSetDefeatModel(StageActor *arg0) {
     return var_v0;
 }
 
-void FrostDragonRewardDescend(StageActor *arg0) {
+void FrostDragonRewardDescend(FrostDragonActor *arg0) {
     s16 temp_v0;
     s16 temp_v0_2;
 
@@ -5186,12 +5187,12 @@ void FrostDragonRewardDescend(StageActor *arg0) {
         arg0->pos[1].h.i = (s16) (temp_v0 + 3);
         return;
     }
-    temp_v0_2 = AF(arg0, u16, 0xF4) + 0x40;
-    AF(arg0, u16, 0xF4) = (u16) temp_v0_2;
+    temp_v0_2 = (u16)arg0->unkF4 + 0x40;
+    arg0->unkF4 = (u16) temp_v0_2;
     arg0->ofs[1] = (s16) (rsin((s32) temp_v0_2) >> 8);
 }
 
-s32 FrostDragonRewardTouched(StageActor *o) {
+s32 FrostDragonRewardTouched(FrostDragonActor *o) {
     SV8 a;
     SV8 b;
 
@@ -5209,7 +5210,7 @@ s32 FrostDragonRewardTouched(StageActor *o) {
     return 1;
 }
 
-s32 FrostDragonBoxTouchesPlayer(StageActor *arg0, s32 arg1, s32 arg2) {
+s32 FrostDragonBoxTouchesPlayer(FrostDragonActor *arg0, s32 arg1, s32 arg2) {
     SV8 a;
     SV8 b;
 
@@ -5218,7 +5219,7 @@ s32 FrostDragonBoxTouchesPlayer(StageActor *arg0, s32 arg1, s32 arg2) {
     return PathHitsModel(g_PlayerModel, g_PlayerHitData, &a, &b);
 }
 
-void FrostDragonClearGlow(StageActor *arg0) {
+void FrostDragonClearGlow(FrostDragonActor *arg0) {
     s32 temp_a0;
 
     temp_a0 = (s32)arg0->ext1;
@@ -5235,7 +5236,7 @@ void FrostDragonGetHeadPos(s16 *out) {
     out[2] = AF(AF(p, u8 *, 0x20), s32, 0x50);
 }
 
-void FrostDragonInit(StageActor *arg0) {
+void FrostDragonInit(FrostDragonActor *arg0) {
     ModelObj *temp_v0;
 
     temp_v0 = AllocActorModel();
@@ -5254,7 +5255,7 @@ void FrostDragonInit(StageActor *arg0) {
     FrostDragonSetScript((s32) arg0, (s32) &D_sc04_011_801DEC6C);
     FrostDragonSpawnSegments((s32) arg0);
     arg0->hp = 0x40;
-    AF(arg0, s16, 0xF6) = 3;
+    arg0->unkF6 = 3;
     (*(s16 *)&D_sc04_011_801EFD2C) = 0x12C;
     (*(s16 *)&D_sc04_011_801EFD28) = 0x12C;
     FrostDragonFinishInit((s32) arg0);
@@ -5272,7 +5273,7 @@ void FrostDragonIntroPose(void) {
     }
 }
 
-void FrostDragonWaitIntro(StageActor *arg0) {
+void FrostDragonWaitIntro(FrostDragonActor *arg0) {
     u16 temp_v1;
 
     temp_v1 = arg0->stateCount;
@@ -5298,7 +5299,7 @@ void FrostDragonWaitIntro(StageActor *arg0) {
     }
 }
 
-void FrostDragonRetreat(StageActor *o) {
+void FrostDragonRetreat(FrostDragonActor *o) {
     u16 n;
 
     switch (o->stateCount) {
@@ -5330,13 +5331,13 @@ void FrostDragonRetreat(StageActor *o) {
     }
 }
 
-void FrostDragonSegmentFollow(StageActor *o) {
+void FrostDragonSegmentFollow(FrostDragonSegmentActor *o) {
     s16 s;
     void *g;
 
     FrostDragonSegmentStepPulse(o);
     if (o->param == 1) {
-        func_sc04_011_80186020(o);
+        FrostDragonSegmentSwingTilt(o);
     }
     if (o->unk86 & 0x10) {
         return;
@@ -5345,7 +5346,7 @@ void FrostDragonSegmentFollow(StageActor *o) {
         g = D_sc04_011_801EFC48;
         o->pos[0].h.i = o->pos[1].h.i = o->pos[2].h.i = 0;
         o->model->rot.vx = o->model->rot.vy = AF(o->model, s16, 0x14) = 0;
-        func_80132784(o, g, (u16)o->param);
+        AttachToModelPart(o, g, (u16)o->param);
     }
     s = o->param;
     if (s == 0 || s == 2) {
@@ -5367,9 +5368,9 @@ s32 BossBeamStop(StageActor *arg0) {
     return SetState(arg0, 3);
 }
 
-void FrostDragonBeamFade(StageActor *o) {
+void FrostDragonBeamFade(FrostDragonBeamActor *o) {
     ModelObj *p;
-    u8 *m;
+    ModelObj *m;
     u8 *q;
     s16 v;
     u16 t;
@@ -5377,14 +5378,14 @@ void FrostDragonBeamFade(StageActor *o) {
 
     p = o->model;
     v = p->scale.vx;
-    m = (u8 *)o->ext0;
+    m = o->ext0;
     if (v != 0) {
         p->scale.vx = v - 0x400;
         t = (u16)o->model->scale.vx;
         o->model->scale.vy = t;
         if (m != 0) {
-            AF(m, u16, 0x18) = t;
-            AF(m, u16, 0x1A) = t;
+            m->scale.vx = t;
+            m->scale.vy = t;
         }
         for (i = 0; i < 4; i++) {
             q = D_sc04_011_801EFD70[i];
@@ -5400,7 +5401,7 @@ void FrostDragonBeamFade(StageActor *o) {
         if (q != 0) ZeroFill(q, 0x38);
     }
     if ((u8 *)o->ext1 != 0) ZeroFill(o->ext1, 0x38);
-    if (AF(o, u8 *, 0xD4) != 0) ZeroFill(AF(o, u8 *, 0xD4), 0x38);
+    if ((u8 *)o->workD4 != 0) ZeroFill(o->workD4, 0x38);
     if (m != 0) ZeroFill(m, 0x84);
     FreeActor(o);
     PlaySoundId(4, 0x88A);
@@ -5412,7 +5413,7 @@ alive:
     FrostDragonBeamTraceToWall(o);
 }
 
-void FrostDragonBeamTick(StageActor *arg0) {
+void FrostDragonBeamTick(FrostDragonBeamActor *arg0) {
     D_sc04_011_801947E4[arg0->state]();
     FrostDragonBeamCyclePalette((s32) &D_sc04_011_801EFD50, 0x160, 0x18F);
     FrostDragonBeamScrollTexture((s32) arg0);
@@ -5446,11 +5447,11 @@ void FrostDragonBeamCyclePalette(u32 *p, s32 x, s32 y) {
     LoadImage(&r, p);
 }
 
-void FrostDragonBeamResetScroll(StageActor *arg0) {
+void FrostDragonBeamResetScroll(FrostDragonBeamActor *arg0) {
     arg0->workFE = 0;
 }
 
-void FrostDragonBeamScrollTexture(StageActor *o) {
+void FrostDragonBeamScrollTexture(FrostDragonBeamActor *o) {
     typedef struct { s16 x, y, w, h; } RC;
     RC r;
 
@@ -5476,7 +5477,7 @@ void FrostDragonBeamScrollTexture(StageActor *o) {
     }
 }
 
-void FrostDragonBeamHitPlayer(StageActor *o) {
+void FrostDragonBeamHitPlayer(FrostDragonBeamActor *o) {
     SV8 a;
     SV8 b;
     s32 r;
@@ -5509,7 +5510,7 @@ void FrostDragonBeamHitPlayer(StageActor *o) {
     }
 }
 
-s32 FrostDragonBeamTestSegment(StageActor *o, SV8 *a, SV8 *b, s32 r0) {
+s32 FrostDragonBeamTestSegment(FrostDragonBeamActor *o, SV8 *a, SV8 *b, s32 r0) {
     SV8 p;
     SV8 q;
     s16 r = r0;
@@ -5524,7 +5525,7 @@ s32 FrostDragonBeamTestSegment(StageActor *o, SV8 *a, SV8 *b, s32 r0) {
     return 0;
 }
 
-void FrostDragonBeamShatterSpit(StageActor *o) {
+void FrostDragonBeamShatterSpit(FrostDragonBeamActor *o) {
     SV8 a;
     SV8 b;
     s32 flag;
@@ -5562,7 +5563,7 @@ void FrostDragonBeamShatterSpit(StageActor *o) {
 
 extern CV D_sc04_011_801ED990;
 
-void FrostDragonBeamMakeSprites(StageActor *o) {
+void FrostDragonBeamMakeSprites(FrostDragonBeamActor *o) {
     s32 k;
     SpriteRec *e;
     s32 i;
@@ -5579,7 +5580,7 @@ loop:
         e = AllocActorSprite();
         *p = e;
         if (e != 0) {
-            func_8001CD9C(e, &D_sc04_011_801EFD80);
+            InitSpriteKind6(e, &D_sc04_011_801EFD80);
             e->unk2C = 0xC060;
             e->unk18[0] = k;
             e->unk18[1] = k;
@@ -5595,7 +5596,7 @@ loop:
     e = AllocActorSprite();
     o->ext1 = e;
     if (e != 0) {
-        func_8001CD9C(e, (E40 *)&D_sc04_011_801EFD80 + 1);
+        InitSpriteKind6(e, (E40 *)&D_sc04_011_801EFD80 + 1);
         e->unk18[0] = 0x1000;
         e->unk18[1] = 0x1000;
         e->unk2C = 0xC060;
@@ -5605,9 +5606,9 @@ loop:
     ((E40 *)&D_sc04_011_801EFD80)[2].a = *(CV *)&D_sc04_011_801ED998;
     ((E40 *)&D_sc04_011_801EFD80)[2].b = D_sc04_011_801ED994;
     e = AllocActorSprite();
-    AF(o, u8 *, 0xD4) = e;
+    o->workD4 = e;
     if (e != 0) {
-        func_8001CD9C(e, (E40 *)&D_sc04_011_801EFD80 + 2);
+        InitSpriteKind6(e, (E40 *)&D_sc04_011_801EFD80 + 2);
         e->unk18[0] = 0x1000;
         e->unk18[1] = 0x1000;
         e->unk2C = 0xC060;
@@ -5616,7 +5617,7 @@ loop:
     FrostDragonBeamTraceToWall(o);
 }
 
-void FrostDragonBeamTraceToWall(StageActor *o) {
+void FrostDragonBeamTraceToWall(FrostDragonBeamActor *o) {
     SV8 a;
     SV8 b;
     SV8 c;
@@ -5625,7 +5626,7 @@ void FrostDragonBeamTraceToWall(StageActor *o) {
     s32 r;
     s32 z;
     u8 **pp;
-    u8 *e;
+    SpriteRec *e;
     s32 k;
 
     SetRotMatrix((u8 *)o->model + 0x54);
@@ -5637,7 +5638,7 @@ void FrostDragonBeamTraceToWall(StageActor *o) {
         a.x = a.y = 0;
         a.z = -((i + 1) * 128);
         RotTransSV(&a, &c, &flag);
-        r = func_80135004(1, &b, &c);
+        r = LineHitsMapEnds(1, &b, &c);
         i++;
         if (r != 0) {
             break;
@@ -5651,23 +5652,23 @@ void FrostDragonBeamTraceToWall(StageActor *o) {
             a.y = 0;
             a.z = z;
             RotTransSV(&a, &a, &flag);
-            AF(e, s16, 0x8) = a.x;
-            AF(e, s16, 0xA) = a.y;
-            AF(e, s16, 0xC) = a.z;
-            AF(e, u32, 0x4) &= 0x7FFFFFFF;
-            if (r != 0 && AF(e, s16, 0xC) < c.z) {
-                AF(e, u32, 0x4) |= 0x80000000;
+            e->unk08[0] = a.x;
+            e->unk08[1] = a.y;
+            e->unk08[2] = a.z;
+            e->unk04 &= 0x7FFFFFFF;
+            if (r != 0 && e->unk08[2] < c.z) {
+                e->unk04 |= 0x80000000;
             }
         }
     }
     if (r == 0) {
-        e = (u8 *)o->ext1;
+        e = o->ext1;
         if (e != 0) {
-            AF(e, u32, 0x4) |= 0x80000000;
+            e->unk04 |= 0x80000000;
         }
-        e = AF(o, u8 *, 0xD4);
+        e = o->workD4;
         if (e != 0) {
-            AF(e, u32, 0x4) |= 0x80000000;
+            e->unk04 |= 0x80000000;
         }
     } else {
         k = o->model->coord.workm.t[0];
@@ -5677,7 +5678,7 @@ void FrostDragonBeamTraceToWall(StageActor *o) {
         k = o->model->coord.workm.t[2];
         c.z = ((c.z - k) * 20 >> 4) + k;
         FrostDragonBeamPlaceSprite(o->ext1, &c);
-        FrostDragonBeamPlaceSprite(AF(o, u8 *, 0xD4), &c);
+        FrostDragonBeamPlaceSprite(o->workD4, &c);
         if (D_sc04_011_801EFDC0.b[0] == 0xFF) {
             D_sc04_011_801EFDC0 = D_sc04_011_801ED99C;
         } else {
@@ -5704,15 +5705,15 @@ void DragonChargeShapeInit(Prop *o) {
     m = GsIDMATRIX;
     c = D_sc04_011_801ED9A0;
     k = o->unk2C.h.frac & 1;
-    func_8001CD9C(o->model, &D_sc04_011_801EFE60[k]);
-    AF(o->model, s32, 4) |= 0x50000000;
-    AF(o->model, u16, 0x2C) = 0xC040;
+    InitSpriteKind6(o->model, &D_sc04_011_801EFE60[k]);
+    o->model->unk04 |= 0x50000000;
+    o->model->unk2C = 0xC040;
     if (k == 0) {
         SetShapeCircle(D_sc04_011_801EFE60, 0x80);
         D_sc04_011_801EFE60[0].a = D_sc04_011_801ED994;
         D_sc04_011_801EFE60[0].b = D_sc04_011_801ED994;
         DragonChargeShapeClearRays();
-        func_sc04_011_8018E82C(0, &c, -8);
+        DragonChargeShapeInitRays(0, &c, -8);
     } else {
         SetShapeCircle(&D_sc04_011_801EFE60[1], 0x10);
         D_sc04_011_801EFE60[1].a = D_sc04_011_801ED9A4;
@@ -5727,8 +5728,8 @@ void DragonChargeShapeInit(Prop *o) {
         o->pos[2].h.i += v.z;
         o->vel[0].w = -(v.x << 12);
         o->vel[1].w = -(v.y << 12);
-        AF(o->model, s16, 0x18) = 0;
-        AF(o->model, s16, 0x1A) = 0;
+        o->model->unk18[0] = 0;
+        o->model->unk18[1] = 0;
         o->timer = 0xC;
     }
     o->state++;
@@ -5738,7 +5739,7 @@ void DragonChargeShapeStep_1(Prop *o) {
     SV8 v;
     u8 *w;
     u8 *p;
-    s32 r;
+    Prop *r;
     s32 m;
     s32 n;
     s32 c;
@@ -5777,7 +5778,7 @@ void DragonChargeShapeStep_1(Prop *o) {
                 v.y = o->pos[1].h.i;
                 v.z = o->pos[2].h.i;
                 r = SpawnPropAt(0x5C, &v);
-                if (r != 0) AF(r, s16, 0x2C) = 1;
+                if (r != 0) r->unk2C.h.frac = 1;
             } else {
                 DragonChargeShapeAddRay(rand() & 0xFF0, 0x40);
             }
@@ -5802,13 +5803,13 @@ void DragonChargeShapeMain(Prop *arg0) {
     D_sc04_011_801947F4[arg0->state]();
 }
 
-s32 FrostDragonSpawnChargeProp(Prop *arg0, s32 arg1) {
-    s32 temp_v0;
+s32 FrostDragonSpawnChargeProp(StageActor *arg0, s32 arg1) {
+    Prop *temp_v0;
 
     temp_v0 = SpawnPropFrom(arg0, 0x5C);
     if (temp_v0 != 0) {
-        AF(temp_v0, s32, 0x34) = arg0;
-        AF(temp_v0, s32, 0x30) = arg1;
+        temp_v0->unk34.w = arg0;
+        temp_v0->unk30.w = arg1;
     }
     PlaySoundId(0x88A, 0);
     return temp_v0;
@@ -5940,14 +5941,14 @@ s32 FrostDragonSpitFlightHit(StageActor *o) {
 }
 
 void FrostDragonSpitLandingBurst(StageActor *o) {
-    u8 *q;
+    Prop *q;
     SV8 s;
 
     q = (u8 *)SpawnPropFrom(o, 0x22);
     if (q != 0) {
-        AF(AF(q, u8 *, 0x20), u16, 0x2C) = 0xC020;
-        AF(q, u16, 0x34) = 0x7001;
-        AF(q, s16, 0xA) -= 0x10;
+        q->model->unk2C = 0xC020;
+        q->unk34.h.frac = 0x7001;
+        q->pos[1].h.i -= 0x10;
     }
     s.x = o->pos[0].h.i;
     s.y = o->pos[1].h.i - 0x10;
@@ -5963,7 +5964,7 @@ void FrostDragonSpitShatter(StageActor *o) {
     SV8 s;
     V4 a;
     V4 b;
-    u8 *e;
+    Prop *e;
     s32 n;
     s32 i;
     s16 y;
@@ -5991,8 +5992,8 @@ void FrostDragonSpitShatter(StageActor *o) {
         b.pad = 0;
         e = (u8 *)SpawnColorPuff(&s, &b, 0xE08060);
         if (e != 0) {
-            AF(AF(e, u8 *, 0x20), u16, 0x2C) = 0xC010;
-            AF(AF(e, u8 *, 0x20), s16, 0x18) = (rand() & 0x1F0) + 0x600;
+            e->model->unk2C = 0xC010;
+            e->model->unk18[0] = (rand() & 0x1F0) + 0x600;
         }
     }
     FreeActor(o);
@@ -6006,39 +6007,39 @@ void PhaseZoneNextPhase(StageActor *arg0) {
     FrostDragonFinishReturnSwim(arg0->parent);
 }
 
-void FrostDragonSegmentShadowTick(StageActor *o) {
+void FrostDragonSegmentShadowTick(FrostDragonSegmentShadowActor *o) {
     s32 d = o->pos[1].h.i - o->parent->pos[1].h.i;
-    u8 *p = (u8 *)o->ext0;
+    SpriteRec *p = o->ext0;
     s16 v;
     if ((u32)d > 0x600) {
-        AF(p, u32, 4) |= 0x80000000;
+        p->unk04 |= 0x80000000;
     } else {
         v = (0x600 - d) * 0x5000 / 0x600;
-        AF(p, u32, 4) &= 0x7FFFFFFF;
-        AF(p, s16, 0x18) = AF(p, s16, 0x1A) = AF(p, s16, 0x1C) = v;
+        p->unk04 &= 0x7FFFFFFF;
+        p->unk18[0] = p->unk18[1] = p->unk18[2] = v;
     }
 }
 
 s32 SpawnSegmentShadow(StageActor *arg0, s32 arg1) {
     s16 temp_v0_3;
-    s32 temp_v0;
+    StageActor *temp_v0;
     u16 temp_v0_2;
     u16 temp_v0_4;
     void *temp_v1;
 
     temp_v0 = SpawnShadow(arg0);
     if (temp_v0 != 0) {
-        temp_v1 = AF(temp_v0, void *, 0xCC);
-        AF(temp_v0, s16, 0) = 0x278;
+        temp_v1 = temp_v0->ext0;
+        temp_v0->kind = 0x278;
         temp_v0_2 = AF(arg1, u16, 0);
         AF(temp_v1, u16, 8) = temp_v0_2;
-        AF(temp_v0, u16, 6) = temp_v0_2;
+        temp_v0->pos[0].h.i = temp_v0_2;
         temp_v0_3 = AF(arg1, u16, 2) - 0x10;
         AF(temp_v1, s16, 0xA) = temp_v0_3;
-        AF(temp_v0, s16, 0xA) = temp_v0_3;
+        temp_v0->pos[1].h.i = temp_v0_3;
         temp_v0_4 = AF(arg1, u16, 4);
         AF(temp_v1, u16, 0xC) = temp_v0_4;
-        AF(temp_v0, u16, 0xE) = temp_v0_4;
+        temp_v0->pos[2].h.i = temp_v0_4;
         AF(temp_v1, s16, 0x10) = 0x400;
         AF(temp_v1, s16, 0x12) = 0;
         AF(temp_v1, s16, 0x14) = 0x200;
@@ -6046,7 +6047,7 @@ s32 SpawnSegmentShadow(StageActor *arg0, s32 arg1) {
     return temp_v0;
 }
 
-void ArenaRuinInit(StageActor *o) {
+void ArenaRuinInit(ArenaRuinActor *o) {
     u8 unused[8];
     ModelObj *m;
     s32 i;
@@ -6059,7 +6060,7 @@ void ArenaRuinInit(StageActor *o) {
     }
     switch (o->param) {
     case 0:
-        func_8001C810(m, &D_sc04_011_801E6094);
+        InitModelKind5(m, &D_sc04_011_801E6094);
         o->model->unk04 |= 0x8040;
         o->model->flags |= 0x10;
         o->model->scale.vx = o->model->scale.vy = o->model->scale.vz = 0x1100;
@@ -6105,14 +6106,14 @@ void ArenaRuinInit(StageActor *o) {
     NextState(o);
 }
 
-void ArenaRuinRebound(StageActor *o) {
+void ArenaRuinRebound(ArenaRuinActor *o) {
     o->vel[0].w >>= 1;
     o->vel[1].w = o->workE0 >> 1;
     o->vel[2].w >>= 1;
     SetState(o, 2);
 }
 
-void ArenaRuinUpdate(StageActor *arg0) {
+void ArenaRuinUpdate(ArenaRuinActor *arg0) {
     D_sc04_011_80194904[arg0->state]();
 }
 
@@ -6136,7 +6137,7 @@ void ArenaRuinBreak(StageActor *arg0) {
 void ArenaRuinThrowRubble(StageActor *a) {
     SV8 v;
     s32 i;
-    u8 *p;
+    ArenaRuinActor *p;
     s32 n = 6;
 
     for (i = 0; i < n; i++) {
@@ -6145,18 +6146,18 @@ void ArenaRuinThrowRubble(StageActor *a) {
             v.x = D_sc04_011_80194910[i].x + (rand() & 0x1F) - 0x10;
             v.y = D_sc04_011_80194910[i].y;
             v.z = D_sc04_011_80194910[i].z + (rand() & 0x1F) - 0x10;
-            AF(p, s16, 0x6) += v.x;
-            AF(p, s16, 0xA) += v.y;
-            AF(p, s16, 0xE) += v.z;
-            AF(p, s32, 0x10) = v.x << 13;
-            AF(p, s32, 0xE0) = AF(p, s32, 0x14) = -0x188000 - ((rand() & 0x3F0) << 8);
-            AF(p, s32, 0x18) = v.z << 13;
+            p->pos[0].h.i += v.x;
+            p->pos[1].h.i += v.y;
+            p->pos[2].h.i += v.z;
+            p->vel[0].w = v.x << 13;
+            p->workE0 = p->vel[1].w = -0x188000 - ((rand() & 0x3F0) << 8);
+            p->vel[2].w = v.z << 13;
         }
     }
     PlaySoundId(0x946, 0);
 }
 
-s32 ArenaRuinLanded(StageActor *o) {
+s32 ArenaRuinLanded(ArenaRuinActor *o) {
     if (o->vel[1].w < 0) {
         return 0;
     }
@@ -6175,7 +6176,7 @@ void ArenaRuinClear(u8 *o) {
     }
 }
 
-s32 ArenaRuinHitPlayer(StageActor *o) {
+s32 ArenaRuinHitPlayer(ArenaRuinActor *o) {
     SV8 a;
     SV8 b;
     SV8 p;
@@ -6232,18 +6233,18 @@ void ArenaPostMain(StageActor *arg0) {
     D_sc04_011_801949B0[arg0->state]();
 }
 
-void ArenaPostOnHit(u8 *arg0) {
+void ArenaPostOnHit(StageActor *arg0) {
     s16 temp_v0;
 
-    AF(arg0, u8, 0xC1) = 1;
-    temp_v0 = AF(AF(arg0, void *, 0x20), u16, 0x1A) - 0x180;
-    AF(arg0, s16, 0xFE) = temp_v0;
+    arg0->react = 1;
+    temp_v0 = (u16)arg0->model->scale.vy - 0x180;
+    arg0->workFE = temp_v0;
     if (temp_v0 < 0x601) {
-        AF(arg0, s16, 0xFE) = 0;
-        AF(arg0, s16, 0x100) = 0x10;
+        arg0->workFE = 0;
+        arg0->work100 = 0x10;
     }
     AF(arg0, s16, 0xAE) = -1;
-    AF(arg0, u16, 0x5C) = (u16) (AF(arg0, u16, 0x5C) & 0xFFFE);
+    arg0->hitState = (u16) (arg0->hitState & 0xFFFE);
     SpawnPropFrom((s32) arg0, 0x79);
 }
 
@@ -6370,7 +6371,7 @@ void FloorTileInit(StageActor *o) {
         t = D_sc04_011_801E57E4[k];
         D_sc04_011_801F00A0[k].b = 0;
         D_sc04_011_801F00A0[k].a = t;
-        func_8001C810(o->model, &D_sc04_011_801F00A0[k]);
+        InitModelKind5(o->model, &D_sc04_011_801F00A0[k]);
         o->model->unk04 |= 0x8040;
         o->model->flags |= 0x10;
         o->model->scale.vz = 0x1008;
@@ -6452,14 +6453,14 @@ void FloorTileDropDust(StageActor *o) {
 }
 
 void FloorTileSpawnDust(StageActor *arg0, s32 arg1) {
-    s32 temp_v0;
+    Prop *temp_v0;
 
     temp_v0 = SpawnPropAt(0x22, arg1);
     if (temp_v0 != 0) {
-        AF(AF(temp_v0, void *, 0x20), u16, 0x2C) = 0xC020;
-        AF(temp_v0, s32, 0x34) = 0x4001;
-        AF(temp_v0, s32, 0x10) = (s32) (((rand() & 0x7FF0) - 0x4000) * 0x10);
-        AF(temp_v0, s32, 0x18) = (s32) (((rand() & 0x7FF0) - 0x4000) * 0x10);
+        temp_v0->model->unk2C = 0xC020;
+        temp_v0->unk34.w = 0x4001;
+        temp_v0->vel[0].w = (s32) (((rand() & 0x7FF0) - 0x4000) * 0x10);
+        temp_v0->vel[2].w = (s32) (((rand() & 0x7FF0) - 0x4000) * 0x10);
     }
 }
 
@@ -6492,15 +6493,15 @@ void ArenaRockSpawnPieces(StageActor *o) {
 void ArenaRockSpawnDust(StageActor *o) {
     WMtx m;
     s32 i;
-    u8 *e;
+    Prop *e;
 
     m = GsIDMATRIX;
     RotMatrixZ(-0x200, &m);
     for (i = 0; i < 6; i++) {
         e = (u8 *)SpawnPropFrom(o, 0x22);
         if (e != 0) {
-            AF(e, s32, 0x34) = 0x6002;
-            ApplyMatrixLV(&m, &D_sc04_011_80194A68, e + 0x10);
+            e->unk34.w = 0x6002;
+            ApplyMatrixLV(&m, &D_sc04_011_80194A68, (u8 *)e + 0x10);
         }
         RotMatrixZ(0x100, &m);
     }
@@ -6568,12 +6569,12 @@ void FrostDragonCoverMain(StageActor *arg0) {
 void BlockChunkInit(StageActor *o) {
     ModelObj *m;
     u8 *e;
-    u8 *p;
+    ModelObj *p;
     s16 c;
     s32 t;
 
     m = AllocActorModel();
-    p = (u8 *)m;
+    p = m;
     o->model = m;
     if (m == 0) {
         RejectSpawn(o);
@@ -6600,10 +6601,10 @@ void BlockChunkInit(StageActor *o) {
         o->vel[2].w = t;
     } else {
         InitModel(p, D_sc04_011_801948F0[rand() & 3]);
-        AF(p, s16, 0x1C) = 0x600;
-        AF(p, s16, 0x1A) = 0x600;
-        AF(p, s16, 0x18) = 0x600;
-        AF(p, u16, 0x2C) |= 0x10;
+        p->scale.vz = 0x600;
+        p->scale.vy = 0x600;
+        p->scale.vx = 0x600;
+        p->flags |= 0x10;
         o->pos[0].h.i = (u16)o->parent->pos[0].h.i + (rand() & 0x7F) - 0x40;
         o->pos[1].h.i = (u16)o->parent->pos[1].h.i + (rand() & 0x7F) - 0x40;
         o->pos[2].h.i = (u16)o->parent->pos[2].h.i + (rand() & 0x7F) - 0x40;
@@ -6642,7 +6643,7 @@ void SpawnDebrisSmoke(StageActor *o) {
     typedef struct { s32 x, y, z, pad; } V4;
     SV8 s;
     V4 b;
-    u8 *e;
+    Prop *e;
 
     s.x = (rand() & 0x7F) - 0x40;
     s.y = (rand() & 0x7F) - 0x40;
@@ -6657,9 +6658,9 @@ void SpawnDebrisSmoke(StageActor *o) {
     s.pad = 0x10;
     e = (u8 *)SpawnColorPuff(&s, &b, 0xC0C040);
     if (e != 0) {
-        AF(AF(e, u8 *, 0x20), s16, 0x18) = (rand() & 0x1F0) + 0x600;
-        AF(AF(e, u8 *, 0x20), u32, 0x4) |= 0x50000000;
-        AF(AF(e, u8 *, 0x20), u16, 0x2C) = 0xC030;
+        e->model->unk18[0] = (rand() & 0x1F0) + 0x600;
+        e->model->unk04 |= 0x50000000;
+        e->model->unk2C = 0xC030;
     }
 }
 
@@ -6713,7 +6714,7 @@ s32 FrostDragonSpawnImpactDebris(u8 *o, SV8 *in) {
     SV8 s;
     V4 b;
     s32 flag;
-    s32 r;
+    Prop *r;
 
     RotTransSV(in, &s, &flag);
     s.y = -0x778;
@@ -6722,14 +6723,14 @@ s32 FrostDragonSpawnImpactDebris(u8 *o, SV8 *in) {
     b.z = (s.z - AF(AF(o, u8 *, 0x20), s32, 0x50)) << 11;
     r = SpawnProp(0x22);
     if (r != 0) {
-        AF(r, s16, 6) = s.x;
-        AF(r, s16, 0xA) = s.y;
-        AF(r, s16, 0xE) = s.z;
-        AF(r, s32, 0x10) = b.x;
-        AF(r, s32, 0x14) = b.y;
-        AF(r, s32, 0x18) = b.z;
-        AF(r, s16, 0x34) = 0x6002;
-        AF(AF(r, u8 *, 0x20), u16, 0x2C) = 0xC010;
+        r->pos[0].h.i = s.x;
+        r->pos[1].h.i = s.y;
+        r->pos[2].h.i = s.z;
+        r->vel[0].w = b.x;
+        r->vel[1].w = b.y;
+        r->vel[2].w = b.z;
+        r->unk34.h.frac = 0x6002;
+        r->model->unk2C = 0xC010;
     }
     SpawnImpactPuff(&s, &b, 0x20);
     SpawnImpactPuff(&s, &b, 0x20);
@@ -6751,7 +6752,7 @@ s32 FrostDragonSpawnSlamDebris(u8 *o, SV8 *in) {
     typedef struct { s32 x, y, z, pad; } V4;
     V4 b;
     SV8 s;
-    s32 r;
+    Prop *r;
 
     s.x = in->x + AF(AF(o, u8 *, 0x20), s32, 0x48);
     s.y = -0x778;
@@ -6761,14 +6762,14 @@ s32 FrostDragonSpawnSlamDebris(u8 *o, SV8 *in) {
     b.z = 0;
     r = SpawnProp(0x22);
     if (r != 0) {
-        AF(r, s16, 6) = s.x;
-        AF(r, s16, 0xA) = s.y;
-        AF(r, s16, 0xE) = s.z;
-        AF(r, s32, 0x10) = b.x;
-        AF(r, s32, 0x14) = b.y;
-        AF(r, s32, 0x18) = b.z;
-        AF(r, s16, 0x34) = 0x6002;
-        AF(AF(r, u8 *, 0x20), u16, 0x2C) = 0xC010;
+        r->pos[0].h.i = s.x;
+        r->pos[1].h.i = s.y;
+        r->pos[2].h.i = s.z;
+        r->vel[0].w = b.x;
+        r->vel[1].w = b.y;
+        r->vel[2].w = b.z;
+        r->unk34.h.frac = 0x6002;
+        r->model->unk2C = 0xC010;
     }
     SpawnImpactPuff(&s, &b, 0x20);
     return r;
@@ -6778,7 +6779,7 @@ s32 SpawnImpactPuff(u8 *p, s32 *q, s32 c) {
     typedef struct { s32 x, y, z, pad; } V4;
     SV8 a;
     V4 b;
-    s32 r;
+    Prop *r;
 
     a.x = AF(p, u16, 0) + (rand() & 0x3F) - 0x1F;
     a.y = AF(p, u16, 2) + (rand() & 0x3F) - 0x1F;
@@ -6794,9 +6795,9 @@ s32 SpawnImpactPuff(u8 *p, s32 *q, s32 c) {
         r = SpawnColorPuff(&a, 0, 0xE08060);
     }
     if (r != 0) {
-        AF(AF(r, u8 *, 0x20), u16, 0x2C) = 0xC080;
-        AF(AF(r, u8 *, 0x20), u32, 0x4) |= 0x50000000;
-        AF(AF(r, u8 *, 0x20), s16, 0x18) = (rand() & 0x1F0) + 0x600;
+        r->model->unk2C = 0xC080;
+        r->model->unk04 |= 0x50000000;
+        r->model->unk18[0] = (rand() & 0x1F0) + 0x600;
     }
     return r;
 }
@@ -6848,7 +6849,7 @@ s32 SpawnSmokeAtModelPoint(u8 *o, SV8 *v, s32 *w, s32 c) {
     SV8 s;
     V4 b;
     s32 flag;
-    u8 *e;
+    Prop *e;
 
     SetRotMatrix(AF(o, u8 *, 0x20) + 0x34);
     SetTransMatrix(AF(o, u8 *, 0x20) + 0x34);
@@ -6864,9 +6865,9 @@ s32 SpawnSmokeAtModelPoint(u8 *o, SV8 *v, s32 *w, s32 c) {
         e = (u8 *)SpawnColorPuff(&s, 0, 0xC0C040);
     }
     if (e != 0) {
-        AF(AF(e, u8 *, 0x20), s16, 0x18) = (rand() & 0x1F0) + 0x600;
-        AF(AF(e, u8 *, 0x20), u32, 0x4) |= 0x50000000;
-        AF(AF(e, u8 *, 0x20), u16, 0x2C) = 0xC040;
+        e->model->unk18[0] = (rand() & 0x1F0) + 0x600;
+        e->model->unk04 |= 0x50000000;
+        e->model->unk2C = 0xC040;
     }
 }
 
@@ -6967,7 +6968,7 @@ top:
     if (i < 0x40) goto top;
 }
 
-u8 *func_sc04_011_8018B4E0(u8 *o) {
+u8 *SpawnCircleSprite(u8 *o) {
     SpriteRec *e;
 
     SetShapeCircle(&D_sc04_011_801EFD80, 0x100);
@@ -6975,7 +6976,7 @@ u8 *func_sc04_011_8018B4E0(u8 *o) {
     *(CV *)&D_sc04_011_801EFD84 = D_sc04_011_801ED994;
     e = AllocActorSprite();
     if (e != 0) {
-        func_8001CD9C(e, &D_sc04_011_801EFD80);
+        InitSpriteKind6(e, &D_sc04_011_801EFD80);
         e->unk18[0] = 0xC00;
         e->unk18[1] = 0x1C00;
         e->unk2C = 0xC040;
@@ -7001,7 +7002,7 @@ void FrostDragonAddDefeatGlows(u8 **t) {
         if (q != 0) {
             r = AllocActorSprite();
             if (r != 0) {
-                func_8001CD9C(r, &D_sc04_011_801EFD80);
+                InitSpriteKind6(r, &D_sc04_011_801EFD80);
                 r->unk2C = 0xC040;
                 r->unk04 |= 0x50000000;
                 r->unk18[0] = 0x1000;
@@ -7088,7 +7089,7 @@ s32 FrostDragonAllocGlow(u8 *o) {
 
     e = AllocActorSprite();
     if (e != 0) {
-        func_8001CD9C(e, &D_sc04_011_801EFEA0);
+        InitSpriteKind6(e, &D_sc04_011_801EFEA0);
         e->unk2C = 0xC010;
         e->unk04 |= 0x50000000;
         SetShapeCircle(&D_sc04_011_801EFEA0, 0x40);
@@ -7108,7 +7109,7 @@ s32 FrostDragonPlaceGlowOnModel(s32 arg0, s32 arg1) {
     return FrostDragonGlowPulse();
 }
 
-s32 FrostDragonPlaceGlowAtActor(StageActor *arg0, s32 arg1) {
+s32 FrostDragonPlaceGlowAtActor(FrostDragonActor *arg0, s32 arg1) {
     AF(arg1, s16, 8) = (s16) ((u16)arg0->pos[0].h.i + (u16)arg0->ofs[0]);
     AF(arg1, s16, 0xA) = (s16) ((u16)arg0->pos[1].h.i + (u16)arg0->ofs[1]);
     AF(arg1, s16, 0xC) = (s16) ((u16)arg0->pos[2].h.i + (u16)arg0->ofs[2]);
@@ -7158,7 +7159,7 @@ void FrostDragonSpawnColorPuffs(void) {
     SV8 s;
     V4 b;
     s32 i;
-    s32 e;
+    Prop *e;
 
     for (i = 0; i < 0x20; i++) {
         s.x = (rand() & 0x3F0) + 0x300;
@@ -7171,30 +7172,30 @@ void FrostDragonSpawnColorPuffs(void) {
         b.pad = 0;
         e = SpawnColorPuff(&s, &b, 0xC0C040);
         if (e != 0) {
-            AF(AF(e, u8 *, 0x20), s16, 0x18) = (rand() & 0x1F0) + 0x500;
-            AF(AF(e, u8 *, 0x20), u32, 0x4) |= 0x50000000;
-            AF(AF(e, u8 *, 0x20), u16, 0x2C) = 0xC040;
+            e->model->unk18[0] = (rand() & 0x1F0) + 0x500;
+            e->model->unk04 |= 0x50000000;
+            e->model->unk2C = 0xC040;
         }
     }
 }
 
-void FrostDragonHeadEmitProp(Prop *arg0) {
+void FrostDragonHeadEmitProp(StageActor *arg0) {
     u16 sp10[3];
     s32 sp18;
-    s32 temp_s0;
+    Prop *temp_s0;
 
     if (arg0 != 0) {
         temp_s0 = SpawnPropFrom(arg0, 0x22);
         SetRotMatrix((s32)arg0->model + 0x34);
         SetTransMatrix((s32)arg0->model + 0x34);
         RotTransSV((s32) &D_sc04_011_80194BF4, (s32) sp10, (s32) &sp18);
-        AF(temp_s0, u16, 6) = sp10[0];
-        AF(temp_s0, u16, 0xA) = sp10[1];
-        AF(temp_s0, u16, 0xE) = sp10[2];
-        AF(AF(temp_s0, void *, 0x20), u16, 0x2C) = 0xC008;
-        AF(temp_s0, s16, 0x34) = 0x6001;
-        ApplyRotMatrixLV((s32) &D_sc04_011_80194BFC, temp_s0 + 0x10);
-        AF(temp_s0, s32, 0x14) = (s32) (AF(temp_s0, s32, 0x14) + 0xFFFC0000);
+        temp_s0->pos[0].h.i = sp10[0];
+        temp_s0->pos[1].h.i = sp10[1];
+        temp_s0->pos[2].h.i = sp10[2];
+        temp_s0->model->unk2C = 0xC008;
+        temp_s0->unk34.h.frac = 0x6001;
+        ApplyRotMatrixLV((s32) &D_sc04_011_80194BFC, (u8 *)temp_s0 + 0x10);
+        temp_s0->vel[1].w = (s32) (temp_s0->vel[1].w + 0xFFFC0000);
     }
 }
 
@@ -7202,7 +7203,7 @@ void HeadMarkerMain(StageActor *arg0) {
     D_sc04_011_80194C0C[arg0->state]();
 }
 
-void FrostDragonBeamInit(StageActor *arg0) {
+void FrostDragonBeamInit(FrostDragonBeamActor *arg0) {
     ModelObj *temp_v0;
     ModelObj *temp_v1;
 
@@ -7228,7 +7229,7 @@ void FrostDragonBeamInit(StageActor *arg0) {
     NextState((s32) arg0);
 }
 
-void FrostDragonBeamGrow(StageActor *arg0) {
+void FrostDragonBeamGrow(FrostDragonBeamActor *arg0) {
     s16 temp_v0;
     ModelObj *temp_v0_2;
     ModelObj *temp_a0;
@@ -7263,7 +7264,7 @@ void FrostDragonBeamGrow(StageActor *arg0) {
     NextState(arg0);
 }
 
-void FrostDragonBeamFire(StageActor *arg0) {
+void FrostDragonBeamFire(FrostDragonBeamActor *arg0) {
     ModelObj *temp_v1;
 
     temp_v1 = arg0->model;
@@ -7275,13 +7276,13 @@ void FrostDragonBeamFire(StageActor *arg0) {
 }
 
 void DragonChargeShapeStep_2(Prop *o) {
-    u8 *p;
+    SpriteRec *p;
 
     MoveProp();
     p = o->model;
-    if (AF(p, s16, 0x18) >= 0x400) {
-        AF(p, s16, 0x18) -= 0x400;
-        AF(o->model, s16, 0x1A) -= 0x400;
+    if (p->unk18[0] >= 0x400) {
+        p->unk18[0] -= 0x400;
+        o->model->unk18[1] -= 0x400;
         if (!(o->unk2C.h.frac & 1)) {
             D_sc04_011_801EFE60[0].a.r -= 8;
             D_sc04_011_801EFE60[0].a.g -= 0x20;
@@ -7412,7 +7413,7 @@ void PhaseZoneWait(StageActor *o) {
     }
 }
 
-void ArenaRuinFly(StageActor *o) {
+void ArenaRuinFly(ArenaRuinActor *o) {
     if (o->param < 2) {
         if (o->param >= 0) return;
     }
@@ -7429,7 +7430,7 @@ void ArenaRuinFly(StageActor *o) {
     ArenaRuinHitPlayer(o);
 }
 
-void ArenaRuinBounce(StageActor *arg0, s32 arg1) {
+void ArenaRuinBounce(ArenaRuinActor *arg0, s32 arg1) {
     u16 temp_v1;
     ModelObj *temp_a0;
     ModelObj *temp_v0;
@@ -7469,7 +7470,7 @@ void ArenaPostTick(StageActor *arg0) {
 
 void ArenaPostShapeInit(Prop *o) {
     u8 *p;
-    u8 *q;
+    SpriteRec *q;
 
     p = ArenaPostShapeFindSlot();
     if (p == 0) {
@@ -7478,35 +7479,35 @@ void ArenaPostShapeInit(Prop *o) {
     p[0xB] = 1;
     *(CV *)p = D_sc04_011_801ED994;
     *(CV *)(p + 4) = D_sc04_011_801ED9A8;
-    func_8001CD50(o->model, p);
+    InitSpriteKind5(o->model, p);
     AF(o, u8 *, 0x34) = p;
-    AF(o->model, s32, 4) |= 0x50000000;
-    AF(o->model, s16, 0x10) = 0xC00;
+    o->model->unk04 |= 0x50000000;
+    o->model->unk10[0] = 0xC00;
     q = o->model;
-    AF(q, s16, 0x18) = AF(q, s16, 0x1A) = 0x400;
+    q->unk18[0] = q->unk18[1] = 0x400;
     o->state++;
 }
 
 void ArenaPostShapeStep_1(Prop *arg0) {
     s16 temp_v0_2;
     void *temp_a1;
-    void *temp_a2;
-    void *temp_v0;
-    void *temp_v1;
+    SpriteRec *temp_a2;
+    SpriteRec *temp_v0;
+    SpriteRec *temp_v1;
 
     temp_v0 = arg0->model;
     temp_a1 = AF(arg0, void *, 0x34);
-    AF(temp_v0, u16, 0x18) = (u16) (AF(temp_v0, u16, 0x18) + 0xA0);
+    temp_v0->unk18[0] = (u16) ((u16)temp_v0->unk18[0] + 0xA0);
     temp_a2 = arg0->model;
-    temp_v0_2 = (s16) AF(temp_a2, u16, 0x18);
+    temp_v0_2 = (s16) (u16)temp_a2->unk18[0];
     if (temp_v0_2 >= 0x1200) {
         AF(temp_a1, u8, 0xB) = 0;
         FreeProp((s32) arg0);
         return;
     }
-    AF(temp_a2, s16, 0x1A) = temp_v0_2;
+    temp_a2->unk18[1] = temp_v0_2;
     temp_v1 = arg0->model;
-    AF(temp_v1, u16, 0x1E) = (u16) (AF(temp_v1, u16, 0x1E) + 0x20);
+    temp_v1->unk1E = (u16) (temp_v1->unk1E + 0x20);
     AF(temp_a1, u8, 5) = (u8) (AF(temp_a1, u8, 5) - 5);
     AF(temp_a1, u8, 6) = (u8) (AF(temp_a1, u8, 6) - 8);
 }
@@ -7839,18 +7840,18 @@ void AnchorEmitterSpriteInit(Prop *arg0) {
 }
 
 void AnchorEmitterSpriteStep_1(Prop *arg0) {
-    void *temp_s1;
+    SpriteRec *temp_s1;
 
     temp_s1 = arg0->model;
     if (TickObjTimer((s32) arg0) != 0) {
-        AF(temp_s1, s32, 4) = (s32) (AF(temp_s1, s32, 4) & 0x7FFFFFFF);
+        temp_s1->unk04 = (s32) ((s32)temp_s1->unk04 & 0x7FFFFFFF);
         SetObjTimer((s32) arg0, 0x10);
         arg0->state = (u16) (arg0->state + 1);
     }
 }
 
 void AnchorEmitterSpriteStep_2(Prop *o) {
-    u8 *p;
+    SpriteRec *p;
     SV8 v;
     u16 a;
 
@@ -7859,13 +7860,13 @@ void AnchorEmitterSpriteStep_2(Prop *o) {
     o->unk2C.h.frac = a;
     v.z = rsin((s16)a) / 256;
     v.x = v.y = 0;
-    RotateSVectorY(AF(p, s16, 0x12), &v, &v);
+    RotateSVectorY(p->unk10[1], &v, &v);
     o->pos[0].h.i = o->vel[0].h.i + v.x;
     o->pos[2].h.i = o->vel[2].h.i + v.z;
     o->pos[1].h.i -= (s16)o->unk30.h.frac;
     o->unk2C.h.i += 0x10;
-    AF(p, s16, 0x18) = AF(p, s16, 0x1A) = AF(p, s16, 0x1A) + o->unk2C.h.i;
-    AF(p, u8, 0x24) = AF(p, u8, 0x25) = AF(p, u8, 0x26) = AF(p, u8, 0x26) - 4;
+    p->unk18[0] = p->unk18[1] = p->unk18[1] + o->unk2C.h.i;
+    p->unk24[0] = p->unk24[1] = p->unk24[2] = p->unk24[2] - 4;
     if (TickObjTimer(o) != 0) {
         FreeProp(o);
     }
@@ -8029,7 +8030,7 @@ void FlashCircleInit(StageActor *o) {
         RejectSpawn(o);
         return;
     }
-    func_8001CD9C(p, d);
+    InitSpriteKind6(p, d);
     p->unk2C = 3;
     p->unk18[0] = p->unk18[1] = 0;
     p->unk04 |= 0x50000000;
@@ -8147,14 +8148,14 @@ void FlashCircleShrinkFree(StageActor *arg0) {
 void FlashCircleFlicker() {
     s32 *p = (s32 *)&D_sc04_011_801F12C8;
 
-    if (D_800B99DA & 1) {
+    if (g_WorkStageTick & 1) {
         *p = 0xE0E0E0;
     } else {
         *p = 0xFFFFFF;
     }
 }
 
-void func_sc04_011_8018E010(void) {
+void RayFanClear(void) {
     s16 *var_v1;
     s32 var_v0;
 
@@ -8167,7 +8168,7 @@ void func_sc04_011_8018E010(void) {
     } while (var_v0 >= 0);
 }
 
-void func_sc04_011_8018E034(s32 arg0, s32 arg1, s32 arg2, u16 *arg3) {
+void RayFanSetAllRays(s32 arg0, s32 arg1, s32 arg2, u16 *arg3) {
     SV4 v;
     s32 i;
     s16 ang;
@@ -8200,8 +8201,8 @@ void RayFanSetCenter(s32 arg0) {
     s32 sp24;
 
     PosToSVec(arg0, (s32) &sp18);
-    SetRotMatrix((s32) &D_800AF648);
-    SetTransMatrix((s32) &D_800AF648);
+    SetRotMatrix((s32) &g_WorkWsm);
+    SetTransMatrix((s32) &g_WorkWsm);
     RotTransPers((s32) &sp18, (s32) sp10, (s32) &sp20, (s32) &sp24);
     D_sc04_011_801F1414 = sp10[0];
     D_sc04_011_801F1416 = sp10[1];
@@ -8335,9 +8336,9 @@ void RayFanDrawRay(s32 i) {
     ApplyMatrixSV(&m, &v, &o);
     AF(p, u16, 0x18) = cx + o.x;
     AF(p, u16, 0x1A) = cy + o.y;
-    ((PTag *)p)->addr = ((PTag *)&g_WorldOtOrg[D_800B9A02[0]].ot[16])->addr;
-    ((PTag *)&g_WorldOtOrg[D_800B9A02[0]].ot[16])->addr = (u32)p;
-    AddDrawModeAbr(&g_WorldOt[D_800B9A02[0]], 0x10, 1);
+    ((PTag *)p)->addr = ((PTag *)&g_WorldOtOrg[g_WorkFrame[0]].ot[16])->addr;
+    ((PTag *)&g_WorldOtOrg[g_WorkFrame[0]].ot[16])->addr = (u32)p;
+    AddDrawModeAbr(&g_WorldOt[g_WorkFrame[0]], 0x10, 1);
 }
 
 s32 DragonChargeShapeClearRays(void) {
@@ -8354,37 +8355,37 @@ s32 DragonChargeShapeClearRays(void) {
     return var_v0;
 }
 
-s32 func_sc04_011_8018E710(s32 arg0) {
+s32 SealedRaysBurstAt(s32 arg0) {
     s32 sp10;
 
     PosToSVec(arg0, (s32) &sp10);
-    return func_sc04_011_8018E738((s32) &sp10);
+    return SealedRaysBurstScreen((s32) &sp10);
 }
 
-s32 func_sc04_011_8018E738(s32 arg0) {
+s32 SealedRaysBurstScreen(s32 arg0) {
     s16 sxy[2];
     CV4 col;
     s32 p;
     s32 flag;
 
     col = D_sc04_011_801ED9B8;
-    SetRotMatrix((s32) &D_800AF648);
-    SetTransMatrix((s32) &D_800AF648);
+    SetRotMatrix((s32) &g_WorkWsm);
+    SetTransMatrix((s32) &g_WorkWsm);
     RotTransPers(arg0, (s32) sxy, (s32) &p, (s32) &flag);
-    return func_sc04_011_8018E7C0((s32) sxy, (s32) &col, 0x10, 0x18);
+    return SealedRaysLaunchAll((s32) sxy, (s32) &col, 0x10, 0x18);
 }
 
-s32 func_sc04_011_8018E7C0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 SealedRaysLaunchAll(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 pad[4];
     s16 var_s1;
     s32 temp_v0;
     s32 var_s0;
 
-    func_sc04_011_8018E82C(arg0, arg1, (s32) (s16) arg2);
+    DragonChargeShapeInitRays(arg0, arg1, (s32) (s16) arg2);
     var_s0 = 0;
     var_s1 = 0;
     do {
-        func_sc04_011_8018E960(var_s0, (s32) var_s1, arg3 & 0xFFFF);
+        DragonChargeShapeSetRay(var_s0, (s32) var_s1, arg3 & 0xFFFF);
         var_s0 += 1;
         temp_v0 = var_s0 < 0x10;
         var_s1 += 0x100;
@@ -8392,7 +8393,7 @@ s32 func_sc04_011_8018E7C0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return temp_v0;
 }
 
-void func_sc04_011_8018E82C(u16 *p, u8 *c, s32 g) {
+void DragonChargeShapeInitRays(u16 *p, u8 *c, s32 g) {
     if (p != 0) {
         D_sc04_011_801F1308.a = p[0];
         D_sc04_011_801F1308.b = p[1];
@@ -8413,8 +8414,8 @@ void DragonChargeShapeSetRayOrigin(s32 arg0) {
     s32 sp24;
 
     PosToSVec(arg0, (s32) &sp18);
-    SetRotMatrix((s32) &D_800AF648);
-    SetTransMatrix((s32) &D_800AF648);
+    SetRotMatrix((s32) &g_WorkWsm);
+    SetTransMatrix((s32) &g_WorkWsm);
     RotTransPers((s32) &sp18, (s32) sp10, (s32) &sp20, (s32) &sp24);
     D_sc04_011_801F1308.a = sp10[0];
     D_sc04_011_801F1308.b = sp10[1];
@@ -8425,11 +8426,11 @@ void DragonChargeShapeAddRay(s16 arg0, s32 arg1) {
 
     temp_v0 = DragonChargeShapeFindRaySlot();
     if (temp_v0 >= 0) {
-        func_sc04_011_8018E960(temp_v0, (s32) arg0, arg1 & 0xFFFF);
+        DragonChargeShapeSetRay(temp_v0, (s32) arg0, arg1 & 0xFFFF);
     }
 }
 
-void func_sc04_011_8018E960(s32 i, s32 ang, s32 spd) {
+void DragonChargeShapeSetRay(s32 i, s32 ang, s32 spd) {
     u8 unused[0x10];
     Pt16 *p;
     s16 vx;
@@ -8535,14 +8536,14 @@ void SealedRayDraw(s32 i) {
     ApplyMatrixSV(&m, &v, &o);
     AF(p, u16, 0x10) += o.x;
     AF(p, u16, 0x12) += o.y;
-    ((PTag *)p)->addr = ((PTag *)&g_WorldOtOrg[D_800B9A02[0]].ot[16])->addr;
-    ((PTag *)&g_WorldOtOrg[D_800B9A02[0]].ot[16])->addr = (u32)p;
-    AddDrawModeAbr(&g_WorldOt[D_800B9A02[0]], 0x10, 1);
+    ((PTag *)p)->addr = ((PTag *)&g_WorldOtOrg[g_WorkFrame[0]].ot[16])->addr;
+    ((PTag *)&g_WorldOtOrg[g_WorkFrame[0]].ot[16])->addr = (u32)p;
+    AddDrawModeAbr(&g_WorldOt[g_WorkFrame[0]], 0x10, 1);
 }
 
 void ColorPuffPropMain(Prop *arg0) {
     s32 temp_v0;
-    void *temp_a0;
+    SpriteRec *temp_a0;
 
     if (arg0->state == 0) {
         ColorPuffPropInit();
@@ -8555,10 +8556,10 @@ void ColorPuffPropMain(Prop *arg0) {
     }
     temp_a0 = arg0->model;
     arg0->vel[1].w = (s32) (arg0->vel[1].w + arg0->unk34.w);
-    AF(temp_a0, u16, 0x14) = (u16) (AF(temp_a0, u16, 0x14) + arg0->unk30.h.frac);
-    AF(arg0->model, u16, 8) = (u16) (u16)arg0->pos[0].h.i;
-    AF(arg0->model, u16, 0xA) = (u16) (u16)arg0->pos[1].h.i;
-    AF(arg0->model, u16, 0xC) = (u16) (u16)arg0->pos[2].h.i;
+    temp_a0->unk10[2] = (u16) ((u16)temp_a0->unk10[2] + arg0->unk30.h.frac);
+    arg0->model->unk08[0] = (u16) (u16)arg0->pos[0].h.i;
+    arg0->model->unk08[1] = (u16) (u16)arg0->pos[1].h.i;
+    arg0->model->unk08[2] = (u16) (u16)arg0->pos[2].h.i;
     ColorPuffPropDraw((s32) arg0->model);
 }
 
@@ -8593,7 +8594,7 @@ void ColorPuffPropDraw(u8 *arg0) {
     PTAG *t;
     s32 *wm;
 
-    wm = D_800AF648;
+    wm = g_WorkWsm;
     fl = AF(arg0, u32, 4);
     gte_SetRotMatrix(wm);
     gte_SetTransMatrix(wm);
@@ -8605,7 +8606,7 @@ void ColorPuffPropDraw(u8 *arg0) {
     gte_stszotz(&otz);
     if (flag & ~0x1000) return;
     z = otz + 1;
-    ot = g_WorldOtTable[D_800B9A02[0]];
+    ot = g_WorldOtTable[g_WorkFrame[0]];
     h = AF(arg0, u16, 0x2C);
     if ((h & 0xC000) != 0) {
         if ((h & 0xC000) == 0xC000) {
@@ -8690,9 +8691,9 @@ void ColorPuffPropDraw(u8 *arg0) {
     }
 }
 
-void func_sc04_011_8018F4CC(u16 *cnt, s16 *pos, s16 *rng, s32 sh, s32 arg4) {
+void EmitProp55InBox(u16 *cnt, s16 *pos, s16 *rng, s32 sh, s32 arg4) {
     SV8 v;
-    u8 *r;
+    Prop *r;
     if (!(*cnt & (s16)((1 << sh) - 1))) {
         v.x = pos[0] + rand() % (rng[0] * 2) - rng[0];
         v.y = pos[1] + rand() % (rng[1] * 2) - rng[1];
@@ -8700,36 +8701,36 @@ void func_sc04_011_8018F4CC(u16 *cnt, s16 *pos, s16 *rng, s32 sh, s32 arg4) {
         v.pad = rng[3];
         r = SpawnColorPuff(&v, 0, arg4);
         if (r != 0) {
-            AF(AF(r, u8 *, 0x20), s16, 0x18) = pos[3];
+            r->model->unk18[0] = pos[3];
         }
     }
     (*cnt)++;
 }
 
-s32 func_sc04_011_8018F658(s32 arg0, s32 arg1, s32 arg2) {
-    s32 temp_v0;
+s32 SpawnProp55Set32(s32 arg0, s32 arg1, s32 arg2) {
+    Prop *temp_v0;
 
     temp_v0 = SpawnColorPuff(arg0, arg1, arg2);
     if (temp_v0 != 0) {
-        AF(temp_v0, s16, 0x32) = 1;
+        temp_v0->unk30.h.i = 1;
     }
     return temp_v0;
 }
 
 s32 SpawnColorPuff(s32 arg0, s32 arg1, s32 arg2) {
-    s32 temp_v0;
+    Prop *temp_v0;
 
     temp_v0 = SpawnPropAt(0x55, arg0);
     if (temp_v0 != 0) {
-        AF(temp_v0, s32, 0x1C) = (s32) AF(arg0, s16, 6);
+        temp_v0->timer = (s32) AF(arg0, s16, 6);
         if (arg1 != 0) {
-            AF(temp_v0, s32, 0x10) = (s32) AF(arg1, s32, 0);
-            AF(temp_v0, s32, 0x14) = (s32) AF(arg1, s32, 4);
-            AF(temp_v0, s32, 0x18) = (s32) AF(arg1, s32, 8);
-            AF(temp_v0, s32, 0x34) = (s32) AF(arg1, s32, 0xC);
+            temp_v0->vel[0].w = (s32) AF(arg1, s32, 0);
+            temp_v0->vel[1].w = (s32) AF(arg1, s32, 4);
+            temp_v0->vel[2].w = (s32) AF(arg1, s32, 8);
+            temp_v0->unk34.w = (s32) AF(arg1, s32, 0xC);
         }
         if (arg2 != 0) {
-            AF(AF(temp_v0, void *, 0x20), s32, 0x24) = arg2;
+            AF(temp_v0->model, s32, 0x24) = arg2;
         }
     }
     return temp_v0;
@@ -8746,7 +8747,7 @@ void DrawTaperedQuad(u8 *o) {
     s32 z;
     u16 w;
 
-    ot = g_WorldOtTable[D_800B9A02[0]];
+    ot = g_WorldOtTable[g_WorkFrame[0]];
     w = AF(o, u16, 6);
     if (w == 0) return;
     v[0].x = 0;
@@ -8850,12 +8851,12 @@ s32 ShowBossNameSC4011(s32 arg0) {
     return SpawnEffectOn(0x28, 0, arg0, 0);
 }
 
-void func_sc04_011_8018FC84(void) {
-    s32 temp_v0;
+void NextEffectState_28(void) {
+    Effect *temp_v0;
 
     temp_v0 = FindEffectByKind((s32) &g_Player, 0x28);
     if (temp_v0 != 0) {
-        AF(temp_v0, u16, 2) = (u16) (AF(temp_v0, u16, 2) + 1);
+        temp_v0->state = (u16) (temp_v0->state + 1);
     }
 }
 
@@ -8919,7 +8920,7 @@ void WaveStripDraw(StageActor *arg0, SV4 *p, SV4 *q, s32 ang0) {
     col = 0x78D878;
     b.x = b.y = b.z = 0;
     pr = &prim;
-    if (D_800B99DA & 1) {
+    if (g_WorkStageTick & 1) {
         col = 0x80E080;
     }
     for (i = 1; i < 16; i++) {

@@ -174,7 +174,7 @@ void Gunshot_BulletInit(u8 *arg0) {
 extern u8 D_800636C8;
 extern u8 D_ovl15_800CC870;
 extern s32 func_801465E4();
-extern void func_8001C810();
+extern void InitModelKind5();
 extern void func_80149350();
 extern void SetScaleMatrix();
 
@@ -259,7 +259,7 @@ void Gunshot_FlashInit(u8 *arg0) {
     o = (u8 *) func_801465E4();
     AF(arg0, u8 *, 0x20) = o;
     if (o != 0) {
-        func_8001C810(o, &D_ovl15_800CC870);
+        InitModelKind5(o, &D_ovl15_800CC870);
         AF(o, u8 *, 0x20) = &D_800636C8;
         AF(o, s32, 4) |= 0x50000040;
         v.vx = 0;

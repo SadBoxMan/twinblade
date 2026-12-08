@@ -1,6 +1,7 @@
 #include "common.h"
 #include "gte.h"
 #include "game.h"
+#include "actor_kinds.h"
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
 void UnusedBE9C(void) {
@@ -54,7 +55,7 @@ extern void func_800D0C48();
 extern void func_800D1E28();
 
 extern s32 D_sc06_011_80184118[];
-extern s32 func_8013B7F4();
+extern s32 ReloadRoomMesh();
 extern u8 D_sc06_011_801A89A0;
 extern u8 D_sc06_011_801A8B90;
 extern u8 D_sc06_011_801A8C18;
@@ -96,7 +97,7 @@ extern u8 D_sc06_011_801841D8;
 extern s32 SpawnActor();
 extern u8 D_sc06_011_80184224;
 extern s32 GetPlayerByte1C7();
-extern s32 func_sc06_011_8017F6CC();
+extern s32 TurnWithBlock();
 extern void NextPlayerActionHandler();
 extern void BumpSub2Copy();
 extern u8 D_sc06_011_801A085C;
@@ -131,7 +132,7 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
 typedef struct { u32 x; u32 y; u32 z; u32 n; u32 *poly; } ChunkDCM;
 typedef struct { s32 zbox; s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteDCM;
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
 void DrawRoomMeshC(u8 *obj) {
@@ -166,7 +167,7 @@ void DrawRoomMeshC(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -692,26 +693,26 @@ void RoomCameraMode_4(Camera *arg0) {
     EaseCameraAroundPoint((s32) arg0, (s32) &v);
 }
 
-void EaseCameraAroundPoint(Camera *arg0, u8 *arg1) {
+void EaseCameraAroundPoint(Camera *arg0, Vec3s *arg1) {
     FeMtx m;
     FeSv v;
     FeSv o;
 
-    arg0->proj = (s16) EaseValue(AF(arg0, s16, 8), AF(arg0, s16, 0xC), 4);
-    arg0->dist = (s16) EaseValue(AF(arg0, s16, 0x10), AF(arg0, s16, 0x14), 4);
+    arg0->proj = (s16) EaseValue((s16)arg0->proj, (s16)arg0->projTo, 4);
+    arg0->dist = (s16) EaseValue((s16)arg0->dist, (s16)arg0->distTo, 4);
     arg0->angle.vx = EaseAngle(arg0->angle.vx, arg0->angleTo.vx, 4);
     arg0->angle.vy = EaseAngle(arg0->angle.vy, arg0->angleTo.vy, 4);
     arg0->angle.vz = EaseAngle(arg0->angle.vz, arg0->angleTo.vz, 4);
     arg0->ofs.x = EaseValue(arg0->ofs.x, arg0->ofsTo.x, 0x10);
     arg0->ofs.y = EaseValue(arg0->ofs.y, arg0->ofsTo.y, 0x10);
     arg0->ofs.z = EaseValue(arg0->ofs.z, arg0->ofsTo.z, 0x10);
-    arg0->base.vrx = arg0->ofs.x + AF(arg1, s16, 0);
-    arg0->base.vry = arg0->ofs.y + AF(arg1, s16, 2);
-    arg0->base.vrz = arg0->ofs.z + AF(arg1, s16, 4);
+    arg0->base.vrx = arg0->ofs.x + arg1->x;
+    arg0->base.vry = arg0->ofs.y + arg1->y;
+    arg0->base.vrz = arg0->ofs.z + arg1->z;
     RotMatrixZYX((u8 *)arg0 + 0x18, &m);
-    m.t[0] = arg0->ofs.x + AF(arg1, s16, 0);
-    m.t[1] = arg0->ofs.y + AF(arg1, s16, 2);
-    m.t[2] = arg0->ofs.z + AF(arg1, s16, 4);
+    m.t[0] = arg0->ofs.x + arg1->x;
+    m.t[1] = arg0->ofs.y + arg1->y;
+    m.t[2] = arg0->ofs.z + arg1->z;
     v.x = 0;
     v.y = 0;
     v.z = arg0->dist;
@@ -722,7 +723,7 @@ void EaseCameraAroundPoint(Camera *arg0, u8 *arg1) {
 }
 
 s32 RestartRoomSeq(s32 arg0) {
-    return func_8013B7F4(D_sc06_011_80184118[arg0], 0);
+    return ReloadRoomMesh(D_sc06_011_80184118[arg0], 0);
 }
 
 void SlidePlatformMain(StageActor *arg0) {
@@ -820,11 +821,11 @@ extern s32 D_sc06_011_8019E238[];
 extern u8 *D_80126CC8;
 extern u8 D_sc06_011_801A0774;
 extern u8 D_sc06_011_8019FDD4;
-extern void func_sc06_011_8017F5F0();
+extern void FindTurnBlock();
 extern s32 AngleDist();
 extern u8 *D_sc06_011_801ABBD8;
 
-extern WMtx D_800AF648;
+extern WMtx g_WorkWsm;
 extern OtRef g_WorldOtOrg[];
 extern s32 g_CameraProj;
 extern u8 *AllocPrim();
@@ -844,7 +845,7 @@ void DrawScreenFlash(StageActor *o) {
     u32 *ot;
     u8 *p;
 
-    ot = g_WorldOtOrg[D_800B9A02].ot;
+    ot = g_WorldOtOrg[g_WorkFrame].ot;
     p = AllocPrim(0x30);
     if (p != 0) {
         SetDrawMode(p, 0, 0, (u16) GetTPage(0, 1, 0, 0), 0);
@@ -1154,14 +1155,14 @@ void GlowPropDrawGlow(o)
     gte_SetRotMatrix(m);
     gte_SetTransMatrix(m);
     RotTransSV(&D_sc06_011_8019E164, &v, &flag);
-    SetRotMatrix(&D_800AF648);
-    SetTransMatrix(&D_800AF648);
+    SetRotMatrix(&g_WorkWsm);
+    SetTransMatrix(&g_WorkWsm);
     z = RotTransPers(&v, &sxy, &p, &flag);
     if (z > 0 && flag >= 0) {
         sx = AF(&sxy, s16, 0);
         sy = AF(&sxy, s16, 2);
         r = (g_CameraProj + 500) * 48 / (z * 4);
-        ot = g_WorldOtOrg[D_800B9A02].ot + z;
+        ot = g_WorldOtOrg[g_WorkFrame].ot + z;
         h = r * 179 >> 8;
         x[0] = sx - r;
         x[1] = sx - h;
@@ -1208,7 +1209,7 @@ void GlowPropDrawGlow(o)
 void WindFanUpdate(StageActor *o) {
     s32 dz;
     s32 s;
-    u8 *p;
+    ParticleFxActor *p;
 
     o->model->rot.vz += o->unkFC;
     if (g_Player.pos[1].h.i < -0x4E0) {
@@ -1246,14 +1247,14 @@ void WindFanUpdate(StageActor *o) {
         o->timer = 3;
         p = (u8 *) SpawnKind205(o, 0);
         if (p != 0) {
-            AF(p, s16, 6) = rand() % 0x120 - 0xE0;
-            AF(p, s16, 0xA) = -(rand() & 0x3F) - 0x502;
+            p->pos[0].h.i = rand() % 0x120 - 0xE0;
+            p->pos[1].h.i = -(rand() & 0x3F) - 0x502;
             dz = rand() % 0x560 + 0x140;
-            AF(p, s16, 0xE) += dz;
+            p->pos[2].h.i += dz;
             s = o->unkFC * 13 / 0x300;
             s = s * (0x800 - dz) / 0x800;
-            AF(p, s16, 0x1A) = s * 2;
-            AF(p, s32, 0x48) = -((rand() & 0x1FF) << 7);
+            p->vel[2].h.i = s * 2;
+            p->accel[1] = -((rand() & 0x1FF) << 7);
         }
     }
     if (o->workFE == 2) {
@@ -1399,7 +1400,7 @@ void RoomEntryActionMain(u8 *arg0) {
 }
 
 void RoomEntryActionStep_0(u8 *o) {
-    func_sc06_011_8017F5F0(o);
+    FindTurnBlock(o);
     if (AF(o, s16, 0x210) < 0) {
         AF(o, s16, 0x210) = -0x30;
     } else {
@@ -1409,7 +1410,7 @@ void RoomEntryActionStep_0(u8 *o) {
 }
 
 void RoomEntryActionStep_1(s32 arg0) {
-    if (func_sc06_011_8017F6CC() != 0) {
+    if (TurnWithBlock() != 0) {
         PlaySoundId(0x8B1, 0);
         NextPlayerActionHandler(arg0);
     }
@@ -1429,7 +1430,7 @@ void PushStartBlockActionStep_0(u8 *o) {
     s32 c;
     s32 d;
     m = AF(o, u8 *, 0x20);
-    func_sc06_011_8017F5F0(o);
+    FindTurnBlock(o);
     if (D_sc06_011_801ABBD8 != 0) {
         a = (AF(m, u16, 0x12) + 0x800) & 0xFFF;
         if (AF(AF(D_sc06_011_801ABBD8, u8 *, 0x20), u16, 0x12) & 0x400) {
@@ -1454,7 +1455,7 @@ void PushStartBlockActionStep_0(u8 *o) {
 }
 
 void PushStartBlockActionStep_1(s32 arg0) {
-    if (func_sc06_011_8017F6CC() != 0) {
+    if (TurnWithBlock() != 0) {
         PlaySoundId(0x8B1, 0);
         BumpSub2Copy(arg0);
     }
@@ -1484,7 +1485,7 @@ void PushStartBlockActionStep_2(u8 *o) {
 
 extern void PosToSVec();
 extern void WorldToActorLocal();
-void func_sc06_011_8017F5F0(u8 *o) {
+void FindTurnBlock(u8 *o) {
     typedef struct { u8 b[0x10C]; } O10C;
     SV8 v;
     s32 i;
@@ -1510,7 +1511,7 @@ void func_sc06_011_8017F5F0(u8 *o) {
     PlaySoundId(0x8B0, 0);
 }
 
-s32 func_sc06_011_8017F6CC(u8 *o) {
+s32 TurnWithBlock(u8 *o) {
     SV8 v;
     u8 *q;
     u8 *t;

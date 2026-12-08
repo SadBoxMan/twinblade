@@ -74,6 +74,8 @@ StageMenuGetMessage = 0x8017E6F0; // type:func
 StageMenuDrawCursor = 0x8017E93C; // type:func
 StageMenuConfirm = 0x8017EC68; // type:func
 StageMenuIsChoiceUnset = 0x8017F0C4; // type:func
+// ---- r1086 naming batch (docs/r1086_stage_names.csv, his sitting Mon 7 Dec 2026)
+GetStageMenuChoice = 0x8017D430; // type:func
 // Outside symbols (the EXE and its bss: from the first splat pass, plain names)
 EaseAngle = 0x80012ABC; // type:func
 EaseValue = 0x80012C6C; // type:func
@@ -95,9 +97,9 @@ g_PrimNext = 0x800A5E60;
 g_WorldOtTable = 0x800A6610;
 g_FrontOt = 0x800AE7B8;
 g_FrontOtOrg = 0x800AE7BC;
-D_800B9A02 = 0x800B9A02;
-D_800B9A13 = 0x800B9A13;
-D_800B9A15 = 0x800B9A15;
+g_WorkFrame = 0x800B9A02;
+g_WorkPauseMenu = 0x800B9A13;
+g_WorkPauseBlock = 0x800B9A15;
 func_800D0C48 = 0x800D0C48; // type:func
 func_800D1724 = 0x800D1724; // type:func
 func_800D1E28 = 0x800D1E28; // type:func

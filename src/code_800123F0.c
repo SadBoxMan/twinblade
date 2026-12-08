@@ -43,8 +43,8 @@ extern FileEntry g_FileTableExtra; /* looked up separately, may be absent */
 extern CdFileLoc g_ArchiveFileLoc[];
 /* LIST.CD is read to a fixed address */
 #define LIST_BUF ((ListEntry *)0x80180000)
-extern s32 D_800747D0;
-extern s32 D_800747D4;
+extern s32 g_DebugBinPresent;
+extern s32 g_CdFilesReady;
 extern s32 g_TitleMovieCount;
 extern s32 g_LicenseShown;
 
@@ -62,19 +62,19 @@ extern void InitFCall4(void);
 extern void InitFCall5(void);
 extern void StopPadRumble(void);
 
-extern s16 D_800AF7CE;
-extern s32 D_800747C8;
+extern s16 g_WorkFadeLevel;
+extern s32 g_RumbleBlocked;
 extern s32 g_BgmPackPlaying;
-extern s32 D_800747EC;
-extern s32 D_80075838;
+extern s32 g_XaCancelStep;
+extern s32 g_EndingPending;
 extern s32 g_Progress;
-extern s32 D_80078E84;
-extern s32 D_80078E88;
+extern s32 g_RescueCount;
+extern s32 g_CrestCount;
 extern s32 g_Odometer;
 extern s32 g_Stat0Level;
-extern s32 D_80078EF0;
-extern s32 D_80078F00;
-extern s32 D_80078EF8;
+extern s32 g_Stat1Exp;
+extern s32 g_Stat3Exp;
+extern s32 g_Stat2Exp;
 extern s32 g_SaveRequest;
 extern s32 g_CardDir;
 extern s32 g_TimeChime;
@@ -83,13 +83,13 @@ extern s32 g_LzssState;
 extern s32 g_LzssDst;
 extern s32 g_CardStep;
 extern s32 g_CardStatus;
-extern s32 D_800760A0;
-extern s32 D_800760A4;
-extern s32 D_800760A8;
+extern s32 g_CardStatusInfo;
+extern s32 g_CardStatus1;
+extern s32 g_CardStatus1Info;
 extern s32 g_RumbleScript;
 extern s32 g_BgmPackStep;
 extern s32 g_WipeStep;
-extern s32 D_80078EFC;
+extern s32 g_Stat3Level;
 extern u8 g_Vars[];
 extern s32 g_StateSlotUsed[];
 extern s32 ApplyMatrixSV();
@@ -110,9 +110,9 @@ extern s32 GainStat3();
 extern void ForgetBgmPack();
 extern s32 g_Clock;
 extern void UpdateClockPhase();
-extern s32 D_80078EE8;
-extern s32 D_80078EEC;
-extern s32 D_80078EF4;
+extern s32 g_Stat0Exp;
+extern s32 g_Stat1Level;
+extern s32 g_Stat2Level;
 extern void ApplyMatrixLV();
 extern s32 GainStat2(s32 d);
 extern s32 g_BgmPackEntry;
@@ -128,8 +128,8 @@ typedef struct {
 extern void GsSetFlatLight(s32 id, LightDir *light);
 
 extern s32 GetFlag(s32 n);
-extern u16 D_800638FA[];
-extern u16 D_800638FC[];
+extern u16 g_StatTableStat0Value[];
+extern u16 g_StatTableStat1ExpNeeded[];
 
 extern s16 AngleSub(s16 a, s16 b);
 extern s32 EaseAngleStep(s16 a, s16 b, s16 c);
@@ -157,7 +157,7 @@ extern s32 SetSoundMode(s32 a);
 extern s32 SetOptionD(s32 a);
 extern void LoadDefaultStatus(void);
 
-extern s32 D_80126950;
+extern s32 g_CameraProj;
 extern void InitGeom(void);
 extern void SetGeomScreen(s32 h);
 extern void GsInit3D(void);
@@ -176,8 +176,8 @@ typedef struct {
     s16 flag;
     u8 pad2[14];
 } Ent10;
-extern Ent10 D_800B93D8[];
-extern Ent10 D_800B97D8[];
+extern Ent10 g_WorkDebugText[];
+extern Ent10 g_WorkImageQueue[];
 extern u16 g_Pad0Held;
 extern u16 g_Pad0Pressed;
 extern u16 g_Pad1Held;
@@ -187,38 +187,38 @@ extern u8 D_80078DD2b[];
 extern u16 GetPadHeldDirWide(s32 n);
 extern u16 GetPadPressedDirWide(s32 n);
 
-extern u8 D_80075A50[];
-extern u8 D_80063906[];
+extern u8 g_CardSlotHeaders[];
+extern u8 g_StatTableStat2Value[];
 
-extern u8 D_800638FE[];
-extern u8 D_80063900[];
+extern u8 g_StatTableStat1Value[];
+extern u8 g_StatTableStat3ExpNeeded[];
 extern u8 g_StatTable[];
 extern u8 g_SpuXferFlags;
 extern s16 g_BankLoadStep;
 extern s32 g_SpuXferOwner;
-extern u8 D_80076251[];
+extern u8 g_StreamQueueSlotUsed[];
 
-extern u16 D_8006A990;
+extern u16 g_QueuedBgmId;
 extern u16 g_BgmFlags;
 extern u8 g_SoundLock;
 extern s32 g_SoundFrameHook;
-extern u8 D_800B9E92[];
+extern u8 g_SeqPlayerMute[];
 extern void StopBgm(void);
 extern void StopCdTrack();
 extern void SsSetSerialVol(s32 a, s32 b, s32 c);
 
-extern s32 D_800760E0;
+extern s32 g_CustomBgmData;
 extern void _SpuInit(s32 n);
-extern u8 D_80063904[];
+extern u8 g_StatTableStat2ExpNeeded[];
 extern u8 g_VarBlock60[];
 extern void FadeOutFlaggedSfxVoices();
 extern void ReleaseAllScriptSfx();
 extern s32 StopCdAudio();
-extern s16 D_800760E8;
-extern s16 D_800760EC;
+extern s16 g_MovieFadeCount;
+extern s16 g_MovieFadeStep;
 extern void StepMovieFade();
 
-extern u8 D_80063902[];
+extern u8 g_StatTableStat3Value[];
 extern s32 GetStat3Exp();
 extern s32 GetStat3ExpNeeded();
 extern s32 GetStat1Exp();
@@ -232,22 +232,22 @@ extern u8 g_XaPlaying;
 extern s32 g_PausedCdTrack;
 extern void ResetSprite();
 
-extern u8 D_800B9ED2[];
-extern u8 D_800B9ED3[];
+extern u8 g_SeqPlayerPlaying[];
+extern u8 g_SeqPlayerOpen[];
 extern void DrawFadeBlack(s32 a, s32 b);
 extern void DrawAllSprites();
 extern void DrawAllModels();
-extern u8 D_800B9A11;
+extern u8 g_WorkDrawHideMask;
 extern s32 GainStat0(s16 a);
-extern void func_8001B26C();
-extern s32 D_800C6D10;
-extern s32 D_800C6D34;
+extern void LoadSoundBank8Step();
+extern s32 g_SoundStepResult;
+extern s32 g_SoundStepArg;
 
 extern void GsGetLw(void *c, void *m);
 extern void ResetModelFields(u8 *a);
 extern void SpuRead(s32 a, s32 n);
 extern void SpuSetTransferStartAddr(s32 a);
-extern s32 D_80076218;
+extern s32 g_SpuXferAddr;
 extern s32 PlaySfx(u32 a, s32 b);
 extern void PlaySeq(s16 n);
 extern s16 g_BgmSeq;
@@ -259,14 +259,14 @@ extern u8 g_SoundStereo;
 
 typedef struct { s16 entry; s16 b; s16 sound; } SoundPack;   /* a sound request: its package's archive entry, ?, the sound id */
 extern SoundPack g_BgmPacks[];
-extern s32 D_8007623C;
+extern s32 g_StreamQueueSector;
 extern u8 g_StreamPhase;
 extern void UpdateSeqVolume(u8 *p);
 extern u8 g_SeqPlayer[];
 
 extern s32 CdReadyCallback();
-extern s32 D_8006AEF0;
-extern u8 D_80076110;
+extern s32 g_SavedCdReadyCb;
+extern u8 g_CdReadyCbSet;
 extern s32 GetStat0Value();
 extern void MulMatrix2(void *a, void *b);
 extern void RotMatrix(void *r, void *m);
@@ -275,36 +275,36 @@ extern LightDir g_Lights[3];
 extern void ApplyLight(s32 id, LightDir *src);
 extern s32 GetStat3Level();
 extern s32 IsLevelCapped(s32 n);
-extern s8 D_80062BBC;
-extern s8 D_80062BBD;
+extern s8 g_RumbleActOld;
+extern s8 g_RumbleActOldOn;
 extern s8 g_RumbleActSmall;
 extern s8 g_RumbleActLarge;
-extern s16 D_800760E4;
+extern s16 g_MovieVolume;
 extern void SsSetSerialAttr(s32 a, s32 b, s32 c);
 extern void GsMapModelingData(s32 p);
 
 extern u8 g_Flags[];
 extern void GsSetFogParam(void *p);
 extern s16 g_FogParam;
-extern s32 D_800C6D1C;
-extern s8 D_800C6D20;
-extern s8 D_800C6D22;
+extern s32 g_FogParamDqb;
+extern s8 g_FogParamRfc;
+extern s8 g_FogParamBfc;
 extern void GsSetAmbient(s16 r, s16 g, s16 b);
 extern s16 g_AmbientColor;
-extern s16 D_800AE7E2;
-extern s16 D_800AE7E4;
+extern s16 g_AmbientColorG;
+extern s16 g_AmbientColorB;
 
 extern s32 GetStat2Level();
 extern void AddScreenSprite(void *p, s32 n);
-extern u8 D_800630E8[];
+extern u8 g_ScreenCopyRects[];
 
 extern s32 RandRange(s32 n);
 extern s32 CalcPower03();
 typedef struct { s32 w[0xB7]; } Blob2DC;
 extern Blob2DC g_CardSaveBuf;
 extern void AddWipeBar(s32 a, s32 b, s32 c);
-extern s32 D_80074808;
-extern s32 D_8007480C;
+extern s32 g_WipeBarPrims;
+extern s32 g_WipeBarCount;
 extern s32 g_PrimNext;
 extern void SortTransObjectLit();
 extern void SortTransObjectUnlit();
@@ -331,7 +331,7 @@ extern s32 GetProgress();
 extern void AddPrim(void *ot, void *p);
 typedef struct { u8 *ot; u8 pad[0x10]; } OtRec;
 extern OtRec g_WorldOtOrg[];
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 
 extern void (*g_SpriteDrawFuncs[])(u8 *, s32 *);
 extern s32 GetStat1Value();
@@ -345,8 +345,8 @@ extern s32 g_LoadKind;
 extern s32 g_LoadKey;
 extern s32 g_LoadQueueState;
 
-extern s32 D_80063108;
-extern s32 D_80063120;
+extern s32 g_LoadingSprite0;
+extern s32 g_LoadingSprite1;
 extern u32 g_WorldOtTable[2][0x1000];
 
 extern s32 AddStat1Exp();
@@ -359,38 +359,38 @@ extern void func_8016E918(s32 a, s16 b);
 
 extern s32 AddStat0Exp();
 extern s32 g_Money;
-extern s16 D_80078EB2;
-extern s16 D_80078EB4;
-extern s16 D_80078EB6;
-extern s16 D_80078EB8;
-extern s8 D_80078EC0;
+extern s16 g_MaxHp;
+extern s16 g_Hp;
+extern s16 g_MaxBp;
+extern s16 g_Bp;
+extern s8 g_LuminaSelection;
 
 extern void SetScreenMode(s32 n);
-extern s8 D_800AF7C2;
-extern s8 D_800AF7C3;
-extern s8 D_800AF7C4;
+extern s8 g_WorkBgColorR;
+extern s8 g_WorkBgColorG;
+extern s8 g_WorkBgColorB;
 extern void StreamStep(s32 n);
 extern s32 catan(s32 a, s32 b);
 typedef struct { s32 len; u32 *ot; s32 c; s32 d; s32 e; } OtEnt;
 extern OtEnt g_WorldOt[];
 
 extern s32 g_RankTable[];
-extern s32 D_800638EC;
+extern s32 g_RankTableDefaultTitle;
 
 extern u8 g_PlayTime;
-extern u8 D_80078E7D;
-extern u8 D_80078E7E;
-extern u8 D_80078E7F;
+extern u8 g_PlayTimeSeconds;
+extern u8 g_PlayTimeMinutes;
+extern u8 g_PlayTimeHours;
 
 extern void GsDefDispBuff(s32 a, s32 b, s32 c, s32 d);
 extern void GsInitGraph(s32 w, s32 h, s32 f, s32 a, s32 b);
 extern void InitDrawDispEnvs(void);
-extern u16 D_80062A3C;
-extern u16 D_80062A3E;
-extern u16 D_80062A40;
-extern u16 D_800AF7BC;
-extern u16 D_800AF7BE;
-extern u16 D_800AF7C0;
+extern u16 g_ScreenModeTable;
+extern u16 g_ScreenModeTableHeight;
+extern u16 g_ScreenModeTableFlags;
+extern u16 g_WorkScreenWidth;
+extern u16 g_WorkScreenHeight;
+extern u16 g_WorkScreenFlags;
 
 extern void SetLineG2(void *p);
 extern u8 *AllocPrim(s32 n);
@@ -399,7 +399,7 @@ extern void AddPrimFlat(void *p, s32 z, u32 a);
 extern void SetDrawMode(void *p, s32 a, s32 b, s32 c, s32 d);
 extern s32 RotTransPers3(void *a, void *b, void *c, void *d, void *e, void *f, s32 *flag, s32 *p);
 
-extern s16 D_800B9ECA;
+extern s16 g_SeqPlayerSongVolume;
 extern void SortPresetObjectGBody();
 extern void GsGetLw(void *coord, void *m);
 
@@ -408,7 +408,7 @@ extern s32 g_XaClipState;
 
 extern s32 AddStat2Exp(s32 d);
 
-extern s32 D_80076040;
+extern s32 g_CardLastSavedSlot;
 extern s32 GetVar(s32 a);
 extern void GiveItem(s32 n);
 
@@ -588,19 +588,19 @@ void VectorNormalSScaled(VECTOR *a, SVECTOR *out) {
     VectorNormalS(&v, out);
 }
 
-extern s32 D_800A4ECC;
-extern s32 D_800A4ED0;
-extern u16 D_800A4ED4;
-extern u16 D_800A4ED6;
+extern s32 g_ReverbAttr;
+extern s32 g_ReverbAttrMode;
+extern u16 g_ReverbAttrDepthL;
+extern u16 g_ReverbAttrDepthR;
 extern void SpuSetReverbModeParam();
 extern void DrawFadeWhite(u8 a, s32 b);
 extern void RotMatrixZYX(void *r, void *m);
 extern u8 g_BankSlotMap[];
-extern u8 D_800C532A[];
+extern u8 g_BankSlotMapTag[];
 extern s32 GetLevelCap(void);
-extern u8 D_800B9A64;
-extern u8 D_800747C4;
-extern u8 D_800747C5;
+extern u8 g_WorkDemoActive;
+extern u8 g_RumbleScriptStep;
+extern u8 g_RumbleScriptFrames;
 extern void ApplyLight();
 extern s16 EaseValueStep(s16 a, s16 b, s16 c);
 extern s16 g_SfxMuteTimer;
@@ -611,8 +611,8 @@ extern s16 EaseAngleStepRec(s16 a, s16 b, s16 c, s16 *p);
 
 extern s32 g_ReverbOffBits;
 extern s32 g_ReverbOnBits;
-extern u8 *D_8006A970[];
-extern s32 D_80065504[];
+extern u8 *g_ToneCaches[];
+extern s32 g_ToneCacheSizes[];
 typedef struct { s32 w[9]; } Blk24;
 extern Blk24 g_ContinueMapRecord;
 extern void ClearEntryPoint(void);
@@ -624,17 +624,17 @@ extern s32 StageAlwaysReloads(s32 n);
 extern s32 rand(void);
 extern void LoadStateSlot(s32 a);
 
-extern s32 D_80126984;
-extern s32 D_80126988;
-extern s32 D_8012698C;
-extern s32 D_80126990;
-extern s32 D_80126994;
-extern s32 D_80126998;
-extern s32 D_8012699C;
-extern s32 D_801269A0;
-extern u8 D_800C6E2A[];
+extern s32 g_CameraBase;
+extern s32 g_CameraBaseVpy;
+extern s32 g_CameraBaseVpz;
+extern s32 g_CameraBaseVrx;
+extern s32 g_CameraBaseVry;
+extern s32 g_CameraBaseVrz;
+extern s32 g_CameraBaseRz;
+extern s32 g_CameraBaseSuper;
+extern u8 g_SeqVoiceOn[];
 extern s32 g_PadConnected;
-extern s32 D_800A5E5C;
+extern s32 g_StateSlotUsed1;
 extern s32 SpuIsTransferCompleted(s32 n);
 extern s32 AddStat3Exp();
 extern void CheckSelectHold(u8 *pad);
@@ -643,26 +643,26 @@ extern s32 PollPad(s32 i);
 extern void LatchPadInput(u8 *p);
 extern void UpdatePadState(u8 *p);
 extern void SaveStateSlot(s32 a);
-extern void func_80020DA4(u8 *a, u8 *b);
-extern void func_80020F34(u8 *a, u8 *b);
+extern void RotMatrixZYXFast(u8 *a, u8 *b);
+extern void ScaleMatrixFast(u8 *a, u8 *b);
 extern void OpenStreamedMusic(void);
 extern void GsSetProjection(s32 a);
 extern void GsSetRefView2();
 
 typedef struct { u8 flag; } Flag8;
-extern Flag8 D_80076242;
+extern Flag8 g_StreamQueueXferBusy;
 extern void (*g_ModelDrawFuncs[])(u8 *o);
 
-extern u16 D_800A4E8A;
-extern s16 D_800A4EF4;
-extern s16 D_800A46B8;
-extern s32 D_8007610C;
-extern s32 D_800A63E8;
-extern u8 D_800A63E4;
-extern u8 D_80075AC0[];
-extern s16 D_8006A9BC[];
-extern u16 D_8006A9B0[];
-extern Mtx D_800AF648;
+extern u16 g_BgmStopTimer;
+extern s16 g_CdFadeOutVolume;
+extern s16 g_CdFadeOutStep;
+extern s32 g_CdTrackReports;
+extern s32 g_CdTrack;
+extern u8 g_CdTrackWatch;
+extern u8 g_CardSummaries[];
+extern s16 g_BgmFadeOutRates[];
+extern u16 g_BgmFadeOutTimes[];
+extern Mtx g_WorkWsm;
 extern s32 ratan2(s32 y, s32 x);
 extern void SsVabClose(s32 id);
 extern void SetBackColor(s32 r, s32 g, s32 b);
@@ -845,8 +845,8 @@ extern s32 g_LoadSize;      /* load request (kind 0): byte count, 0 = a PAC arch
 extern void *g_LoadFile;    /* load request: the file */
 extern s32 g_LoadDest;      /* load request (kind 0): destination */
 extern s32 g_LoadSoundTable;      /* load request (kind 0): sound table */
-extern s32 D_800AE640;      /* load request (kind 1): the sound id */
-extern s32 D_800A6430;      /* load request (kind 3): the id */
+extern s32 g_LoadBgmPackId;      /* load request (kind 1): the sound id */
+extern s32 g_LoadXaClipId;      /* load request (kind 3): the id */
 extern s32 QueueLoad(s32 kind, s32 id, s32 *file, s32 dest, s32 table);
 extern s32 BgmPackStep(s32 a);
 extern s32 ReadHeaderStep(s32 *p);
@@ -858,14 +858,14 @@ extern s32 g_CdSyncResult;      /* the last CdSync result */
 extern s32 OpenSoundBank(s32 a, s32 b);
 extern void StartDiscCheck(void);
 extern void StreamReadyCallback(u8 intr, u8 *result);
-extern u8 D_80078E40[12];       /* the sector's header: position and subheader */
-extern u8 D_80079A70[0x2000];   /* a PAC header sector, then the four texture sector buffers */
-extern u8 D_80079A74;           /* PAC header: type */
-extern u8 D_80079A75;           /* PAC header: 1 = more blocks follow */
-extern s32 D_80079A78;          /* PAC header: item count */
-extern s32 D_80079A7C;          /* PAC header: block size (header sector included) */
-extern u8 D_8007A280[0x800];    /* a CLUT list sector: RECTs, then the colours from +0x90 */
-extern s32 D_80072C80;          /* where a type-7 block's payload goes */
+extern u8 g_SectorHead[12];       /* the sector's header: position and subheader */
+extern u8 g_SectorBuf[0x2000];   /* a PAC header sector, then the four texture sector buffers */
+extern u8 g_SectorBufPacType;           /* PAC header: type */
+extern u8 g_SectorBufPacMore;           /* PAC header: 1 = more blocks follow */
+extern s32 g_SectorBufPacCount;          /* PAC header: item count */
+extern s32 g_SectorBufPacSize;          /* PAC header: block size (header sector included) */
+extern u8 g_SectorBufClutList[0x800];    /* a CLUT list sector: RECTs, then the colours from +0x90 */
+extern s32 g_LoadAddrPacCode;          /* where a type-7 block's payload goes */
 extern void AbortBankUpload(void);
 extern s32 BeginBankUpload(s32 a);
 extern s32 UploadBankData(s32 bytes, u8 *buf);
@@ -874,11 +874,11 @@ extern s32 LzssDecodeSector(u8 *p);
 #define MAX(a,b) ((a) > (b) ? (a) : (b))
 extern s32 g_ColorFT3;
 
-extern s32 D_80063880;
+extern s32 g_ColorFT4;
 
-extern s32 D_80063884;
+extern s32 g_ColorGT3;
 
-extern u8 D_80063888;
+extern u8 g_ColorGT4;
 
 typedef struct {
     u32 tag;
@@ -896,7 +896,7 @@ typedef struct {
     u16 pad2;
 } GT3;
 extern u8 g_EnvMapTex[];
-extern u8 D_8006389C[];
+extern u8 g_EnvMapClut[];
 
 typedef struct {
     u32 tag;
@@ -1216,7 +1216,7 @@ void ResetSystems(void)
     ResetGraph(1);
     SetDispMask(0);
     VSync(0);
-    ZeroFill(&D_800AF630, sizeof(Work));
+    ZeroFill(&g_Work, sizeof(Work));
     InitDisplay();
     Init3DScene();
     ClearObjectPools();
@@ -1258,8 +1258,8 @@ void ResetGameProgress(void) {
 /* Arm the frame loop: clear Work.exitLoop and run at one frame per 2 vblanks */
 void ResetFrameLoop(void)
 {
-    D_800AF630.exitLoop = 0;
-    D_800AF630.vsyncMode = 2;
+    g_Work.exitLoop = 0;
+    g_Work.vsyncMode = 2;
 }
 
 /* Set screen mode 1, wait a vblank, and set up the two 4096-entry GsOT headers */
@@ -1268,15 +1268,15 @@ void InitDisplay(void) {
     s32 i;
     SetScreenMode(1);
     VSync(0);
-    unused_ot = g_WorldOtTable[0]; i = 0; D_800AF7C4 = 0; D_800AF7C3 = 0; D_800AF7C2 = 0;
+    unused_ot = g_WorldOtTable[0]; i = 0; g_WorkBgColorB = 0; g_WorkBgColorG = 0; g_WorkBgColorR = 0;
     do { g_WorldOt[i].ot = g_WorldOtTable[i]; g_WorldOt[i].len = 0xC; g_WorldOt[i].c = 0; g_WorldOt[i].d = 0; i++; } while (i < 2);
 }
 
 /* GTE and libgs 3D setup: screen distance, default view, ambient, lights, two coordinate systems */
 void Init3DScene(void) {
-    register u8 *w = (u8 *)&D_800AF630;
+    register u8 *w = (u8 *)&g_Work;
     InitGeom();
-    D_80126950 = 0x3E8;
+    g_CameraProj = 0x3E8;
     SetGeomScreen(0x3E8);
     GsInit3D();
     InitDefaultView();
@@ -1290,17 +1290,17 @@ void Init3DScene(void) {
 
 /* Projection 300 and a GsRVIEW2 at (0,0,-300) looking at the origin */
 void InitDefaultView(void) {
-    D_80126950 = 0x12C;
+    g_CameraProj = 0x12C;
     GsSetProjection(0x12C);
-    D_80126984 = 0;
-    D_80126988 = 0;
-    D_8012698C = -0x12C;
-    D_80126990 = 0;
-    D_80126994 = 0;
-    D_80126998 = 0;
-    D_8012699C = 0;
-    D_801269A0 = 0;
-    GsSetRefView2(&D_80126984);
+    g_CameraBase = 0;
+    g_CameraBaseVpy = 0;
+    g_CameraBaseVpz = -0x12C;
+    g_CameraBaseVrx = 0;
+    g_CameraBaseVry = 0;
+    g_CameraBaseVrz = 0;
+    g_CameraBaseRz = 0;
+    g_CameraBaseSuper = 0;
+    GsSetRefView2(&g_CameraBase);
 }
 
 void InitNop(void) {
@@ -1309,13 +1309,13 @@ void InitNop(void) {
 void Init3DNop(void) {
 }
 
-s32 func_80014564(s32 a) {
+s32 ClearRecord16(s32 a) {
     return libc_memset(a, 0, 0x10);
 }
 
-/* Clear the 32 records of the end-of-frame image upload queue (D_800B97D8) */
+/* Clear the 32 records of the end-of-frame image upload queue (g_WorkImageQueue) */
 void ClearImageQueue(void) {
-    Ent10 *rec = D_800B97D8;
+    Ent10 *rec = g_WorkImageQueue;
     s16 i;
     for (i = 0; i < 0x20; i++, rec++) {
         rec->flag = 0;
@@ -1327,14 +1327,14 @@ void ClearImageQueue(void) {
 void SetScreenMode(s32 mode) {
     s32 ofs = (mode & 0xFFFF) * 6;
     u16 width; u16 height; u16 flags;
-    width = *(u16 *)((u32)&D_80062A3C + ofs);
-    D_800AF7BC = width;
-    height = *(u16 *)((u32)&D_80062A3E + ofs);
-    D_800AF7BE = height;
-    flags = *(u16 *)((u32)&D_80062A40 + ofs);
-    D_800AF7C0 = flags;
+    width = *(u16 *)((u32)&g_ScreenModeTable + ofs);
+    g_WorkScreenWidth = width;
+    height = *(u16 *)((u32)&g_ScreenModeTableHeight + ofs);
+    g_WorkScreenHeight = height;
+    flags = *(u16 *)((u32)&g_ScreenModeTableFlags + ofs);
+    g_WorkScreenFlags = flags;
     GsInitGraph(width, height, flags | 4, 0, 0);
-    if (D_800AF7BE == 0x1E0) { GsDefDispBuff(0, 0, 0, 0); } else { GsDefDispBuff(0, D_800AF7BE, 0, 0); }
+    if (g_WorkScreenHeight == 0x1E0) { GsDefDispBuff(0, 0, 0, 0); } else { GsDefDispBuff(0, g_WorkScreenHeight, 0, 0); }
     ResetGraph(1);
     GsInit3D();
     ClearVram();
@@ -1345,14 +1345,14 @@ void SetScreenMode(s32 mode) {
 void SetScreenMode2(s32 mode) {
     s32 ofs = (mode & 0xFFFF) * 6;
     u16 width; u16 height; u16 flags;
-    width = *(u16 *)((u32)&D_80062A3C + ofs);
-    D_800AF7BC = width;
-    height = *(u16 *)((u32)&D_80062A3E + ofs);
-    D_800AF7BE = height;
-    flags = *(u16 *)((u32)&D_80062A40 + ofs);
-    D_800AF7C0 = flags;
+    width = *(u16 *)((u32)&g_ScreenModeTable + ofs);
+    g_WorkScreenWidth = width;
+    height = *(u16 *)((u32)&g_ScreenModeTableHeight + ofs);
+    g_WorkScreenHeight = height;
+    flags = *(u16 *)((u32)&g_ScreenModeTableFlags + ofs);
+    g_WorkScreenFlags = flags;
     GsInitGraph2(width, height, flags | 4, 0, 0);
-    if (D_800AF7BE == 0x1E0) { GsDefDispBuff2(0, 0, 0, 0); } else { GsDefDispBuff2(0, D_800AF7BE, 0, 0); }
+    if (g_WorkScreenHeight == 0x1E0) { GsDefDispBuff2(0, 0, 0, 0); } else { GsDefDispBuff2(0, g_WorkScreenHeight, 0, 0); }
     ResetGraph(1);
     GsInit3D();
     ClearVram();
@@ -1374,8 +1374,8 @@ extern void SetDefDrawEnv();
 extern void SetDefDispEnv();
 
 void InitDrawDispEnvs(void) {
-    register Work *w = &D_800AF630;
-    s32 height = D_800AF7BE;
+    register Work *w = &g_Work;
+    s32 height = g_WorkScreenHeight;
     s32 buf1Y;
     s16 ofsY1;
     u32 screenH;
@@ -1385,12 +1385,12 @@ void InitDrawDispEnvs(void) {
     } else {
         buf1Y = height;
     }
-    SetDefDrawEnv(&w->draw[0], 0, 0xA, D_800AF7BC, height - 0x14);
-    SetDefDispEnv(&w->disp[0], 0, 0, D_800AF7BC, D_800AF7BE);
-    SetDefDrawEnv(&w->draw[1], 0, buf1Y + 0xA, D_800AF7BC, D_800AF7BE - 0x14);
-    SetDefDispEnv(&w->disp[1], 0, buf1Y, D_800AF7BC, D_800AF7BE);
-    halfW = D_800AF7BC >> 1;
-    screenH = D_800AF7BE;
+    SetDefDrawEnv(&w->draw[0], 0, 0xA, g_WorkScreenWidth, height - 0x14);
+    SetDefDispEnv(&w->disp[0], 0, 0, g_WorkScreenWidth, g_WorkScreenHeight);
+    SetDefDrawEnv(&w->draw[1], 0, buf1Y + 0xA, g_WorkScreenWidth, g_WorkScreenHeight - 0x14);
+    SetDefDispEnv(&w->disp[1], 0, buf1Y, g_WorkScreenWidth, g_WorkScreenHeight);
+    halfW = g_WorkScreenWidth >> 1;
+    screenH = g_WorkScreenHeight;
     w->draw[0].ofs[0] = halfW;
     w->draw[0].ofs[1] = screenH >> 1;
     w->draw[1].ofs[0] = halfW;
@@ -1420,16 +1420,16 @@ void ResetMallocHeap(void) {
 
 /* Zero the Work background colour bytes (0x192-0x194) and copy them into both DRAWENVs */
 void ClearBgColor(void) {
-    D_800AF7C4 = 0;
-    D_800AF7C3 = 0;
-    D_800AF7C2 = 0;
+    g_WorkBgColorB = 0;
+    g_WorkBgColorG = 0;
+    g_WorkBgColorR = 0;
     ApplyBgColor();
 }
 
 /* Copy the Work background colour (0x192-0x194) into both DRAWENVs' r0, g0, b0 */
 void ApplyBgColor(void) {
     u8 *p; u8 *w; s32 i;
-    w = (u8 *)&D_800AF630; i = 0; p = w;
+    w = (u8 *)&g_Work; i = 0; p = w;
 loop:
     p[0x51] = w[0x192];
     p[0x52] = w[0x193];
@@ -1687,14 +1687,14 @@ void WideStickDeadzone(u16 *v) {
 void FrameEndNop(void) {
 }
 
-extern s16 D_800B9A04;
+extern s16 g_WorkExitLoop;
 extern void RunCdAudioRequests();
 extern void UpdateSound();
 extern void FreeStageBanks();
 extern s32 GetLoadRequestId(void);
 
 s32 SoftReset(void) {
-    Work *w = &D_800AF630;
+    Work *w = &g_Work;
     if (GetCdAudioState() != 0) {
         PlaySoundId(2, 0);
         do {
@@ -1707,7 +1707,7 @@ s32 SoftReset(void) {
         if (GetLoadRequestId() != 0) {
             return 0;
         }
-        D_800B9A04 = 1;
+        g_WorkExitLoop = 1;
         PlaySoundId(2, 0);
     }
     FreeStageBanks();
@@ -1715,22 +1715,22 @@ s32 SoftReset(void) {
     return 1;
 }
 
-extern u8 D_800B9A10;
-extern u8 D_800B9A13;
-extern u8 D_800B9A15;
-extern u8 D_800B9A16;
-extern u8 D_800B9A17;
+extern u8 g_WorkMapLive;
+extern u8 g_WorkPauseMenu;
+extern u8 g_WorkPauseBlock;
+extern u8 g_WorkPauseDefer;
+extern u8 g_WorkPauseAllowed;
 void func_801281D8(void);
 
 /* Open the pause / status menu on Start (or when pad 1 is lost) while the field allows it */
 void CheckPauseStart(void) {
-    register Work *w = &D_800AF630;
-    if (D_800B9A64 == 0 && D_800B9A10 == 1 && D_800B9A17 == 1 && D_800B9A15 != 1) {
-        if (D_800B9A16 != 0) {
-            D_800B9A15 = 1;
+    register Work *w = &g_Work;
+    if (g_WorkDemoActive == 0 && g_WorkMapLive == 1 && g_WorkPauseAllowed == 1 && g_WorkPauseBlock != 1) {
+        if (g_WorkPauseDefer != 0) {
+            g_WorkPauseBlock = 1;
         } else {
             s32 m = 0x800;
-            if (D_800B9A13 == 0) {
+            if (g_WorkPauseMenu == 0) {
                 s32 x = g_Pad0Pressed & m;
                 if (x == m) x = 1; else x = 0;
                 if (x || g_PadConnected == 0) {
@@ -1743,19 +1743,19 @@ void CheckPauseStart(void) {
 }
 
 void ClearDebugTextLine(s16 n) {
-    D_800B93D8[n].flag = 0;
+    g_WorkDebugText[n].flag = 0;
 }
 
 void ClearDebugText(void) {
     s32 pad[2];
     Ent10 *p;
-    for (p = D_800B93D8; p < D_800B97D8; p++) {
+    for (p = g_WorkDebugText; p < g_WorkImageQueue; p++) {
         p->flag = 0;
     }
 }
 
 void SetDebugText(s16 n, s32 x, s16 a, s16 b, u8 c, u8 d) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     SetDebugTextRec((u8 *)w + 0x9DA8 + n * 16, x, a, b, c, d);
 }
 
@@ -1769,7 +1769,7 @@ void SetDebugTextRec(u8 *p, s32 x, s16 a, s16 b, u8 c, u8 d) {
 }
 
 void SetDebugNumber(s16 n, s32 x, s16 a, s16 b, u8 c, u8 d) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     SetDebugNumberRec((u8 *)w + 0x9DA8 + n * 16, x, a, b, c, d);
 }
 
@@ -1785,7 +1785,7 @@ void SetDebugNumberRec(u8 *p, s32 x, s16 a, s16 b, u8 c, u8 d) {
 Ent10 *FindFreeDebugText(void) {
     Ent10 *p;
     s32 pad[2];
-    for (p = D_800B93D8; p < D_800B97D8; p++) {
+    for (p = g_WorkDebugText; p < g_WorkImageQueue; p++) {
         if (p->flag == 0) {
             return p;
         }
@@ -1798,12 +1798,12 @@ extern void DrawDebugNumber(u8 *p, u8 *ot);
 
 /* Draw the 64 debug-text records (Work+0x9DA8) into the OT, then the font's texture page */
 void DrawDebugText(void) {
-    u8 *w = (u8 *)&D_800AF630;
-    u8 *ot = g_WorldOtOrg[D_800B9A02].ot;
+    u8 *w = (u8 *)&g_Work;
+    u8 *ot = g_WorldOtOrg[g_WorkFrame].ot;
     u8 *p;
     u8 *prim;
 
-    if (D_800B9A11 != 1) {
+    if (g_WorkDrawHideMask != 1) {
         for (p = w + 0x9DA8; p < w + 0xA1A8; p += 16) {
             switch (*(s16 *)p) {
             case 1:
@@ -1840,9 +1840,9 @@ void DrawDebugString(u8 *p, u8 *ot) {
     u32 u;
     clut = 0x40560000;
     s = *(u8 **)(p + 8);
-    x = *(u16 *)(p + 2) - (D_800AF7BC >> 1);
+    x = *(u16 *)(p + 2) - (g_WorkScreenWidth >> 1);
     f = p[0xC];
-    y = *(u16 *)(p + 4) - (D_800AF7BE >> 1);
+    y = *(u16 *)(p + 4) - (g_WorkScreenHeight >> 1);
     w = 8;
     if (f & 0x80) w = 16;
     if (w == 8) {
@@ -1868,7 +1868,7 @@ void DrawDebugString(u8 *p, u8 *ot) {
     g_PrimNext = (s32)pk;
 }
 
-extern u8 D_80062B78[];
+extern u8 g_HexDigitChars[];
 u32 BcdFromInt(u32 n);
 
 void DrawDebugNumber(u8 *p, u8 *ot) {
@@ -1885,8 +1885,8 @@ void DrawDebugNumber(u8 *p, u8 *ot) {
     s32 t;
     u32 clut;
 
-    x = *(u16 *)(p + 2) - (D_800AF7BC >> 1);
-    y = *(u16 *)(p + 4) - (D_800AF7BE >> 1);
+    x = *(u16 *)(p + 2) - (g_WorkScreenWidth >> 1);
+    y = *(u16 *)(p + 4) - (g_WorkScreenHeight >> 1);
     fl = p[0xC];
     raw = *(u32 *)(p + 8);
     t = fl & 0xF;
@@ -1919,7 +1919,7 @@ void DrawDebugNumber(u8 *p, u8 *ot) {
         u32 a;
         u32 b;
         i = (val >> ((n - 1) * 4)) & 0xF;
-        c = D_80062B78[i];
+        c = g_HexDigitChars[i];
         prim[1] = code | 0x808080;
         prim[2] = (x & 0xFFFF) | (y << 16);
         x += step;
@@ -1935,7 +1935,7 @@ void DrawDebugNumber(u8 *p, u8 *ot) {
 }
 
 extern u16 g_DebugFontUV8[];
-extern u16 D_80062AF8[];
+extern u16 g_DebugFontUV16[];
 
 u16 *DebugFontUV(s32 c, s32 flags) {
     s32 i;
@@ -1948,7 +1948,7 @@ u16 *DebugFontUV(s32 c, s32 flags) {
     case 0x80:
         j = (c & 0xFF) - 0x20;
         j *= 2;
-        return (u16 *)((u8 *)D_80062AF8 + j);
+        return (u16 *)((u8 *)g_DebugFontUV16 + j);
     }
 }
 
@@ -2012,7 +2012,7 @@ u32 BcdFromInt(u32 n) {
     return r;
 }
 
-s32 func_80015AD0(s16 x, s16 y) {
+s32 ATan2Div(s16 x, s16 y) {
     s16 d = y;
     s32 t = y << 16;
     s32 r;
@@ -2031,7 +2031,7 @@ s32 func_80015AD0(s16 x, s16 y) {
 }
 
 void DrawGradientRect(s16 x, s16 y, s16 w, s16 h, u8 r0, u8 g0, u8 b0, u8 r1, u8 g1, u8 b1) {
-    u8 *ot = g_WorldOtOrg[D_800B9A02].ot;
+    u8 *ot = g_WorldOtOrg[g_WorkFrame].ot;
     u8 *p = AllocPrim(0x34);
     u8 *q;
     setlen(p, 1);
@@ -2097,14 +2097,14 @@ void DrawRect(s32 x0, s32 y0, s32 w0, s32 h0, s32 r0, s32 g0, s32 b0, s32 z0, s3
     *(s16 *)(prim + 0x12) = y + h;
     *(s16 *)(prim + 0x14) = x + w;
     *(s16 *)(prim + 0x16) = y + h;
-    v = (*(u32 *)(g_WorldOtOrg[D_800B9A02].ot + z * 4)) & 0xFFFFFF;
+    v = (*(u32 *)(g_WorldOtOrg[g_WorkFrame].ot + z * 4)) & 0xFFFFFF;
     t = *(u32 *)prim;
     t &= 0xFF000000;
     t |= v;
     *(u32 *)prim = t;
-    (*(u32 *)(g_WorldOtOrg[D_800B9A02].ot + z * 4)) = ((*(u32 *)(g_WorldOtOrg[D_800B9A02].ot + z * 4)) & 0xFF000000) | ((u32)prim & 0xFFFFFF);
+    (*(u32 *)(g_WorldOtOrg[g_WorkFrame].ot + z * 4)) = ((*(u32 *)(g_WorldOtOrg[g_WorkFrame].ot + z * 4)) & 0xFF000000) | ((u32)prim & 0xFFFFFF);
     if (m < 4) {
-        AddDrawModeAbr(&g_WorldOt[D_800B9A02], z, m);
+        AddDrawModeAbr(&g_WorldOt[g_WorkFrame], z, m);
     }
 }
 
@@ -2118,7 +2118,7 @@ void DrawRectOutline(s32 x0, s32 y0, s32 w0, s32 h0, s32 r0, s32 g0, s32 b0, s32
     u8 b = b0;
     u16 z = z0;
     u16 abr = abr0;
-    Work *wk = &D_800AF630;
+    Work *wk = &g_Work;
     s16 pts[4][2];
     LINE_F2 *p;
     s32 i;
@@ -2156,7 +2156,7 @@ void DrawRectOutline(s32 x0, s32 y0, s32 w0, s32 h0, s32 r0, s32 g0, s32 b0, s32
     }
 }
 
-void func_80016110(void) {
+void DrawScreenHalfDark(void) {
     u8 *p = AllocPrim(0x18);
     u32 t;
     p[3] = 5;
@@ -2174,10 +2174,10 @@ void func_80016110(void) {
     *(s16 *)(p + 0x12) = 0x78;
     t = *(u32 *)p;
     t &= 0xFF000000;
-    t |= *(u32 *)g_WorldOtOrg[D_800B9A02].ot & 0xFFFFFF;
+    t |= *(u32 *)g_WorldOtOrg[g_WorkFrame].ot & 0xFFFFFF;
     *(u32 *)p = t;
-    *(u32 *)g_WorldOtOrg[D_800B9A02].ot = (*(u32 *)g_WorldOtOrg[D_800B9A02].ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
-    AddDrawModeAbr(&g_WorldOt[D_800B9A02], 0, 0);
+    *(u32 *)g_WorldOtOrg[g_WorkFrame].ot = (*(u32 *)g_WorldOtOrg[g_WorkFrame].ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
+    AddDrawModeAbr(&g_WorldOt[g_WorkFrame], 0, 0);
 }
 
 extern OtRec g_FrontOtOrg[];
@@ -2192,30 +2192,30 @@ void DrawFadeBlack(s32 a, s32 b) {
     p[3] = 5;
     p[7] = 0x2A;
     p[4] = p[5] = p[6] = a;
-    *(s16 *)(p + 8) = *(s16 *)(p + 0x10) = -((U16S *)&D_800AF7BC)->v / 2;
-    *(s16 *)(p + 0xC) = *(s16 *)(p + 0x14) = D_800AF7BC / 2;
-    *(s16 *)(p + 0xA) = *(s16 *)(p + 0xE) = -((U16S *)&D_800AF7BE)->v / 2;
-    *(s16 *)(p + 0x12) = *(s16 *)(p + 0x16) = D_800AF7BE / 2;
+    *(s16 *)(p + 8) = *(s16 *)(p + 0x10) = -((U16S *)&g_WorkScreenWidth)->v / 2;
+    *(s16 *)(p + 0xC) = *(s16 *)(p + 0x14) = g_WorkScreenWidth / 2;
+    *(s16 *)(p + 0xA) = *(s16 *)(p + 0xE) = -((U16S *)&g_WorkScreenHeight)->v / 2;
+    *(s16 *)(p + 0x12) = *(s16 *)(p + 0x16) = g_WorkScreenHeight / 2;
     if (z != 0) {
         u32 t;
         u32 v;
-        v = *(u32 *)(g_WorldOtOrg[D_800B9A02].ot + z * 4) & 0xFFFFFF;
+        v = *(u32 *)(g_WorldOtOrg[g_WorkFrame].ot + z * 4) & 0xFFFFFF;
         t = *(u32 *)p;
         t &= 0xFF000000;
         t |= v;
         *(u32 *)p = t;
-        *(u32 *)(g_WorldOtOrg[D_800B9A02].ot + z * 4) = (*(u32 *)(g_WorldOtOrg[D_800B9A02].ot + z * 4) & 0xFF000000) | ((u32)p & 0xFFFFFF);
-        AddDrawModeAbr(&g_WorldOt[D_800B9A02], z, 2);
+        *(u32 *)(g_WorldOtOrg[g_WorkFrame].ot + z * 4) = (*(u32 *)(g_WorldOtOrg[g_WorkFrame].ot + z * 4) & 0xFF000000) | ((u32)p & 0xFFFFFF);
+        AddDrawModeAbr(&g_WorldOt[g_WorkFrame], z, 2);
     } else {
         u32 t;
         u32 v;
-        v = *(u32 *)g_FrontOtOrg[D_800B9A02].ot & 0xFFFFFF;
+        v = *(u32 *)g_FrontOtOrg[g_WorkFrame].ot & 0xFFFFFF;
         t = *(u32 *)p;
         t &= 0xFF000000;
         t |= v;
         *(u32 *)p = t;
-        *(u32 *)g_FrontOtOrg[D_800B9A02].ot = (*(u32 *)g_FrontOtOrg[D_800B9A02].ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
-        AddDrawModeAbr(&g_FrontOt[D_800B9A02], 0, 2);
+        *(u32 *)g_FrontOtOrg[g_WorkFrame].ot = (*(u32 *)g_FrontOtOrg[g_WorkFrame].ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
+        AddDrawModeAbr(&g_FrontOt[g_WorkFrame], 0, 2);
     }
 }
 
@@ -2234,23 +2234,23 @@ void DrawFadeWhite(c, z)
     if (z != 0) {
         u32 t;
         u32 v;
-        v = *(u32 *)(g_WorldOtOrg[D_800B9A02].ot + z * 4) & 0xFFFFFF;
+        v = *(u32 *)(g_WorldOtOrg[g_WorkFrame].ot + z * 4) & 0xFFFFFF;
         t = *(u32 *)p;
         t &= 0xFF000000;
         t |= v;
         *(u32 *)p = t;
-        *(u32 *)(g_WorldOtOrg[D_800B9A02].ot + z * 4) = (*(u32 *)(g_WorldOtOrg[D_800B9A02].ot + z * 4) & 0xFF000000) | ((u32)p & 0xFFFFFF);
-        AddDrawModeAbr(&g_WorldOt[D_800B9A02], z, 1);
+        *(u32 *)(g_WorldOtOrg[g_WorkFrame].ot + z * 4) = (*(u32 *)(g_WorldOtOrg[g_WorkFrame].ot + z * 4) & 0xFF000000) | ((u32)p & 0xFFFFFF);
+        AddDrawModeAbr(&g_WorldOt[g_WorkFrame], z, 1);
     } else {
         u32 t;
         u32 v;
-        v = *(u32 *)g_FrontOtOrg[D_800B9A02].ot & 0xFFFFFF;
+        v = *(u32 *)g_FrontOtOrg[g_WorkFrame].ot & 0xFFFFFF;
         t = *(u32 *)p;
         t &= 0xFF000000;
         t |= v;
         *(u32 *)p = t;
-        *(u32 *)g_FrontOtOrg[D_800B9A02].ot = (*(u32 *)g_FrontOtOrg[D_800B9A02].ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
-        AddDrawModeAbr(&g_FrontOt[D_800B9A02], 0, 1);
+        *(u32 *)g_FrontOtOrg[g_WorkFrame].ot = (*(u32 *)g_FrontOtOrg[g_WorkFrame].ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
+        AddDrawModeAbr(&g_FrontOt[g_WorkFrame], 0, 1);
     }
 }
 
@@ -2300,23 +2300,23 @@ void ZeroFill(void *p0, s32 n) {
 }
 
 void StartFade(s32 a) {
-    D_800AF7CE = 0;
+    g_WorkFadeLevel = 0;
     DrawFadeBlack((u16)a < 4 ? 0xFF : 0, 0);
 }
 
-extern s32 D_800B9A18;
+extern s32 g_WorkVsyncMode;
 extern u8 g_FadeSpeeds[];
 
 s32 FadeStep(u16 b) {
-    u8 *w = (u8 *)&D_800AF630;
+    u8 *w = (u8 *)&g_Work;
     u16 i = b & 3;
     u16 cur;
     u16 t;
     u16 v;
     if (i == 0) {
-        D_800AF7CE += g_FadeSpeeds[D_800B9A18];
+        g_WorkFadeLevel += g_FadeSpeeds[g_WorkVsyncMode];
     } else {
-        D_800AF7CE += g_FadeSpeeds[i];
+        g_WorkFadeLevel += g_FadeSpeeds[i];
     }
     t = *(u16 *)(w + 0x19E);
     if (t >= 0xFF) {
@@ -2334,19 +2334,19 @@ s32 FadeStep(u16 b) {
 }
 
 void ResetFade(void) {
-    D_800AF7CE = 0;
+    g_WorkFadeLevel = 0;
 }
 
-extern s32 D_800B9A18;
+extern s32 g_WorkVsyncMode;
 extern u8 g_FadeSpeeds[];
 
-s32 func_800168C4(s32 a) {
-    register u8 *w = (u8 *)&D_800AF630;
+s32 FadeStepNoDraw(s32 a) {
+    register u8 *w = (u8 *)&g_Work;
     a &= 3;
     if (a == 0) {
-        D_800AF7CE += g_FadeSpeeds[D_800B9A18];
+        g_WorkFadeLevel += g_FadeSpeeds[g_WorkVsyncMode];
     } else {
-        D_800AF7CE += g_FadeSpeeds[a];
+        g_WorkFadeLevel += g_FadeSpeeds[a];
     }
     if (*(u16 *)(w + 0x19E) >= 0xFF && *(u16 *)(w + 0x188) != 0) {
         return 1;
@@ -2355,21 +2355,21 @@ s32 func_800168C4(s32 a) {
 }
 
 void StartFadeWhite(u16 a) {
-    D_800AF7CE = 0;
+    g_WorkFadeLevel = 0;
     DrawFadeWhite(-(a < 4), 0);
 }
 
 s32 FadeWhiteStep(s32 a0) {
     s16 a = a0;
-    u8 *w = (u8 *)&D_800AF630;
+    u8 *w = (u8 *)&g_Work;
     u16 i = a & 3;
     u16 t;
     u16 cur;
     u16 x;
     if (i == 0) {
-        D_800AF7CE += g_FadeSpeeds[D_800B9A18];
+        g_WorkFadeLevel += g_FadeSpeeds[g_WorkVsyncMode];
     } else {
-        D_800AF7CE += g_FadeSpeeds[i];
+        g_WorkFadeLevel += g_FadeSpeeds[i];
     }
     t = *(u16 *)(w + 0x19E);
     if (t >= 0xFF) {
@@ -2763,7 +2763,7 @@ s32 DrawPrimGT4(u8 *a, s32 m, s32 k) {
 }
 
 void DrawSpriteRec(u8 *a) {
-    u8 *w = (u8 *)&D_800AF630;
+    u8 *w = (u8 *)&g_Work;
     u8 *prim = AllocPrim(0x2C);
     u8 *s;
     s32 z;
@@ -2836,7 +2836,7 @@ void SetMatrixTrans(u8 *a, u8 *b) {
 
 void SetGteLocalMatrix(s32 n) {
     Mtx m = *(Mtx *)n;
-    CompMatrix(&D_800AF648, &m, &m);
+    CompMatrix(&g_WorkWsm, &m, &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
 }
@@ -2848,14 +2848,14 @@ void AddPrimDithered(void *p, s32 z, u32 a) {
     }
     q = AllocPrim(0xC);
     SetDrawMode(q, 0, 0, GetTPage(2, (a >> 28) & 3, 0x280, 0), 0);
-    AddPrim(g_WorldOtOrg[D_800B9A02].ot + z * 4, q);
-    AddPrim(g_WorldOtOrg[D_800B9A02].ot + z * 4, p);
+    AddPrim(g_WorldOtOrg[g_WorkFrame].ot + z * 4, q);
+    AddPrim(g_WorldOtOrg[g_WorkFrame].ot + z * 4, p);
     if (a & 0x40000000) {
         ((u8 *)p)[7] |= 2;
     }
     q = AllocPrim(0xC);
     SetDrawMode(q, 0, 1, GetTPage(2, (a >> 28) & 3, 0x280, 0), 0);
-    AddPrim(g_WorldOtOrg[D_800B9A02].ot + z * 4, q);
+    AddPrim(g_WorldOtOrg[g_WorkFrame].ot + z * 4, q);
 }
 
 void AddPrimFlat(void *p, s32 z, u32 a) {
@@ -2863,12 +2863,12 @@ void AddPrimFlat(void *p, s32 z, u32 a) {
     if ((u32)z >= 0x1000) {
         z = 0xFFF;
     }
-    AddPrim(g_WorldOtOrg[D_800B9A02].ot + z * 4, p);
+    AddPrim(g_WorldOtOrg[g_WorkFrame].ot + z * 4, p);
     if (a & 0x40000000) {
         ((u8 *)p)[7] |= 2;
         q = AllocPrim(0xC);
         SetDrawMode(q, 0, 0, GetTPage(2, (a >> 28) & 3, 0x280, 0), 0);
-        AddPrim(g_WorldOtOrg[D_800B9A02].ot + z * 4, q);
+        AddPrim(g_WorldOtOrg[g_WorkFrame].ot + z * 4, q);
     }
 }
 
@@ -2880,7 +2880,7 @@ void AddPrimTextured(u8 *prim, u32 z, s32 flags) {
     if (z >= 0x1000) {
         z = 0xFFF;
     }
-    AddPrim(*(u8 **)((u8 *)g_WorldOtOrg + D_800B9A02 * 0x14) + z * 4, prim);
+    AddPrim(*(u8 **)((u8 *)g_WorldOtOrg + g_WorkFrame * 0x14) + z * 4, prim);
 }
 
 void AddPrimTexturedDithered(u8 *prim, u32 z, s32 flags) {
@@ -2895,11 +2895,11 @@ void AddPrimTexturedDithered(u8 *prim, u32 z, s32 flags) {
     q = AllocPrim(0xC);
     t = ((u32)flags >> 28) & 3;
     SetDrawMode(q, 0, 0, GetTPage(2, t, 0x280, 0), 0);
-    AddPrim(g_WorldOtOrg[D_800B9A02].ot + z * 4, q);
-    AddPrim(g_WorldOtOrg[D_800B9A02].ot + z * 4, prim);
+    AddPrim(g_WorldOtOrg[g_WorkFrame].ot + z * 4, q);
+    AddPrim(g_WorldOtOrg[g_WorkFrame].ot + z * 4, prim);
     q = AllocPrim(0xC);
     SetDrawMode(q, 0, 1, GetTPage(2, t, 0x280, 0), 0);
-    AddPrim(g_WorldOtOrg[D_800B9A02].ot + z * 4, q);
+    AddPrim(g_WorldOtOrg[g_WorkFrame].ot + z * 4, q);
 }
 
 void AddPrimChecked(u32 *ot, u32 *prim) {
@@ -2911,7 +2911,7 @@ void AddPrimChecked(u32 *ot, u32 *prim) {
 }
 
 s32 QueueImage(s32 a) {
-    register Work183E0 *w = (Work183E0 *)&D_800AF630;
+    register Work183E0 *w = (Work183E0 *)&g_Work;
     s32 r = 0;
     s32 i;
     for (i = 0; i < 32; i++) {
@@ -2930,7 +2930,7 @@ typedef struct { s16 active; s16 pad2; s32 val; u16 unk8; u16 unkA; u8 unkC; u8 
 typedef struct { u8 pad[0xA1A8]; Slot18450 slot[32]; } Work18450;
 
 s32 QueueImageAt(u8 *a, s32 v) {
-    Work18450 *w = (Work18450 *)&D_800AF630;
+    Work18450 *w = (Work18450 *)&g_Work;
     s32 r = 0;
     s32 i;
     for (i = 0; i < 32; i++) {
@@ -2962,7 +2962,7 @@ void FlushImageQueue(void) {
     RECT *rect;
 
     rect = (RECT *)0x1F800000;
-    for (i = 0, rec = D_800B97D8; i < 0x20; i++, rec++) {
+    for (i = 0, rec = g_WorkImageQueue; i < 0x20; i++, rec++) {
         if (rec->flag != 0) {
             entry = *(u8 **)((u8 *)rec + 4);
             done = 0;
@@ -3155,8 +3155,8 @@ extern s32 PadInfoMode(s32 port, s32 term, s32 offs);
 extern s32 PadSetAct(s32 port, u8 *data, s32 len);
 extern s32 PadSetActAlign(s32 port, u8 *data);
 extern s32 GetVibrationOff(void);
-extern u8 D_80062BAC[];
-extern u8 D_80062BB4[];
+extern u8 g_ActAlignFindCtp[];
+extern u8 g_ActAlignStable[];
 
 /* One port's PsyQ pad state; sends the rumble motors on port 1; returns 1 when there is a reply to latch */
 s32 PollPad(s32 index) {
@@ -3189,17 +3189,17 @@ s32 PollPad(s32 index) {
             if (PadInfoMode(port, 2, 0) == 0) {
                 if (GetVibrationOff() == 0) {
                     if (p[0x4A] | p[0x4B]) {
-                        D_80062BBD = 1;
+                        g_RumbleActOldOn = 1;
                     } else {
-                        D_80062BBD = 0;
+                        g_RumbleActOldOn = 0;
                     }
                     p[0x4B] = 0;
                     p[0x4A] = 0;
                 } else {
                     StopPadRumble();
                 }
-                PadSetAct(port, (u8 *)&D_80062BBC, 2);
-                PadSetActAlign(port, D_80062BAC);
+                PadSetAct(port, (u8 *)&g_RumbleActOld, 2);
+                PadSetActAlign(port, g_ActAlignFindCtp);
             }
         }
         return 1;
@@ -3216,7 +3216,7 @@ s32 PollPad(s32 index) {
                     StopPadRumble();
                 }
                 PadSetAct(port, (u8 *)&g_RumbleActSmall, 2);
-                PadSetActAlign(port, D_80062BB4);
+                PadSetActAlign(port, g_ActAlignStable);
             }
         }
         return 1;
@@ -3347,8 +3347,8 @@ void StopPadRumble(void) {
     
     g_RumbleActLarge = 0;
     g_RumbleActSmall = 0;
-    D_80062BBC = 0x40;
-    D_80062BBD = 0;
+    g_RumbleActOld = 0x40;
+    g_RumbleActOldOn = 0;
     i = 0; p = g_Pads;
 loop:
     p->data[0x43] = 0;
@@ -3361,12 +3361,12 @@ loop:
 
 /* Allow StartRumbleScript to start patterns again (clear the block flag) */
 void EnableRumbleScripts(void) {
-    D_800747C8 = 0;
+    g_RumbleBlocked = 0;
 }
 
 /* Block new rumble patterns (StartRumbleScript ignores requests) */
 void DisableRumbleScripts(void) {
-    D_800747C8 = 1;
+    g_RumbleBlocked = 1;
 }
 
 /* Stop the running rumble pattern (zero script pointer, step and frame count) */
@@ -3376,10 +3376,10 @@ void ClearRumbleScript(void) {
 
 /* Start a rumble pattern (3-byte steps: large motor, small motor, frames) unless blocked or a demo plays */
 void StartRumbleScript(s32 script) {
-    if (D_800747C8 == 0 && D_800B9A64 == 0) {
+    if (g_RumbleBlocked == 0 && g_WorkDemoActive == 0) {
         g_RumbleScript = script;
-        D_800747C4 = 0xFF;
-        D_800747C5 = 0;
+        g_RumbleScriptStep = 0xFF;
+        g_RumbleScriptFrames = 0;
     }
 }
 
@@ -3390,25 +3390,25 @@ extern u8 g_Pad0RumbleLarge;
 void StepRumbleScript(void) {
     s32 *script = &g_RumbleScript;
     if (*script != 0) {
-        if (D_800747C5 == 0) {
+        if (g_RumbleScriptFrames == 0) {
             u8 *step;
-            D_800747C4++;
-            step = (u8 *)(D_800747C4 * 3 + g_RumbleScript);
+            g_RumbleScriptStep++;
+            step = (u8 *)(g_RumbleScriptStep * 3 + g_RumbleScript);
             g_Pad0RumbleSmall = step[1];
             g_Pad0RumbleLarge = step[0];
-            D_800747C5 = step[2];
-            if (D_800747C5 == 0) {
+            g_RumbleScriptFrames = step[2];
+            if (g_RumbleScriptFrames == 0) {
                 g_Pad0RumbleSmall = 0;
                 g_Pad0RumbleLarge = 0;
-                D_800747C4 = 0xFF;
+                g_RumbleScriptStep = 0xFF;
                 *script = 0;
             }
         } else {
             u8 *step;
-            step = (u8 *)(D_800747C4 * 3 + g_RumbleScript);
+            step = (u8 *)(g_RumbleScriptStep * 3 + g_RumbleScript);
             g_Pad0RumbleSmall = step[1];
             g_Pad0RumbleLarge = step[0];
-            D_800747C5--;
+            g_RumbleScriptFrames--;
         }
     }
 }
@@ -3540,20 +3540,20 @@ void CancelStreamLoad(void) {
 
 /* Return 1 when DEBUG.BIN was found on the disc at boot */
 s32 IsDebugBinPresent(void) {
-    return D_800747D0;
+    return g_DebugBinPresent;
 }
 
 /* Set the DEBUG.BIN-present flag */
 void SetDebugBinPresent(s32 present) {
-    D_800747D0 = present;
+    g_DebugBinPresent = present;
 }
 
 s32 CdFilesReady(void) {
-    return D_800747D4;
+    return g_CdFilesReady;
 }
 
 void SetCdFilesReady(s32 a) {
-    D_800747D4 = a;
+    g_CdFilesReady = a;
 }
 
 typedef struct {
@@ -3573,7 +3573,7 @@ void InitCdFilesAtLba(s32 lba) {
 
     ResetLoader();
     lba++;
-    D_800747D0 = 0;
+    g_DebugBinPresent = 0;
     g_TitleMovieCount = 0;
     g_LicenseShown = 0;
     CdIntToPos(lba, &loc.pos);
@@ -3637,8 +3637,8 @@ void InitCdFiles(void)
         i++;
     } while (found == (CdlFILE *)-1 && i < 16);
 
-    D_800747D0 = found != NULL;
-    D_800747D4 = 1;
+    g_DebugBinPresent = found != NULL;
+    g_CdFilesReady = 1;
     g_TitleMovieCount = 0;
     g_LicenseShown = 0;
 
@@ -4010,8 +4010,8 @@ void StreamReadyCallback(u8 intr, u8 *result) {
     s32 n;
     u8 *pixels;
     if (intr == CdlDataReady) {
-        CdGetSector(D_80078E40, 3);
-        pos = CdPosToInt((CdlLOC *)D_80078E40);
+        CdGetSector(g_SectorHead, 3);
+        pos = CdPosToInt((CdlLOC *)g_SectorHead);
         if (pos != cd->sector) {
             if (cd->sub == 4) {
                 AbortBankUpload();
@@ -4022,18 +4022,18 @@ void StreamReadyCallback(u8 intr, u8 *result) {
         cd->sector = pos + 1;
         switch (cd->sub) {
         case 0:
-            CdGetSector(D_80079A70, 4);
-            if (*(u32 *)D_80079A70 != 0x434150) {
+            CdGetSector(g_SectorBuf, 4);
+            if (*(u32 *)g_SectorBuf != 0x434150) {
                 cd->done = 2;
                 return;
             }
-            cd->more = D_80079A75;
-            switch (D_80079A74) {
+            cd->more = g_SectorBufPacMore;
+            switch (g_SectorBufPacType) {
             case 6:
-                CdGetSector(D_8007A280, 0x1FC);
-                pixels = D_8007A280 + 0x90;
-                n = D_80079A78;
-                cd->clut = D_8007A280;
+                CdGetSector(g_SectorBufClutList, 0x1FC);
+                pixels = g_SectorBufClutList + 0x90;
+                n = g_SectorBufPacCount;
+                cd->clut = g_SectorBufClutList;
                 for (i = 0; i < n; i++) {
                     LoadImage((RECT *)cd->clut, (u32 *)pixels);
                     pixels += (((RECT *)cd->clut)->w / 2) * 4;
@@ -4087,17 +4087,17 @@ void StreamReadyCallback(u8 intr, u8 *result) {
                     break;
                 }
                 cd->sub = 3;
-                cd->words = (u32)(D_80079A7C - 0x7FD) >> 2;
-                cd->cursor = D_80072C80;
+                cd->words = (u32)(g_SectorBufPacSize - 0x7FD) >> 2;
+                cd->cursor = g_LoadAddrPacCode;
                 break;
             case 1:
                 cd->sub = 3;
-                cd->words = (u32)(D_80079A7C - 0x7FD) >> 2;
+                cd->words = (u32)(g_SectorBufPacSize - 0x7FD) >> 2;
                 cd->cursor = cd->dest;
                 break;
             case 8:
                 cd->sub = 6;
-                cd->words = (u32)(D_80079A7C - 0x7FD) >> 2;
+                cd->words = (u32)(g_SectorBufPacSize - 0x7FD) >> 2;
                 break;
             case 2:
                 if (cd->noSound) {
@@ -4106,7 +4106,7 @@ void StreamReadyCallback(u8 intr, u8 *result) {
                 }
                 cd->sub = 3;
                 dst = ((s32 *)cd->soundTable)[cd->soundCount * 2 + 1];
-                cd->words = (u32)(D_80079A7C - 0x7FD) >> 2;
+                cd->words = (u32)(g_SectorBufPacSize - 0x7FD) >> 2;
                 cd->cursor = dst;
                 break;
             case 3:
@@ -4117,18 +4117,18 @@ void StreamReadyCallback(u8 intr, u8 *result) {
                 while (BeginBankUpload(((s32 *)cd->soundTable)[cd->soundCount * 2]) == 0) {
                 }
                 cd->sub = 4;
-                cd->words = D_80079A7C - 0x800;
+                cd->words = g_SectorBufPacSize - 0x800;
                 break;
             case 4:
                 cd->sub = 5;
-                cd->words = (u32)(D_80079A7C - 0x7FD) >> 2;
+                cd->words = (u32)(g_SectorBufPacSize - 0x7FD) >> 2;
                 cd->cursor = cd->dest;
                 StartLzssDecode(cd->cursor);
                 break;
             }
             break;
         case 1:
-            pixels = D_80079A70 + cd->texBuf * 0x800;
+            pixels = g_SectorBuf + cd->texBuf * 0x800;
             CdGetSector(pixels, 0x200);
             LoadImage(&cd->slot, (u32 *)pixels);
             cd->texBuf = (cd->texBuf + 1) & 3;
@@ -4171,8 +4171,8 @@ void StreamReadyCallback(u8 intr, u8 *result) {
         case 4:
             if (cd->words <= 0x800) {
                 pos = (cd->words + 3) / 4;
-                CdGetSector(D_80079A70, pos);
-                if (UploadBankData(cd->words, D_80079A70) == 0) {
+                CdGetSector(g_SectorBuf, pos);
+                if (UploadBankData(cd->words, g_SectorBuf) == 0) {
                     AbortBankUpload();
                     cd->sub = 7;
                     break;
@@ -4185,8 +4185,8 @@ void StreamReadyCallback(u8 intr, u8 *result) {
                 }
                 break;
             }
-            CdGetSector(D_80079A70, 0x200);
-            n = UploadBankData(0x800, D_80079A70);
+            CdGetSector(g_SectorBuf, 0x200);
+            n = UploadBankData(0x800, g_SectorBuf);
             cd->cursor += 0x800;
             cd->words -= 0x800;
             if (n == 0) {
@@ -4195,8 +4195,8 @@ void StreamReadyCallback(u8 intr, u8 *result) {
             }
             break;
         case 5:
-            CdGetSector(D_80079A70, 0x200);
-            if (LzssDecodeSector(D_80079A70) == 0) {
+            CdGetSector(g_SectorBuf, 0x200);
+            if (LzssDecodeSector(g_SectorBuf) == 0) {
                 if (cd->more) {
                     cd->sub = 2;
                 } else {
@@ -4238,8 +4238,8 @@ s32 GetStreamState(void) {
 
 /* Link the two NOW LOADING sprites (texpage + SPRT pairs at 0x80063108/0x80063120) into OT entry 1 */
 void DrawNowLoading(void) {
-    u32 *ot = g_WorldOtTable[D_800B9A02];
-    u32 *first = (u32 *)&D_80063108; u32 *second = (u32 *)&D_80063120;
+    u32 *ot = g_WorldOtTable[g_WorkFrame];
+    u32 *first = (u32 *)&g_LoadingSprite0; u32 *second = (u32 *)&g_LoadingSprite1;
     *first = (ot[1] & 0xFFFFFF) | 0x05000000;
     ot[1] = (ot[1] & 0xFF000000) | ((u32)first & 0xFFFFFF);
     
@@ -4350,7 +4350,7 @@ s32 QueueLoad(s32 kind, s32 id, s32 *file, s32 dest, s32 table) {
             }
             return 1;
         }
-        D_800AE640 = id;
+        g_LoadBgmPackId = id;
         g_LoadKey = id;
         break;
     case 2:
@@ -4359,7 +4359,7 @@ s32 QueueLoad(s32 kind, s32 id, s32 *file, s32 dest, s32 table) {
         g_LoadQueueState = 4;
         break;
     case 3:
-        D_800A6430 = id;
+        g_LoadXaClipId = id;
         g_LoadFile = file;
         g_LoadKey = id;
         g_LoadQueueState = 5;
@@ -4411,7 +4411,7 @@ void LoadQueueStep(void) {
         }
         break;
     case 2:
-        if (BgmPackStep(D_800AE640)) {
+        if (BgmPackStep(g_LoadBgmPackId)) {
             g_LoadQueueState = 3;
         }
         break;
@@ -4421,7 +4421,7 @@ void LoadQueueStep(void) {
         }
         break;
     case 5:
-        if (XaClipStep(g_LoadFile, D_800A6430)) {
+        if (XaClipStep(g_LoadFile, g_LoadXaClipId)) {
             g_XaClipStep = 0;
             g_LoadQueueState = 3;
         }
@@ -4489,36 +4489,36 @@ s32 GetXaClipState(void) {
     return g_XaClipState;
 }
 
-s32 func_8001B23C(s32 v) {
-    D_800C6D34 = v;
-    func_8001B26C();
-    return D_800C6D10;
+s32 LoadSoundBank8(s32 v) {
+    g_SoundStepArg = v;
+    LoadSoundBank8Step();
+    return g_SoundStepResult;
 }
 
 extern s32 g_SoundLoadTable;
-extern u8 *D_800C7C64;
+extern u8 *g_SoundLoadTableBuf;
 extern u8 g_SoundLoadBuf[];
-extern s32 D_800AEC78[];
+extern s32 g_FileLocSoundBank8[];
 
-void func_8001B26C(void) {
+void LoadSoundBank8Step(void) {
     s32 r;
     s32 *p;
 
-    if (D_800C6D34 == 0) {
+    if (g_SoundStepArg == 0) {
         p = &g_SoundLoadTable;
         *p = 8;
-        D_800C7C64 = g_SoundLoadBuf;
+        g_SoundLoadTableBuf = g_SoundLoadBuf;
         r = g_LoadQueueState;
         if (r != 0) {
             if (r != 3) {
                 r = 0;
                 goto end;
             }
-            if (IsQueuedLoad(0, 0, D_800AEC78)) {
+            if (IsQueuedLoad(0, 0, g_FileLocSoundBank8)) {
                 goto done;
             }
         }
-        if (QueueLoad(0, 0, D_800AEC78, 0, (s32)p) != 0) {
+        if (QueueLoad(0, 0, g_FileLocSoundBank8, 0, (s32)p) != 0) {
 done:
             g_LoadQueueState = 0;
             r = 1;
@@ -4528,7 +4528,7 @@ done:
     }
 end:
     /* PORT NOTE: read before set, as the original */
-    D_800C6D10 = r;
+    g_SoundStepResult = r;
 }
 
 void ResetBgmPacks(void) {
@@ -4552,14 +4552,14 @@ void ResetBgmPackStep(void) {
 }
 
 s32 BgmPackStep(s32 a) {
-    D_800C6D34 = a;
+    g_SoundStepArg = a;
     BgmPackStepImpl();
-    return D_800C6D10;
+    return g_SoundStepResult;
 }
 
 extern s32 LoadBgmStep(s32 a, CdFileLoc *loc, s32 c);
 extern void PlayCdTrack(s32 n);
-void func_8001B710(void);
+void UnmuteBgmExtraParts(void);
 s32 GetBgmPackPos(s16 n);
 extern s32 g_BgmPackPos;
 
@@ -4570,36 +4570,36 @@ void BgmPackStepImpl(void) {
 
     switch ((u32)g_BgmPackStep) {
     case 0:
-        if (D_800C6D34 == g_BgmPackPlaying) {
-            D_800C6D10 = 1;
+        if (g_SoundStepArg == g_BgmPackPlaying) {
+            g_SoundStepResult = 1;
             return;
         }
-        if (g_BgmPacks[D_800C6D34].entry == g_BgmPackEntry && g_BgmPacks[D_800C6D34].sound != 0) {
-            PlaySoundId((u16)g_BgmPacks[D_800C6D34].sound, 0);
-            D_800C6D10 = 1;
-            g_BgmPackPlaying = D_800C6D34;
+        if (g_BgmPacks[g_SoundStepArg].entry == g_BgmPackEntry && g_BgmPacks[g_SoundStepArg].sound != 0) {
+            PlaySoundId((u16)g_BgmPacks[g_SoundStepArg].sound, 0);
+            g_SoundStepResult = 1;
+            g_BgmPackPlaying = g_SoundStepArg;
             return;
         }
         if (GetCdAudioState() != 0) {
             break;
         }
-        if (g_BgmPacks[D_800C6D34].entry < 0) {
-            PlayCdTrack(g_BgmPacks[D_800C6D34].b);
+        if (g_BgmPacks[g_SoundStepArg].entry < 0) {
+            PlayCdTrack(g_BgmPacks[g_SoundStepArg].b);
             goto done;
         }
-        if (GetBgmPackPos(D_800C6D34) == 0) {
+        if (GetBgmPackPos(g_SoundStepArg) == 0) {
 done:
-            D_800C6D10 = 1;
+            g_SoundStepResult = 1;
             return;
         }
-        if (g_BgmPackPos != 0 && *(s32 *)&g_ArchiveFileLoc[g_BgmPacks[D_800C6D34].entry].pos != g_BgmPackPos) {
+        if (g_BgmPackPos != 0 && *(s32 *)&g_ArchiveFileLoc[g_BgmPacks[g_SoundStepArg].entry].pos != g_BgmPackPos) {
             break;
         }
-        v = *(s32 *)&g_ArchiveFileLoc[g_BgmPacks[D_800C6D34].entry].pos;
+        v = *(s32 *)&g_ArchiveFileLoc[g_BgmPacks[g_SoundStepArg].entry].pos;
         g_BgmPackStep++;
         g_BgmPackPos = v;
     case 1:
-        r = LoadBgmStep(g_BgmPacks[D_800C6D34].b, &g_ArchiveFileLoc[g_BgmPacks[D_800C6D34].entry], 0x10);
+        r = LoadBgmStep(g_BgmPacks[g_SoundStepArg].b, &g_ArchiveFileLoc[g_BgmPacks[g_SoundStepArg].entry], 0x10);
         if (r == 2) {
             g_BgmPackStep++;
             r = 0;
@@ -4616,21 +4616,21 @@ done:
         break;
     }
     if (r != 0) {
-        g_BgmPackEntry = g_BgmPacks[D_800C6D34].entry;
-        if (g_BgmPacks[D_800C6D34].sound > 0) {
-            PlaySoundId((u16)g_BgmPacks[D_800C6D34].sound, 0);
-            g_BgmPackPlaying = D_800C6D34;
-            if (D_800C6D34 == 0x3D) {
-                func_8001B710();
+        g_BgmPackEntry = g_BgmPacks[g_SoundStepArg].entry;
+        if (g_BgmPacks[g_SoundStepArg].sound > 0) {
+            PlaySoundId((u16)g_BgmPacks[g_SoundStepArg].sound, 0);
+            g_BgmPackPlaying = g_SoundStepArg;
+            if (g_SoundStepArg == 0x3D) {
+                UnmuteBgmExtraParts();
             }
         }
         g_BgmPackStep = 0;
         g_BgmPackPos = 0;
     }
-    D_800C6D10 = r;
+    g_SoundStepResult = r;
 }
 
-void func_8001B710(void) {
+void UnmuteBgmExtraParts(void) {
     if ((GetVar(0x44) & 0xFF) >= 2) {
         PlaySoundId(0x24, 0);
     }
@@ -4670,11 +4670,11 @@ void ResetScreenWipe(void) {
 }
 
 extern s32 D_80074800;
-extern s32 D_80074804;
+extern s32 g_WipeDelay;
 extern u8 g_PrimBuf[2][0x13880];
 
 s32 ScreenWipeStep(s32 a) {
-    Work *w = &D_800AF630;
+    Work *w = &g_Work;
 
     switch ((u32)g_WipeStep) {
     case 0:
@@ -4687,7 +4687,7 @@ s32 ScreenWipeStep(s32 a) {
         g_WipeStep++;
         break;
     case 1:
-        D_80074804 = 1;
+        g_WipeDelay = 1;
         g_WipeStep = 2;
         break;
     case 2:
@@ -4696,14 +4696,14 @@ s32 ScreenWipeStep(s32 a) {
         InitWipeBars();
         g_WipeStep++;
     case 3:
-        if (D_80074804++ >= 2) {
-            D_80074804 = 1;
-            if (SetWipeBars(D_8007480C, 1)) {
+        if (g_WipeDelay++ >= 2) {
+            g_WipeDelay = 1;
+            if (SetWipeBars(g_WipeBarCount, 1)) {
                 return 1;
             }
-            D_8007480C++;
+            g_WipeBarCount++;
         } else {
-            SetWipeBars(D_8007480C, 0);
+            SetWipeBars(g_WipeBarCount, 0);
         }
         break;
     }
@@ -4711,10 +4711,10 @@ s32 ScreenWipeStep(s32 a) {
 }
 
 void DrawScreenCopy(void) {
-    AddScreenSprite(D_800630E8, 0x80);
-    AddScreenSprite(D_800630E8 + 8, 0x80);
-    AddScreenSprite(D_800630E8 + 0x10, 0x80);
-    AddScreenSprite(D_800630E8 + 0x18, 0x80);
+    AddScreenSprite(g_ScreenCopyRects, 0x80);
+    AddScreenSprite(g_ScreenCopyRects + 8, 0x80);
+    AddScreenSprite(g_ScreenCopyRects + 0x10, 0x80);
+    AddScreenSprite(g_ScreenCopyRects + 0x18, 0x80);
 }
 
 s32 SetWipeBars(s32 n, s32 flag) {
@@ -4728,7 +4728,7 @@ s32 SetWipeBars(s32 n, s32 flag) {
         c = (i < n) ? -(flag != 0) & 8 : 0;
         code = 0x62000000;
         w = (c << 16) | ((c << 8) | code) | c;
-        base = (u8 *)D_80074808;
+        base = (u8 *)g_WipeBarPrims;
         p = base + i * 0x14;
         *(u32 *)(p + 8) = w;
         p = base + (0x1D - i) * 0x14;
@@ -4739,18 +4739,18 @@ s32 SetWipeBars(s32 n, s32 flag) {
 
 void InitWipeBars(void) {
     s32 i = 0;
-    D_80074808 = g_PrimNext;
+    g_WipeBarPrims = g_PrimNext;
     do {
         AddWipeBar(0, i * 8, 0);
         i++;
     } while (i < 0x1E);
-    D_8007480C = 0;
+    g_WipeBarCount = 0;
 }
 
 void AddWipeBar(s32 x, s32 y, s32 c) {
     u32 *ot;
     u8 *p = (u8 *)g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     setlen(p, 4);
     *(u32 *)(p + 4) = 0xE1000040;
     p[0xB] = 0x62;
@@ -4787,7 +4787,7 @@ void AddScreenSprite(void *a, s32 c) {
     cg = c << 8;
     code = 0x64000000;
     col = hi | (cg | code) | c;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     if ((s16)u >= 0x80) {
         u -= 0x80;
         tp = 0x102;
@@ -4829,14 +4829,14 @@ void ShutdownSystems(void) {
 }
 
 void ResetXaCancel(void) {
-    D_800747EC = 0;
+    g_XaCancelStep = 0;
 }
 
 extern s32 g_BgmPackPos;
 
 s32 CancelXaClipStep(void) {
     s32 r;
-    switch (D_800747EC) {
+    switch (g_XaCancelStep) {
     case 0:
         r = GetCdAudioState();
         if (g_LoadQueueState == 5) {
@@ -4846,18 +4846,18 @@ s32 CancelXaClipStep(void) {
             g_LoadQueueState = 0;
             g_XaClipState = 0;
             g_XaClipStep = 0;
-            D_800747EC = 3;
+            g_XaCancelStep = 3;
             break;
         }
         if (r == 1 || r == 4 || r == 2) {
             PlaySoundId(0x16, 0);
-            D_800747EC++;
+            g_XaCancelStep++;
             break;
         }
         if (g_BgmPackPos == 0) {
             return 1;
         }
-        D_800747EC = 2;
+        g_XaCancelStep = 2;
         break;
     case 1:
         if (GetCdAudioState() == 0) {
@@ -4900,14 +4900,14 @@ void SetLicenseShown(void) {
 }
 
 void DrawModelsAndSprites(void) {
-    if (D_800B9A11 != 1) {
+    if (g_WorkDrawHideMask != 1) {
         DrawAllModels();
         DrawAllSprites();
     }
 }
 
 void ClearObjectPools(void) {
-    u8 *w = (u8 *)&D_800AF630;
+    u8 *w = (u8 *)&g_Work;
     u8 *p;
     s32 i;
     p = w + 0x65A8;
@@ -4922,7 +4922,7 @@ void ClearObjectPools(void) {
 }
 
 void ClearObjectPoolsAlt(void) {
-    register u8 *w = (u8 *)&D_800AF630;
+    register u8 *w = (u8 *)&g_Work;
     u8 *p;
     s32 i;
     p = w + 0x65A8;
@@ -4942,8 +4942,8 @@ void ClearObjectPoolsAlt(void) {
     *(s16 *)(w + 0x19C) = 0;
 }
 
-void func_8001C14C(void) {
-    u8 *w = (u8 *)&D_800AF630;
+void ClearReservedObjects(void) {
+    u8 *w = (u8 *)&g_Work;
     u8 *p;
     for (p = w + 0x65A8; p < w + 0x6688; p += 0x38) {
         ZeroFill(p, 0x38);
@@ -4993,7 +4993,7 @@ extern u32 *GsPresetObject(void *obj, u32 *base);
 
 void InitPresetModel(u8 *o, s32 *p) {
     Mtx m;
-    u8 *w = (u8 *)&D_800AF630;
+    u8 *w = (u8 *)&g_Work;
     u32 *base;
     u32 d;
     u8 *obj;
@@ -5056,12 +5056,12 @@ void InitNullModelKind7(u8 *a) {
     *(s32 *)(a + 0x24) = 0;
 }
 
-extern s32 D_800AF7C8;
-extern u16 D_800AF7CC;
+extern s32 g_WorkPresetPackets;
+extern u16 g_WorkPresetCount;
 
 void InitPresetModelKind8(u8 *o, s32 *p) {
     u8 lw[0x20];
-    u8 *w = (u8 *)&D_800AF630;
+    u8 *w = (u8 *)&g_Work;
     s32 r;
     s32 m;
     u8 *h;
@@ -5074,8 +5074,8 @@ void InitPresetModelKind8(u8 *o, s32 *p) {
     *(s32 **)(o + 0x24) = p;
     if (p != 0) {
         *(u32 **)(o + 0x20) = g_DefaultPose;
-        r = D_800AF7C8;
-        *(u16 *)(o + 0x2E) = D_800AF7CC;
+        r = g_WorkPresetPackets;
+        *(u16 *)(o + 0x2E) = g_WorkPresetCount;
         while (*p != 0) {
             m = *p & 0x80FFFFFF;
             p++;
@@ -5121,7 +5121,7 @@ void InitNullModelKind2(u8 *a) {
     *(s32 *)(a + 0x24) = 0;
 }
 
-void func_8001C810(u8 *o, s32 *p) {
+void InitModelKind5(u8 *o, s32 *p) {
     Mtx m;
     ResetModelFields(o);
     *(s16 *)o = 1;
@@ -5138,7 +5138,7 @@ void func_8001C810(u8 *o, s32 *p) {
     }
 }
 
-void func_8001C8C4(u8 *a) {
+void InitNullModelKind5(u8 *a) {
     u8 lw[0x20];
     ResetModelFields(a);
     *(s16 *)(a + 0) = 1;
@@ -5186,7 +5186,7 @@ void ResetModelFields(u8 *a) {
     *(s32 *)(a + 0x80) = 0;
 }
 
-void func_8001CA1C(u8 *a, s32 v) {
+void InitModelKind3(u8 *a, s32 v) {
     u8 lw[0x20];
     ResetModelFields(a);
     *(s16 *)(a + 0) = 1;
@@ -5196,7 +5196,7 @@ void func_8001CA1C(u8 *a, s32 v) {
     *(s32 *)(a + 0x20) = v;
 }
 
-void func_8001CA88(u8 *o, void *p) {
+void InitModelKind4(u8 *o, void *p) {
     Mtx m;
     ResetModelFields(o);
     *(s16 *)o = 1;
@@ -5256,7 +5256,7 @@ void InitSpriteKind9(u8 *a, s32 v, s16 x, s16 y) {
     *(s16 *)(a + 0x2C) = 0;
 }
 
-void func_8001CD04(u8 *o, void *p) {
+void InitSpriteKind4(u8 *o, void *p) {
     ResetSprite(o);
     *(s16 *)(o + 2) = 4;
     *(void **)(o + 0x20) = p;
@@ -5265,7 +5265,7 @@ void func_8001CD04(u8 *o, void *p) {
     *(s16 *)(o + 0x2C) = 0;
 }
 
-void func_8001CD50(u8 *a, s32 v) {
+void InitSpriteKind5(u8 *a, s32 v) {
     ResetSprite();
     *(s16 *)(a + 2) = 5;
     *(s32 *)(a + 0x20) = v;
@@ -5274,7 +5274,7 @@ void func_8001CD50(u8 *a, s32 v) {
     *(s16 *)(a + 0x2C) = 0;
 }
 
-void func_8001CD9C(u8 *o, void *p) {
+void InitSpriteKind6(u8 *o, void *p) {
     ResetSprite(o);
     *(s16 *)(o + 2) = 6;
     *(void **)(o + 0x20) = p;
@@ -5314,7 +5314,7 @@ void InitNullSprite(u8 *p) {
     *(s16 *)(p + 2) = 0xB;
 }
 
-void func_8001CF30(u8 *a) {
+void SetSpriteNoLight(u8 *a) {
     *(s32 *)(a + 0x4) = ((*(s32 *)(a + 0x4) & 0xffffffbf) | 0x1000);
 }
 
@@ -5345,12 +5345,12 @@ void ResetSprite(u8 *a) {
     *(s16 *)(a + 0x2C) = 0;
 }
 
-s32 func_8001CFB8(void) {
+s32 AllocReservedModel(void) {
     return AllocModelInRange(0, 4);
 }
 
 s32 AllocModelInRange(s32 a, s32 b) {
-    u8 *w = (u8 *)&D_800AF630;
+    u8 *w = (u8 *)&g_Work;
     s32 off;
     if ((u32)a < 0xC0) {
         if ((u32)b > 0xC0) {
@@ -5366,12 +5366,12 @@ s32 AllocModelInRange(s32 a, s32 b) {
     return 0;
 }
 
-s32 func_8001D050(void) {
+s32 AllocReservedSprite(void) {
     return AllocSpriteInRange(0, 4);
 }
 
 s32 AllocSpriteInRange(s32 a, s32 b) {
-    u8 *w = (u8 *)&D_800AF630;
+    u8 *w = (u8 *)&g_Work;
     s32 off;
     if ((u32)a < 0x100) {
         if ((u32)b > 0x100) {
@@ -5419,45 +5419,45 @@ void AppendModelChain(u8 *a, u32 *x) {
 }
 
 void DrawSprite(u8 *a, s32 *x);
-extern u8 D_800B5CB8[];
-extern u8 D_800B5D28[];
-extern u8 D_800B60A8[];
-extern u8 D_800B6968[];
-extern u8 D_800B7768[];
+extern u8 g_WorkSpriteSlot4[];
+extern u8 g_WorkSpriteSlot6[];
+extern u8 g_WorkSpriteSlot22[];
+extern u8 g_WorkSpriteSlot62[];
+extern u8 g_WorkSpriteSlot126[];
 
 void DrawAllSprites(void) {
     s32 x;
     u8 f;
     u8 *p;
     u8 *q;
-    q = &D_800B9A11;
+    q = &g_WorkDrawHideMask;
     x = 0;
     f = *q;
     for (p = q - 0x3E39; p < q - 0x3D59; p += 0x38) {
         DrawSprite(p, &x);
     }
     if (!(f & 4)) {
-        for (p = D_800B5CB8; p < D_800B5CB8 + 0x70; p += 0x38) {
+        for (p = g_WorkSpriteSlot4; p < g_WorkSpriteSlot4 + 0x70; p += 0x38) {
             DrawSprite(p, &x);
         }
     }
     if (!(f & 0x10)) {
-        for (p = D_800B5D28; p < D_800B5D28 + 0x380; p += 0x38) {
+        for (p = g_WorkSpriteSlot6; p < g_WorkSpriteSlot6 + 0x380; p += 0x38) {
             DrawSprite(p, &x);
         }
     }
     if (!(f & 0x20)) {
-        for (p = D_800B60A8; p < D_800B60A8 + 0x8C0; p += 0x38) {
+        for (p = g_WorkSpriteSlot22; p < g_WorkSpriteSlot22 + 0x8C0; p += 0x38) {
             DrawSprite(p, &x);
         }
     }
     if (!(f & 0x40)) {
-        for (p = D_800B6968; p < D_800B6968 + 0xE00; p += 0x38) {
+        for (p = g_WorkSpriteSlot62; p < g_WorkSpriteSlot62 + 0xE00; p += 0x38) {
             DrawSprite(p, &x);
         }
     }
     if (!(f & 0x80)) {
-        for (p = D_800B7768; p < D_800B7768 + 0x1C70; p += 0x38) {
+        for (p = g_WorkSpriteSlot126; p < g_WorkSpriteSlot126 + 0x1C70; p += 0x38) {
             DrawSprite(p, &x);
         }
     }
@@ -5474,9 +5474,9 @@ void DrawSprite(u8 *a, s32 *x) {
 }
 
 void SetSpriteMatrix2D(u8 *o);
-void func_8001D8C4(u8 *o, u8 *s, u8 *prim);
+void TransformSpriteQuad2D(u8 *o, u8 *s, u8 *prim);
 
-void func_8001D3FC(u8 *o) {
+void DrawSpriteRot2D(u8 *o) {
     u8 *s;
     u8 *p;
     u32 *ot;
@@ -5497,7 +5497,7 @@ void func_8001D3FC(u8 *o) {
         s = *(u8 **)(o + 0x20);
         tp = (fl >> 24) & 3;
         sh = 2 - tp;
-        ot = g_WorldOtTable[D_800B9A02] + z;
+        ot = g_WorldOtTable[g_WorkFrame] + z;
         SetSpriteMatrix2D(o);
         tb = tp << 7;
         do {
@@ -5553,7 +5553,7 @@ void func_8001D3FC(u8 *o) {
             p[4] = o[0x24];
             p[5] = o[0x25];
             p[6] = o[0x26];
-            func_8001D8C4(o, s, p);
+            TransformSpriteQuad2D(o, s, p);
             addPrim(ot, p);
             s += 0xC;
         } while ((f & 0xFF) != 0xFF);
@@ -5591,7 +5591,7 @@ void SetSpriteMatrix2D(u8 *o) {
     gte_SetTransMatrix(&m);
 }
 
-void func_8001D8C4(u8 *o, u8 *s, u8 *prim) {
+void TransformSpriteQuad2D(u8 *o, u8 *s, u8 *prim) {
     SVec v[4];
     LVec r;
     s16 x0, y0, x1, y1;
@@ -5630,7 +5630,7 @@ extern void SetSpriteMatrixLinked(u8 *o);
 extern void SetSpriteMatrix(u8 *o);
 s32 ProjectSpriteQuad(u8 *o, u8 *s, u8 *prim, s32 *flag);
 
-void func_8001DA34(u8 *o) {
+void DrawSprite3D(u8 *o) {
     u8 pad0[0x20];
     MATRIX m;
     u8 pad1[0x20];
@@ -5653,7 +5653,7 @@ void func_8001DA34(u8 *o) {
     n.vz = -0x1000;
     tp = (attr >> 24) & 3;
     sh = 2 - tp;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     if (!(attr & 0x1040)) {
         if (*(MATRIX **)(o + 0x34) != 0) {
             m = **(MATRIX **)(o + 0x34);
@@ -5771,7 +5771,7 @@ void func_8001DA34(u8 *o) {
 void SetSpriteMatrixLinked(u8 *o) {
     Mtx s;
     Mtx m;
-    Mtx *g = &D_800AF648;
+    Mtx *g = &g_WorkWsm;
     s.m[0][0] = *(u16 *)(o + 0x18);
     s.m[0][1] = 0;
     s.m[0][2] = 0;
@@ -5817,7 +5817,7 @@ void SetSpriteMatrix(u8 *o) {
     Mtx m;
     Mtx *d;
     RotMatrix(o + 0x10, &m);
-    d = &D_800AF648;
+    d = &g_WorkWsm;
     s.m[0][0] = *(u16 *)(o + 0x18);
     s.m[0][1] = 0;
     s.m[0][2] = 0;
@@ -5916,7 +5916,7 @@ void DrawSpriteFast(u8 *o) {
         by = *(u16 *)(o + 0xA);
         tp = (attr >> 24) & 3;
         sh = 2 - tp;
-        ot = &g_WorldOt[D_800B9A02];
+        ot = &g_WorldOt[g_WorkFrame];
         do {
             f = *(u16 *)p;
             x = *(u16 *)(o + 0x28) + (*(s16 *)(p + 4) >> sh);
@@ -5951,7 +5951,7 @@ void DrawSpriteFast(u8 *o) {
 
 void RotateQuadAround(u8 *a, u8 *c, u8 *p);
 
-void func_8001EA14(u8 *o) {
+void DrawSpriteBillboard(u8 *o) {
     Mtx m;
     Mtx *mp;
     u16 sxy[2];
@@ -5974,7 +5974,7 @@ void func_8001EA14(u8 *o) {
 
     e = *(u8 **)(o + 0x20);
     attr = *(u32 *)(o + 4);
-    mp = &D_800AF648;
+    mp = &g_WorkWsm;
     gte_SetRotMatrix(mp);
     gte_SetTransMatrix(mp);
     gte_ldv0(o + 8);
@@ -5987,7 +5987,7 @@ void func_8001EA14(u8 *o) {
         return;
     }
     pri = otz + 1;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = *(u16 *)(o + 0x2C);
     if (c & 0xC000) {
         if ((c & 0xC000) == 0xC000) {
@@ -6096,7 +6096,7 @@ extern void GsGetLs();
 s32 IsPointOnScreen();
 extern u8 *D_80072784;
 
-void func_8001EFE0(u8 *o) {
+void DrawSpriteModel(u8 *o) {
     MATRIX m;
     SVECTOR c;
     VECTOR s;
@@ -6105,7 +6105,7 @@ void func_8001EFE0(u8 *o) {
     MATRIX ls;
     SVECTOR col;
     struct { s32 flag; s32 sz; s32 otz; s16 x0, y0; s16 x1, y1; } t;
-    Work *w = &D_800AF630;
+    Work *w = &g_Work;
     u32 attr;
     u8 *p;
     u8 *prim;
@@ -6278,7 +6278,7 @@ void RotateQuadAround(u8 *a, u8 *c, u8 *p) {
     MATRIX m;
     SVec v[4];
     LVec r[4];
-    func_80020DA4(a, (u8 *)&m);
+    RotMatrixZYXFast(a, (u8 *)&m);
     gte_SetRotMatrix(&m);
     v[0].vx = *(u16 *)(p + 8) - *(u16 *)c;
     v[0].vy = *(u16 *)(p + 0xA) - *(u16 *)(c + 2);
@@ -6314,13 +6314,13 @@ void RotateQuadAround(u8 *a, u8 *c, u8 *p) {
     *(u16 *)(p + 0x22) = *(u16 *)(c + 2) + r[3].vy;
 }
 
-void func_8001F974(void) {
+void Nop1F974(void) {
 }
 
 void UpdateModelMatrix(u8 *o) {
-    func_80020DA4(o + 0x10, o + 0x34);
+    RotMatrixZYXFast(o + 0x10, o + 0x34);
     if (*(u16 *)(o + 0x2C) & 0x10) {
-        func_80020F34(o + 0x34, o + 0x18);
+        ScaleMatrixFast(o + 0x34, o + 0x18);
     }
     *(s32 *)(o + 0x48) = *(s16 *)(o + 8);
     *(s32 *)(o + 0x4C) = *(s16 *)(o + 0xA);
@@ -6328,51 +6328,51 @@ void UpdateModelMatrix(u8 *o) {
     *(u16 *)(o + 0x2C) |= 1;
 }
 
-extern u8 D_800AF8D8[];
-extern u8 D_800AFB6C[];
-extern u8 D_800AFBF0[];
-extern u8 D_800B0430[];
-extern u8 D_800B0C70[];
-extern u8 D_800B3DF0[];
+extern u8 g_WorkModels[];
+extern u8 g_WorkModelSlot5[];
+extern u8 g_WorkModelSlot6[];
+extern u8 g_WorkModelSlot22[];
+extern u8 g_WorkModelSlot38[];
+extern u8 g_WorkModelSlot134[];
 void DrawModel(u8 *o, s32 *cnt);
 
 void DrawAllModels(void) {
-    u8 f = D_800B9A11;
+    u8 f = g_WorkDrawHideMask;
     s32 cnt;
     s32 i;
     u8 *p;
 
     cnt = 0;
-    for (i = 0, p = D_800AF8D8; i < 4; i++, p += 0x84) {
+    for (i = 0, p = g_WorkModels; i < 4; i++, p += 0x84) {
         DrawModel(p, &cnt);
     }
     if (!(f & 2)) {
-        for (i = 0, p = D_800AF8D8 + 0x210; i < 1; i++, p += 0x84) {
+        for (i = 0, p = g_WorkModels + 0x210; i < 1; i++, p += 0x84) {
             DrawModel(p, &cnt);
         }
     }
     if (!(f & 8)) {
-        for (i = 0, p = D_800AFB6C; i < 1; i++, p += 0x84) {
+        for (i = 0, p = g_WorkModelSlot5; i < 1; i++, p += 0x84) {
             DrawModel(p, &cnt);
         }
     }
     if (!(f & 0x10)) {
-        for (i = 0, p = D_800AFBF0; i < 16; i++, p += 0x84) {
+        for (i = 0, p = g_WorkModelSlot6; i < 16; i++, p += 0x84) {
             DrawModel(p, &cnt);
         }
     }
     if (!(f & 0x20)) {
-        for (i = 0, p = D_800B0430; i < 16; i++, p += 0x84) {
+        for (i = 0, p = g_WorkModelSlot22; i < 16; i++, p += 0x84) {
             DrawModel(p, &cnt);
         }
     }
     if (!(f & 0x40)) {
-        for (i = 0, p = D_800B0C70; i < 96; i++, p += 0x84) {
+        for (i = 0, p = g_WorkModelSlot38; i < 96; i++, p += 0x84) {
             DrawModel(p, &cnt);
         }
     }
     if (!(f & 0x80)) {
-        for (i = 0, p = D_800B3DF0; i < 58; i++, p += 0x84) {
+        for (i = 0, p = g_WorkModelSlot134; i < 58; i++, p += 0x84) {
             DrawModel(p, &cnt);
         }
     }
@@ -6385,7 +6385,7 @@ void DrawModel(u8 *o, s32 *cnt) {
     }
 }
 
-extern s32 D_80062BA8;
+extern s32 g_SortScratch;
 extern MATRIX g_PartLightMatrices[];
 extern MATRIX g_PartScreenMatrices[];
 extern void GsGetLws(void *coord, MATRIX *lw, MATRIX *ls);
@@ -6395,7 +6395,7 @@ extern void GsSetLsMatrix(MATRIX *m);
 extern void GsSortObject4(void *obj, OtEnt *ot, s32 shift, s32 scratch);
 extern void GsSortObject5(void *obj, OtEnt *ot, s32 shift, s32 scratch);
 extern s32 CalcPartMatrices();
-extern void func_80020598(u32 *parts, u32 pose, MATRIX *lw, MATRIX *ls);
+extern void CalcPlayerPartMatrices(u32 *parts, u32 pose, MATRIX *lw, MATRIX *ls);
 extern s32 CalcPartMatricesPacked();
 extern void func_800CAE80();
 void ApplyModelLights(u8 *a);
@@ -6428,18 +6428,18 @@ void DrawTmdModel(u8 *o) {
     u32 t;
     u32 m;
 
-    ot = &g_WorldOt[D_800B9A02];
+    ot = &g_WorldOt[g_WorkFrame];
     attr = *(u32 *)(o + 4);
     kind = *(u16 *)(o + 2);
     flags = *(u16 *)(o + 0x2C);
     c.super = *(void **)(o + 0x78);
-    scratch = D_80062BA8;
+    scratch = g_SortScratch;
     c.flg = 0;
     if (flags & 1) {
         *(u16 *)(o + 0x2C) &= 0xFFFE;
         c.coord = *(MATRIX *)(o + 0x34);
     } else {
-        func_80020DA4(o + 0x10, (u8 *)&c.coord);
+        RotMatrixZYXFast(o + 0x10, (u8 *)&c.coord);
         c.coord.t[0] = *(s16 *)(o + 8);
         c.coord.t[1] = *(s16 *)(o + 0xA);
         c.coord.t[2] = *(s16 *)(o + 0xC);
@@ -6460,7 +6460,7 @@ void DrawTmdModel(u8 *o) {
     bg.n = 0;
     cnt = 0;
     if (flags & 0x10) {
-        func_80020F34((u8 *)&c.coord, o + 0x18);
+        ScaleMatrixFast((u8 *)&c.coord, o + 0x18);
     }
     GsGetLws(&c, &lw, &ls);
     *(MATRIX *)(o + 0x34) = c.coord;
@@ -6519,7 +6519,7 @@ void DrawTmdModel(u8 *o) {
     } else {
         m = pose & ~0x1000000;
         if (flags & 0x40) {
-            func_80020598(parts, m, &lw, &ls);
+            CalcPlayerPartMatrices(parts, m, &lw, &ls);
             lp = g_PartLightMatrices;
             sp = g_PartScreenMatrices;
         } else if (CalcPartMatricesPacked(parts, m, &lw, &ls, attr & 0x40) == 0) {
@@ -6600,7 +6600,7 @@ s32 CalcPartMatrices(s32 *list, u8 *p, MATRIX *base, MATRIX *parent, s32 noLocal
         ret = 1;
     }
     while (--n != -1) {
-        func_80020DA4(p + 6, (u8 *)&m);
+        RotMatrixZYXFast(p + 6, (u8 *)&m);
         w = *(u32 *)p;
         m.t[0] = w & 0xFFFF;
         m.t[1] = w >> 16;
@@ -6638,11 +6638,11 @@ s32 CalcPartMatrices(s32 *list, u8 *p, MATRIX *base, MATRIX *parent, s32 noLocal
     return ret;
 }
 
-extern u16 D_80126C4E;
-extern u16 D_80126D10;
-extern u16 D_80126D12;
+extern u16 g_PlayerMightyStrikeScale;
+extern u16 g_PlayerStunScale;
+extern u16 g_PlayerStunScale1;
 
-void func_80020598(u32 *list, u32 pose, MATRIX *a, MATRIX *b) {
+void CalcPlayerPartMatrices(u32 *list, u32 pose, MATRIX *a, MATRIX *b) {
     MATRIX m;
     SVec v;
     MATRIX *o;
@@ -6659,7 +6659,7 @@ void func_80020598(u32 *list, u32 pose, MATRIX *a, MATRIX *b) {
             w = *(u32 *)((u8 *)pose + 0x18);
             v.vy = ((w >> 8) & 0xFF) | (w & 0xF) << 8;
             v.vz = ((w >> 16) & 0xFF) | (w & 0xF0) << 4;
-            func_80020DA4((u8 *)&v, (u8 *)&m);
+            RotMatrixZYXFast((u8 *)&v, (u8 *)&m);
             ((void (*)())RotateMatrixY)(&m, 0x800); /* MATCH-TRICK: the original calls it out of line (its caller sat in another source file); the cast stops GCC inlining it */
             m.t[0] = (s8)((u8 *)pose)[0];
             m.t[1] = (s8)((u8 *)pose)[1];
@@ -6670,7 +6670,7 @@ void func_80020598(u32 *list, u32 pose, MATRIX *a, MATRIX *b) {
             w = *(u32 *)((u8 *)pose + 0x18);
             v.vy = ((w >> 8) & 0xFF) | (w & 0xF) << 8;
             v.vz = ((w >> 16) & 0xFF) | (w & 0xF0) << 4;
-            func_80020DA4((u8 *)&v, (u8 *)&m);
+            RotMatrixZYXFast((u8 *)&v, (u8 *)&m);
             m.t[0] = (s8)((u8 *)pose)[3];
             m.t[1] = (s8)((u8 *)pose)[4];
             m.t[2] = (s8)((u8 *)pose)[5];
@@ -6681,23 +6681,23 @@ void func_80020598(u32 *list, u32 pose, MATRIX *a, MATRIX *b) {
             w = *(u32 *)pose;
             v.vy = ((w >> 8) & 0xFF) | (w & 0xF) << 8;
             v.vz = ((w >> 16) & 0xFF) | (w & 0xF0) << 4;
-            func_80020DA4((u8 *)&v, (u8 *)&m);
+            RotMatrixZYXFast((u8 *)&v, (u8 *)&m);
             m.t[0] = (s8)((u8 *)pose)[3];
             m.t[1] = (s8)((u8 *)pose)[4];
             m.t[2] = (s8)((u8 *)pose)[5];
             pose += 8;
             if (i == 0x19) {
-                s = D_80126C4E;
+                s = g_PlayerMightyStrikeScale;
                 v.vx = v.vy = v.vz = s;
-                func_80020F34((u8 *)&m, (u8 *)&v);
+                ScaleMatrixFast((u8 *)&m, (u8 *)&v);
             } else if (i == 0x16) {
-                s = D_80126D10;
+                s = g_PlayerStunScale;
                 v.vx = v.vy = v.vz = s;
-                func_80020F34((u8 *)&m, (u8 *)&v);
+                ScaleMatrixFast((u8 *)&m, (u8 *)&v);
             } else if (i == 8) {
-                s = D_80126D12;
+                s = g_PlayerStunScale1;
                 v.vx = v.vy = v.vz = s;
-                func_80020F34((u8 *)&m, (u8 *)&v);
+                ScaleMatrixFast((u8 *)&m, (u8 *)&v);
             }
             break;
         }
@@ -6756,7 +6756,7 @@ s32 CalcPartMatricesPacked(s32 *list, u8 *d, MATRIX *m1, MATRIX *m2, s32 f) {
         w = *(u32 *)d;
         r[1] = (u8)(w >> 8) | ((w & 0xF) << 8);
         r[2] = ((w >> 16) & 0xFF) | ((w & 0xF0) << 4);
-        func_80020DA4((u8 *)r, (u8 *)&m);
+        RotMatrixZYXFast((u8 *)r, (u8 *)&m);
         if (f == 0) {
             gte_SetRotMatrix(m1);
             gte_ldclmv(&m);
@@ -6796,7 +6796,7 @@ s32 CalcPartMatricesPacked(s32 *list, u8 *d, MATRIX *m1, MATRIX *m2, s32 f) {
 extern s32 *g_SinCosTable;
 
 /* Builds a 3x3 rotation matrix (9 s16, 4.12) from three 12-bit angles {x, y, z} */
-void func_80020DA4(u8 *p0, u8 *p1) {
+void RotMatrixZYXFast(u8 *p0, u8 *p1) {
     u16 *angles = (u16 *)p0;
     s16 *m = (s16 *)p1;
     s32 *tab = g_SinCosTable;
@@ -6830,7 +6830,7 @@ void func_80020DA4(u8 *p0, u8 *p1) {
 
 /* Hand-written assembly in the original, an instruction order no compiler produces: there is no C source to recover, so it
    stays asm and counts as done (r283, docs/phase1_rulings.md #1). */
-INCLUDE_ASM("asm/nonmatchings/code_800123F0", func_80020F34);
+INCLUDE_ASM("asm/nonmatchings/code_800123F0", ScaleMatrixFast);
 
 void ApplyModelLights(u8 *a) {
     ApplyLight(0, (LightDir *)a);
@@ -6855,7 +6855,7 @@ void ApplyPartBackColor(s32 a, s16 **pp) {
 }
 
 void RestoreAmbientNextPart(s32 *p) {
-    GsSetAmbient(g_AmbientColor, D_800AE7E2, D_800AE7E4);
+    GsSetAmbient(g_AmbientColor, g_AmbientColorG, g_AmbientColorB);
     *p += 1;
 }
 
@@ -6901,7 +6901,7 @@ typedef struct {
     s16 x, y, zz;
 } Obj21284;
 
-void func_80021284(Obj21284 *o) {
+void DrawShape2D(Obj21284 *o) {
     SVECTOR a;
     SVECTOR b;
     VECTOR v[13];
@@ -6909,7 +6909,7 @@ void func_80021284(Obj21284 *o) {
     G4_21284 *p = (G4_21284 *)g_PrimNext;
     u8 *c = o->c;
     u32 f = o->f;
-    u32 *ot = &g_WorldOtTable[D_800B9A02][o->z & 0xFFF];
+    u32 *ot = &g_WorldOtTable[g_WorkFrame][o->z & 0xFFF];
     s32 i;
     u8 code;
     g_PrimNext = (s32)(p + 6);
@@ -6977,10 +6977,10 @@ extern void EmitShapePrims();
    caller's s2, which its three callers hold as below (set before each call) */
 static u32 s2_800226C0;
 #endif
-extern void func_80023138();
+extern void EmitShapeTubePrims();
 typedef struct { u8 pad[0x10]; struct { s16 x, y; } pt[12]; } PtSet;
 
-void func_800215F4(u8 *o) {
+void DrawShape3D(u8 *o) {
     SVec p;
     SVec v[3];
     s32 out[36];
@@ -6995,7 +6995,7 @@ void func_800215F4(u8 *o) {
     u16 m;
     u16 n;
 
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     d = *(PtSet **)(o + 0x20);
     if (*(s32 *)(o + 0x34) != 0) {
         SetSpriteMatrixLinked(o);
@@ -7133,7 +7133,7 @@ void func_800215F4(u8 *o) {
                     out[13 + (i >> 1)] = zz;
                 }
             }
-            func_80023138(o, (u8 *)d, out, ot);
+            EmitShapeTubePrims(o, (u8 *)d, out, ot);
         } else {
 #ifdef PC
             s2_800226C0 = (u32)ot;
@@ -7165,7 +7165,7 @@ void func_800215F4(u8 *o) {
 typedef struct { s16 vx, vy; } DVec;
 typedef struct { u8 pad[0x10]; DVec pt[12]; } Pts21D38;
 
-void func_80021D38(u8 *o) {
+void DrawShapeProjected(u8 *o) {
     SVECTOR v[3];
     DVec sxy[13];
     MATRIX mt;
@@ -7173,8 +7173,8 @@ void func_80021D38(u8 *o) {
     s32 flag;
     s32 z;
     s32 sz;
-    Work *w = &D_800AF630;
-    u32 *ot = g_WorldOtTable[D_800B9A02];
+    Work *w = &g_Work;
+    u32 *ot = g_WorldOtTable[g_WorkFrame];
     s32 fl = *(s32 *)(o + 4);
     Pts21D38 *m = *(Pts21D38 **)(o + 0x20);
     s32 n;
@@ -7284,7 +7284,7 @@ typedef struct { s16 vx, vy; } DVec221A8;
 typedef struct { u8 pad[0x10]; DVec221A8 pt[12]; } Pose221A8;
 typedef struct { u32 flg; MATRIX coord; MATRIX workm; void *param; void *super; void *sub; } Coord221A8;
 
-void func_800221A8(u8 *o) {
+void DrawShapeModel(u8 *o) {
     SVECTOR v0;
     SVECTOR v1;
     SVECTOR v2;
@@ -7297,7 +7297,7 @@ void func_800221A8(u8 *o) {
     s32 flag;
     s32 otz;
     s32 sz;
-    Work *w = &D_800AF630;
+    Work *w = &g_Work;
     Pose221A8 *p;
     u32 *ot;
     s32 z;
@@ -7605,7 +7605,7 @@ void EmitShapePrims(u8 *a, u8 *c, XY226C0 *v, u32 *ot) {
 typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 r1, g1, b1, p1; s16 x1, y1; u8 r2, g2, b2, p2; s16 x2, y2; u8 r3, g3, b3, p3; s16 x3, y3; } G4_23138;
 typedef struct { u32 tag; u32 code; } Mode23138;
 
-void func_80023138(u8 *a, u8 *c, u8 *v, u32 *ot) {
+void EmitShapeTubePrims(u8 *a, u8 *c, u8 *v, u32 *ot) {
     u8 unused[0x30];
     G4_23138 *p = (G4_23138 *)g_PrimNext;
     u32 f = *(u32 *)(a + 4);
@@ -7687,7 +7687,7 @@ void DrawTileList(u8 *a) {
     u16 x = *(u16 *)(a + 8);
     u16 y = *(u16 *)(a + 0xA);
     u16 z = *(u16 *)(a + 0x2C);
-    u32 *ot = g_WorldOtTable[D_800B9A02];
+    u32 *ot = g_WorldOtTable[g_WorkFrame];
     u8 code;
     u8 *q;
     code = 0x60;
@@ -7735,7 +7735,7 @@ void DrawPrimList2D(u8 *a) {
     dx = *(u16 *)(a + 8) - *(u16 *)(a + 0x2E);
     dy = *(u16 *)(a + 0xA) - *(u16 *)(a + 0x30);
     t = g_WorldOtTable;
-    ot = t[D_800B9A02];
+    ot = t[g_WorkFrame];
     z = *(u16 *)(a + 0x2C);
     while ((code = f = *(u32 *)e) != 0) {
         code <<= 24;
@@ -7810,12 +7810,12 @@ void DrawPrimList2D(u8 *a) {
 typedef struct { u32 tag; u32 col; s16 x, y; u16 uv, clut; } Spr8_23BF0;
 typedef struct { u32 tag; u32 col; s16 x, y; u16 uv, clut; s32 wh; } Spr_23BF0;
 
-void func_80023BF0(u8 *a) {
-    Work *w = &D_800AF630;
+void DrawTextSprite(u8 *a) {
+    Work *w = &g_Work;
     struct { SVECTOR v; s32 sxy; s32 p; s32 flag; s32 z; } t;
     u16 *s = *(u16 **)(a + 0x20);
     u32 f = *(u32 *)(a + 4);
-    u32 *ot = g_WorldOtTable[D_800B9A02];
+    u32 *ot = g_WorldOtTable[g_WorkFrame];
     u16 x, y, z;
     u16 clut;
     u32 col;
@@ -7930,9 +7930,9 @@ void func_80023BF0(u8 *a) {
     ((Tag23570 *)&ot[z])->addr = (u32)p;
 }
 
-extern u16 D_800636D8[];
-extern u16 D_80063770[];
-extern u16 D_80063818[];
+extern u16 g_AlnumGlyphTable[];
+extern u16 g_KanaGlyphTable[];
+extern u16 g_SymbolGlyphTable[];
 
 s16 SjisToGlyphs(u8 *p, s16 *q) {
     s32 n;
@@ -7947,15 +7947,15 @@ s16 SjisToGlyphs(u8 *p, s16 *q) {
         switch (c) {
         case 0x81:
             i = *p - 0x40;
-            v = D_80063818[i];
+            v = g_SymbolGlyphTable[i];
             break;
         case 0x82:
             if (*p < 0x9F) {
                 i = *p - 0x4F;
-                v = D_800636D8[i];
+                v = g_AlnumGlyphTable[i];
             } else {
                 i = *p - 0x9F;
-                v = D_80063770[i];
+                v = g_KanaGlyphTable[i];
             }
             break;
         case 0x83:
@@ -7965,7 +7965,7 @@ s16 SjisToGlyphs(u8 *p, s16 *q) {
             } else {
                 j = b - 0x41;
             }
-            v = D_80063770[j] + 0x2000;
+            v = g_KanaGlyphTable[j] + 0x2000;
             break;
         default:
             goto end;
@@ -7995,7 +7995,7 @@ end:
 
 extern s16 g_Pow10[];
 
-void func_800241C0(s32 v0, s16 *d, s32 n0) {
+void FormatNumberGlyphs(s32 v0, s16 *d, s32 n0) {
     s16 v = v0;
     s16 n = n0;
     s16 i;
@@ -8006,26 +8006,26 @@ void func_800241C0(s32 v0, s16 *d, s32 n0) {
     f = 0;
     for (i = n - 1; i >= 0; i--, d++) {
         if (i != 0) {
-            *d = D_80063818[0];
+            *d = g_SymbolGlyphTable[0];
         } else {
-            *d = D_800636D8[0];
+            *d = g_AlnumGlyphTable[0];
         }
         t = v;
         p = g_Pow10[i];
         q = t / p;
         if (q != 0) {
             f++;
-            *d = D_800636D8[q];
+            *d = g_AlnumGlyphTable[q];
             v -= q * p;
         } else if (f != 0) {
-            *d = D_800636D8[0];
+            *d = g_AlnumGlyphTable[0];
         }
     }
     *d = -1;
 }
 
-extern u16 D_80063858[];
-extern u16 D_8006386C;
+extern u16 g_LargeDigitGlyphTable[];
+extern u16 g_LargeDigitSeparatorGlyph;
 
 void FormatDigitGlyphs(s32 x, s16 *p, s32 flags) {
     s16 i;
@@ -8043,14 +8043,14 @@ void FormatDigitGlyphs(s32 x, s16 *p, s32 flags) {
     for (i--; i >= 0; i--) {
         q = v / (d = g_Pow10[i]);
         if (q != 0) {
-            *p = D_80063858[q];
+            *p = g_LargeDigitGlyphTable[q];
             v -= q * d;
         } else {
-            *p = D_80063858[0];
+            *p = g_LargeDigitGlyphTable[0];
         }
         p++;
         if (f && i == 2) {
-            *p++ = D_8006386C;
+            *p++ = g_LargeDigitSeparatorGlyph;
         }
     }
     *p = -1;
@@ -8680,7 +8680,7 @@ u8 *DrawPolyFT4Lit(u8 *prim, u8 *verts, u8 *norms, u8 *pkt, s32 n, s32 shift, u3
     u32 *e;
     u8 *pk;
     pk = pkt;
-    gte_ldrgb(&D_80063880);
+    gte_ldrgb(&g_ColorFT4);
     if (n != 0) {
     do {
         gte_ldv3(verts + *(u16 *)(prim + 0x16) * 8, verts + *(u16 *)(prim + 0x18) * 8, verts + *(u16 *)(prim + 0x1A) * 8);
@@ -8729,7 +8729,7 @@ u8 *DrawPolyGT3Lit(u8 *prim, u8 *verts, u8 *norms, u8 *pkt, s32 n, s32 shift, u3
     u32 *e;
     u8 *pk;
     pk = pkt;
-    gte_ldrgb(&D_80063884);
+    gte_ldrgb(&g_ColorGT3);
     if (n != 0) {
     do {
         gte_ldv3(verts + *(u16 *)(prim + 0x12) * 8, verts + *(u16 *)(prim + 0x16) * 8, verts + *(u16 *)(prim + 0x1A) * 8);
@@ -8766,7 +8766,7 @@ u8 *DrawPolyGT4Lit(u8 *prim, u8 *verts, u8 *norms, u8 *pkt, s32 n, s32 shift, u3
     u32 *e;
     u8 *pk;
     pk = pkt;
-    gte_ldrgb(&D_80063888);
+    gte_ldrgb(&g_ColorGT4);
     if (n != 0) {
     do {
         gte_ldv3(verts + *(u16 *)(prim + 0x16) * 8, verts + *(u16 *)(prim + 0x1A) * 8, verts + *(u16 *)(prim + 0x1E) * 8);
@@ -8823,9 +8823,9 @@ u8 *DrawPolyG3EnvMap(u8 *prim, u8 *verts, u8 *norms, u8 *pkt, s32 n, s32 shift, 
     u8 dv;
     u16 u0, v0, u1, v1, u2, v2;
     pk = pkt;
-    w = (u8 *)&D_800AF630;
+    w = (u8 *)&g_Work;
     tp = g_EnvMapTex + idx * 8;
-    b = D_8006389C[idx];
+    b = g_EnvMapClut[idx];
     clut = ((b + 0x100) << 6) | (b < 0xE0 ? 0x16 : 0x10);
     tpage = ((g_SortBlendRate & 3) << 5) | ((*(u16 *)(tp + 2) >> 4) & 0x10) | ((*(u16 *)tp & 0x3FF) >> 6) |
             ((*(u16 *)(tp + 2) & 0x200) << 2);
@@ -8835,7 +8835,7 @@ u8 *DrawPolyG3EnvMap(u8 *prim, u8 *verts, u8 *norms, u8 *pkt, s32 n, s32 shift, 
         c[3] = 0x34;
         gte_ldrgb(c);
     } else {
-        gte_ldrgb(&D_80063884);
+        gte_ldrgb(&g_ColorGT3);
     }
     if (n != 0) {
     do {
@@ -8897,9 +8897,9 @@ u8 *DrawPolyG4EnvMap(u8 *prim, u8 *verts, u8 *norms, u8 *pkt, s32 n, s32 shift, 
     u8 dv;
     u16 u0, v0, u1, v1, u2, v2, u3, v3;
     pk = pkt;
-    w = (u8 *)&D_800AF630;
+    w = (u8 *)&g_Work;
     tp = g_EnvMapTex + idx * 8;
-    b = D_8006389C[idx];
+    b = g_EnvMapClut[idx];
     clut = ((b + 0x100) << 6) | (b < 0xE0 ? 0x16 : 0x10);
     tpage = ((g_SortBlendRate & 3) << 5) | ((*(u16 *)(tp + 2) >> 4) & 0x10) | ((*(u16 *)tp & 0x3FF) >> 6) |
             ((*(u16 *)(tp + 2) & 0x200) << 2);
@@ -8909,7 +8909,7 @@ u8 *DrawPolyG4EnvMap(u8 *prim, u8 *verts, u8 *norms, u8 *pkt, s32 n, s32 shift, 
         c[3] = 0x3C;
         gte_ldrgb(c);
     } else {
-        gte_ldrgb(&D_80063888);
+        gte_ldrgb(&g_ColorGT4);
     }
     if (n != 0) {
     do {
@@ -9449,7 +9449,7 @@ void AddPrimAtDepth(u8 *tab, s32 z, s32 shift, s32 *prim, s32 tag) {
     *e = (s32)prim & 0xFFFFFF;
 }
 
-void func_80028234(void) {
+void Nop28234(void) {
 }
 
 void InitLights(void) {
@@ -9465,7 +9465,7 @@ void InitLights(void) {
     }
 }
 
-void func_800282FC(void) {
+void Nop282FC(void) {
 }
 
 void SetLight(s32 id, s32 x, s32 y, s32 z, u8 r, u8 g, u8 b) {
@@ -9514,8 +9514,8 @@ void ClearLight(u16 id) {
 
 void SetAmbientColor(s16 r, s16 g, s16 b) {
     g_AmbientColor = r;
-    D_800AE7E2 = g;
-    D_800AE7E4 = b;
+    g_AmbientColorG = g;
+    g_AmbientColorB = b;
     GsSetAmbient(r, g, b);
 }
 
@@ -9534,9 +9534,9 @@ void DisableFog(void) {
 void EnableFog(void) {
     register s16 *fp = &g_FogParam;
     *fp = -0x106;
-    D_800C6D1C = 0x01F40000;
-    D_800C6D20 = 0;
-    D_800C6D22 = 0;
+    g_FogParamDqb = 0x01F40000;
+    g_FogParamRfc = 0;
+    g_FogParamBfc = 0;
     GsSetFogParam(fp);
     GsSetLightMode(1);
 }
@@ -9557,59 +9557,59 @@ void ApplyLight(s32 id, LightDir *src) {
     GsSetFlatLight(id, &light);
 }
 
-extern u8 D_800AF67F;
-extern u8 D_800AF6DB;
-extern u8 D_800AF737;
-extern RECT D_800AF77C;
-extern RECT D_800AF790;
-extern RECT D_800AF7A4;
+extern u8 g_WorkDraw0Dfe;
+extern u8 g_WorkDraw1Dfe;
+extern u8 g_WorkDraw2Dfe;
+extern RECT g_WorkDisp0Rect;
+extern RECT g_WorkDisp1Rect;
+extern RECT g_WorkDisp2Rect;
 extern s32 g_ScreenOfsX;
-extern s32 D_8007581C;
-extern RECT D_80075820;
-extern RECT D_80075828;
-extern RECT D_80075830;
+extern s32 g_ScreenOfsY;
+extern RECT g_SavedDispRect0;
+extern RECT g_SavedDispRect1;
+extern RECT g_SavedDispRect2;
 
-void func_80028694(void) {
-    Work *w = &D_800AF630;
+void DebugMoveScreen(void) {
+    Work *w = &g_Work;
 
-    if (D_800B9A15 == 0) {
+    if (g_WorkPauseBlock == 0) {
         if ((s16)TestPadAll(1, 0, 2)) {
-            D_800AF67F = D_800AF6DB = D_800AF737 = 1;
-            g_ScreenOfsX = D_8007581C = 0;
-            D_80075820.x = D_800AF77C.x;
-            D_80075820.y = D_800AF77C.y;
-            D_80075820.w = D_800AF77C.w;
-            D_80075820.h = D_800AF77C.h;
-            D_80075828.x = D_800AF790.x;
-            D_80075828.y = D_800AF790.y;
-            D_80075828.w = D_800AF790.w;
-            D_80075828.h = D_800AF790.h;
-            D_80075830.x = D_800AF7A4.x;
-            D_80075830.y = D_800AF7A4.y;
-            D_80075830.w = D_800AF7A4.w;
-            D_80075830.h = D_800AF7A4.h;
+            g_WorkDraw0Dfe = g_WorkDraw1Dfe = g_WorkDraw2Dfe = 1;
+            g_ScreenOfsX = g_ScreenOfsY = 0;
+            g_SavedDispRect0.x = g_WorkDisp0Rect.x;
+            g_SavedDispRect0.y = g_WorkDisp0Rect.y;
+            g_SavedDispRect0.w = g_WorkDisp0Rect.w;
+            g_SavedDispRect0.h = g_WorkDisp0Rect.h;
+            g_SavedDispRect1.x = g_WorkDisp1Rect.x;
+            g_SavedDispRect1.y = g_WorkDisp1Rect.y;
+            g_SavedDispRect1.w = g_WorkDisp1Rect.w;
+            g_SavedDispRect1.h = g_WorkDisp1Rect.h;
+            g_SavedDispRect2.x = g_WorkDisp2Rect.x;
+            g_SavedDispRect2.y = g_WorkDisp2Rect.y;
+            g_SavedDispRect2.w = g_WorkDisp2Rect.w;
+            g_SavedDispRect2.h = g_WorkDisp2Rect.h;
         } else if ((GetPadPrevHeld(1) & 2) && !(GetPadHeldDir(1) & 2)) {
-            D_800AF67F = D_800AF6DB = D_800AF737 = 0;
-            D_800AF77C.x = D_80075820.x;
-            D_800AF77C.y = D_80075820.y;
-            D_800AF77C.w = D_80075820.w;
-            D_800AF77C.h = D_80075820.h;
-            D_800AF790.x = D_80075828.x;
-            D_800AF790.y = D_80075828.y;
-            D_800AF790.w = D_80075828.w;
-            D_800AF790.h = D_80075828.h;
-            D_800AF7A4.x = D_80075830.x;
-            D_800AF7A4.y = D_80075830.y;
-            D_800AF7A4.w = D_80075830.w;
-            D_800AF7A4.h = D_80075830.h;
+            g_WorkDraw0Dfe = g_WorkDraw1Dfe = g_WorkDraw2Dfe = 0;
+            g_WorkDisp0Rect.x = g_SavedDispRect0.x;
+            g_WorkDisp0Rect.y = g_SavedDispRect0.y;
+            g_WorkDisp0Rect.w = g_SavedDispRect0.w;
+            g_WorkDisp0Rect.h = g_SavedDispRect0.h;
+            g_WorkDisp1Rect.x = g_SavedDispRect1.x;
+            g_WorkDisp1Rect.y = g_SavedDispRect1.y;
+            g_WorkDisp1Rect.w = g_SavedDispRect1.w;
+            g_WorkDisp1Rect.h = g_SavedDispRect1.h;
+            g_WorkDisp2Rect.x = g_SavedDispRect2.x;
+            g_WorkDisp2Rect.y = g_SavedDispRect2.y;
+            g_WorkDisp2Rect.w = g_SavedDispRect2.w;
+            g_WorkDisp2Rect.h = g_SavedDispRect2.h;
         }
         if ((s16)TestPadAll(1, 1, 2)) {
             switch (GetPadHeldDir(1) & 0x5000) {
             case 0x1000:
-                D_8007581C -= w->vsyncMode * 2;
+                g_ScreenOfsY -= w->vsyncMode * 2;
                 break;
             case 0x4000:
-                D_8007581C += w->vsyncMode * 2;
+                g_ScreenOfsY += w->vsyncMode * 2;
                 break;
             }
             switch (GetPadHeldDir(1) & 0xA000) {
@@ -9621,21 +9621,21 @@ void func_80028694(void) {
                 break;
             }
             if ((s16)TestPadAll(1, 1, 8)) {
-                SetDefDispEnv(&w->disp[w->dispIdx], g_ScreenOfsX, D_8007581C, 0x140, 0xF0);
+                SetDefDispEnv(&w->disp[w->dispIdx], g_ScreenOfsX, g_ScreenOfsY, 0x140, 0xF0);
             } else {
-                SetDefDispEnv(&w->disp[w->dispIdx], g_ScreenOfsX, D_8007581C, 0x280, 0x1E0);
+                SetDefDispEnv(&w->disp[w->dispIdx], g_ScreenOfsX, g_ScreenOfsY, 0x280, 0x1E0);
             }
         }
     }
 }
 
-void func_80028A30(void) {
+void Nop28A30(void) {
 }
 
-void func_80028A38(void) {
+void Nop28A38(void) {
 }
 
-void func_80028A40(void) {
+void Nop28A40(void) {
 }
 
 extern void GsTMDfastF3L();
@@ -9954,16 +9954,16 @@ void ClearEntryPoint(void) {
     ZeroFill(&g_EntryPoint, 0x3c);
 }
 
-void func_80029240(void) {
-    D_80075838 = 1;
+void SetEndingPending(void) {
+    g_EndingPending = 1;
 }
 
-void func_80029254(void) {
-    D_80075838 = 0;
+void ClearEndingPending(void) {
+    g_EndingPending = 0;
 }
 
-s32 func_80029264(void) {
-    return D_80075838;
+s32 GetEndingPending(void) {
+    return g_EndingPending;
 }
 
 void LoadDefaultStatus(void) {
@@ -10014,11 +10014,11 @@ void TickPlayTime(void) {
     u8 t;
     t = ++g_PlayTime; if (t >= 0x1E) {
         g_PlayTime = 0;
-        t = ++D_80078E7D; if (t >= 0x3C) {
-            D_80078E7D = 0;
-            D_80078E7E++; if (D_80078E7E >= 0x3C) {
-                D_80078E7E = 0;
-                t = ++D_80078E7F; if (t >= 0x64) {
+        t = ++g_PlayTimeSeconds; if (t >= 0x3C) {
+            g_PlayTimeSeconds = 0;
+            g_PlayTimeMinutes++; if (g_PlayTimeMinutes >= 0x3C) {
+                g_PlayTimeMinutes = 0;
+                t = ++g_PlayTimeHours; if (t >= 0x64) {
                     *(u32 *)&g_PlayTime = 0x633B3B00;
                 }
             }
@@ -10038,38 +10038,38 @@ s32 IsProgress200To599(void) {
     return (u32)(g_Progress - 0xC8) < 0x190U;
 }
 
-s32 func_8002953C(void) {
-    return D_80078E84;
+s32 GetRescueCount(void) {
+    return g_RescueCount;
 }
 
-void func_8002954C(s32 a) {
-    D_80078E84 = a;
+void SetRescueCount(s32 a) {
+    g_RescueCount = a;
 }
 
-void func_8002955C(void) {
-    D_80078E84 = (D_80078E84 + 0x1);
+void IncRescueCount(void) {
+    g_RescueCount = (g_RescueCount + 0x1);
 }
 
-s32 func_8002957C(void) {
-    return D_80078E88;
+s32 GetCrestCount(void) {
+    return g_CrestCount;
 }
 
-void func_8002958C(s32 a) {
-    D_80078E88 = a;
+void SetCrestCount(s32 a) {
+    g_CrestCount = a;
 }
 
-void func_8002959C(void) {
+void CountCrestEvent(void) {
     GainStat3(0x32);
-    D_80078E88 += 1;
+    g_CrestCount += 1;
 }
 
 void SetupDemoStatus(void) {
-    D_80078EB4 = 0xFA;
-    D_80078EB2 = 0xFA;
-    D_80078EB8 = 0xFA;
-    D_80078EB6 = 0xFA;
+    g_Hp = 0xFA;
+    g_MaxHp = 0xFA;
+    g_Bp = 0xFA;
+    g_MaxBp = 0xFA;
     SetFlag(0x1E, 1);
-    D_80078EC0 = 1;
+    g_LuminaSelection = 1;
     SetFlag(0x80, 1);
     g_Money = 0x64;
     SetFlag(0x82, 1);
@@ -10098,7 +10098,7 @@ void ClearStateSlots(void) {
 void SaveContinuePoint(Blk24 *src) {
     SaveStateSlot(1);
     g_ContinueMapRecord = *src;
-    D_800A5E5C = 1;
+    g_StateSlotUsed1 = 1;
 }
 
 typedef struct { u8 b[4]; } B4;
@@ -10146,7 +10146,7 @@ void LoadStateSlot(s32 a) {
     }
 }
 
-void func_80029A58(s32 i) {
+void HalveSlotMoney(s32 i) {
     u32 *p = (u32 *)(g_StateSlots + i * 0x2DC);
     p[0xE] >>= 1;
 }
@@ -10169,7 +10169,7 @@ s32 CalcPower02Rand(s16 a, s16 b) {
     return (t * (a + RandRange(b))) / 100;
 }
 
-s32 func_80029BC8(s16 a, s16 b) {
+s32 CalcPower03Rand(s16 a, s16 b) {
     s32 x = CalcPower03();
     x = x * (a + RandRange(b));
     return x / 100;
@@ -10216,7 +10216,7 @@ s32 CalcPower03(void) {
     return ((t + GetStat0Value()) * 0xAF) / 100;
 }
 
-s32 func_80029E94(u8 *o, s32 k) {
+s32 ScaleByDamageScale(u8 *o, s32 k) {
     s16 t = *(s16 *)(*(u8 **)(o + 0x78) + 0x30);
     s32 r = 0;
     if (t != 0) {
@@ -10225,29 +10225,29 @@ s32 func_80029E94(u8 *o, s32 k) {
     return r;
 }
 
-s32 func_80029EC0(u8 *a) {
+s32 GetActorStat0Gain(u8 *a) {
     return *(s16 *)((u8 *)*(s32 *)(a + 0x78) + 0x2e);
 }
 
-extern u32 D_80078F04;
-extern u32 D_80078F0C;
+extern u32 g_OdometerRemainder;
+extern u32 g_OdometerLastGain;
 extern s32 GainStat1();
 
 void AddWalkDistance(s32 n) {
     u32 t;
     s32 d;
     if (GetProgress() >= 10) {
-        t = D_80078F04 + n;
-        D_80078F04 = t;
+        t = g_OdometerRemainder + n;
+        g_OdometerRemainder = t;
         if (t >= 102) {
             g_Odometer++;
-            D_80078F04 = t % 102;
+            g_OdometerRemainder = t % 102;
             if ((u32)g_Odometer > 9999999) {
                 g_Odometer = 9999999;
             }
-            d = g_Odometer - D_80078F0C;
+            d = g_Odometer - g_OdometerLastGain;
             if (d >= 10) {
-                D_80078F0C = g_Odometer;
+                g_OdometerLastGain = g_Odometer;
                 GainStat1(d / 10);
             }
         }
@@ -10278,7 +10278,7 @@ s32 GainStat0(s16 unused) {
     s32 r;
     if (AddStat0Exp()) {
         k = GetStat0Level();
-        func_8016E918(0, *(u16 *)((u8 *)D_800638FA + (k << 4)) - *(u16 *)((u8 *)D_800638FA + ((k - 1) << 4)));
+        func_8016E918(0, *(u16 *)((u8 *)g_StatTableStat0Value + (k << 4)) - *(u16 *)((u8 *)g_StatTableStat0Value + ((k - 1) << 4)));
         PlaySoundId(0xB2C, 0);
         LevelUpHook();
         return 1;
@@ -10293,10 +10293,10 @@ extern void Stat0LevelUp(void);
 s32 AddStat0Exp(s32 a) {
     s32 s = IsLevelCapped(GetStat0Level() + 1);
     if (GetStat0ExpNeeded() != 0 && s >= 0) {
-        D_80078EE8 += a;
+        g_Stat0Exp += a;
         if (Stat0ExpReached() != 0) {
             if (s != 0) {
-                D_80078EE8 = GetStat0ExpNeeded();
+                g_Stat0Exp = GetStat0ExpNeeded();
                 return 0;
             }
             Stat0LevelUp();
@@ -10324,7 +10324,7 @@ void Stat0LevelUp(void) {
         n = 0x1E;
     }
     g_Stat0Level = n;
-    D_80078EE8 = 0;
+    g_Stat0Exp = 0;
 }
 
 s32 GetStat0Level(void) {
@@ -10332,7 +10332,7 @@ s32 GetStat0Level(void) {
 }
 
 s32 GetStat0Exp(void) {
-    return D_80078EE8;
+    return g_Stat0Exp;
 }
 
 s32 GetStat0ExpNeeded(void) {
@@ -10340,13 +10340,13 @@ s32 GetStat0ExpNeeded(void) {
 }
 
 s32 GetStat0Value(void) {
-    return *(u16 *)((u8 *)D_800638FA + (g_Stat0Level << 4));
+    return *(u16 *)((u8 *)g_StatTableStat0Value + (g_Stat0Level << 4));
 }
 
 s32 GainStat1(void) {
     s32 k;
     s32 r;
-    if (AddStat1Exp()) { k = GetStat1Level(); func_8016E918(1, *(u16 *)(D_800638FE + (k << 4)) - *(u16 *)(D_800638FE + ((k - 1) << 4))); PlaySoundId(0xB2C, 0); LevelUpHook(); return 1; } r = 0;
+    if (AddStat1Exp()) { k = GetStat1Level(); func_8016E918(1, *(u16 *)(g_StatTableStat1Value + (k << 4)) - *(u16 *)(g_StatTableStat1Value + ((k - 1) << 4))); PlaySoundId(0xB2C, 0); LevelUpHook(); return 1; } r = 0;
     return r;
 }
 
@@ -10356,10 +10356,10 @@ extern void Stat1LevelUp(void);
 s32 AddStat1Exp(s32 a) {
     s32 s = IsLevelCapped(GetStat1Level() + 1);
     if (GetStat1ExpNeeded() != 0 && s >= 0) {
-        D_80078EF0 += a;
+        g_Stat1Exp += a;
         if (Stat1ExpReached() != 0) {
             if (s != 0) {
-                D_80078EF0 = GetStat1ExpNeeded();
+                g_Stat1Exp = GetStat1ExpNeeded();
                 return 0;
             }
             Stat1LevelUp();
@@ -10382,28 +10382,28 @@ s32 Stat1ExpReached(void) {
 }
 
 void Stat1LevelUp(void) {
-    s32 v = D_80078EEC + 1;
+    s32 v = g_Stat1Level + 1;
     if (v >= 0x1F) {
         v = 0x1E;
     }
-    D_80078EEC = v;
-    D_80078EF0 = 0;
+    g_Stat1Level = v;
+    g_Stat1Exp = 0;
 }
 
 s32 GetStat1Level(void) {
-    return D_80078EEC;
+    return g_Stat1Level;
 }
 
 s32 GetStat1Exp(void) {
-    return D_80078EF0;
+    return g_Stat1Exp;
 }
 
 s32 GetStat1ExpNeeded(void) {
-    return *(u16 *)((u8 *)D_800638FC + (D_80078EEC << 4));
+    return *(u16 *)((u8 *)g_StatTableStat1ExpNeeded + (g_Stat1Level << 4));
 }
 
 s32 GetStat1Value(void) {
-    return *(u16 *)(D_800638FE + (D_80078EEC << 4));
+    return *(u16 *)(g_StatTableStat1Value + (g_Stat1Level << 4));
 }
 
 s32 GainStat3FromActor(u8 *a) {
@@ -10414,7 +10414,7 @@ s32 GainStat3(void) {
     s32 n;
     if (AddStat3Exp() != 0) {
         n = GetStat3Level();
-        func_8016E918(3, *(u16 *)(D_80063902 + (n << 4)) - *(u16 *)(D_80063902 + ((n - 1) << 4)));
+        func_8016E918(3, *(u16 *)(g_StatTableStat3Value + (n << 4)) - *(u16 *)(g_StatTableStat3Value + ((n - 1) << 4)));
         PlaySoundId(0xB2C, 0);
         LevelUpHook();
         return 1;
@@ -10425,10 +10425,10 @@ s32 GainStat3(void) {
 s32 AddStat3Exp(s32 d) {
     s32 t = IsLevelCapped(GetStat3Level() + 1);
     if (GetStat3ExpNeeded() != 0 && t >= 0) {
-        D_80078F00 += d;
+        g_Stat3Exp += d;
         if (Stat3ExpReached() != 0) {
             if (t != 0) {
-                D_80078F00 = GetStat3ExpNeeded();
+                g_Stat3Exp = GetStat3ExpNeeded();
                 return 0;
             }
             Stat3LevelUp();
@@ -10451,28 +10451,28 @@ s32 Stat3ExpReached(void) {
 }
 
 void Stat3LevelUp(void) {
-    s32 v = D_80078EFC + 1;
+    s32 v = g_Stat3Level + 1;
     if (v >= 0x1F) {
         v = 0x1E;
     }
-    D_80078EFC = v;
-    D_80078F00 = 0;
+    g_Stat3Level = v;
+    g_Stat3Exp = 0;
 }
 
 s32 GetStat3Level(void) {
-    return D_80078EFC;
+    return g_Stat3Level;
 }
 
 s32 GetStat3Exp(void) {
-    return D_80078F00;
+    return g_Stat3Exp;
 }
 
 s32 GetStat3ExpNeeded(void) {
-    return *(u16 *)(D_80063900 + (D_80078EFC << 4));
+    return *(u16 *)(g_StatTableStat3ExpNeeded + (g_Stat3Level << 4));
 }
 
 s32 GetStat3Value(void) {
-    return *(u16 *)(D_80063902 + (D_80078EFC << 4));
+    return *(u16 *)(g_StatTableStat3Value + (g_Stat3Level << 4));
 }
 
 void GainStat2FromActor(u8 *a) {
@@ -10484,7 +10484,7 @@ s32 GainStat2(s32 d) {
     s32 r;
     if (AddStat2Exp(d)) {
         k = GetStat2Level();
-        func_8016E918(2, *(u16 *)(D_80063906 + (k << 4)) - *(u16 *)(D_80063906 + ((k - 1) << 4)));
+        func_8016E918(2, *(u16 *)(g_StatTableStat2Value + (k << 4)) - *(u16 *)(g_StatTableStat2Value + ((k - 1) << 4)));
         PlaySoundId(0xB2C, 0);
         LevelUpHook();
         return 1;
@@ -10496,10 +10496,10 @@ s32 GainStat2(s32 d) {
 s32 AddStat2Exp(s32 d) {
     s32 t = IsLevelCapped(GetStat2Level() + 1);
     if (GetStat2ExpNeeded() != 0 && t >= 0) {
-        D_80078EF8 += d;
+        g_Stat2Exp += d;
         if (Stat2ExpReached() != 0) {
             if (t != 0) {
-                D_80078EF8 = GetStat2ExpNeeded();
+                g_Stat2Exp = GetStat2ExpNeeded();
                 return 0;
             }
             Stat2LevelUp();
@@ -10522,28 +10522,28 @@ s32 Stat2ExpReached(void) {
 }
 
 void Stat2LevelUp(void) {
-    s32 v = D_80078EF4 + 1;
+    s32 v = g_Stat2Level + 1;
     if (v >= 0x1F) {
         v = 0x1E;
     }
-    D_80078EF4 = v;
-    D_80078EF8 = 0;
+    g_Stat2Level = v;
+    g_Stat2Exp = 0;
 }
 
 s32 GetStat2Level(void) {
-    return D_80078EF4;
+    return g_Stat2Level;
 }
 
 s32 GetStat2Exp(void) {
-    return D_80078EF8;
+    return g_Stat2Exp;
 }
 
 s32 GetStat2ExpNeeded(void) {
-    return *(u16 *)(D_80063904 + (D_80078EF4 << 4));
+    return *(u16 *)(g_StatTableStat2ExpNeeded + (g_Stat2Level << 4));
 }
 
 s32 GetStat2Value(void) {
-    return *(u16 *)(D_80063906 + (D_80078EF4 << 4));
+    return *(u16 *)(g_StatTableStat2Value + (g_Stat2Level << 4));
 }
 
 s32 IsLevelCapped(s32 a) {
@@ -10586,10 +10586,10 @@ s32 GetRankTitle(void) {
     s32 c = GetStat3Level();
     s32 q = ((a + b + c) + GetStat2Level()) / 4;
     s32 i = 0; s32 lim; while ((lim = g_RankTable[i * 2]) != 0) { if (q >= lim) { return g_RankTable[i * 2 + 1]; } i++; }
-    return D_800638EC;
+    return g_RankTableDefaultTitle;
 }
 
-void func_8002AB64(void) {
+void IncAreaCount(void) {
     s16 i;
     u8 n = GetVar(0x2E) + 1;
     SetVar(0x2E, n);
@@ -10603,7 +10603,7 @@ void func_8002AB64(void) {
     }
 }
 
-extern u8 D_8010F46C[];
+extern u8 g_FigureTablePrice[];
 
 void GiveItem(s32 n) {
     u8 id = n + 0x62;
@@ -10612,14 +10612,14 @@ void GiveItem(s32 n) {
     s32 o;
     if (!(GetVar(id) & 0x80)) {
         o = k * 8;
-        SetVar(id, D_8010F46C[o + 2] | 0x80);
-        tbl[k - 1] = *(u16 *)(D_8010F46C + o);
+        SetVar(id, g_FigureTablePrice[o + 2] | 0x80);
+        tbl[k - 1] = *(u16 *)(g_FigureTablePrice + o);
     }
 }
 
-extern u8 D_80078EBA;
+extern u8 g_Weekday;
 
-void func_8002AC98(void) {
+void UpdateFigurePrices(void) {
     s16 i;
     s32 t;
     s16 r;
@@ -10627,7 +10627,7 @@ void func_8002AC98(void) {
     s16 v; /* PORT NOTE: read before set, as the original (t == 2 with r == 0, or t > 3, keeps the previous value) */
     s16 lim;
     u16 *p = (u16 *)g_ItemValues;
-    if (D_80078EBA == 0) {
+    if (g_Weekday == 0) {
         for (i = 0; i < 0x40; i++) {
             t = GetVar(i + 0x63) & 0xF;
             if (t != 0) {
@@ -10654,7 +10654,7 @@ void func_8002AC98(void) {
                     break;
                 }
                 j = i + 1;
-                lim = *(s16 *)(D_8010F46C + j * 8);
+                lim = *(s16 *)(g_FigureTablePrice + j * 8);
                 if (v < lim) {
                     p[i] = lim;
                 } else if (v > lim * 4) {
@@ -10667,7 +10667,7 @@ void func_8002AC98(void) {
     }
 }
 
-s32 func_8002AE60(void) {
+s32 HasAllFigures(void) {
     s16 i = 0;
     s16 n = 0;
     for (; i < 0x2B; i++) {
@@ -10697,13 +10697,13 @@ s32 GetSaveRequest(void) {
 void ResetCardState(void) {
     g_CardStep = 0;
     g_CardStatus = 0;
-    D_800760A0 = 0;
-    D_800760A4 = 0;
-    D_800760A8 = 0;
+    g_CardStatusInfo = 0;
+    g_CardStatus1 = 0;
+    g_CardStatus1Info = 0;
 }
 
 u8 *GetCardSlotHeader(s32 i) {
-    return D_80075A50 + ((i + 1) << 7);
+    return g_CardSlotHeaders + ((i + 1) << 7);
 }
 
 s32 GetCardDirWord(void) {
@@ -10713,7 +10713,7 @@ s32 GetCardDirWord(void) {
 void SetCardSaveData(Blob2DC *src, s32 v) {
     ZeroFill(&g_CardSaveBuf, 0x300);
     g_CardSaveBuf = *src;
-    D_80076040 = v;
+    g_CardLastSavedSlot = v;
 }
 
 void GetCardSaveData(Blob2DC *dst) {
@@ -10752,19 +10752,19 @@ extern s32 MemCardWriteFile(s32 chan, char *file, u32 *adrs, s32 ofs, s32 bytes)
 extern s32 MemCardCreateFile(s32 chan, char *file, s32 blocks);
 extern s32 MemCardFormat(s32 chan);
 extern s32 MemCardGetDirentry(s32 chan, char *name, u8 *dir, s32 *files, s32 ofs, s32 max);
-extern u8 D_80063AEC[];
-extern char D_80072DFC[];
-extern u8 D_80072E10[];
-extern char D_80072E3C[];
+extern u8 g_CardIconData[];
+extern char g_CardFileName[];
+extern u8 g_CardFileTitle[];
+extern char g_CardAllFilesPattern[];
 extern u8 g_CardFileBuf[];
-extern u8 D_80075FC0[];
-extern u8 D_80076044[];
-extern s32 D_80076094[];
+extern u8 g_CardSummaryBuf[];
+extern u8 g_CardDirEntries[];
+extern s32 g_CardFileCount[];
 extern s32 g_CardPort;
 extern s32 D_800760B4;
-extern s32 D_800760B8;
-extern u16 D_800760BC;
-extern u16 D_800760C0;
+extern s32 g_CardModeBits;
+extern u16 g_CardSlotHeaderSum;
+extern u16 g_CardSaveDataSum;
 extern u32 g_CardResult;
 typedef struct { s32 status; s32 info; } CardSlot;
 s32 CheckCardSlots(void);
@@ -10783,18 +10783,18 @@ u8 CardStep(s32 mode, s32 slot, u8 *out) {
     case -1:
         switch (g_CardStep) {
         case 0:
-            D_800760B8 = 0;
+            g_CardModeBits = 0;
             if ((mode & 7) == 0) {
                 g_CardStep++;
             } else if ((mode & 7) == 1) {
                 g_CardStep = 7;
-                D_800760B8 = mode & 0x18;
+                g_CardModeBits = mode & 0x18;
             } else if ((mode & 7) == 2) {
                 g_CardStep = 0x1E;
-                D_800760B8 = mode & 0x18;
+                g_CardModeBits = mode & 0x18;
             } else if ((mode & 7) == 3) {
                 g_CardStep = 0x23;
-                D_800760B8 = mode & 0x18;
+                g_CardModeBits = mode & 0x18;
             }
             break;
         case 1:
@@ -10814,7 +10814,7 @@ u8 CardStep(s32 mode, s32 slot, u8 *out) {
             }
             break;
         case 4:
-            rslt = MemCardOpen(g_CardPort, D_80072DFC, 1);
+            rslt = MemCardOpen(g_CardPort, g_CardFileName, 1);
             if (rslt != 0) {
                 g_CardStep = 0;
                 break;
@@ -10853,7 +10853,7 @@ u8 CardStep(s32 mode, s32 slot, u8 *out) {
             if (g_CardStatus != 0) {
                 g_CardPort = 0;
                 D_800760B4 = 0;
-                rslt = MemCardOpen(0, D_80072DFC, 2);
+                rslt = MemCardOpen(0, g_CardFileName, 2);
                 switch (rslt) {
                 case 0:
                     g_CardStep = 0xB;
@@ -10883,7 +10883,7 @@ u8 CardStep(s32 mode, s32 slot, u8 *out) {
             }
             break;
         case 8:
-            rslt = MemCardCreateFile(g_CardPort, D_80072DFC, 1);
+            rslt = MemCardCreateFile(g_CardPort, g_CardFileName, 1);
             switch (rslt) {
             case 0: {
                 u8 *q;
@@ -10892,17 +10892,17 @@ u8 CardStep(s32 mode, s32 slot, u8 *out) {
                 g_CardFileBuf[1] = 'C';
                 g_CardFileBuf[2] = 0x13;
                 g_CardFileBuf[3] = 1;
-                *(B29 *)(g_CardFileBuf + 4) = *(B29 *)D_80072E10;
+                *(B29 *)(g_CardFileBuf + 4) = *(B29 *)g_CardFileTitle;
                 k = 0x1B;
                 q = g_CardFileBuf + 0x5F;
                 do {
                     *q-- = 0;
                 } while (--k >= 0);
-                *(B20 *)(g_CardFileBuf + 0x60) = *(B20 *)D_80063AEC;
-                *(B80 *)(g_CardFileBuf + 0x80) = *(B80 *)(D_80063AEC + 0x2C);
-                *(B80 *)(g_CardFileBuf + 0x100) = *(B80 *)(D_80063AEC + 0xEC);
-                *(B80 *)(g_CardFileBuf + 0x180) = *(B80 *)(D_80063AEC + 0x1AC);
-                MemCardWriteFile(g_CardPort, D_80072DFC, (u32 *)g_CardFileBuf, 0, 0x200);
+                *(B20 *)(g_CardFileBuf + 0x60) = *(B20 *)g_CardIconData;
+                *(B80 *)(g_CardFileBuf + 0x80) = *(B80 *)(g_CardIconData + 0x2C);
+                *(B80 *)(g_CardFileBuf + 0x100) = *(B80 *)(g_CardIconData + 0xEC);
+                *(B80 *)(g_CardFileBuf + 0x180) = *(B80 *)(g_CardIconData + 0x1AC);
+                MemCardWriteFile(g_CardPort, g_CardFileName, (u32 *)g_CardFileBuf, 0, 0x200);
                 ZeroFill(&g_CardDir, 0x280);
                 g_CardStep++;
                 break;
@@ -10938,7 +10938,7 @@ u8 CardStep(s32 mode, s32 slot, u8 *out) {
             }
             break;
         case 9:
-            MemCardWriteFile(g_CardPort, D_80072DFC, (u32 *)&g_CardDir, 0x200, 0x280);
+            MemCardWriteFile(g_CardPort, g_CardFileName, (u32 *)&g_CardDir, 0x200, 0x280);
             g_CardStep++;
             break;
         case 10:
@@ -10973,7 +10973,7 @@ u8 CardStep(s32 mode, s32 slot, u8 *out) {
             u8 *p;
             ZeroFill(g_CardFileBuf + 0x200, 0x80);
             p = (u8 *)&g_CardDir + ((slot + 1) << 7);
-            g_CardDir = D_80076040;
+            g_CardDir = g_CardLastSavedSlot;
             ZeroFill(p, 0x80);
             MemCardWriteData((u32 *)p, (slot + 5) << 7, 0x80);
             g_CardStep++;
@@ -10982,20 +10982,20 @@ u8 CardStep(s32 mode, s32 slot, u8 *out) {
         case 13: {
             u8 *p;
             ZeroFill(g_CardFileBuf + 0x780, 0x80);
-            D_80075FC0[0] = 0xFF;
-            p = D_80075FC0 + 0x10;
+            g_CardSummaryBuf[0] = 0xFF;
+            p = g_CardSummaryBuf + 0x10;
             *(Blk98 *)p = *(Blk98 *)&g_CardSaveBuf.w[9];
-            D_800760BC = ChecksumSlotHeader(p);
-            D_800760C0 = ChecksumSaveData(g_CardFileBuf + 0x480);
-            *(u16 *)(D_80075FC0 + 4) = D_800760C0;
-            *(u16 *)(D_80075FC0 + 2) = D_800760BC;
+            g_CardSlotHeaderSum = ChecksumSlotHeader(p);
+            g_CardSaveDataSum = ChecksumSaveData(g_CardFileBuf + 0x480);
+            *(u16 *)(g_CardSummaryBuf + 4) = g_CardSaveDataSum;
+            *(u16 *)(g_CardSummaryBuf + 2) = g_CardSlotHeaderSum;
             MemCardWriteData((u32 *)&g_CardSaveBuf, slot * 0x300 + 0x480, 0x300);
             g_CardStep++;
             break;
         }
         case 15:
             MemCardClose();
-            g_CardResult = MemCardOpen(g_CardPort, D_80072DFC, 1);
+            g_CardResult = MemCardOpen(g_CardPort, g_CardFileName, 1);
             g_CardStep++;
             break;
         case 19: {
@@ -11009,13 +11009,13 @@ u8 CardStep(s32 mode, s32 slot, u8 *out) {
             do {
                 sum += *p++;
             } while ((s32)p < end);
-            if ((sum & 0xFFFF) != D_800760C0) {
+            if ((sum & 0xFFFF) != g_CardSaveDataSum) {
                 ((CardSlot *)((u8 *)&g_CardStatus + ((g_CardPort >> 4) << 3)))->status = 8;
                 ret = 2;
                 ((CardSlot *)((u8 *)&g_CardStatus + ((g_CardPort >> 4) << 3)))->info = CheckCardSlots();
                 g_CardStep = 0;
             } else {
-                g_CardResult = MemCardOpen(g_CardPort, D_80072DFC, 2);
+                g_CardResult = MemCardOpen(g_CardPort, g_CardFileName, 2);
                 g_CardStep++;
             }
             break;
@@ -11025,16 +11025,16 @@ u8 CardStep(s32 mode, s32 slot, u8 *out) {
             g_CardStep++;
             break;
         case 23:
-            MemCardWriteData((u32 *)D_80075FC0, (slot + 5) << 7, 0x80);
+            MemCardWriteData((u32 *)g_CardSummaryBuf, (slot + 5) << 7, 0x80);
             g_CardStep++;
             break;
         case 25:
             MemCardClose();
-            g_CardResult = MemCardOpen(g_CardPort, D_80072DFC, 1);
+            g_CardResult = MemCardOpen(g_CardPort, g_CardFileName, 1);
             g_CardStep++;
             break;
         case 27:
-            MemCardReadData((u32 *)D_80075FC0, (slot + 5) << 7, 0x80);
+            MemCardReadData((u32 *)g_CardSummaryBuf, (slot + 5) << 7, 0x80);
             g_CardStep++;
             break;
         case 29: {
@@ -11045,18 +11045,18 @@ u8 CardStep(s32 mode, s32 slot, u8 *out) {
             s32 i;
             MemCardClose();
             sum = 0;
-            p = D_80075FC0 + 0x10;
+            p = g_CardSummaryBuf + 0x10;
             end = (s32)p + 0x70;
             do {
                 sum += *p++;
             } while ((s32)p < end);
             ret = 2;
-            if ((sum & 0xFFFF) == D_800760BC) {
+            if ((sum & 0xFFFF) == g_CardSlotHeaderSum) {
                 i = 0;
-                q = D_80075AC0;
+                q = g_CardSummaries;
                 q += slot << 7;
                 for (; i < 0x80; i++) {
-                    *q++ = D_80075FC0[i];
+                    *q++ = g_CardSummaryBuf[i];
                 }
                 ret = 1;
             }
@@ -11158,7 +11158,7 @@ u8 CardStep(s32 mode, s32 slot, u8 *out) {
             if (g_CardStatus != 0) {
                 g_CardPort = 0;
                 D_800760B4 = 0;
-                g_CardResult = MemCardOpen(0, D_80072DFC, 1);
+                g_CardResult = MemCardOpen(0, g_CardFileName, 1);
                 g_CardStep++;
             } else {
                 g_CardStep = 1;
@@ -11174,14 +11174,14 @@ u8 CardStep(s32 mode, s32 slot, u8 *out) {
             s32 end;
             u8 *p;
             MemCardClose();
-            D_800760C0 = *(u16 *)(D_80075AC0 + (slot << 7) + 4);
+            g_CardSaveDataSum = *(u16 *)(g_CardSummaries + (slot << 7) + 4);
             sum = 0;
             p = (u8 *)&g_CardSaveBuf;
             end = (s32)p + 0x300;
             do {
                 sum += *p++;
             } while ((s32)p < end);
-            if ((sum & 0xFFFF) == D_800760C0) {
+            if ((sum & 0xFFFF) == g_CardSaveDataSum) {
                 ret = 1;
             } else {
                 ret = 2;
@@ -11244,17 +11244,17 @@ u8 CardStep(s32 mode, s32 slot, u8 *out) {
             switch (rslt) {
             case 0:
             case 3:
-                rslt = MemCardGetDirentry(g_CardPort, D_80072DFC, D_80076044 + (g_CardPort >> 4) * 0x28,
-                                          &D_80076094[g_CardPort >> 4], 0, 1);
+                rslt = MemCardGetDirentry(g_CardPort, g_CardFileName, g_CardDirEntries + (g_CardPort >> 4) * 0x28,
+                                          &g_CardFileCount[g_CardPort >> 4], 0, 1);
                 switch (rslt) {
                 case 0:
-                    if (D_80076094[g_CardPort >> 4] != 0) {
+                    if (g_CardFileCount[g_CardPort >> 4] != 0) {
                         ((CardSlot *)((u8 *)&g_CardStatus + ((g_CardPort >> 4) << 3)))->status = 7;
                     } else {
                         ((CardSlot *)((u8 *)&g_CardStatus + ((g_CardPort >> 4) << 3)))->status = 6;
-                        switch (MemCardGetDirentry(g_CardPort, D_80072E3C, D_80079A70, &n, 0, 15)) {
+                        switch (MemCardGetDirentry(g_CardPort, g_CardAllFilesPattern, g_SectorBuf, &n, 0, 15)) {
                         case 0:
-                            if (CountCardBlocks(n, D_80079A70) >= 15) {
+                            if (CountCardBlocks(n, g_SectorBuf) >= 15) {
                                 ((CardSlot *)((u8 *)&g_CardStatus + ((g_CardPort >> 4) << 3)))->status = 5;
                             }
                             break;
@@ -11298,10 +11298,10 @@ u8 CardStep(s32 mode, s32 slot, u8 *out) {
     }
     out[0] = 0;
     out[1] = g_CardStatus;
-    out[4] = D_800760A0;
-    out[5] = (u32)D_800760A0 >> 8;
-    out[6] = (u32)D_800760A0 >> 16;
-    out[7] = (u32)D_800760A0 >> 24;
+    out[4] = g_CardStatusInfo;
+    out[5] = (u32)g_CardStatusInfo >> 8;
+    out[6] = (u32)g_CardStatusInfo >> 16;
+    out[7] = (u32)g_CardStatusInfo >> 24;
     return ret;
 }
 
@@ -11310,9 +11310,9 @@ s32 CheckCardSlots(void) {
     s32 k;
     s32 j;
     for (k = 0; k < 4; k++) {
-        if (D_80075AC0[k * 0x80] != 0) {
-            s32 stored = *(u16 *)(D_80075AC0 + k * 0x80 + 2);
-            u8 *data = D_80075AC0 + k * 0x80 + 0x10;
+        if (g_CardSummaries[k * 0x80] != 0) {
+            s32 stored = *(u16 *)(g_CardSummaries + k * 0x80 + 2);
+            u8 *data = g_CardSummaries + k * 0x80 + 0x10;
             s32 sum = 0;
             for (j = 0; j < 0x70; j++) {
                 sum += data[j];

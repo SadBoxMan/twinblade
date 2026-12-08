@@ -42,16 +42,16 @@ extern s32 D_801EF458;
 extern s32 D_801EF460;      /* the loaded block's mode ('B' 0, 'C' to 'N' 1 to 0x10) */
 extern s16 D_800B9A0E;
 extern void GsInitCoordinate2(void *super, void *c);
-void func_8013B83C(u8 *a, u8 *b, s32 c);
-void func_8013C08C(SeqPlayer *p, s32 n);
-void func_8013BD74(SeqPlayer *p, u8 *a);
-void func_8013C0F8(s32 *h);
+void LoadRoomMesh(u8 *a, u8 *b, s32 c);
+void StartMeshBlock(SeqPlayer *p, s32 n);
+void RelocateMeshBlockB(SeqPlayer *p, u8 *a);
+void RelocateMeshBlock(s32 *h);
 
-void func_8013B568(void (*f)(void)) {
+void SetRoomFrameHook(void (*f)(void)) {
     D_8018DC60 = f;
 }
 
-void func_8013B598(s32 i, Pos3 *v) {
+void SetMeshLight(s32 i, Pos3 *v) {
     D_801EF328[i].active = 1;
     D_801EF328[i].x = v->x;
     D_801EF328[i].y = v->y;
@@ -59,7 +59,7 @@ void func_8013B598(s32 i, Pos3 *v) {
     D_801EF328[i].unkC = 0x100;
 }
 
-void func_8013B6A0(s32 i, Pos3 *v, s32 n) {
+void SetMeshLightRadius(s32 i, Pos3 *v, s32 n) {
     D_801EF328[i].active = 1;
     D_801EF328[i].x = v->x;
     D_801EF328[i].y = v->y;
@@ -67,12 +67,12 @@ void func_8013B6A0(s32 i, Pos3 *v, s32 n) {
     D_801EF328[i].unkC = n;
 }
 
-void func_8013B7AC(s32 i) {
+void ClearMeshLight(s32 i) {
     D_801EF328[i].active = 0;
 }
 
-void func_8013B7F4(u8 *a, u8 *b) {
-    func_8013B83C(a, b, D_801EF45C);
+void ReloadRoomMesh(u8 *a, u8 *b) {
+    LoadRoomMesh(a, b, D_801EF45C);
 }
 
 extern RECT D_801EF2D0;
@@ -92,7 +92,7 @@ typedef struct {
     /* 0x10 */ RelocRec *recs;
 } RelocSec;
 
-void func_8013B83C(u8 *a, u8 *b, s32 c) {
+void LoadRoomMesh(u8 *a, u8 *b, s32 c) {
     s32 i;
 
     D_801EF3F8.active = 0;
@@ -114,68 +114,68 @@ void func_8013B83C(u8 *a, u8 *b, s32 c) {
     switch (a[0]) {
     case 'B':
         if (D_800B9A0E == 0) {
-            func_8013BD74(&D_801EF3F8, a);
+            RelocateMeshBlockB(&D_801EF3F8, a);
         } else {
-            func_8013BD74(&D_801EF3F8, b);
+            RelocateMeshBlockB(&D_801EF3F8, b);
         }
         D_801EF460 = 0;
         break;
     case 'C':
-        func_8013C08C(&D_801EF3F8, (s32)a);
+        StartMeshBlock(&D_801EF3F8, (s32)a);
         D_801EF460 = 1;
         break;
     case 'D':
-        func_8013C08C(&D_801EF3F8, (s32)a);
+        StartMeshBlock(&D_801EF3F8, (s32)a);
         D_801EF460 = 2;
         break;
     case 'E':
-        func_8013C08C(&D_801EF3F8, (s32)a);
+        StartMeshBlock(&D_801EF3F8, (s32)a);
         D_801EF460 = 3;
         break;
     case 'F':
-        func_8013C08C(&D_801EF3F8, (s32)a);
+        StartMeshBlock(&D_801EF3F8, (s32)a);
         D_801EF460 = 4;
         break;
     case 'G':
-        func_8013C08C(&D_801EF3F8, (s32)a);
+        StartMeshBlock(&D_801EF3F8, (s32)a);
         D_801EF460 = 5;
         break;
     case 'H':
-        func_8013C08C(&D_801EF3F8, (s32)a);
+        StartMeshBlock(&D_801EF3F8, (s32)a);
         D_801EF460 = 6;
         break;
     case 'I':
-        func_8013C08C(&D_801EF3F8, (s32)a);
+        StartMeshBlock(&D_801EF3F8, (s32)a);
         D_801EF460 = 9;
         break;
     case 'J':
-        func_8013C08C(&D_801EF3F8, (s32)a);
+        StartMeshBlock(&D_801EF3F8, (s32)a);
         D_801EF460 = 0xC;
         break;
     case 'K':
-        func_8013C08C(&D_801EF3F8, (s32)a);
+        StartMeshBlock(&D_801EF3F8, (s32)a);
         D_801EF460 = 0xD;
         break;
     case 'L':
-        func_8013C08C(&D_801EF3F8, (s32)a);
+        StartMeshBlock(&D_801EF3F8, (s32)a);
         D_801EF460 = 0xE;
         break;
     case 'M':
-        func_8013C08C(&D_801EF3F8, (s32)a);
+        StartMeshBlock(&D_801EF3F8, (s32)a);
         D_801EF460 = 0xF;
         break;
     case 'N':
-        func_8013C08C(&D_801EF3F8, (s32)a);
+        StartMeshBlock(&D_801EF3F8, (s32)a);
         D_801EF460 = 0x10;
         break;
     }
 }
 
-void func_8013BC7C(SeqPlayer *p) {
+void DrawRoomMesh(SeqPlayer *p) {
     D_8018D4BC[p->state](p);
 }
 
-void RunSeqHook(void) {
+void RunRoomFrameHook(void) {
     s32 unused[4];
 
     if (D_8018DC60 != NULL) {
@@ -183,11 +183,11 @@ void RunSeqHook(void) {
     }
 }
 
-void func_8013BD34(u8 *a) {
-    func_8013BD74(&D_801EF3F8, a);
+void LoadMeshBlockB(u8 *a) {
+    RelocateMeshBlockB(&D_801EF3F8, a);
 }
 
-void func_8013BD74(SeqPlayer *p, u8 *a) {
+void RelocateMeshBlockB(SeqPlayer *p, u8 *a) {
     s32 *m;
     s32 *e;
     s32 i;
@@ -231,14 +231,14 @@ void func_8013BD74(SeqPlayer *p, u8 *a) {
     }
 }
 
-void func_8013C08C(SeqPlayer *p, s32 n) {
+void StartMeshBlock(SeqPlayer *p, s32 n) {
     s32 q = n;
     p->unk8 = n;
     p->unkC = q + 0x14;
-    func_8013C0F8((s32 *)n);
+    RelocateMeshBlock((s32 *)n);
 }
 
-void func_8013C0F8(s32 *h) {
+void RelocateMeshBlock(s32 *h) {
     s32 *base;
     s32 t;
     u32 i;
@@ -268,7 +268,7 @@ void func_8013C0F8(s32 *h) {
     }
 }
 
-void func_8013C360(s32 *p) {
+void ApplyMeshPatches(s32 *p) {
     s32 *e = p + 4;
     u32 i;
     for (i = 0; i < p[2]; i++) {
@@ -277,7 +277,7 @@ void func_8013C360(s32 *p) {
     }
 }
 
-void func_8013C414(u8 *a, s32 *b) {
+void RelocateMeshPatch(u8 *a, s32 *b) {
     s32 base;
     s32 *e;
     s32 *m;
@@ -337,10 +337,10 @@ void func_8013C414(u8 *a, s32 *b) {
     }
 }
 
-void StartSeqPlayer(void) {
+void HideRoomMesh(void) {
     D_801EF3F8.active = 1;
 }
 
-void StopSeqPlayer(void) {
+void ShowRoomMesh(void) {
     D_801EF3F8.active = 0;
 }

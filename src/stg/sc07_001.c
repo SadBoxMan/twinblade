@@ -1,6 +1,7 @@
 #include "common.h"
 #include "gte.h"
 #include "game.h"
+#include "actor_kinds.h"
 extern s32 TowerSelectCollision0();
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
@@ -116,7 +117,7 @@ extern u16 D_80126BE2;
 extern u16 D_80126BE4;
 
 extern u8 GsIDMATRIX;
-extern s32 func_80135004();
+extern s32 LineHitsMapEnds();
 typedef struct { s16 m[3][3]; s32 t[3]; } MX;
 
 extern u8 D_800D3918;
@@ -131,7 +132,7 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
 typedef struct { u32 x; u32 y; u32 z; u32 n; u32 *poly; } ChunkDCM;
 typedef struct { s32 zbox; s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteDCM;
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
 void DrawRoomMeshC(u8 *obj) {
@@ -166,7 +167,7 @@ void DrawRoomMeshC(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -436,7 +437,7 @@ extern void SpawnActorFromDef();
 extern void RotTransSV();
 extern u8 *D_sc07_001_801AAD60;
 extern s32 BoxEdgeHitsModel();
-extern u16 D_800B99DA;
+extern u16 g_WorkStageTick;
 extern SV8 *D_sc07_001_80185678[];
 extern s16 D_sc07_001_80185688[];
 extern SV8 D_sc07_001_801AAD6E[];
@@ -472,7 +473,7 @@ extern s32 D_sc07_001_801AAE84;
 extern s32 D_sc07_001_80184F94[];
 extern s32 D_sc07_001_80184FA8[];
 extern s32 D_sc07_001_80184FBC[];
-extern void func_8013C0F8();
+extern void RelocateMeshBlock();
 extern void DrawStageMesh();
 extern u8 D_sc07_001_801AAEA0;
 extern u8 D_sc07_001_801853A0;
@@ -509,7 +510,7 @@ typedef struct { unsigned lo : 31; unsigned top : 1; } TB;
 extern void SetIdentityRot();
 extern s16 D_sc07_001_801A353C[];
 
-extern WMtx D_800AF648;
+extern WMtx g_WorkWsm;
 
 
 typedef struct { u8 b[8]; } B8;
@@ -548,7 +549,7 @@ void DrawStageMesh(u8 *obj, u8 *hdr, MtxDCM *m) {
     zlim = ReadGeomScreen() + AF(obj, s32, 0x64);
     GsGetLs(m, &ls);
     GsSetLsMatrix(&ls);
-    ot = g_WorldOtTable[(((u16 *)&D_800B9A02))[0]];
+    ot = g_WorldOtTable[(((u16 *)&g_WorkFrame))[0]];
     pk = g_PrimNext;
     n = AF(hdr, s32, 8);
     verts = AF(hdr, u8 *, 0x10);
@@ -760,7 +761,7 @@ void StartRoomEntryAction(void) {
     StartPlayerActionScript((s32) &D_sc07_001_80184F7C, 0x01000000);
 }
 
-void func_sc07_001_8017DAA4(void) {
+void StartRoomExitAction(void) {
     StartPlayerActionScript((s32) &D_sc07_001_80184F80, 0x01000000);
 }
 
@@ -850,8 +851,8 @@ void EaseCameraAroundPoint(Camera *o, SV8 *b) {
     SV8 v;
     SV8 out;
 
-    o->proj = (s16)EaseValue(AF(o, s16, 8), AF(o, s16, 0xC), 8);
-    o->dist = (s16)EaseValue(AF(o, s16, 0x10), AF(o, s16, 0x14), 8);
+    o->proj = (s16)EaseValue((s16)o->proj, (s16)o->projTo, 8);
+    o->dist = (s16)EaseValue((s16)o->dist, (s16)o->distTo, 8);
     o->angle.vx = EaseAngle(o->angle.vx, o->angleTo.vx, 8);
     o->angle.vy = EaseAngle(o->angle.vy, o->angleTo.vy, 8);
     o->angle.vz = EaseAngle(o->angle.vz, o->angleTo.vz, 8);
@@ -880,8 +881,8 @@ void EaseCameraAroundPointYaw(Camera *o, SV8 *b, s32 d) {
     SV8 out;
     SV8 r;
 
-    o->proj = (s16)EaseValue(AF(o, s16, 8), AF(o, s16, 0xC), 8);
-    o->dist = (s16)EaseValue(AF(o, s16, 0x10), AF(o, s16, 0x14), 8);
+    o->proj = (s16)EaseValue((s16)o->proj, (s16)o->projTo, 8);
+    o->dist = (s16)EaseValue((s16)o->dist, (s16)o->distTo, 8);
     o->angle.vx = EaseAngle(o->angle.vx, o->angleTo.vx, 8);
     o->angle.vy = EaseAngle(o->angle.vy, o->angleTo.vy, 8);
     o->angle.vz = EaseAngle(o->angle.vz, o->angleTo.vz, 8);
@@ -930,7 +931,7 @@ void RoomFrame(void) {
     switch (D_sc07_001_801AAE84) {
     case 0:
         for (i = 0; i < 5; i++) {
-            func_8013C0F8(D_sc07_001_80184F94[i]);
+            RelocateMeshBlock(D_sc07_001_80184F94[i]);
             InitMeshCoord(D_sc07_001_80184FA8[i]);
             D_sc07_001_80184FBC[i] = 0;
         }
@@ -954,7 +955,7 @@ void TowerPartSetPos(s32 i, SV8 *v, s32 c) {
     D_sc07_001_80184FBC[i] = c;
 }
 
-void TowerChargerHandler(StageActor *arg0) {
+void TowerChargerHandler(TowerChargerActor *arg0) {
     D_sc07_001_8018533C[arg0->state]();
     if (arg0->kind != 0) {
         TowerStepCheckAll((s32) arg0);
@@ -965,7 +966,7 @@ void TowerChargerHandler(StageActor *arg0) {
     }
 }
 
-void RoomSpawnCast(StageActor *o) {
+void RoomSpawnCast(TowerChargerActor *o) {
     s32 i;
 
     if (SetupActor(o, &D_sc07_001_80185000) == 0) {
@@ -996,7 +997,7 @@ void RoomSpawnCast(StageActor *o) {
 extern u16 D_sc07_001_801850B4;
 extern u16 D_sc07_001_801850B8;
 extern s32 FindActorByKindArg();
-void TowerChargerWaitStart(StageActor *o) {
+void TowerChargerWaitStart(TowerChargerActor *o) {
     SV8 a;
     SV8 b;
     StageActor *t;
@@ -1017,7 +1018,7 @@ void TowerChargerWaitStart(StageActor *o) {
     }
 }
 
-void TowerChargerEventDone(StageActor *arg0) {
+void TowerChargerEventDone(TowerChargerActor *arg0) {
     if (IsEventDone() == 1) {
         EndEvent(arg0);
         arg0->state = 3;
@@ -1025,13 +1026,13 @@ void TowerChargerEventDone(StageActor *arg0) {
     }
 }
 
-void TowerChargerHide(StageActor *arg0) {
+void TowerChargerHide(TowerChargerActor *arg0) {
     arg0->timer = 0x80;
     arg0->state = 4;
     HideModel((s32) arg0);
 }
 
-void TowerChargerWait(StageActor *arg0) {
+void TowerChargerWait(TowerChargerActor *arg0) {
     StageActor *temp_v0;
 
     if (D_80126B62 < -0xC23) {
@@ -1045,7 +1046,7 @@ void TowerChargerWait(StageActor *arg0) {
     }
 }
 
-s32 TowerChargerAppear(StageActor *arg0) {
+s32 TowerChargerAppear(TowerChargerActor *arg0) {
     s32 sp10;
 
     arg0->state = 6;
@@ -1060,23 +1061,23 @@ s32 TowerChargerAppear(StageActor *arg0) {
     UpdateModelZYX((s32) arg0);
     StopMotion((s32) arg0);
     SetForwardVelocity((s32) arg0, -0x1A0000);
-    AF(AF(arg0->ext0, void *, 0x20), s16, 0x18) = 0x2000;
-    AF(AF(arg0->ext0, void *, 0x20), s16, 0x1A) = 0x2000;
+    arg0->ext0->model->scale.vx = 0x2000;
+    arg0->ext0->model->scale.vy = 0x2000;
 }
 
-void TowerChargerRam(StageActor *o) {
+void TowerChargerRam(TowerChargerActor *o) {
     SV8 v;
-    u8 *p;
+    StageActor *p;
 
-    p = (u8 *)o->ext0;
+    p = o->ext0;
     if (o->stateCount == 0 && TickTimer() != 0) {
         SetScript(o, &D_sc07_001_8019E150);
         o->stateCount++;
     }
-    AF(AF(p, u8 *, 0x20), u16, 0x18) += 0x200;
-    AF(AF(p, u8 *, 0x20), u16, 0x1A) += 0x200;
-    if (AF(AF(p, u8 *, 0x20), s16, 0x18) > 0x6000) {
-        AF(AF(p, u8 *, 0x20), s16, 0x18) = AF(AF(p, u8 *, 0x20), s16, 0x1A) = 0x6000;
+    p->model->scale.vx += 0x200;
+    p->model->scale.vy += 0x200;
+    if (p->model->scale.vx > 0x6000) {
+        p->model->scale.vx = p->model->scale.vy = 0x6000;
     }
     v.y = 0;
     v.x = 0;
@@ -1086,7 +1087,7 @@ void TowerChargerRam(StageActor *o) {
         StartCameraShake(&D_sc07_001_80181C88);
         TowerChargerDebrisBurst(o);
         o->state = 7;
-        AF(AF(p, u8 *, 0x20), s16, 0x18) = AF(AF(p, u8 *, 0x20), s16, 0x1A) = 0x6000;
+        p->model->scale.vx = p->model->scale.vy = 0x6000;
         PlaySoundId(0xB7A, 0);
     }
     if (!(o->workE0 & 0x10) && TowerChargerHitTest(o) == 1) {
@@ -1096,13 +1097,13 @@ void TowerChargerRam(StageActor *o) {
     }
 }
 
-void TowerChargerEnterDrop(StageActor *arg0) {
+void TowerChargerEnterDrop(TowerChargerActor *arg0) {
     arg0->timer = 0x10;
     arg0->state = 8;
     arg0->stateCount = 0;
 }
 
-void TowerChargerDrop(StageActor *o) {
+void TowerChargerDrop(TowerChargerActor *o) {
     switch (o->stateCount) {
     case 0:
         if (TickTimer(o) != 0) {
@@ -1120,7 +1121,7 @@ void TowerChargerDrop(StageActor *o) {
         break;
     case 2:
         MoveObject(o);
-        if ((D_800B99DA & 3) == 0) {
+        if ((g_WorkStageTick & 3) == 0) {
             TowerChargerDebrisBurst(o);
         }
         if (TickTimer(o) != 0) {
@@ -1135,7 +1136,7 @@ void TowerChargerDrop(StageActor *o) {
     }
 }
 
-void EventTrigger(StageActor *arg0) {
+void EventTrigger(TowerChargerActor *arg0) {
     Mover *temp_v0;
 
     if ((D_80126B62 == -0xE82) && (PlayerEvent01((s32) &g_Player) != 0) && ((temp_v0 = FindActorByKind(0x3BC), (temp_v0 == 0)) || (GroundDistSqToPlayer(temp_v0) <= 0x10000))) {
@@ -1153,7 +1154,7 @@ extern s32 RequestBgmPack();
 extern s32 UpdateScript();
 extern void func_800D1724();
 extern u8 D_sc07_001_80184F3C;
-void EventRunExit(StageActor *o) {
+void EventRunExit(TowerChargerActor *o) {
     switch (o->stateCount) {
     case 0:
         if (TickTimer(o) != 0) {
@@ -1174,14 +1175,14 @@ void EventRunExit(StageActor *o) {
     }
 }
 
-s32 TowerStepCheckAll(StageActor *arg0) {
+s32 TowerStepCheckAll(TowerChargerActor *arg0) {
     TowerStepRise(arg0, (u8 *)arg0 + 0xE4, 1, 0);
     TowerStepRise(arg0, (u8 *)arg0 + 0xE8, 2, 1);
     TowerStepRise(arg0, (u8 *)arg0 + 0xEC, 4, 2);
     return TowerStepRise(arg0, (u8 *)arg0 + 0xF0, 8, 3);
 }
 
-s32 TowerStepRise(StageActor *o, s32 *t, s32 mask, s32 n) {
+s32 TowerStepRise(TowerChargerActor *o, s32 *t, s32 mask, s32 n) {
     SV8 a;
     SV8 b;
     SV8 *p;
@@ -1216,14 +1217,14 @@ s32 TowerStepRise(StageActor *o, s32 *t, s32 mask, s32 n) {
     }
 }
 
-void TowerChargerDebrisBurst(StageActor *o) {
+void TowerChargerDebrisBurst(TowerChargerActor *o) {
     typedef struct { SV8 v; s16 a, b, c, d; s32 e; } Prm;
     MX m;
     SV8 w;
     Prm u;
     s32 flag;
     SV8 *p;
-    u8 *e;
+    Prop *e;
     s32 i;
     s32 j;
     s32 r;
@@ -1243,11 +1244,11 @@ void TowerChargerDebrisBurst(StageActor *o) {
             RotTransSV(p, &w, &flag);
             e = (u8 *)SpawnProp(0x22);
             if (e != 0) {
-                AF(e, s16, 6) = w.x;
-                AF(e, s16, 0xA) = w.y;
-                AF(e, s16, 0xE) = w.z;
+                e->pos[0].h.i = w.x;
+                e->pos[1].h.i = w.y;
+                e->pos[2].h.i = w.z;
                 r = rand();
-                AF(e, u16, 0x34) = ((r % 0x2000 + 0x5000) & ~0xF) | (rand() % 3);
+                e->unk34.h.frac = ((r % 0x2000 + 0x5000) & ~0xF) | (rand() % 3);
             }
             u.v.x = w.x;
             u.v.y = w.y;
@@ -1398,7 +1399,7 @@ void ChargerWallDecalPlace(StageActor *arg0) {
         b.x = (u16)p->pos[0].h.i + d.x;
         b.y = (u16)p->pos[1].h.i + d.y;
         b.z = (u16)p->pos[2].h.i + d.z;
-        if (func_80135004(1, &a, &b) != 0) {
+        if (LineHitsMapEnds(1, &a, &b) != 0) {
             arg0->pos[0].h.i = b.x;
             arg0->pos[1].h.i = b.y - 0x80;
             arg0->pos[2].h.i = b.z;
@@ -1558,13 +1559,13 @@ void RubbleChipDraw(StageActor *o) {
     s32 z;
 
     vp = (u8 *)o + 0xDC;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     p = g_PrimNext;
     g_PrimNext = p + 0x28;
     p[3] = 9;
     AF(p, s32, 4) = 0x808080;
     p[7] = 0x2C;
-    wm = &D_800AF648;
+    wm = &g_WorkWsm;
     gte_SetRotMatrix(wm);
     gte_ldclmv((u8 *)o->model + 0x34);
     gte_rtir();
@@ -1677,12 +1678,12 @@ void TowerStepFall(StageActor *o) {
     SV8 w;
     s32 flag;
     u8 *m;
-    u8 *e;
+    Prop *e;
     s32 i;
     s32 r;
 
     MoveObject(o);
-    if ((D_800B99DA & 3) == 0) {
+    if ((g_WorkStageTick & 3) == 0) {
         v.x = -0x30;
         v.y = 0;
         v.z = 0x28;
@@ -1693,11 +1694,11 @@ void TowerStepFall(StageActor *o) {
             e = (u8 *)SpawnProp(0x22);
             if (e != 0) {
                 RotTransSV(&v, &w, &flag);
-                AF(e, s16, 6) = w.x;
-                AF(e, s16, 0xA) = w.y;
-                AF(e, s16, 0xE) = w.z;
+                e->pos[0].h.i = w.x;
+                e->pos[1].h.i = w.y;
+                e->pos[2].h.i = w.z;
                 r = rand();
-                AF(e, u16, 0x34) = (((r & 1) << 12) + 0x2000) | (rand() & 1);
+                e->unk34.h.frac = (((r & 1) << 12) + 0x2000) | (rand() & 1);
             }
             v.x += 0x20;
         }
@@ -1758,7 +1759,7 @@ void TowerTopFigureHandler(StageActor *arg0) {
 
 void TowerStepDust(StageActor *o) {
     SV8 *p;
-    u8 *e;
+    Prop *e;
     s16 y;
     s16 lim;
     s32 n;
@@ -1766,7 +1767,7 @@ void TowerStepDust(StageActor *o) {
     n = o->param;
     p = D_sc07_001_80185678[n];
     if (p == 0) return;
-    if ((u16)(D_800B99DA % 5) != 0) return;
+    if ((u16)(g_WorkStageTick % 5) != 0) return;
     if (o->prev[1].w == o->pos[1].w) return;
     y = D_sc07_001_801AAD6E[n].x;
     lim = D_sc07_001_80185688[n];
@@ -1774,11 +1775,11 @@ void TowerStepDust(StageActor *o) {
         if (lim > p->y + y) {
             e = (u8 *)SpawnProp(0x22);
             if (e != 0) {
-                AF(e, s16, 6) = p->x;
-                AF(e, s16, 0xA) = p->y + y;
-                AF(e, s16, 0xE) = p->z;
-                AF(e, u16, 0x34) = (rand() % 0xFFF + 0x6000) & 0xFFF0;
-                AF(AF(e, u8 *, 0x20), u16, 0x2C) = 0xC00C;
+                e->pos[0].h.i = p->x;
+                e->pos[1].h.i = p->y + y;
+                e->pos[2].h.i = p->z;
+                e->unk34.h.frac = (rand() % 0xFFF + 0x6000) & 0xFFF0;
+                e->model->unk2C = 0xC00C;
             }
         }
         p++;

@@ -13,7 +13,6 @@ Toxin_WaitRestore = 0x800CAF44; // type:func
 Toxin_EffectInit = 0x800CAFA8; // type:func
 Toxin_RingFadeIn = 0x800CB158; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
-func_8001CD9C = 0x8001CD9C; // type:func
 D_80078EC1 = 0x80078EC1;
 D_80078EC8 = 0x80078EC8;
 D_80126B5E = 0x80126B5E;

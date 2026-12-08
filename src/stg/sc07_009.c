@@ -61,7 +61,7 @@ extern void func_800D0C48();
 extern u8 D_sc07_009_801817D8;
 extern void (*D_sc07_009_8018199C[])();
 extern s32 GetFlag();
-extern s32 func_8002AE60();
+extern s32 HasAllFigures();
 extern s32 TestPadAll();
 extern s32 func_800CF8B4();
 extern void func_800D1724();
@@ -96,7 +96,7 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
 typedef struct { u32 x; u32 y; u32 z; u32 n; u32 *poly; } ChunkDCM;
 typedef struct { s32 zbox; s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteDCM;
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
 void DrawRoomMeshC(u8 *obj) {
@@ -131,7 +131,7 @@ void DrawRoomMeshC(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -477,7 +477,7 @@ void AdvancePlayerScene(void) {
     BumpSub2Copy((s32) &g_Player);
 }
 
-void func_sc07_009_8017D1A0(void) {
+void StartRoomExitAction(void) {
     StartPlayerActionScript((s32) &D_sc07_009_80181864, 0x01000000);
 }
 
@@ -506,7 +506,7 @@ extern s16 D_sc07_009_8019EE78;
 extern s16 D_sc07_009_8019EE7A;
 extern s16 D_sc07_009_8019EE7C;
 extern s16 D_sc07_009_8019EE7E;
-void func_sc07_009_8017D260(void) {
+void RoomCameraStart(void) {
     g_CameraProj = 0x16F;
     D_801274E8 = D_sc07_009_8019EE74;
     D_801274EA[0] = D_sc07_009_8019EE76;
@@ -528,20 +528,20 @@ void RoomCameraUpdate(Camera *arg0) {
     D_sc07_009_80181878[arg0->mode]();
 }
 
-extern s32 RoomCameraSetView(Camera *arg0, s32 arg1, s32 arg2);
+extern s32 RoomCameraSetView(Camera *arg0, Vec3s *arg1, Vec3s *arg2);
 void RoomCameraMode_0(Camera *arg0) {
     RoomCameraSetView(arg0, (s32) &D_801274E8, (s32) &D_801274E8 + 8);
 }
 
-s32 RoomCameraSetView(Camera *arg0, s32 arg1, s32 arg2) {
+s32 RoomCameraSetView(Camera *arg0, Vec3s *arg1, Vec3s *arg2) {
     s16 temp_v0;
 
-    arg0->base.vrx = (s32) AF(arg2, s16, 0);
-    arg0->base.vry = (s32) AF(arg2, s16, 2);
-    arg0->base.vrz = (s32) AF(arg2, s16, 4);
-    arg0->base.vpx = (s32) AF(arg1, s16, 0);
-    arg0->base.vpy = (s32) AF(arg1, s16, 2);
-    temp_v0 = AF(arg1, s16, 4);
+    arg0->base.vrx = (s32) arg2->x;
+    arg0->base.vry = (s32) arg2->y;
+    arg0->base.vrz = (s32) arg2->z;
+    arg0->base.vpx = (s32) arg1->x;
+    arg0->base.vpy = (s32) arg1->y;
+    temp_v0 = arg1->z;
     arg0->base.vpz = (s32) temp_v0;
     return (s32) temp_v0;
 }
@@ -551,7 +551,7 @@ s32 PickMusicPack_91(void) {
 }
 
 void EndPictureFadesHandler(StageActor *arg0) {
-    if ((GetFlag(0x123) & 0xFF) && ((func_8002AE60() << 0x10) == 0) && (((TestPadAll(0, 0, 0x800) << 0x10) != 0) || ((TestPadAll(0, 0, 0x40) << 0x10) != 0)) && (func_800CF8B4() != 0)) {
+    if ((GetFlag(0x123) & 0xFF) && ((HasAllFigures() << 0x10) == 0) && (((TestPadAll(0, 0, 0x800) << 0x10) != 0) || ((TestPadAll(0, 0, 0x40) << 0x10) != 0)) && (func_800CF8B4() != 0)) {
         func_800D1724((s32) &D_sc07_009_801817D8);
     }
     D_sc07_009_8018199C[arg0->state](arg0);

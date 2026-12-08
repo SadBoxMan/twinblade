@@ -11,16 +11,16 @@ typedef struct {
 
 extern u8 D_800BA118[];
 extern s32 g_OtDepthLimit;
-extern s32 D_800A2B7C;
+extern s32 g_CdInitResult;
 extern s32 g_FrameCount;
 extern s16 g_BufferIndex;
 extern u8 g_PrimBuf[2][0x13880];
 extern u8 *g_PrimNext;
-extern u8 D_800A4F48[2][0x640];
+extern u8 g_PrimPoolBuf[2][0x640];
 extern OtInfo g_WorldOtOrg[2];
 extern u32 g_WorldOtTable[2][0x1000];
 extern OtInfo g_FrontOtOrg[2];
-extern u32 D_800BA0D8[2][4];
+extern u32 g_FrontOtTable[2][4];
 
 extern void InitGraph(void);
 extern void InitPad(void);
@@ -45,7 +45,7 @@ extern s32 g_DemoPos;
 extern u16 g_DemoHeld;
 extern u16 g_DemoPressed;
 extern s32 g_DemoPadMode;
-extern s32 D_800AE810[];
+extern s32 g_DrawSyncVCount[];
 
 extern int DrawSyncCallback(void (*func)(void));
 extern void VSyncHandler(void);
@@ -63,7 +63,7 @@ void SetFrameCallbacks(void);
 int main(void)
 {
     register u8 *unused_s0 = D_800BA118;
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     s32 unused[6];
 
     SetVideoMode(0);
@@ -72,7 +72,7 @@ int main(void)
     MemCardInit(0);
     MemCardStart();
     InitPad();
-    D_800A2B7C = CdInit();
+    g_CdInitResult = CdInit();
     InitSound();
     InitCdFiles();
 
@@ -89,7 +89,7 @@ int main(void)
             w->frame = g_BufferIndex;
 
             g_PrimNext = g_PrimBuf[w->frame];
-            w->pool[w->frame].buf = D_800A4F48[w->frame];
+            w->pool[w->frame].buf = g_PrimPoolBuf[w->frame];
             w->pool[w->frame].size = 0x640;
             w->pool[w->frame].used = 0;
 
@@ -102,8 +102,8 @@ int main(void)
                 g_WorldOtOrg[w->frame].ot = g_WorldOtTable[w->frame];
                 g_WorldOtOrg[w->frame].otLast = &g_WorldOtTable[w->frame][0xFFF];
                 ClearOTagR(g_WorldOtOrg[w->frame].ot, 0x1000);
-                g_FrontOtOrg[w->frame].ot = D_800BA0D8[w->frame];
-                g_FrontOtOrg[w->frame].otLast = &D_800BA0D8[w->frame][3];
+                g_FrontOtOrg[w->frame].ot = g_FrontOtTable[w->frame];
+                g_FrontOtOrg[w->frame].otLast = &g_FrontOtTable[w->frame][3];
                 ClearOTagR(g_FrontOtOrg[w->frame].ot, 4);
                 ModeDispatch();
                 SetSpadStack();
@@ -113,8 +113,8 @@ int main(void)
                 DrawModelsAndSprites();
                 ResetSpadStack();
             } else {
-                g_FrontOtOrg[w->frame].ot = D_800BA0D8[w->frame];
-                g_FrontOtOrg[w->frame].otLast = &D_800BA0D8[w->frame][3];
+                g_FrontOtOrg[w->frame].ot = g_FrontOtTable[w->frame];
+                g_FrontOtOrg[w->frame].otLast = &g_FrontOtTable[w->frame][3];
                 ClearOTagR(g_FrontOtOrg[w->frame].ot, 4);
                 SetSpadStack();
                 func_800D25FC();
@@ -169,7 +169,7 @@ extern s32 g_DemoStream;
 
 extern u8 g_FileLocTrialEnd[];
 
-extern s16 D_801150D4;
+extern s16 g_CardLastFile;
 extern void ClearStateSlots(void);
 extern void StopPadRumble(void);
 extern void ClearRumbleScript(void);
@@ -181,15 +181,15 @@ extern u16 GetPadHeldDir(s32 port);
 extern u16 GetPadPressedDir(u8 port);
 extern void func_800CEEC8();
 extern void SetProgress(s32 a);
-extern s32 D_800629C8;
+extern s32 g_NewGameProgress;
 extern u8 g_Status[];
 extern void ResetGameProgress(void);
 extern u8 g_FileLocField[];
 extern u8 g_FileLocTitle[];
 extern s32 g_SoundLoadTable;
-extern u8 *D_800C7C64;
+extern u8 *g_SoundLoadTableBuf;
 extern u8 g_SoundLoadBuf[];
-extern s16 D_800B99DA;
+extern s16 g_WorkStageTick;
 
 /* VSync callback: run the sound driver's per-vblank tick */
 void VSyncHandler(void) {
@@ -199,14 +199,14 @@ void VSyncHandler(void) {
 /* DrawSync callback: records the VSync counter for the current frame */
 void DrawSyncHandler(void)
 {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
 
-    D_800AE810[w->frame] = VSync(1);
+    g_DrawSyncVCount[w->frame] = VSync(1);
 }
 
 /* Take size bytes (rounded up to 4) from this frame's primitive packet buffer */
 u8 *AllocPrim(s32 size) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     u8 *prim;
     s32 words;
     words = (size + 3) / 4;
@@ -234,7 +234,7 @@ s32 GetOtDepthLimit(void) {
 
 /* Call the handler for the current game mode from the mode table */
 void ModeDispatch(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     register void (*handler)(void);
     handler = PS1_FN(g_ModeTable[w->mode]);
     handler();
@@ -242,14 +242,14 @@ void ModeDispatch(void) {
 
 /* Mode 0: reset the game state at boot (records, CD files, demo index, OT depth), then mode 1 */
 void ModeReset(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     w->mapLive = 0;
     w->unkA3E1 = 1;
     w->demoActive = 0;
     ClearObjectPools();
     ClearDebugText();
     ClearStateSlots();
-    D_801150D4 = 0;
+    g_CardLastFile = 0;
     g_DemoIndex = 0;
     StopPadRumble();
     ClearRumbleScript();
@@ -272,7 +272,7 @@ void ModeLicenseLoad(void) {
 
 /* Mode 2: run the licence screen each frame; when it sets done, free records and go to mode 3 */
 void ModeLicenseRun(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     func_800CEDFC();
     if (w->done != 0) {
         ClearObjectPools();
@@ -289,7 +289,7 @@ void ModeLicenseExit(void) {
 
 /* Mode 4: unused slot that only advances to mode 5 */
 void ModeSkip(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     NextMode();
 }
 
@@ -310,7 +310,7 @@ void ModeGoIdle(void) {
 
 /* Send sound command 2 and set Work.exitLoop so main() leaves its frame loop; no callers found */
 void QuitMainLoop(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     PlaySoundId(2, 0);
     w->exitLoop = 1;
 }
@@ -318,20 +318,20 @@ void QuitMainLoop(void) {
 /* Mode 5: load the title overlay (MAIN.CD entry 3, ovl39) with sound bank 0x57, reset progress and sound, then mode 6 */
 void ModeTitleLoad(void) {
     g_SoundLoadTable = 0x57;
-    D_800C7C64 = g_SoundLoadBuf;
+    g_SoundLoadTableBuf = g_SoundLoadBuf;
     if (LoadFileStep(g_FileLocTitle, g_LoadAddr, 0, (s32)&g_SoundLoadTable) != 0) {
         PlaySoundId(2, 0);
         SetOtDepthLimit(0x3E0);
         ResetGameProgress();
         ApplySoundOptions();
-        D_800B99DA = 0;
+        g_WorkStageTick = 0;
         NextMode();
     }
 }
 
 /* Mode 6: run the title; on its choice start a new game, Continue (field state 11) or a demo */
 void ModeTitleRun(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     u8 *p = g_Status;
     func_800CEEC8();
     if (w->done != 0) {
@@ -344,7 +344,7 @@ void ModeTitleRun(void) {
         } else if (w->timer < 2) {
             w->mapId = 0x3005;
             w->mapGroup = 0x3000;
-            SetProgress(D_800629C8);
+            SetProgress(g_NewGameProgress);
             if (w->timer == 1) {
                 SetMode(0xA);
                 SetGameState(0xB);
@@ -380,7 +380,7 @@ void ModeDebugLoad(void) {
 
 /* Mode 8: run the debug menu; when it sets done, load the field (mode 10) */
 void ModeDebugRun(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     func_800CEE74();
     if (w->done != 0) {
         SetMode(0xA);
@@ -395,7 +395,7 @@ void ModeNextClearState(void) {
 
 /* Mode 11: run the field overlay each frame (normal play); clears the demo flag */
 void ModeFieldRun(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     w->demoActive = 0;
     func_800CEDFC();
 }
@@ -424,8 +424,8 @@ s32 GetDemoIndex(void) {
 extern u16 g_DemoMaps[];
 extern u16 g_DemoLengths[];
 extern s32 g_DemoLength;
-extern u16 D_800B99E8;
-extern u8 D_800D3A68[];
+extern u16 g_WorkTimer;
+extern u8 g_DemoEndMapRecord[];
 extern void SetupDemoStatus(void);
 extern void SetClockNight(void);
 extern s32 TestPadsAny(u8 which, s32 mask);
@@ -441,11 +441,11 @@ extern Obj6A8 g_EntryPoint;
 
 /* Mode 16: set up and run an attract demo (recorded pad stream) until it times out or is skipped */
 void ModeDemoRun(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     Obj6A8 *mapState = &g_EntryPoint;
     switch (w->step) {
     case 0:
-        D_800B99E8 = 0;
+        g_WorkTimer = 0;
         SetupDemoStatus();
         if (g_DemoIndex >= 5) {
             g_DemoIndex = 0;
@@ -472,9 +472,9 @@ void ModeDemoRun(void) {
             DemoReadPad();
         }
         func_800CEDFC();
-        if (g_DemoLength < (s16)++D_800B99E8 || ((s16)TestPadsAny(0, 0x840) != 0 && w->mapLive != 0)) {
+        if (g_DemoLength < (s16)++g_WorkTimer || ((s16)TestPadsAny(0, 0x840) != 0 && w->mapLive != 0)) {
             DemoRequestEnd();
-            func_800D1724(D_800D3A68);
+            func_800D1724(g_DemoEndMapRecord);
             NextStep();
         }
         break;
@@ -486,7 +486,7 @@ void ModeDemoRun(void) {
 
 /* Mode 17: after a demo, clear the demo flag, play sound 0x29 and reload the title (mode 5) */
 void ModeDemoEnd(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     w->demoActive = 0;
     PlaySoundId(0x29, 0);
     SetMode(5);
@@ -509,7 +509,7 @@ void ApplySoundOptions(void) {
 
 /* Advance Work.mode by one and clear the mode's step, timer and scratch halfwords */
 void NextMode(void) {
-    register u8 *w = (u8 *)&D_800AF630;
+    register u8 *w = (u8 *)&g_Work;
     (*(u16 *)(w + 0xA3AE))++;
     *(u16 *)(w + 0xA3B4) = 0;
     *(u16 *)(w + 0xA3BA) = 0;
@@ -522,7 +522,7 @@ void NextMode(void) {
 
 /* Set Work.mode and clear the mode's step, timer and scratch halfwords */
 void SetMode(u16 mode) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     w->mode = mode;
     w->step = 0;
     w->subStep = 0;
@@ -535,7 +535,7 @@ void SetMode(u16 mode) {
 
 /* Advance Work.step and clear the step's done flag, sub-step and step timers */
 void NextStep(void) {
-    register u8 *w = (u8 *)&D_800AF630;
+    register u8 *w = (u8 *)&g_Work;
     (*(u16 *)(w + 0xA3B4))++;
     *(u16 *)(w + 0xA3BA) = 0;
     *(u16 *)(w + 0xA3BE) = 0;
@@ -545,7 +545,7 @@ void NextStep(void) {
 
 /* Set Work.step and clear the step's done flag, sub-step and step timers */
 void SetStep(u16 step) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     w->step = step;
     w->subStep = 0;
     w->stepTimer = 0;
@@ -555,21 +555,21 @@ void SetStep(u16 step) {
 
 /* Advance the mode's sub-step (Work+0xA3BA) and clear its scratch halfword */
 void NextSubStep(void) {
-    register u8 *w = (u8 *)&D_800AF630;
+    register u8 *w = (u8 *)&g_Work;
     (*(u16 *)(w + 0xA3BA))++;
     *(u16 *)(w + 0xA3BC) = 0;
 }
 
 /* Set the mode's sub-step (Work+0xA3BA) and clear its scratch halfword */
 void SetSubStep(u16 subStep) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     w->subStep = subStep;
     w->subStepVar = 0;
 }
 
 /* Advance the game state (Work+0xA3C0) and clear its step, sub-step and scratch halfwords */
 void NextGameState(void) {
-    register u8 *w = (u8 *)&D_800AF630;
+    register u8 *w = (u8 *)&g_Work;
     (*(u16 *)(w + 0xA3C0))++;
     *(u16 *)(w + 0xA3C6) = 0;
     *(u16 *)(w + 0xA3CC) = 0;
@@ -582,7 +582,7 @@ void NextGameState(void) {
 
 /* Step the game state (Work+0xA3C0) back by one and clear its step and scratch halfwords */
 void PrevGameState(void) {
-    register u8 *w = (u8 *)&D_800AF630;
+    register u8 *w = (u8 *)&g_Work;
     (*(u16 *)(w + 0xA3C0))--;
     *(u16 *)(w + 0xA3C6) = 0;
     *(u16 *)(w + 0xA3CC) = 0;
@@ -595,7 +595,7 @@ void PrevGameState(void) {
 
 /* Set the game state (Work+0xA3C0) read by the field overlay and clear its step and scratch */
 void SetGameState(u16 state) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     w->state = state;
     w->stateStep = 0;
     w->stateSubStep = 0;
@@ -608,7 +608,7 @@ void SetGameState(u16 state) {
 
 /* Advance the game state's step (Work+0xA3C6) and clear its sub-step and step scratch */
 void NextGameStateStep(void) {
-    register u8 *w = (u8 *)&D_800AF630;
+    register u8 *w = (u8 *)&g_Work;
     (*(u16 *)(w + 0xA3C6))++;
     *(u16 *)(w + 0xA3CC) = 0;
     *(u16 *)(w + 0xA3D0) = 0;
@@ -618,7 +618,7 @@ void NextGameStateStep(void) {
 
 /* Set the game state's step (Work+0xA3C6) and clear its sub-step and step scratch */
 void SetGameStateStep(u16 step) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     w->stateStep = step;
     w->stateSubStep = 0;
     w->stateStepTimer = 0;
@@ -628,14 +628,14 @@ void SetGameStateStep(u16 step) {
 
 /* Advance the game state's sub-step (Work+0xA3CC) and clear its scratch halfword */
 void NextGameStateSubStep(void) {
-    register u8 *w = (u8 *)&D_800AF630;
+    register u8 *w = (u8 *)&g_Work;
     (*(u16 *)(w + 0xA3CC))++;
     *(u16 *)(w + 0xA3CE) = 0;
 }
 
 /* Set the game state's sub-step (Work+0xA3CC) and clear its scratch halfword */
 void SetGameStateSubStep(u16 subStep) {
-    register u8 *w = (u8 *)&D_800AF630;
+    register u8 *w = (u8 *)&g_Work;
     *(u16 *)(w + 0xA3CC) = subStep;
     *(u16 *)(w + 0xA3CE) = 0;
 }
@@ -658,7 +658,7 @@ s32 DemoEndRequested(void) {
 /* Reset the demo stream position and pad words; in record mode clear the demo flag */
 void DemoReset(void)
 {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     s32 unused; /* pads the frame to 0x10 like the original */
 
     g_DemoPos = 0;
@@ -712,7 +712,7 @@ typedef struct { u32 tag; u32 tpage; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0;
 
 /* Draw the two 96x24 sprites of the demo corner logo into the OT */
 void DrawDemoLogo(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     Spr18 *s = (Spr18 *)g_PrimNext;
     u32 *ot = g_WorldOtTable[w->frame];
     setlen(s, 5);

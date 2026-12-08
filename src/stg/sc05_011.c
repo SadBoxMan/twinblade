@@ -1,6 +1,7 @@
 #include "common.h"
 #include "gte.h"
 #include "game.h"
+#include "actor_kinds.h"
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
 void UnusedBE9C(void) {
@@ -65,7 +66,7 @@ extern u8 D_sc05_011_801821E0;
 extern s32 GetPadPressedDir();
 extern s32 func_800CF8B4();
 extern s32 GetFlag();
-extern void func_8017B490();
+extern void ScriptCameraSnapOrbit();
 extern s32 UpdateScript();
 extern void EndEvent();
 extern u8 D_sc05_011_80181728;
@@ -84,7 +85,7 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
 typedef struct { u32 x; u32 y; u32 z; u32 n; u32 *poly; } ChunkDCM;
 typedef struct { s32 zbox; s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteDCM;
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
 void DrawRoomMeshC(u8 *obj) {
@@ -119,7 +120,7 @@ void DrawRoomMeshC(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -410,8 +411,8 @@ void RoomEntryInit(void) {
     RoomCameraUpdate((s32) &g_Camera);
 }
 
-void RoomCameraUpdate(s32 arg0) {
-    D_sc05_011_80181778[AF(arg0, u8, 4)]();
+void RoomCameraUpdate(Camera *arg0) {
+    D_sc05_011_80181778[arg0->mode]();
 }
 
 typedef struct { s16 m[3][3]; s32 t[3]; } SMtx;
@@ -437,26 +438,26 @@ extern u8 g_CameraFocus;
 extern u8 D_sc05_011_8018177C[];
 extern s32 GetObjPadPressed();
 
-void RoomCameraMode_0(u8 *arg0) {
+void RoomCameraMode_0(Camera *arg0) {
     B8 v;
     u8 t;
 
     if (GetObjPadPressed((s32) &g_Player) & 3) {
-        t = (AF(arg0, u8, 5) + 1) & 1;
-        AF(arg0, u8, 5) = t;
-        AF(arg0, s32, 0x14) = ((s16 *)&D_sc05_011_8018177C)[t];
+        t = (arg0->pad05[0] + 1) & 1;
+        arg0->pad05[0] = t;
+        arg0->distTo = ((s16 *)&D_sc05_011_8018177C)[t];
     }
     v = *(B8 *)&g_CameraFocus;
     RoomCameraSetFixedView((s32) arg0, (s32) &v);
 }
 
-void RoomCameraSetFixedView(s32 arg0, s32 arg1) {
-    AF(arg0, s32, 0x40) = -0x341;
-    AF(arg0, s32, 0x44) = -0x612;
-    AF(arg0, s32, 0x4C) = -0x26B;
-    AF(arg0, s32, 0x3C) = 0;
-    AF(arg0, s32, 0x48) = 0;
-    AF(arg0, s32, 0x50) = -0x171;
+void RoomCameraSetFixedView(Camera *arg0, s32 arg1) {
+    arg0->base.vpy = -0x341;
+    arg0->base.vpz = -0x612;
+    arg0->base.vry = -0x26B;
+    arg0->base.vpx = 0;
+    arg0->base.vrx = 0;
+    arg0->base.vrz = -0x171;
 }
 
 void RoomFrame(void) {
@@ -476,7 +477,7 @@ extern void InitNullModel();
 extern s32 SpawnActorFromDef();
 extern void InitModel();
 extern void SetModelCullBox();
-extern void func_80143994();
+extern void SpawnShadowSized();
 extern u8 D_sc05_011_8018C384;
 extern u8 D_sc05_011_80181780;
 extern u8 D_sc05_011_8018F8B4;
@@ -526,7 +527,7 @@ void ScrollTextureStrip(void) {
     D_sc05_011_8019D068--;
 }
 
-void CutsceneCastInit(StageActor *o) {
+void CutsceneCastInit(SceneCastA352Actor *o) {
     struct { s16 a, b, c, d, e, f, g, h; s32 i; } s;
     ModelObj *v;
     u8 *scr;
@@ -598,12 +599,12 @@ void CutsceneCastInit(StageActor *o) {
     InitModel(o->model, scr);
     SetModelCullBox(o->model, 0x7FFF, 0x7FFF);
     SetScript(o, scp);
-    func_80143994(o, 0x3000);
+    SpawnShadowSized(o, 0x3000);
     o->model->rot.vy = n;
     o->state = m;
 }
 
-void CastAUpdate(StageActor *o) {
+void CastAUpdate(SceneCastA352Actor *o) {
     if ((u8 *)o->script == &D_sc05_011_80181928 && o->animTimer == 0) {
         SetScript(o, &D_sc05_011_80181970);
     }
@@ -635,7 +636,7 @@ void CastAUpdate(StageActor *o) {
     }
 }
 
-void CastBUpdate(StageActor *o) {
+void CastBUpdate(SceneCastA352Actor *o) {
     if ((u8 *)o->script == &D_sc05_011_80181DE8 && o->animTimer == 0) {
         SetScript(o, &D_sc05_011_80181E40);
     }
@@ -674,11 +675,11 @@ void CastBUpdate(StageActor *o) {
     }
 }
 
-void SceneCastMain(StageActor *arg0) {
+void SceneCastMain(SceneCastA352Actor *arg0) {
     D_sc05_011_801823B0[arg0->state]();
 }
 
-void CastTurnAndSwapScript(StageActor *arg0) {
+void CastTurnAndSwapScript(SceneCastA352Actor *arg0) {
     s16 temp_v0;
     AnimEntry *temp_a1;
 
@@ -737,7 +738,7 @@ void EventSceneCall_9(StageActor *arg0, s32 arg1, s32 arg2) {
     SetScript(arg0->workD4, (s32) &D_sc05_011_80181FB8, arg2);
 }
 
-void EventSceneStart(StageActor *arg0) {
+void EventSceneStart(SceneCastA352Actor *arg0) {
     s32 temp_v0;
 
     temp_v0 = arg0->timer;
@@ -761,13 +762,13 @@ void EventSceneStart(StageActor *arg0) {
     arg0->state = (u16) (arg0->state + 1);
 }
 
-void EventSceneRun(StageActor *arg0) {
+void EventSceneRun(SceneCastA352Actor *arg0) {
     if (!(GetPadPressedDir(0) & 0x840) || (func_800CF8B4() == 0)) {
         if (GetFlag(0x125) & 0xFF) {
-            func_8017B490(arg0, (s32) &D_sc05_011_801821D0);
+            ScriptCameraSnapOrbit(arg0, (s32) &D_sc05_011_801821D0);
         }
         if (GetFlag(0x126) & 0xFF) {
-            func_8017B490(arg0, (s32) &D_sc05_011_801821E0);
+            ScriptCameraSnapOrbit(arg0, (s32) &D_sc05_011_801821E0);
         }
         if (GetFlag(0x12B) & 0xFF) {
             SetFlag(0x12B, 0);
@@ -784,7 +785,7 @@ block_10:
     }
 }
 
-void EventSceneEnd(StageActor *arg0) {
+void EventSceneEnd(SceneCastA352Actor *arg0) {
     SetProgress(0x398);
     GiveItem(0x1D);
     func_800D1724((s32) &D_sc05_011_80181728);
@@ -794,6 +795,6 @@ void EventSceneEnd(StageActor *arg0) {
 void EventSceneDone(void) {
 }
 
-void CastCUpdate(StageActor *arg0) {
+void CastCUpdate(SceneCastA352Actor *arg0) {
     CastTurnAndSwapScript(arg0);
 }

@@ -10,12 +10,12 @@ extern void StartFade(s32 a);
 extern s32 FadeStep(s32 a);
 extern void ClearObjectPools(void);
 extern void TrialEndDraw(void);
-extern u8 D_800B9A11;
+extern u8 g_WorkDrawHideMask;
 extern void (*g_TrialEndSteps[])(void);
 extern s32 g_TrialEndTimer;
 
 void TrialEndMain(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     TrialEndDraw();
     g_TrialEndSteps[w->step]();
 }
@@ -23,7 +23,7 @@ void TrialEndMain(void) {
 void TrialEndInit(void) {
     ClearObjectPools();
     ClearDebugText();
-    D_800B9A11 = 0;
+    g_WorkDrawHideMask = 0;
     g_TrialEndTimer = 0;
     StartFade(0);
     NextStep();
@@ -64,7 +64,7 @@ extern TitleSprt g_TrialEndSprtLeft;
 extern TitleSprt g_TrialEndSprtRight;
 
 void TrialEndDraw(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     setlen(&g_TrialEndSprtLeft, 5);
     g_TrialEndSprtLeft.tpage = 0xE100008A;
     g_TrialEndSprtLeft.code = 0x64;

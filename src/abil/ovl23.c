@@ -103,7 +103,7 @@ void RipOff_PieceInit(u8 *arg0) {
 }
 
 extern u8 D_80078EC1;
-extern u16 D_800B99DA;
+extern u16 g_WorkStageTick;
 extern s32 func_80146AB4();
 extern void PlaySoundId();
 extern void func_80146C3C();
@@ -153,7 +153,7 @@ void RipOff_ParentBurst(u8 *arg0) {
             D_80126BC8 = *p;
             D_80126BCA -= 0x38;
         }
-        if (!(D_800B99DA & 0xF)) {
+        if (!(g_WorkStageTick & 0xF)) {
             PlaySoundId(0x5FB, 0);
         }
     } else {

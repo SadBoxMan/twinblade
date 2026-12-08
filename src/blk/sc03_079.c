@@ -106,13 +106,13 @@ typedef struct { u32 field_0, field_4, field_8, field_C; u32 *field_10; } struct
 typedef struct { s32 field_0[0x29]; } struct_A4;
 extern u8 D_sc03_079_801EFF60;
 extern void StartFade();
-extern void func_80175414();
+extern void HudShow();
 extern s32 *D_80126B10;
 
 s32 func_sc03_079_801EF48C(u8 *arg0) {
     D_80126B10 = &D_sc03_079_801EFF60;
     StartFade(0);
-    func_80175414();
+    HudShow();
     AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
     return 0;
 }
@@ -204,11 +204,11 @@ void func_sc03_079_801EF67C(u8 *arg0) {
 }
 
 extern void NextPhase();
-extern void func_80175414();
+extern void HudShow();
 
 void func_sc03_079_801EF6B8(s32 arg0) {
     NextPhase(arg0);
-    func_80175414();
+    HudShow();
 }
 
 extern u8 D_sc03_079_801EF46C;
@@ -358,8 +358,8 @@ void func_sc03_079_801EF99C(u8 *o, s16 *p) {
 }
 
 extern s32 UpdateScript();
-extern void func_80188F20();
-extern s32 func_80188F10();
+extern void OpenStageMenu();
+extern s32 GetStageMenuChoice();
 extern void RunScript();
 extern void MapChangeAction();
 extern u8 D_800D39CC;
@@ -373,7 +373,7 @@ void func_sc03_079_801EFB94(u8 *o) {
         switch (UpdateScript(o)) {
         case 1:
             AF(o, u16, 0x34) = 2;
-            func_80188F20(5);
+            OpenStageMenu(5);
             break;
         case 2:
             RunScript(o, &D_sc03_079_801F00AC);
@@ -388,7 +388,7 @@ void func_sc03_079_801EFB94(u8 *o) {
     case 1:
         break;
     case 2:
-        if ((s16) func_80188F10() != 0) {
+        if ((s16) GetStageMenuChoice() != 0) {
             RequestMapChange(&D_800D39CC);
             AF(o, u16, 0x34) = 1;
         } else {
@@ -446,9 +446,9 @@ extern s32 D_sc03_079_801F007C[];
 extern s32 D_sc03_079_801F0098[];
 extern s32 GetProgress();
 extern s32 GetProgressBand();
-extern s32 func_80187890();
+extern s32 ProgressBucket_2();
 extern s32 GetLateProgressBand();
-extern void func_80187960();
+extern void AdvanceProgress3A2To3AC();
 
 void func_sc03_079_801EFD9C(u8 *arg0) {
     s32 temp_v0;
@@ -459,11 +459,11 @@ void func_sc03_079_801EFD9C(u8 *arg0) {
         return;
     }
     if (temp_v0 < 0x384) {
-        AF(arg0, s32, 0xE4) = D_sc03_079_801F007C[func_80187890()];
+        AF(arg0, s32, 0xE4) = D_sc03_079_801F007C[ProgressBucket_2()];
         return;
     }
     AF(arg0, s32, 0xE4) = D_sc03_079_801F0098[GetLateProgressBand()];
-    func_80187960();
+    AdvanceProgress3A2To3AC();
 }
 
 extern u8 D_sc03_079_801EFFB8;

@@ -121,7 +121,7 @@ extern u8 D_ovl27_800CBA8C;
 extern u8 D_ovl27_800CBA8D;
 extern u8 D_ovl27_800CBA8E;
 extern s32 func_801465C0();
-extern void func_8001CD50();
+extern void InitSpriteKind5();
 extern void SetShapeCircle();
 
 extern u8 D_ovl27_800CB8B0;
@@ -305,7 +305,7 @@ void Fence_GlowInit(u8 *arg0) {
     AF(arg0, void *, 0x20) = temp_v0;
     if (temp_v0 != 0) {
         p = &D_ovl27_800CBA88;
-        func_8001CD50(temp_v0, p);
+        InitSpriteKind5(temp_v0, p);
         SetShapeCircle(p, 0x20);
         *p = 0x20;
         D_ovl27_800CBA89 = 0x40;

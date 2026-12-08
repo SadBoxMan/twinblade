@@ -100,13 +100,13 @@ typedef struct { u32 field_0, field_4, field_8, field_C; u32 *field_10; } struct
 typedef struct { s32 field_0[0x29]; } struct_A4;
 extern u8 D_sc03_077_801F00E8;
 extern void StartFade();
-extern void func_80175414();
+extern void HudShow();
 extern s32 *D_80126B10;
 
 s32 func_sc03_077_801EF490(u8 *arg0) {
     D_80126B10 = &D_sc03_077_801F00E8;
     StartFade(0);
-    func_80175414();
+    HudShow();
     AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
     return 0;
 }
@@ -202,11 +202,11 @@ void func_sc03_077_801EF6A0(u8 *arg0) {
 }
 
 extern void NextPhase();
-extern void func_80175414();
+extern void HudShow();
 
 void func_sc03_077_801EF6DC(s32 arg0) {
     NextPhase(arg0);
-    func_80175414();
+    HudShow();
 }
 
 extern u8 D_sc03_077_801EF46C;
@@ -347,8 +347,8 @@ void func_sc03_077_801EF9C0(u8 *p, s16 *q) {
 }
 
 extern s32 UpdateScript();
-extern void func_80188F20();
-extern s32 func_80188F10();
+extern void OpenStageMenu();
+extern s32 GetStageMenuChoice();
 extern void RunScript();
 extern void MapChangeAction();
 extern u8 D_sc03_077_801F0224;
@@ -364,7 +364,7 @@ void func_sc03_077_801EFB58(u8 *o) {
         switch (UpdateScript(o)) {
         case 1:
             AF(o, u16, 0x34) = 2;
-            func_80188F20(2);
+            OpenStageMenu(2);
             break;
         case 2:
             RunScript(o, &D_sc03_077_801F0224);
@@ -379,7 +379,7 @@ void func_sc03_077_801EFB58(u8 *o) {
     case 1:
         break;
     case 2:
-        r = func_80188F10();
+        r = GetStageMenuChoice();
         if (r != 0) {
             RunScript(o, D_sc03_077_801F0438[r]);
             AF(o, u16, 0x34) = 4;
@@ -397,7 +397,7 @@ void func_sc03_077_801EFB58(u8 *o) {
     case 4:
         if (UpdateScript(o) != 0) {
             AF(o, u16, 0x34) = 2;
-            func_80188F20(2);
+            OpenStageMenu(2);
         }
         break;
     }
@@ -441,9 +441,9 @@ extern s32 D_sc03_077_801F01E0[];
 extern s32 D_sc03_077_801F01F4[];
 extern s32 D_sc03_077_801F0210[];
 extern s32 GetProgress();
-extern s32 func_80187890();
+extern s32 ProgressBucket_2();
 extern s32 GetLateProgressBand();
-extern void func_80187960();
+extern void AdvanceProgress3A2To3AC();
 
 void func_sc03_077_801EFD60(u8 *o) {
     s32 t = GetProgress();
@@ -463,10 +463,10 @@ void func_sc03_077_801EFD60(u8 *o) {
         }
         AF(o, s32, 0xE4) = D_sc03_077_801F01E0[i];
     } else if (t < 900) {
-        AF(o, s32, 0xE4) = D_sc03_077_801F01F4[func_80187890()];
+        AF(o, s32, 0xE4) = D_sc03_077_801F01F4[ProgressBucket_2()];
     } else {
         AF(o, s32, 0xE4) = D_sc03_077_801F0210[GetLateProgressBand()];
-        func_80187960();
+        AdvanceProgress3A2To3AC();
     }
 }
 
@@ -476,10 +476,10 @@ void func_sc03_077_801EFE3C(void) {
     SetProgress(0x181);
 }
 
-extern s32 func_8018D0E4();
+extern s32 AppraiseNextItem();
 
 void func_sc03_077_801EFE5C(s32 arg0) {
-    func_8018D0E4(arg0);
+    AppraiseNextItem(arg0);
 }
 
 extern s16 D_801EF318;
@@ -520,7 +520,7 @@ void func_sc03_077_801EFF20(void) {
 extern u8 D_sc03_077_801F0360;
 
 void func_sc03_077_801EFF50(void) {
-    func_8018D0E4();
+    AppraiseNextItem();
     if (D_801EF318 == 0) {
         AF(D_801EF3EC, void *, 4) = &D_sc03_077_801F0340;
     } else {

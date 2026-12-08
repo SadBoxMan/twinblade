@@ -2,7 +2,8 @@
 #include "gte.h"
 #include "psyq.h"
 #include "game.h"
-extern s32 func_sc04_010_8017D4A8();
+#include "actor_kinds.h"
+extern s32 SelectCollisionMap0();
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
 void UnusedBE9C(void) {
@@ -27,7 +28,7 @@ void StartRoomEntryAction(void);
 extern void StartFade();
 extern s32 FadeStep();
 extern void (*D_sc04_010_80181BE0[])();
-void func_sc04_010_8017D08C(void);
+void StartRoomExitAction(void);
 extern void func_800D1EBC();
 extern u8 D_sc04_010_80181C68;
 extern void StartPlayerActionScript();
@@ -36,7 +37,7 @@ extern void RoomCameraUpdate();
 extern void (*D_sc04_010_80181C8C[])();
 extern void (*D_sc04_010_80181C94[])();
 extern void (*D_sc04_010_80181D60[])();
-void OrbPulseReset(StageActor *arg0);
+void OrbPulseReset(OrbSwitchActor *arg0);
 extern void (*D_sc04_010_80181D6C[])();
 extern void OrbPulseGlow();
 extern void (*D_sc04_010_80181D74[])();
@@ -48,7 +49,7 @@ extern void func_800D0C48();
 extern void func_800D1E28();
 
 extern s32 D_sc04_010_80181C90[];
-extern s32 func_8013B7F4();
+extern s32 ReloadRoomMesh();
 
 extern s32 IsEventDone();
 extern void EndEvent();
@@ -116,7 +117,7 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
 typedef struct { u32 x; u32 y; u32 z; u32 n; u32 *poly; } ChunkDCM;
 typedef struct { s32 zbox; s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteDCM;
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
 void DrawRoomMeshC(u8 *obj) {
@@ -151,7 +152,7 @@ void DrawRoomMeshC(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -406,7 +407,7 @@ void RoomExitTask(SceneTask *arg0) {
 }
 
 s32 RoomExitStep_0(SceneTask *arg0) {
-    func_sc04_010_8017D08C();
+    StartRoomExitAction();
     arg0->unk28 = 0xA;
     arg0->unk15 = (u8) (arg0->unk15 + 1);
     return 0;
@@ -451,11 +452,11 @@ void StartRoomEntryAction(void) {
     StartPlayerActionScript((s32) &D_sc04_010_80181C68, 0x01000000);
 }
 
-void func_sc04_010_8017D064(void) {
+void StartRoomExitAction_2(void) {
     StartPlayerActionScript((s32) &D_sc04_010_80181C78, 0x01000000);
 }
 
-void func_sc04_010_8017D08C(void) {
+void StartRoomExitAction(void) {
     StartPlayerActionScript((s32) &D_sc04_010_80181C84, 0x01000000);
     PlaySoundId(0x1D, 0);
 }
@@ -602,26 +603,26 @@ void RoomCameraMode_0(Camera *o) {
     EaseCameraAroundTwoPoints(o, &a, &b);
 }
 
-void EaseCameraAroundTwoPoints(Camera *arg0, u8 *arg1, u8 *arg2) {
+void EaseCameraAroundTwoPoints(Camera *arg0, Vec3s *arg1, Vec3s *arg2) {
     FeMtx m;
     FeSv v;
     FeSv o;
 
-    arg0->proj = (s16) EaseValue(AF(arg0, s16, 8), AF(arg0, s16, 0xC), 4);
-    arg0->dist = (s16) EaseValue(AF(arg0, s16, 0x10), AF(arg0, s16, 0x14), 4);
+    arg0->proj = (s16) EaseValue((s16)arg0->proj, (s16)arg0->projTo, 4);
+    arg0->dist = (s16) EaseValue((s16)arg0->dist, (s16)arg0->distTo, 4);
     arg0->angle.vx = EaseAngle(arg0->angle.vx, arg0->angleTo.vx, 4);
     arg0->angle.vy = EaseAngle(arg0->angle.vy, arg0->angleTo.vy, 4);
     arg0->angle.vz = EaseAngle(arg0->angle.vz, arg0->angleTo.vz, 4);
     arg0->ofs.x = EaseValue(arg0->ofs.x, arg0->ofsTo.x, 0x10);
     arg0->ofs.y = EaseValue(arg0->ofs.y, arg0->ofsTo.y, 0x10);
     arg0->ofs.z = EaseValue(arg0->ofs.z, arg0->ofsTo.z, 0x10);
-    arg0->base.vrx = arg0->ofs.x + AF(arg2, s16, 0);
-    arg0->base.vry = arg0->ofs.y + AF(arg2, s16, 2);
-    arg0->base.vrz = arg0->ofs.z + AF(arg2, s16, 4);
+    arg0->base.vrx = arg0->ofs.x + arg2->x;
+    arg0->base.vry = arg0->ofs.y + arg2->y;
+    arg0->base.vrz = arg0->ofs.z + arg2->z;
     RotMatrixZYX((u8 *)arg0 + 0x18, &m);
-    m.t[0] = arg0->ofs.x + AF(arg1, s16, 0);
-    m.t[1] = arg0->ofs.y + AF(arg1, s16, 2);
-    m.t[2] = arg0->ofs.z + AF(arg1, s16, 4);
+    m.t[0] = arg0->ofs.x + arg1->x;
+    m.t[1] = arg0->ofs.y + arg1->y;
+    m.t[2] = arg0->ofs.z + arg1->z;
     v.x = 0;
     v.y = 0;
     v.z = arg0->dist;
@@ -632,10 +633,10 @@ void EaseCameraAroundTwoPoints(Camera *arg0, u8 *arg1, u8 *arg2) {
 }
 
 s32 RestartRoomSeq(s32 arg0) {
-    return func_8013B7F4(D_sc04_010_80181C90[arg0], 0);
+    return ReloadRoomMesh(D_sc04_010_80181C90[arg0], 0);
 }
 
-s32 func_sc04_010_8017D4A8(arg0, arg1)
+s32 SelectCollisionMap0(arg0, arg1)
 s32 arg0;
 s32 arg1;
 {
@@ -650,11 +651,11 @@ void OrbBurstMain(StageActor *arg0) {
     D_sc04_010_80181C94[arg0->state]();
 }
 
-void OrbSwitchMain(StageActor *arg0) {
+void OrbSwitchMain(OrbSwitchActor *arg0) {
     D_sc04_010_80181D60[arg0->state]();
 }
 
-void OrbSwitchOnHit(StageActor *arg0) {
+void OrbSwitchOnHit(OrbSwitchActor *arg0) {
     s32 temp_a0;
 
     arg0->react = 0;
@@ -673,13 +674,13 @@ void OrbSwitchOnHit(StageActor *arg0) {
 typedef struct { u8 b[4]; } B4;
 extern s32 AllocSpriteInRange();
 extern void SetShapeCircle();
-extern void func_8001CD9C();
+extern void InitSpriteKind6();
 extern u8 D_sc04_010_8018F598[];
 extern u8 D_sc04_010_8018F59C;
 extern u8 D_sc04_010_8018E24C;
 extern u8 D_sc04_010_8018E250;
 
-s32 OrbGlowSpriteInit(StageActor *arg0) {
+s32 OrbGlowSpriteInit(OrbSwitchActor *arg0) {
     SpriteRec *o;
     u8 *p;
 
@@ -691,7 +692,7 @@ s32 OrbGlowSpriteInit(StageActor *arg0) {
     SetShapeCircle(p, 0x28);
     *(B4 *)p = *(B4 *)&D_sc04_010_8018E24C;
     *(B4 *)&D_sc04_010_8018F59C = *(B4 *)&D_sc04_010_8018E250;
-    func_8001CD9C(o, p);
+    InitSpriteKind6(o, p);
     o->unk2C = 0xC008;
     o->unk04 |= 0x50000000;
     o->unk08[0] = (u16)arg0->pos[0].h.i;
@@ -699,11 +700,11 @@ s32 OrbGlowSpriteInit(StageActor *arg0) {
     o->unk08[2] = (u16)arg0->pos[2].h.i;
 }
 
-void OrbPulseReset(StageActor *arg0) {
+void OrbPulseReset(OrbSwitchActor *arg0) {
     arg0->workFE = 0;
 }
 
-void OrbPulseGlow(StageActor *o) {
+void OrbPulseGlow(OrbSwitchActor *o) {
     if (o->workFE != 0) {
         D_sc04_010_8018F598[2] += 0x10;
         D_sc04_010_8018F598[1] += 0xC;
@@ -732,7 +733,7 @@ void OrbRemoveBarrier(StageActor *arg0) {
     if (temp_a0 != 0) {
         FreeActor(temp_a0);
     }
-    func_sc04_010_8017D4A8();
+    SelectCollisionMap0();
     PlaySoundId(0xA49, 0);
 }
 
@@ -792,7 +793,7 @@ void BurstGrowShrink(StageActor *o) {
     o->model->rot.vy += 0x10;
 }
 
-void OrbSwitchInit(StageActor *arg0) {
+void OrbSwitchInit(OrbSwitchActor *arg0) {
     arg0->ext1 = SpawnActor(0x288, arg0);
     if (GetProgress() >= 0x384U) {
         RejectSpawn(arg0);
@@ -813,11 +814,11 @@ void OrbSwitchInit(StageActor *arg0) {
     }
 }
 
-void OrbSwitchPulse(StageActor *arg0) {
+void OrbSwitchPulse(OrbSwitchActor *arg0) {
     OrbPulseGlow(arg0);
 }
 
-void OrbSwitchEventWait(StageActor *arg0, s32 arg1) {
+void OrbSwitchEventWait(OrbSwitchActor *arg0, s32 arg1) {
     if ((arg0->stateCount == 0) && (IsEventDone((s32) arg0, arg1) != 0)) {
         EndEvent((s32) arg0);
         arg0->stateCount = (u16) (arg0->stateCount + 1);
@@ -962,18 +963,18 @@ void AnchorEmitterSpriteInit(Prop *arg0) {
 }
 
 void AnchorEmitterSpriteStep_1(Prop *arg0) {
-    void *temp_s1;
+    SpriteRec *temp_s1;
 
     temp_s1 = arg0->model;
     if (TickObjTimer((s32) arg0) != 0) {
-        AF(temp_s1, s32, 4) = (s32) (AF(temp_s1, s32, 4) & 0x7FFFFFFF);
+        temp_s1->unk04 = (s32) ((s32)temp_s1->unk04 & 0x7FFFFFFF);
         SetObjTimer((s32) arg0, 0x10);
         arg0->state = (u16) (arg0->state + 1);
     }
 }
 
 void AnchorEmitterSpriteStep_2(Prop *o) {
-    u8 *p;
+    SpriteRec *p;
     SV8 v;
     u16 a;
 
@@ -982,13 +983,13 @@ void AnchorEmitterSpriteStep_2(Prop *o) {
     o->unk2C.h.frac = a;
     v.z = rsin((s16)a) / 256;
     v.x = v.y = 0;
-    RotateSVectorY(AF(p, s16, 0x12), &v, &v);
+    RotateSVectorY(p->unk10[1], &v, &v);
     o->pos[0].h.i = o->vel[0].h.i + v.x;
     o->pos[2].h.i = o->vel[2].h.i + v.z;
     o->pos[1].h.i -= (s16)o->unk30.h.frac;
     o->unk2C.h.i += 0x10;
-    AF(p, s16, 0x18) = AF(p, s16, 0x1A) = AF(p, s16, 0x1A) + o->unk2C.h.i;
-    AF(p, u8, 0x24) = AF(p, u8, 0x25) = AF(p, u8, 0x26) = AF(p, u8, 0x26) - 4;
+    p->unk18[0] = p->unk18[1] = p->unk18[1] + o->unk2C.h.i;
+    p->unk24[0] = p->unk24[1] = p->unk24[2] = p->unk24[2] - 4;
     if (TickObjTimer(o) != 0) {
         FreeProp(o);
     }

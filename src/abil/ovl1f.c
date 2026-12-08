@@ -46,7 +46,7 @@ extern s32 D_ovl1f_800CBF20;
 extern void Bowl_BallDelete();
 extern void Bowl_Release();
 extern void InitSpriteKind0();
-extern void func_8001CA1C();
+extern void InitModelKind3();
 extern s32 func_8014659C();
 extern void func_80146DE8();
 extern void func_80149374();
@@ -186,7 +186,7 @@ void Bowl_BallInit(u8 *arg0) {
     temp_v0 = func_8014659C();
     AF(arg0, void *, 0x20) = temp_v0;
     if (temp_v0 != NULL) {
-        func_8001CA1C(temp_v0, &D_ovl1f_800CBE98);
+        InitModelKind3(temp_v0, &D_ovl1f_800CBE98);
         func_80149374(temp_s1, arg0 + 4);
         AF(AF(arg0, void *, 0x20), u16, 0x10) = (u16) AF(temp_s1, u16, 0x100);
         AF(AF(arg0, void *, 0x20), u16, 0x14) = (u16) AF(temp_s1, u16, 0x104);
@@ -207,7 +207,7 @@ extern AVec D_ovl1f_800CAE0C;
 extern s16 D_ovl1f_800CBEA0;
 extern s16 D_ovl1f_800CBEA2;
 extern u8 D_ovl1f_800CBEB0;
-extern u16 D_800B99DA;
+extern u16 g_WorkStageTick;
 extern u8 D_80114EB0;
 extern u8 D_80114EC8;
 extern s16 D_80126B18;
@@ -265,7 +265,7 @@ void Bowl_BallRoll(u8 *arg0) {
     if ((s16) t > 0x2000) {
         AF(mo, u16, 0x18) = AF(mo, u16, 0x1A) = 0x2000;
     }
-    r = D_800B99DA & 1;
+    r = g_WorkStageTick & 1;
     D_ovl1f_800CBEA0 = r - 0x10;
     D_ovl1f_800CBEA2 = -0x20 - r;
     func_8016345C(arg0, 0x26, 0, 0x8000, pk);

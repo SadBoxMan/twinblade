@@ -13,7 +13,6 @@ ScrollSky_GlideTrailInit = 0x800CD4D0; // type:func
 ScrollSky_GlideTrailStep = 0x800CD58C; // type:func
 ScrollSky_GlideRingInit = 0x800CD5F8; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
-func_8001CD50 = 0x8001CD50; // type:func
 D_8011D030 = 0x8011D030;
 D_8011F758 = 0x8011F758;
 D_8011F75C = 0x8011F75C;

@@ -202,7 +202,7 @@ s32 RotTransPersNoOffset(s32 arg0, s32 arg1) {
 extern s32 StepSpriteAnim();
 extern void FreeProp();
 extern void MoveProp();
-extern s32 func_80135168();
+extern s32 LineHitsMapStart();
 
 extern u8 D_sc02_004_801817E0;
 extern void StartCameraShake();
@@ -229,7 +229,7 @@ typedef struct { s16 x, y; s32 col; } Star8;
 typedef struct { SV8 p[3]; CV4 c[3]; s32 code; } TriArg;
 typedef struct { u8 *verts; u32 pad; u32 x; u32 y; u32 z; u32 *start; u32 *end; } CellC77;
 typedef struct { s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteC77;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u8 *g_PrimNext;
 extern u32 g_WorldOtTable[2][0x1000];
 extern SV8 D_sc02_004_80196260;
@@ -267,7 +267,7 @@ void DrawRoomMeshB(u8 *o) {
     GsSetLsMatrix(&ls);
     GetViewBoundsXZ(&D_sc02_004_80196260, &r, AF(o, s32, 0x60));
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     x0 = (r.x + 0x4000) / 512;
     x1 = (r.x + r.z + 0x4000) / 512 + 2;
     x0 = x0 < 0 ? 0 : (x0 > 63 ? 63 : x0);
@@ -636,14 +636,14 @@ void RumbleRearm(StageActor *arg0) {
 }
 
 void SpawnDust(StageActor *arg0) {
-    s32 temp_v0;
+    Prop *temp_v0;
 
     temp_v0 = SpawnProp(5);
     if (temp_v0 != 0) {
-        AF(temp_v0, u16, 6) = (u16) (u16)arg0->pos[0].h.i;
-        AF(temp_v0, u16, 0xA) = (u16) (u16)arg0->pos[1].h.i;
-        AF(temp_v0, u16, 0xE) = (u16) (u16)arg0->pos[2].h.i;
-        AF(temp_v0, s16, 0x2E) = (s16) (rand() & 3);
+        temp_v0->pos[0].h.i = (u16) (u16)arg0->pos[0].h.i;
+        temp_v0->pos[1].h.i = (u16) (u16)arg0->pos[1].h.i;
+        temp_v0->pos[2].h.i = (u16) (u16)arg0->pos[2].h.i;
+        temp_v0->unk2C.h.i = (s16) (rand() & 3);
     }
 }
 
@@ -693,7 +693,7 @@ void DustMove(Prop *arg0) {
     b.x = arg0->pos[0].h.i;
     b.y = arg0->pos[1].h.i;
     b.z = arg0->pos[2].h.i;
-    if (func_80135168(0, (s32) &a, (s32) &b) != 0) {
+    if (LineHitsMapStart(0, (s32) &a, (s32) &b) != 0) {
         arg0->pos[0].h.i = b.x;
         arg0->pos[1].h.i = b.y;
         arg0->pos[2].h.i = b.z;

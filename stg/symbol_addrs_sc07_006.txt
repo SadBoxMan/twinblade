@@ -104,6 +104,8 @@ MorphFigureShapeIdle = 0x8018A284; // type:func
 // ---- r1070 naming batch B1 (stage; Phase 3 pass-2 r1028f sittings, docs/phase3_pass2_shared_approved.csv)
 RoomStart = 0x8017CD9C; // type:func
 EaseCameraAroundPoint = 0x8017D4E4; // type:func
+// ---- r1086 naming batch (docs/r1086_stage_names.csv, his sitting Mon 7 Dec 2026)
+StartRoomExitAction = 0x8017CF7C; // type:func
 // Outside symbols (the EXE and its bss: from the first splat pass, plain names)
 EaseAngle = 0x80012ABC; // type:func
 EaseValue = 0x80012C6C; // type:func
@@ -113,15 +115,15 @@ FadeStep = 0x800167F0; // type:func
 DrawPrimLineG2Mtx = 0x80016A5C; // type:func
 ClearTimeChime = 0x8001BFD0; // type:func
 InitModel = 0x8001C214; // type:func
-func_8001CA1C = 0x8001CA1C; // type:func
-func_8001CD50 = 0x8001CD50; // type:func
+InitModelKind3 = 0x8001CA1C; // type:func
+InitSpriteKind5 = 0x8001CD50; // type:func
 SetModelCullBox = 0x8001D0E8; // type:func
 SetShapeCircle = 0x800233CC; // type:func
 SetClock = 0x8002931C; // type:func
 PlaySoundId = 0x8002D4C8; // type:func
 g_PrimNext = 0x800A5E60;
 g_WorldOtTable = 0x800A6610;
-D_800B9A02 = 0x800B9A02;
+g_WorkFrame = 0x800B9A02;
 D_800B9AB8 = 0x800B9AB8;
 D_800B9ABA = 0x800B9ABA;
 func_800D0C48 = 0x800D0C48; // type:func

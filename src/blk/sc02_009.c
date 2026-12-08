@@ -129,13 +129,13 @@ extern u8 D_sc02_009_801E9F0C;
 extern u8 D_sc02_005_80196BBC;
 extern s32 SetupActor();
 extern void SetScript();
-extern s32 func_80143994();
+extern s32 SpawnShadowSized();
 
 void func_sc02_009_801E4CA0(s32 arg0) {
     *(s32 **)&D_sc02_005_80196BBC = &D_sc02_009_801E9F0C;
     if (SetupActor(arg0, (s32) (&D_sc02_005_80196BBC - 4)) != 0) {
         SetScript(arg0, (s32) &D_sc02_009_801E5DB4);
-        AF(arg0, s32, 0xCC) = func_80143994(arg0, 0x4000);
+        AF(arg0, s32, 0xCC) = SpawnShadowSized(arg0, 0x4000);
         AF(arg0, u16, 2) = (u16) (AF(arg0, u16, 2) + 1);
     }
 }
@@ -266,12 +266,12 @@ void func_sc02_009_801E50F0(s32 arg0) {
 }
 
 extern u8 D_sc02_005_80197480;
-extern void func_sc02_005_8017E424();
+extern void SetAltCameraMode6();
 
 void func_sc02_009_801E514C(s32 arg0) {
     func_sc02_009_801E53E0();
     if (D_801270C8 == 0x10) {
-        func_sc02_005_8017E424();
+        SetAltCameraMode6();
         SetScript(arg0, (s32) &D_sc02_009_801E60D4);
         AF(arg0, s32, 0xB0) = OpenMessage((s32) &D_sc02_005_80197480);
         AF(arg0, u16, 2) = (u16) (AF(arg0, u16, 2) + 1);
@@ -279,14 +279,14 @@ void func_sc02_009_801E514C(s32 arg0) {
 }
 
 extern u8 D_sc02_005_801974DC;
-extern void func_sc02_005_8017E454();
+extern void StageCameraPreset();
 
 void func_sc02_009_801E51C0(u8 *arg0) {
     func_sc02_009_801E53E0();
     if (GetMessageAnswer(AF(arg0, s32, 0xB0)) != 0) {
         CloseMessage(AF(arg0, s32, 0xB0));
         SetScript((s32) arg0, (s32) &D_sc02_009_801E5FFC);
-        func_sc02_005_8017E454();
+        StageCameraPreset();
         AF(arg0, s32, 0xB0) = OpenMessage((s32) &D_sc02_005_801974DC);
         AF(arg0, u16, 2) = (u16) (AF(arg0, u16, 2) + 1);
     }
@@ -525,7 +525,7 @@ void func_sc02_009_801E59A4(s32 arg0) {
         AF(arg0, s32, 0x58) = p & 0x7FFFFFFF;
         AF(arg0, s16, 0x5C) = 0x800;
         AF(arg0, u8, 0x75) = 1;
-        AF(arg0, s32, 0xCC) = func_80143994(arg0, 0x3000);
+        AF(arg0, s32, 0xCC) = SpawnShadowSized(arg0, 0x3000);
         AF(arg0, s16, 0x16) = 4;
         AF(arg0, u16, 2) = (u16) (AF(arg0, u16, 2) + 1);
     }

@@ -1,5 +1,5 @@
 /*
- * The game's main work/state block at 0x800AF630 (D_800AF630).
+ * The game's main work/state block at 0x800AF630 (g_Work).
  * Almost every function keeps a `register Work *w` pointing at it.
  * Only fields seen so far are named; the rest is padding.
  */
@@ -58,7 +58,7 @@ typedef struct {
     /* 0xA3E2 */ u8 padA3E2;
     /* 0xA3E3 */ u8 pauseMenu;      /* 0 closed, else the field's pause menu kind + 1: main() runs its update instead of ModeDispatch */
     /* 0xA3E4 */ u8 padA3E4;
-    /* 0xA3E5 */ u8 unkA3E5;       /* set by CheckPauseStart before func_801281D8 */
+    /* 0xA3E5 */ u8 unkA3E5;       /* set by CheckPauseStart before PauseMenuStub */
     /* 0xA3E6 */ u8 padA3E6[2];
     /* 0xA3E8 */ s32 vsyncMode;    /* passed to VSync() each frame */
     /* 0xA3EC */ u8 padA3EC[0xA434 - 0xA3EC];
@@ -66,7 +66,7 @@ typedef struct {
     /* 0xA435 */ u8 padA435[0xA444 - 0xA435];
 } Work; /* size 0xA444, cleared by ResetSystems */
 
-extern Work D_800AF630;
+extern Work g_Work;
 
 /*
  * -O2 code reaches Work through this fixed-address pointer rather than the

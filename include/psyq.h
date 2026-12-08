@@ -235,9 +235,9 @@ void pc_reset_spad_stack(void);
 /*
  * Run a call on a stack in the scratchpad (fast on-chip RAM at 0x1F800000).
  * The old $sp is saved at the top of the scratchpad and restored afterwards. The address is an operand, so GCC
- * loads it ($6, the register it picks) as ordinary code that -O2 scheduling may move (func_80128564). The asm says
+ * loads it ($6, the register it picks) as ordinary code that -O2 scheduling may move (StageStartActors). The asm says
  * $sp, not $29: maspsx compares register names as text, and only `lw $sp` gets the load-delay nop the original has
- * before an epilogue's `lw $31,16($sp)` (func_80128678).
+ * before an epilogue's `lw $31,16($sp)` (StagePlay).
  */
 #define SetSpadStack()                                                         \
     __asm__ volatile("addu $8,%0,$0\n\t"                                       \
@@ -247,7 +247,7 @@ void pc_reset_spad_stack(void);
 /*
  * The nested form (r216; LuciDin's ruling 27 Oct): the word at 0x1F8003FC holds the address of the slot for the old
  * $sp, so a call already running on the scratchpad stack can move below it. ResetSpadStack() restores it the same way
- * (ProbePlatformStill, ProbePlatformSlide, ProbePlatformFall, func_8014F6F4, func_8014FA04, SnapToFloor, IsClimbWallAhead).
+ * (ProbePlatformStill, ProbePlatformSlide, ProbePlatformFall, ProbeGroundMoved, TraceMoveSegment, SnapToFloor, IsClimbWallAhead).
  */
 #define SetSpadStackNested()                                                   \
     __asm__ volatile("addu $8,%0,$0\n\t"                                       \

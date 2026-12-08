@@ -19,7 +19,7 @@ typedef struct { s16 x, y, z, pad; } SV8;
 typedef struct { s16 v[6]; } S12;
 extern void (*D_sc02_015_80181C48[])();
 extern s32 func_800D222C();
-extern void func_8001CF30();
+extern void SetSpriteNoLight();
 extern void FreeEffect();
 extern s32 SpawnEffect();
 extern void func_800D20C0();
@@ -62,7 +62,7 @@ void WaterSplashFxInit(Effect *a) {
     u8 *t;
     s16 i;
     ModelObj *o;
-    s32 m;
+    Effect *m;
 
     t = (u8 *)a->owner;
     SpawnEffect(0x11, a, a->pos[0].h.i, (s16)((u16)a->pos[1].h.i - 0x10), a->pos[2].h.i, 0, 0);
@@ -78,16 +78,16 @@ void WaterSplashFxInit(Effect *a) {
     for (i = 0; i < 3; i++) {
         m = SpawnEffect(0x12, a, AF(t, s16, 6), AF(t, s16, 0xA), AF(t, s16, 0xE), i, 0);
         if (m != 0) {
-            AF(m, s16, 0x12) = r.x;
-            AF(m, s16, 0x16) = r.y;
-            AF(m, s16, 0x1A) = 0;
+            m->vel[0].h.i = r.x;
+            m->vel[1].h.i = r.y;
+            m->vel[2].h.i = 0;
         }
     }
     o = func_800D222C(a, &D_sc02_015_80181C30, 0xFD);
     if (o != 0) {
         a->model = o;
         o->unk04 |= 0x5D000100;
-        func_8001CF30(o);
+        SetSpriteNoLight(o);
         o->scale.vx = 0x4000;
         o->scale.vy = 0x200;
         a->vel[1].h.i = 0x200;
@@ -140,7 +140,7 @@ void RippleFxInit(Effect *arg0) {
     if (temp_v0 != 0) {
         arg0->model = temp_v0;
         temp_v0->unk04 = (s32) ((s32)temp_v0->unk04 | 0x5C000140);
-        func_8001CF30(temp_v0);
+        SetSpriteNoLight(temp_v0);
         temp_v0->rot.vx = 0x400;
         temp_v0->scale.vx = 0x3000;
         temp_v0->scale.vy = 0x3000;
@@ -175,7 +175,7 @@ void RippleFxStep_1(Effect *arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 extern u8 D_sc02_015_80190330;
-extern void func_8001CD50();
+extern void InitSpriteKind5();
 extern void SetShapeCircle();
 extern void FreeProp();
 
@@ -221,7 +221,7 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
 typedef struct { u32 x; u32 y; u32 z; u32 n; u32 *poly; } ChunkDCM;
 typedef struct { s32 zbox; s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteDCM;
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
 void DrawRoomMeshC(u8 *obj) {
@@ -256,7 +256,7 @@ void DrawRoomMeshC(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -588,7 +588,7 @@ extern s16 D_sc02_015_80181CEC[];
 
 typedef struct { u8 r, g, b, cd; } CV4;
 typedef struct { unsigned lo : 31; unsigned top : 1; } TB;
-extern u16 D_800B99DA;
+extern u16 g_WorkStageTick;
 extern u8 D_sc02_015_80181D00;
 extern u8 D_sc02_015_80181D1C;
 extern u8 D_sc02_015_80181D38;
@@ -654,8 +654,8 @@ void EaseCameraWithDistToggle(Camera *p, s16 *q) {
         p->pad05[0] = t;
         p->distTo = D_sc02_015_80181CEC[t];
     }
-    p->proj = (s16) EaseValue(AF(p, s16, 8), AF(p, s16, 0xC), 4);
-    p->dist = (s16) EaseValue(AF(p, s16, 0x10), AF(p, s16, 0x14), 4);
+    p->proj = (s16) EaseValue((s16)p->proj, (s16)p->projTo, 4);
+    p->dist = (s16) EaseValue((s16)p->dist, (s16)p->distTo, 4);
     p->angle.vx = EaseAngle(p->angle.vx, p->angleTo.vx, 4);
     p->angle.vy = EaseAngle(p->angle.vy, p->angleTo.vy, 4);
     p->angle.vz = EaseAngle(p->angle.vz, p->angleTo.vz, 4);
@@ -713,7 +713,7 @@ void ScreenFlickerSpriteStep(StageActor *arg0) {
         AF(o, TB, 4).top = 0;
     }
     SVecToPos(sp10, (u8 *)arg0 + 4);
-    k = (D_800B99DA & 1) * 4;
+    k = (g_WorkStageTick & 1) * 4;
     c.r = k + 0x40; c.g = k + 0x40;
     c.b = k + 0x60;
     *(CV4 *) &D_sc02_015_80181D00 = c;
@@ -734,7 +734,7 @@ void TimedPropEmitterEmit(StageActor *o) {
     SV8 v;
     s16 r;
     s16 d;
-    u8 *p;
+    Prop *p;
 
     if (TickTimer(o) != 0) {
         PosToSVec((u8 *)o + 4, &v);
@@ -755,7 +755,7 @@ void TimedPropEmitterEmit(StageActor *o) {
         p = (u8 *)SpawnPropAt(0x27, &v);
         if (p != 0) {
             SetMoverTimer(o, (rand() & 0x7F) + 0x60);
-            AF(p, s16, 0x2E) = (u16)o->unkFC;
+            p->unk2C.h.i = (u16)o->unkFC;
         }
     }
 }
@@ -775,7 +775,7 @@ extern s32 D_sc02_015_80181D90;
 
 void DropPropStep_1(Prop *o) {
     SV8 v;
-    u8 *p;
+    Prop *p;
 
     DropPropDraw(o);
     /* a velocity add with zero x / z (the original reloads and stores 0x10 and 0x18) */
@@ -788,7 +788,7 @@ void DropPropStep_1(Prop *o) {
         PosToSVec((u8 *)o + 4, &v);
         p = (u8 *)SpawnPropAt(0x28, &v);
         if (p != 0) {
-            AF(p, s32, 0x2C) = D_sc02_015_80181D90++ & 7;
+            p->unk2C.w = D_sc02_015_80181D90++ & 7;
         }
         PlaySoundId(0x572, 0);
         FreeProp(o);
@@ -849,17 +849,17 @@ void DropCircleShapeMain(Prop *arg0) {
 }
 
 void DropCircleShapeInit(Prop *arg0) {
-    s32 temp_s1;
+    SpriteRec *temp_s1;
     void *temp_s0;
 
-    temp_s1 = (s32)arg0->model;
+    temp_s1 = arg0->model;
     temp_s0 = (arg0->unk2C.w << 6) + &D_sc02_015_80190330;
-    func_8001CD50(temp_s1, (s32) temp_s0);
-    AF(temp_s1, s16, 0x1E) = 0xCCC;
-    AF(temp_s1, s16, 0x10) = 0x400;
-    AF(temp_s1, s16, 0x1A) = 0;
-    AF(temp_s1, s16, 0x18) = 0;
-    AF(temp_s1, s32, 4) = (s32) (AF(temp_s1, s32, 4) | 0x50000000);
+    InitSpriteKind5(temp_s1, (s32) temp_s0);
+    temp_s1->unk1E = 0xCCC;
+    temp_s1->unk10[0] = 0x400;
+    temp_s1->unk18[1] = 0;
+    temp_s1->unk18[0] = 0;
+    temp_s1->unk04 = (s32) ((s32)temp_s1->unk04 | 0x50000000);
     SetShapeCircle((s32) temp_s0, 0x80);
     AF(temp_s0, u8, 2) = 0xFF;
     AF(temp_s0, u8, 1) = 0xFF;
@@ -878,7 +878,7 @@ void DropCircleShapeStep_1(Prop *arg0) {
     s8 temp_v0_3;
     u32 temp_v0_2;
     void *temp_a2;
-    void *temp_v1;
+    SpriteRec *temp_v1;
 
     temp_a1 = arg0->timer - 1;
     temp_a2 = (arg0->unk2C.w << 6) + &D_sc02_015_80190330;
@@ -886,8 +886,8 @@ void DropCircleShapeStep_1(Prop *arg0) {
     arg0->timer = temp_a1;
     if (temp_a1 != -1) {
         temp_v0 = (0x10 - temp_a1) << 8;
-        AF(temp_v1, s16, 0x1A) = temp_v0;
-        AF(temp_v1, s16, 0x18) = temp_v0;
+        temp_v1->unk18[1] = temp_v0;
+        temp_v1->unk18[0] = temp_v0;
         var_v0 = arg0->timer * 0xFF;
         if (var_v0 < 0) {
             var_v0 += 0xF;

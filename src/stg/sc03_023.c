@@ -2,6 +2,7 @@
 #include "gte.h"
 #include "psyq.h"
 #include "game.h"
+#include "actor_kinds.h"
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
 void UnusedBE9C(void) {
@@ -22,11 +23,11 @@ extern void (*D_sc03_023_801828FC[])();
 typedef struct { s16 x, y; } XY;
 typedef struct { XY p; s16 n; s16 pad; XY q; s32 pad2; s32 col; s32 z; s32 code; } L181E88;
 typedef struct { s32 x, y, z; } V3;
-void func_sc03_023_8017D670(void);
+void StartRoomEntryAction(void);
 extern void StartFade();
 extern s32 FadeStep();
 extern void (*D_sc03_023_80182904[])();
-void func_sc03_023_8017D698(void);
+void StartRoomExitAction(void);
 extern void func_800D1EBC();
 extern u8 D_sc03_023_80182910;
 extern void StartPlayerActionScript();
@@ -60,7 +61,7 @@ extern u8 D_sc03_023_80182AE8;
 extern u8 D_sc03_023_80182AF4;
 extern s32 AllocActorModel();
 extern void RejectSpawn();
-extern void func_8001CA1C();
+extern void InitModelKind3();
 
 extern s32 SignalActionScript();
 extern void func_800D0F0C();
@@ -341,7 +342,7 @@ typedef struct { s32 w[0x95]; } B254;
 typedef struct { s16 a; s16 b; s16 c[8]; s16 *p[8]; } S8A3FC;
 typedef struct { u8 *verts; u32 pad; u32 x; u32 y; u32 z; u32 *start; u32 *end; } CellC77;
 typedef struct { s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteC77;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u8 *g_PrimNext;
 extern u32 g_WorldOtTable[2][0x1000];
 extern SV8 D_sc03_023_80198C20;
@@ -379,7 +380,7 @@ void DrawRoomMeshB(u8 *o) {
     GsSetLsMatrix(&ls);
     GetViewBoundsXZ(&D_sc03_023_80198C20, &r, AF(o, s32, 0x60));
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     x0 = (r.x + 0x4000) / 512;
     x1 = (r.x + r.z + 0x4000) / 512 + 2;
     x0 = x0 < 0 ? 0 : (x0 > 63 ? 63 : x0);
@@ -606,33 +607,33 @@ void DrawRoomMeshB(u8 *o) {
     g_PrimNext = pk;
 }
 
-void func_sc03_023_8017D468(SceneTask *arg0) {
+void RoomEntryTask(SceneTask *arg0) {
     D_sc03_023_801828FC[arg0->unk15]();
 }
 
-s32 func_sc03_023_8017D4A4(SceneTask *arg0) {
-    func_sc03_023_8017D670();
+s32 RoomEntryStep_0(SceneTask *arg0) {
+    StartRoomEntryAction();
     StartFade(0);
     arg0->unk15 = (u8) (arg0->unk15 + 1);
     return 0;
 }
 
-s32 func_sc03_023_8017D4E8(void) {
+s32 RoomEntryStep_1(void) {
     return (FadeStep(0) & 0xFFFF) != 0;
 }
 
-void func_sc03_023_8017D50C(SceneTask *arg0) {
+void RoomExitTask(SceneTask *arg0) {
     D_sc03_023_80182904[arg0->unk15]();
 }
 
-s32 func_sc03_023_8017D548(SceneTask *arg0) {
-    func_sc03_023_8017D698();
+s32 RoomExitStep_0(SceneTask *arg0) {
+    StartRoomExitAction();
     arg0->unk28 = 0xA;
     arg0->unk15 = (u8) (arg0->unk15 + 1);
     return 0;
 }
 
-s32 func_sc03_023_8017D588(SceneTask *arg0) {
+s32 RoomExitStep_1(SceneTask *arg0) {
     s32 temp_v0;
 
     temp_v0 = arg0->unk28 - 1;
@@ -652,17 +653,17 @@ void MapChangeFadeStep(void) {
     func_800D1EBC();
 }
 
-void func_sc03_023_8017D624(void) {
+void RoomBeforeLoad(void) {
     if (((u32) (GetVar(0xCC) & 0xFF) < 0xFU) && (GetVar(0xCC) & 0xFF)) {
         SetVar(0xCC, 1);
     }
 }
 
-void func_sc03_023_8017D670(void) {
+void StartRoomEntryAction(void) {
     StartPlayerActionScript((s32) &D_sc03_023_80182910, 0x01000000);
 }
 
-void func_sc03_023_8017D698(void) {
+void StartRoomExitAction(void) {
     StartPlayerActionScript((s32) &D_sc03_023_8018291C, 0x01000000);
 }
 
@@ -674,11 +675,11 @@ s32 ChasePushBlockEndPush(void) {
     return SignalActionScript();
 }
 
-void func_sc03_023_8017D708(u8 *arg0) {
+void PushRevealItemActionMain(u8 *arg0) {
     D_sc03_023_801829DC[AF(arg0, u8, 0x216)]();
 }
 
-void func_sc03_023_8017D744(s32 arg0, s32 arg1) {
+void PushRevealItemActionStep_0(s32 arg0, s32 arg1) {
     BumpSub2Copy(arg0, arg1);
     HasFreeItemSlot(arg0);
 }
@@ -800,8 +801,8 @@ void RoomCameraFollowFocus(Camera *o, s32 a1) {
         o->pad05[0] = x;
         o->distTo = D_sc03_023_801829F4[x];
     }
-    o->proj = (s16)EaseValue(AF(o, s16, 8), AF(o, s16, 0xC), 4);
-    o->dist = (s16)EaseValue(AF(o, s16, 0x10), AF(o, s16, 0x14), 4);
+    o->proj = (s16)EaseValue((s16)o->proj, (s16)o->projTo, 4);
+    o->dist = (s16)EaseValue((s16)o->dist, (s16)o->distTo, 4);
     o->angle.vx = EaseAngle(o->angle.vx, o->angleTo.vx, 4);
     o->angle.vy = EaseAngle(o->angle.vy, o->angleTo.vy, 4);
     o->angle.vz = EaseAngle(o->angle.vz, o->angleTo.vz, 4);
@@ -828,7 +829,7 @@ void ChasePushBlockHandler(StageActor *arg0) {
     D_sc03_023_80182A64[arg0->state]();
 }
 
-void FollowLenoHit(StageActor *o) {
+void FollowLenoHit(FollowLenoA552Actor *o) {
     s16 t;
     ModelObj *p;
 
@@ -856,7 +857,7 @@ void FollowLenoHit(StageActor *o) {
     PlaySoundId(0x526, 0);
 }
 
-void FollowLenoRecover(StageActor *arg0) {
+void FollowLenoRecover(FollowLenoA552Actor *arg0) {
     arg0->animTimer = 1;
     arg0->timer = 1;
     arg0->hitState = 0x8810;
@@ -869,7 +870,7 @@ void FollowLenoRecover(StageActor *arg0) {
 
 extern void (*D_sc03_023_80182ADC[])();
 extern void (*D_sc03_023_80182AC4[])();
-void FollowLenoHandler(StageActor *o) {
+void FollowLenoHandler(FollowLenoA552Actor *o) {
     if (o->state != 0) {
         if (o->hp < 0x3D4) {
             D_sc03_023_80182ADC[o->work102]();
@@ -881,7 +882,7 @@ void FollowLenoHandler(StageActor *o) {
     }
 }
 
-void FollowLenoSquash(StageActor *arg0, s32 arg1, s32 arg2) {
+void FollowLenoSquash(FollowLenoA552Actor *arg0, s32 arg1, s32 arg2) {
     ModelObj *temp_v1;
 
     arg0->shrinkTimer = 0;
@@ -897,7 +898,7 @@ void FollowLenoSquash(StageActor *arg0, s32 arg1, s32 arg2) {
     PlaySoundId(0x526, 0, arg2);
 }
 
-void FollowLenoSquashStep(StageActor *o) {
+void FollowLenoSquashStep(FollowLenoA552Actor *o) {
     s32 t;
     switch (o->stateCount) {
     case 0:
@@ -1019,7 +1020,7 @@ void ChasePushBlockWait(StageActor *arg0) {
 
 void ChasePushBlockSlide(StageActor *arg0, s32 arg1, s32 arg2) {
     s32 temp_v0_2;
-    s32 temp_v0_3;
+    SpriteFxActor *temp_v0_3;
     u16 temp_v0;
 
     temp_v0 = (u16)arg0->unk84 + 1;
@@ -1037,9 +1038,9 @@ void ChasePushBlockSlide(StageActor *arg0, s32 arg1, s32 arg2) {
     arg0->pos[0].h.i = (u16) ((u16)arg0->pos[0].h.i ^ 2);
     temp_v0_3 = SpawnKind1C((s32) arg0, 1);
     if (temp_v0_3 != 0) {
-        AF(temp_v0_3, u16, 6) = (u16) (AF(temp_v0_3, u16, 6) - 0x20);
-        AF(temp_v0_3, u16, 6) = (u16) (AF(temp_v0_3, u16, 6) + (rand() & 0x3F));
-        AF(temp_v0_3, u16, 0xE) = (u16) (AF(temp_v0_3, u16, 0xE) - (rand() & 0x1F));
+        temp_v0_3->pos[0].h.i = (u16) ((u16)temp_v0_3->pos[0].h.i - 0x20);
+        temp_v0_3->pos[0].h.i = (u16) ((u16)temp_v0_3->pos[0].h.i + (rand() & 0x3F));
+        temp_v0_3->pos[2].h.i = (u16) ((u16)temp_v0_3->pos[2].h.i - (rand() & 0x1F));
     }
 }
 
@@ -1053,7 +1054,7 @@ static inline u8 flag_cc_is_0e(void) {
     return 0;
 }
 
-void FollowLenoInit(StageActor *o) {
+void FollowLenoInit(FollowLenoA552Actor *o) {
     if (SetupActor((s32) o, (s32) &D_sc03_023_80182A84) != 0) {
         o->reactive = 1;
         o->reactMask = 0x4000;
@@ -1072,7 +1073,7 @@ void FollowLenoInit(StageActor *o) {
         o->pos[0].w = g_PlayerPosX;
         AF(o, u16, 6) -= 0x40;
         o->pos[2].w = D_80126B64;
-        AF(o, s16, 0xDC) = -0x40;
+        o->unkDC = -0x40;
         D_801270C8[0] = (s32) o;
     }
 }
@@ -1095,7 +1096,7 @@ void FollowLenoRunPath(Mover *arg0) {
     }
 }
 
-void FollowLenoRunToSpot(StageActor *arg0) {
+void FollowLenoRunToSpot(FollowLenoA552Actor *arg0) {
     s32 temp_v0;
 
     if (arg0->pos[0].h.i < -0xA9) {
@@ -1114,10 +1115,10 @@ void FollowLenoRunToSpot(StageActor *arg0) {
     }
 }
 
-void FollowLenoFace(StageActor *o) {
+void FollowLenoFace(FollowLenoA552Actor *o) {
     o->model->rot.vy += TurnStepToPlayer(o, 4);
     if (--o->timer == 0) {
-        if ((AF(o, u8, 0xFF) ^= 1) != 0) {
+        if ((o->unkFF ^= 1) != 0) {
             o->timer = 5;
             SetScript((s32) o, (s32) &D_sc03_023_80193390);
             PlaySoundId(0x525, 0);
@@ -1128,7 +1129,7 @@ void FollowLenoFace(StageActor *o) {
     }
 }
 
-void FollowLenoSidestep(StageActor *arg0) {
+void FollowLenoSidestep(FollowLenoA552Actor *arg0) {
     s32 temp_v1;
 
     arg0->pos[0].h.i = (u16) ((u16)arg0->pos[0].h.i - 3);
@@ -1141,17 +1142,17 @@ void FollowLenoSidestep(StageActor *arg0) {
     }
 }
 
-void FollowLenoWaitVarF(StageActor *arg0) {
+void FollowLenoWaitVarF(FollowLenoA552Actor *arg0) {
     if ((GetVar(0xCC) & 0xFF) == 0xF) {
         arg0->hp = 0x1F4;
     }
 }
 
-void FollowLenoCaught(StageActor *arg0) {
+void FollowLenoCaught(FollowLenoA552Actor *arg0) {
     s32 temp_v1;
 
     SetScript(arg0, (s32) &D_sc03_023_80193608);
-    temp_v1 = arg0->pos[0].h.i - AF(arg0, s16, 0xDC);
+    temp_v1 = arg0->pos[0].h.i - arg0->unkDC;
     if (temp_v1 < -0x60) {
         arg0->model->rot.vy = 0xC00;
     } else if (temp_v1 >= 0x61) {
@@ -1199,7 +1200,7 @@ void FollowLenoCaughtStep(u8 *arg0) {
     }
 }
 
-void FollowLenoCaughtLeave(StageActor *arg0) {
+void FollowLenoCaughtLeave(FollowLenoA552Actor *arg0) {
     s32 temp_v0;
     ModelObj *p;
     u16 t;
@@ -1220,7 +1221,7 @@ void FollowLenoCaughtLeave(StageActor *arg0) {
         arg0->pos[0].w += arg0->vel[0].w;
         arg0->pos[2].w += arg0->vel[2].w;
     }
-    if (arg0->pos[2].h.i - AF(arg0, s16, 0xDE) < -0x320) {
+    if (arg0->pos[2].h.i - arg0->unkDE < -0x320) {
         FreeActor(arg0);
     } else {
         t = (u16)arg0->unk84 - 1;
@@ -1254,7 +1255,7 @@ void PushRevealInit(StageActor *arg0) {
         RejectSpawn((s32) arg0);
         return;
     }
-    func_8001CA1C(temp_v0, (s32) &D_sc03_023_80182AE8);
+    InitModelKind3(temp_v0, (s32) &D_sc03_023_80182AE8);
     SetScript((s32) arg0, (s32) &D_sc03_023_80182AF4);
     arg0->state = 1;
 }
@@ -1275,7 +1276,7 @@ void PerchFlyerInit(StageActor *o) {
         RejectSpawn(o);
         return;
     }
-    func_8001CA1C(p, &D_sc03_023_80182B10);
+    InitModelKind3(p, &D_sc03_023_80182B10);
     if (rand() & 1) {
         SetScript((s32) o, (s32) &D_sc03_023_80182BFC);
     } else {

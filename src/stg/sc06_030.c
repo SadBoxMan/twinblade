@@ -2,6 +2,7 @@
 #include "gte.h"
 #include "psyq.h"
 #include "game.h"
+#include "actor_kinds.h"
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
 void UnusedBE9C(void) {
@@ -59,7 +60,7 @@ void SpawnBossGaugeDefault(s32 arg0, s32 arg1) {
     SpawnGaugeFromDef(arg0, arg1, 0xC, 0);
 }
 
-void func_sc06_030_8017BEE0(s32 arg0, s32 arg1, s16 arg2) {
+void SpawnBossGaugeStyle(s32 arg0, s32 arg1, s16 arg2) {
     SpawnGaugeFromDef(arg0, arg1, (s32) arg2, 0);
 }
 
@@ -96,13 +97,13 @@ extern u8 D_sc06_030_80185DA0;
 extern u8 D_sc06_030_80185DB8;
 extern s32 AllocActorModel();
 extern void RejectSpawn();
-extern void func_8001CA1C();
+extern void InitModelKind3();
 extern u8 D_sc06_030_8018F280;
 extern void InitModel();
 extern void SpawnShadow();
 extern s32 MoveCollide();
 extern u8 D_sc06_030_8018F000;
-extern s32 func_sc06_030_801810D0();
+extern s32 TurnWithBlock();
 extern void NextPlayerActionHandler();
 extern void BumpSub2Copy();
 
@@ -130,7 +131,7 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
 typedef struct { u32 x; u32 y; u32 z; u32 n; u32 *poly; } ChunkDCM;
 typedef struct { s32 zbox; s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteDCM;
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
 extern u16 g_Actors;
@@ -175,7 +176,7 @@ extern s32 SpawnFromDef();
 
 s32 SpawnGaugeFromDef(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     FeS14s s;
-    s32 r;
+    StageActor *r;
 
     s.a = 0x6B;
     s.x = -0x94;
@@ -187,8 +188,8 @@ s32 SpawnGaugeFromDef(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s.f = ((s32 *)&D_sc06_030_80185868)[(s16) arg2];
     r = SpawnFromDef((s32) &s);
     if (r != 0) {
-        AF(r, s32, 0xD4) = arg0;
-        AF(r, s32, 0xD8) = arg1;
+        r->workD4 = arg0;
+        r->workD8 = arg1;
     }
     return r;
 }
@@ -242,7 +243,7 @@ void FreeBossGauge(void) {
     }
 }
 
-void BossGaugeMain(StageActor *arg0) {
+void BossGaugeMain(BossGaugeActor *arg0) {
     D_sc06_030_80185898[arg0->state]();
 }
 
@@ -251,7 +252,7 @@ extern s32 PosDist();
 extern void func_800D1724();
 extern void SVecToPos();
 
-extern void func_sc06_030_80180FF4();
+extern void FindTurnBlock();
 extern s32 AngleDist();
 extern u8 *D_sc06_030_801B9F10;
 extern s32 StopWithGravity();
@@ -267,8 +268,8 @@ extern s32 PlayerEvent200();
 extern s32 SpawnKind205();
 
 extern u8 D_sc06_030_8019F06C;
-extern WMtx D_800AF648;
-extern WorkHead D_800AF630;
+extern WMtx g_WorkWsm;
+extern WorkHead g_Work;
 extern s16 D_sc06_030_80185D62;
 extern s32 TurnStepToPlayer();
 extern s32 DistSqToPlayer();
@@ -305,7 +306,7 @@ typedef struct { CV a; CV b; u8 pad[0x38]; } E40;
 typedef struct { u8 b[4]; } B4;
 extern s16 D_sc06_030_80185864; extern s16 D_sc06_030_80185858; extern s16 D_sc06_030_8018584C; extern u8 D_sc06_030_801B9E38; extern u8 *AllocActorSprite(); extern void SjisToGlyphs(); extern void InitTextSprite(); extern s16 D_sc06_030_801B9E60; extern s16 D_sc06_030_801B9E70; extern s16 D_sc06_030_801B9E6A; extern s16 D_sc06_030_801B9E62; extern s16 D_sc06_030_801B9E7A; extern s16 D_sc06_030_801B9E72; extern s16 D_sc06_030_801B9E9E; extern s16 D_sc06_030_801B9E96; extern s16 D_sc06_030_801B9EAE; extern s16 D_sc06_030_801B9EA6; extern s16 D_sc06_030_801B9EC8; extern s16 D_sc06_030_801B9ED8; extern s16 D_sc06_030_801B9ED2; extern s16 D_sc06_030_801B9ECA; extern s16 D_sc06_030_801B9EE2; extern s16 D_sc06_030_801B9EDA; extern s16 D_sc06_030_801B9ECC; extern s16 D_sc06_030_801B9E98; extern s16 D_sc06_030_801B9E64; extern u8 D_sc06_030_801B9E88; extern u8 D_sc06_030_801B9E80; extern u8 D_sc06_030_801B9E8C; extern u8 D_sc06_030_801B9E84; extern u8 D_sc06_030_801B9E89; extern u8 D_sc06_030_801B9E81; extern u8 D_sc06_030_801B9E8E; extern u8 D_sc06_030_801B9E8A; extern u8 D_sc06_030_801B9E86; extern u8 D_sc06_030_801B9E82; extern u8 D_sc06_030_801B9EBC; extern u8 D_sc06_030_801B9EB4; extern u8 D_sc06_030_801B9EBD; extern u8 D_sc06_030_801B9EB5; extern u8 D_sc06_030_801B9EC1; extern u8 D_sc06_030_801B9EB9; extern u8 D_sc06_030_801B9EF4; extern u8 D_sc06_030_801B9EF0; extern u8 D_sc06_030_801B9EEC; extern u8 D_sc06_030_801B9EE8; extern u8 D_sc06_030_801B9EF5; extern u8 D_sc06_030_801B9EF1; extern u8 D_sc06_030_801B9EED; extern u8 D_sc06_030_801B9EE9; extern u8 D_sc06_030_801B9EF6; extern u8 D_sc06_030_801B9EF2; extern u8 D_sc06_030_801B9EEE; extern u8 D_sc06_030_801B9EEA; extern u8 D_sc06_030_801B9EC2; extern u8 D_sc06_030_801B9EBE; extern u8 D_sc06_030_801B9EBA; extern u8 D_sc06_030_801B9EB6; extern s32 D_sc06_030_801B9EC4; extern s32 D_sc06_030_801B9E90; extern s32 D_sc06_030_801B9EF8;
 
-void BossGaugeInit(StageActor *o) {
+void BossGaugeInit(BossGaugeActor *o) {
     SpriteRec *m;
     s16 x1;
     s16 y1;
@@ -415,10 +416,10 @@ typedef struct { u32 tag; u32 code; } PMODE;
 typedef struct { u8 pad[0x10]; XY t[13]; } FANUV;
 extern void DrawPrimG4ScreenDithered();
 
-void BossGaugeUpdate(StageActor *arg0) {
+void BossGaugeUpdate(BossGaugeActor *arg0) {
     s16 cur = arg0->work108;
-    s32 tgt = *AF(arg0, s16 *, 0xD4);
-    s32 max = *AF(arg0, s16 *, 0xD8);
+    s32 tgt = *arg0->workD4;
+    s32 max = *arg0->workD8;
     s32 half;
     s16 n;
 
@@ -533,7 +534,7 @@ void DrawRoomMeshC(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -931,26 +932,26 @@ void RoomCameraMode_0(Camera *arg0) {
     EaseCameraAroundPoint(arg0, (u8 *) &v);
 }
 
-void EaseCameraAroundPoint(Camera *arg0, u8 *arg1) {
+void EaseCameraAroundPoint(Camera *arg0, Vec3s *arg1) {
     FeMtx m;
     FeSv v;
     FeSv o;
 
-    arg0->proj = (s16) EaseValue(AF(arg0, s16, 8), AF(arg0, s16, 0xC), 4);
-    arg0->dist = (s16) EaseValue(AF(arg0, s16, 0x10), AF(arg0, s16, 0x14), 4);
+    arg0->proj = (s16) EaseValue((s16)arg0->proj, (s16)arg0->projTo, 4);
+    arg0->dist = (s16) EaseValue((s16)arg0->dist, (s16)arg0->distTo, 4);
     arg0->angle.vx = EaseAngle(arg0->angle.vx, arg0->angleTo.vx, 4);
     arg0->angle.vy = EaseAngle(arg0->angle.vy, arg0->angleTo.vy, 4);
     arg0->angle.vz = EaseAngle(arg0->angle.vz, arg0->angleTo.vz, 4);
     arg0->ofs.x = EaseValue(arg0->ofs.x, arg0->ofsTo.x, 0x10);
     arg0->ofs.y = EaseValue(arg0->ofs.y, arg0->ofsTo.y, 0x10);
     arg0->ofs.z = EaseValue(arg0->ofs.z, arg0->ofsTo.z, 0x10);
-    arg0->base.vrx = arg0->ofs.x + AF(arg1, s16, 0);
-    arg0->base.vry = arg0->ofs.y + AF(arg1, s16, 2);
-    arg0->base.vrz = arg0->ofs.z + AF(arg1, s16, 4);
+    arg0->base.vrx = arg0->ofs.x + arg1->x;
+    arg0->base.vry = arg0->ofs.y + arg1->y;
+    arg0->base.vrz = arg0->ofs.z + arg1->z;
     RotMatrixZYX((u8 *)arg0 + 0x18, &m);
-    m.t[0] = arg0->ofs.x + AF(arg1, s16, 0);
-    m.t[1] = arg0->ofs.y + AF(arg1, s16, 2);
-    m.t[2] = arg0->ofs.z + AF(arg1, s16, 4);
+    m.t[0] = arg0->ofs.x + arg1->x;
+    m.t[1] = arg0->ofs.y + arg1->y;
+    m.t[2] = arg0->ofs.z + arg1->z;
     v.x = 0;
     v.y = 0;
     v.z = arg0->dist;
@@ -960,11 +961,11 @@ void EaseCameraAroundPoint(Camera *arg0, u8 *arg1) {
     arg0->base.vpz = o.z;
 }
 
-void DrawFullScreenFade(StageActor *o) {
+void DrawFullScreenFade(BenActor *o) {
     u32 *ot;
     u8 *p;
 
-    ot = g_WorldOtOrg[D_800B9A02].ot;
+    ot = g_WorldOtOrg[g_WorkFrame].ot;
     p = AllocPrim(0x30);
     if (p != 0) {
         SetDrawMode(p, 0, 0, (u16) GetTPage(0, 1, 0, 0), 0);
@@ -995,7 +996,7 @@ void DrawFullScreenFade(StageActor *o) {
     }
 }
 
-void BossHurt(StageActor *o) {
+void BossHurt(BenActor *o) {
     s32 k;
     ActorInit *p;
     s32 d;
@@ -1068,30 +1069,30 @@ extern s32 D_sc06_030_8019F9C4[];
 extern s16 D_sc06_030_80185B6C[];
 extern s16 D_sc06_030_80185B18[];
 
-void BenLeap(StageActor *o) {
+void BenLeap(BenActor *o) {
     SV8 v;
     SV8 pos;
     s32 sxy;
     s32 p;
     s32 flag;
     s32 w;
-    u8 *m;
-    u8 *q;
+    ModelObj *m;
+    StageActor *q;
     s32 a;
     s32 c;
 
-    m = (u8 *)o->ext0;
+    m = o->ext0;
     switch (o->stateCount) {
     case 0:
         SetScript(o, &D_sc06_030_8019F454);
-        AF(m, s32, 4) &= 0x7FFFFFFF;
-        AF(m, s32, 0x20) = D_sc06_030_8019F75C[o->index * 2];
+        m->unk04 &= 0x7FFFFFFF;
+        m->pose = D_sc06_030_8019F75C[o->index * 2];
         o->stateCount = 1;
         pos.x = o->model->coord.coord.t[0];
         pos.y = o->model->coord.coord.t[1];
         pos.z = o->model->coord.coord.t[2];
-        SetRotMatrix(&D_800AF630.wsm);
-        SetTransMatrix(&D_800AF648);
+        SetRotMatrix(&g_Work.wsm);
+        SetTransMatrix(&g_WorkWsm);
         RotTransPers(&pos, &sxy, &p, &flag);
         if (flag >= 0 && (u16) (((s16 *)&sxy)[0] + 0x9F) < 0x13F && (u16) (((s16 *)&sxy)[1] + 0x77) < 0xEF) {
             w = ((((s16 *)&sxy)[0] << 7) + 0x5000) / 320;
@@ -1113,8 +1114,8 @@ void BenLeap(StageActor *o) {
             pos.x = o->model->coord.coord.t[0];
             pos.y = o->model->coord.coord.t[1];
             pos.z = o->model->coord.coord.t[2];
-            SetRotMatrix(&D_800AF630.wsm);
-            SetTransMatrix(&D_800AF648);
+            SetRotMatrix(&g_Work.wsm);
+            SetTransMatrix(&g_WorkWsm);
             RotTransPers(&pos, &sxy, &p, &flag);
             if (flag >= 0 && (u16) (((s16 *)&sxy)[0] + 0x9F) < 0x13F && (u16) (((s16 *)&sxy)[1] + 0x77) < 0xEF) {
                 w = ((((s16 *)&sxy)[0] << 7) + 0x5000) / 320;
@@ -1133,16 +1134,16 @@ void BenLeap(StageActor *o) {
             a += (rand() & 0x3FF) - 0x200;
             a &= 0xFFF;
             o->workFE = 0x800;
-            AF(o, s16, 0xDC) = o->pos[0].h.i;
-            AF(o, s16, 0xDE) = -((rsin(a) * 0x160) >> 12) - o->pos[0].h.i;
-            AF(o, s16, 0xE0) = o->pos[1].h.i;
-            AF(o, s16, 0xE2) = -0x200 - o->pos[1].h.i;
-            AF(o, s16, 0xE4) = o->pos[2].h.i;
+            o->unkDC = o->pos[0].h.i;
+            o->unkDE = -((rsin(a) * 0x160) >> 12) - o->pos[0].h.i;
+            o->unkE0 = o->pos[1].h.i;
+            o->unkE2 = -0x200 - o->pos[1].h.i;
+            o->unkE4 = o->pos[2].h.i;
             c = rcos(a);
             o->work100 = (a + 0x800) & 0xFFF;
-            AF(o, s16, 0xE6) = -((c * 0x160) >> 12) - o->pos[2].h.i;
+            o->unkE6 = -((c * 0x160) >> 12) - o->pos[2].h.i;
         } else {
-            AF(m, s32, 0x20) = D_sc06_030_8019F75C[o->index * 2];
+            m->pose = D_sc06_030_8019F75C[o->index * 2];
         }
         break;
     case 2:
@@ -1155,10 +1156,10 @@ void BenLeap(StageActor *o) {
             SetScript(o, &D_sc06_030_8019F51C);
             o->workEC = (rand() & 3) * 20;
         }
-        o->pos[0].h.i = AF(o, s16, 0xDC) + (((rcos(o->workFE) + 0x1000) * AF(o, s16, 0xDE)) >> 13);
-        o->pos[1].h.i = AF(o, s16, 0xE0) + (((rcos(o->workFE) + 0x1000) * AF(o, s16, 0xE2)) >> 13);
-        o->pos[2].h.i = AF(o, s16, 0xE4) + (((rcos(o->workFE) + 0x1000) * AF(o, s16, 0xE6)) >> 13);
-        AF(m, s32, 0x20) = D_sc06_030_8019F89C[o->index * 2];
+        o->pos[0].h.i = o->unkDC + (((rcos(o->workFE) + 0x1000) * o->unkDE) >> 13);
+        o->pos[1].h.i = o->unkE0 + (((rcos(o->workFE) + 0x1000) * o->unkE2) >> 13);
+        o->pos[2].h.i = o->unkE4 + (((rcos(o->workFE) + 0x1000) * o->unkE6) >> 13);
+        m->pose = D_sc06_030_8019F89C[o->index * 2];
         if (o->unk84 != 0) {
             o->unk84--;
         } else {
@@ -1166,8 +1167,8 @@ void BenLeap(StageActor *o) {
             pos.x = o->model->coord.coord.t[0];
             pos.y = o->model->coord.coord.t[1];
             pos.z = o->model->coord.coord.t[2];
-            SetRotMatrix(&D_800AF630.wsm);
-            SetTransMatrix(&D_800AF648);
+            SetRotMatrix(&g_Work.wsm);
+            SetTransMatrix(&g_WorkWsm);
             RotTransPers(&pos, &sxy, &p, &flag);
             if (flag >= 0 && (u16) (((s16 *)&sxy)[0] + 0x9F) < 0x13F && (u16) (((s16 *)&sxy)[1] + 0x77) < 0xEF) {
                 w = ((((s16 *)&sxy)[0] << 7) + 0x5000) / 320;
@@ -1187,9 +1188,9 @@ void BenLeap(StageActor *o) {
         o->model->rot.vy = o->work100;
         o->pos[0].h.i = (rsin(o->work100) * 0x160) >> 12;
         o->pos[2].h.i = (rcos(o->work100) * 0x160) >> 12;
-        AF(o, s16, 0xE0) = (AF(o, s16, 0xE0) + 0x80) & 0xFFF;
-        o->pos[1].h.i = ((rsin(AF(o, s16, 0xE0)) * 32) >> 12) - 0x200;
-        AF(m, s32, 0x20) = D_sc06_030_8019FAD4[o->index * 2];
+        o->unkE0 = (o->unkE0 + 0x80) & 0xFFF;
+        o->pos[1].h.i = ((rsin(o->unkE0) * 32) >> 12) - 0x200;
+        m->pose = D_sc06_030_8019FAD4[o->index * 2];
         if (o->unk84 != 0) {
             o->unk84--;
         } else {
@@ -1197,8 +1198,8 @@ void BenLeap(StageActor *o) {
             pos.x = o->model->coord.coord.t[0];
             pos.y = o->model->coord.coord.t[1];
             pos.z = o->model->coord.coord.t[2];
-            SetRotMatrix(&D_800AF630.wsm);
-            SetTransMatrix(&D_800AF648);
+            SetRotMatrix(&g_Work.wsm);
+            SetTransMatrix(&g_WorkWsm);
             RotTransPers(&pos, &sxy, &p, &flag);
             if (flag >= 0 && (u16) (((s16 *)&sxy)[0] + 0x9F) < 0x13F && (u16) (((s16 *)&sxy)[1] + 0x77) < 0xEF) {
                 w = ((((s16 *)&sxy)[0] << 7) + 0x5000) / 320;
@@ -1219,12 +1220,12 @@ void BenLeap(StageActor *o) {
             q = SpawnActor(0x30B, o);
             if (q != 0) {
                 FaceHelper(o, &D_sc06_030_80185D70, &v);
-                AF(q, s16, 6) = AF(q, s16, 0x88) = v.x;
-                AF(q, s16, 0xA) = AF(q, s16, 0x8A) = v.y;
-                AF(q, s16, 0xE) = AF(q, s16, 0x8C) = v.z;
-                AF(q, s32, 0x10) = (D_sc06_030_80185B18[D_sc06_030_80185B6C[o->workEC]] - AF(q, s16, 6)) << 11;
-                AF(q, s32, 0x14) = (-0x182 - AF(q, s16, 0xA)) << 11;
-                AF(q, s32, 0x18) = (D_sc06_030_80185B18[D_sc06_030_80185B6C[o->workEC] + 1] - AF(q, s16, 0xE)) << 11;
+                q->pos[0].h.i = q->origin[0] = v.x;
+                q->pos[1].h.i = q->origin[1] = v.y;
+                q->pos[2].h.i = q->origin[2] = v.z;
+                q->vel[0].w = (D_sc06_030_80185B18[D_sc06_030_80185B6C[o->workEC]] - q->pos[0].h.i) << 11;
+                q->vel[1].w = (-0x182 - q->pos[1].h.i) << 11;
+                q->vel[2].w = (D_sc06_030_80185B18[D_sc06_030_80185B6C[o->workEC] + 1] - q->pos[2].h.i) << 11;
                 PlaySoundId(0x943, 0);
             }
             o->workEC++;
@@ -1242,7 +1243,7 @@ void BenLeap(StageActor *o) {
             o->stateCount = 5;
             o->timer = 0x8E;
         }
-        AF(m, s32, 0x20) = D_sc06_030_8019F89C[o->index * 2];
+        m->pose = D_sc06_030_8019F89C[o->index * 2];
         if (o->unk84 != 0) {
             o->unk84--;
         } else {
@@ -1250,8 +1251,8 @@ void BenLeap(StageActor *o) {
             pos.x = o->model->coord.coord.t[0];
             pos.y = o->model->coord.coord.t[1];
             pos.z = o->model->coord.coord.t[2];
-            SetRotMatrix(&D_800AF630.wsm);
-            SetTransMatrix(&D_800AF648);
+            SetRotMatrix(&g_Work.wsm);
+            SetTransMatrix(&g_WorkWsm);
             RotTransPers(&pos, &sxy, &p, &flag);
             if (flag >= 0 && (u16) (((s16 *)&sxy)[0] + 0x9F) < 0x13F && (u16) (((s16 *)&sxy)[1] + 0x77) < 0xEF) {
                 w = ((((s16 *)&sxy)[0] << 7) + 0x5000) / 320;
@@ -1283,14 +1284,14 @@ void BenLeap(StageActor *o) {
                 v.z = 0;
             }
             o->workFE = 0;
-            AF(o, s16, 0xDC) = v.x;
-            AF(o, s16, 0xDE) = o->pos[0].h.i - v.x;
-            AF(o, s16, 0xE0) = -0x182;
-            AF(o, s16, 0xE2) = o->pos[1].h.i + 0x182;
-            AF(o, s16, 0xE4) = v.z;
-            AF(o, s16, 0xE6) = o->pos[2].h.i - v.z;
+            o->unkDC = v.x;
+            o->unkDE = o->pos[0].h.i - v.x;
+            o->unkE0 = -0x182;
+            o->unkE2 = o->pos[1].h.i + 0x182;
+            o->unkE4 = v.z;
+            o->unkE6 = o->pos[2].h.i - v.z;
         }
-        AF(m, s32, 0x20) = D_sc06_030_8019F89C[o->index * 2];
+        m->pose = D_sc06_030_8019F89C[o->index * 2];
         if (o->unk84 != 0) {
             o->unk84--;
         } else {
@@ -1298,8 +1299,8 @@ void BenLeap(StageActor *o) {
             pos.x = o->model->coord.coord.t[0];
             pos.y = o->model->coord.coord.t[1];
             pos.z = o->model->coord.coord.t[2];
-            SetRotMatrix(&D_800AF630.wsm);
-            SetTransMatrix(&D_800AF648);
+            SetRotMatrix(&g_Work.wsm);
+            SetTransMatrix(&g_WorkWsm);
             RotTransPers(&pos, &sxy, &p, &flag);
             if (flag >= 0 && (u16) (((s16 *)&sxy)[0] + 0x9F) < 0x13F && (u16) (((s16 *)&sxy)[1] + 0x77) < 0xEF) {
                 w = ((((s16 *)&sxy)[0] << 7) + 0x5000) / 320;
@@ -1316,7 +1317,7 @@ void BenLeap(StageActor *o) {
     case 6:
         o->model->rot.vy += TurnStepToPlayer(o, 8);
         o->workFE += 0x20;
-        AF(m, s32, 0x20) = D_sc06_030_8019F89C[o->index * 2];
+        m->pose = D_sc06_030_8019F89C[o->index * 2];
         if (o->unk84 != 0) {
             o->unk84--;
         } else {
@@ -1324,8 +1325,8 @@ void BenLeap(StageActor *o) {
             pos.x = o->model->coord.coord.t[0];
             pos.y = o->model->coord.coord.t[1];
             pos.z = o->model->coord.coord.t[2];
-            SetRotMatrix(&D_800AF630.wsm);
-            SetTransMatrix(&D_800AF648);
+            SetRotMatrix(&g_Work.wsm);
+            SetTransMatrix(&g_WorkWsm);
             RotTransPers(&pos, &sxy, &p, &flag);
             if (flag >= 0 && (u16) (((s16 *)&sxy)[0] + 0x9F) < 0x13F && (u16) (((s16 *)&sxy)[1] + 0x77) < 0xEF) {
                 w = ((((s16 *)&sxy)[0] << 7) + 0x5000) / 320;
@@ -1344,34 +1345,34 @@ void BenLeap(StageActor *o) {
         if (o->workFE >= 0x800) {
             o->stateCount = 7;
         }
-        o->pos[0].h.i = AF(o, s16, 0xDC) + (((rcos(o->workFE) + 0x1000) * AF(o, s16, 0xDE)) >> 13);
-        o->pos[1].h.i = AF(o, s16, 0xE0) + (((rcos(o->workFE) + 0x1000) * AF(o, s16, 0xE2)) >> 13);
-        o->pos[2].h.i = AF(o, s16, 0xE4) + (((rcos(o->workFE) + 0x1000) * AF(o, s16, 0xE6)) >> 13);
+        o->pos[0].h.i = o->unkDC + (((rcos(o->workFE) + 0x1000) * o->unkDE) >> 13);
+        o->pos[1].h.i = o->unkE0 + (((rcos(o->workFE) + 0x1000) * o->unkE2) >> 13);
+        o->pos[2].h.i = o->unkE4 + (((rcos(o->workFE) + 0x1000) * o->unkE6) >> 13);
         break;
     case 7:
         if (o->animTimer == 0) {
             o->state = 2;
-            AF(m, s32, 4) |= 0x80000000;
+            m->unk04 |= 0x80000000;
             o->timer = 0x1E;
             o->unkFC = 1;
             SetScript(o, &D_sc06_030_8019EC8C);
         } else {
-            AF(m, s32, 0x20) = D_sc06_030_8019F9C4[o->index * 2];
+            m->pose = D_sc06_030_8019F9C4[o->index * 2];
         }
         break;
     }
-    AF(m, s16, 8) = o->pos[0].h.i;
-    AF(m, s16, 0xA) = o->pos[1].h.i;
-    AF(m, s16, 0xC) = o->pos[2].h.i;
-    AF(m, s16, 0xA) += 0x10;
-    AF(m, s16, 0x10) = o->model->rot.vx;
-    AF(m, s16, 0x12) = o->model->rot.vy;
-    AF(m, s16, 0x14) = o->model->rot.vz;
+    m->pos[0] = o->pos[0].h.i;
+    m->pos[1] = o->pos[1].h.i;
+    m->pos[2] = o->pos[2].h.i;
+    m->pos[1] += 0x10;
+    m->rot.vx = o->model->rot.vx;
+    m->rot.vy = o->model->rot.vy;
+    m->rot.vz = o->model->rot.vz;
     o->work104 = (s16)(o->work104 + 0x20) % 160;
     LoadImage((s32) &D_sc06_030_80185AA8, (s32) (o->work104 + &D_sc06_030_80185928));
 }
 
-void BenSpreadShot(StageActor *o) {
+void BenSpreadShot(BenActor *o) {
     SV8 v;
     s32 i;
     Mover *p;
@@ -1412,9 +1413,9 @@ void BenSpreadShot(StageActor *o) {
     }
 }
 
-void BenTripleShot(StageActor *o) {
+void BenTripleShot(BenActor *o) {
     SV8 v;
-    u8 *p;
+    StageActor *p;
     s32 a;
 
     switch (o->stateCount) {
@@ -1442,12 +1443,12 @@ void BenTripleShot(StageActor *o) {
                 FaceHelper(o, &D_sc06_030_80185D78, &v);
                 p = SpawnActor(0x30D, o);
                 if (p != 0) {
-                    AF(p, s16, 6) = AF(p, s16, 0x88) = v.x;
-                    AF(p, s16, 0xA) = AF(p, s16, 0x8A) = v.y;
-                    AF(p, s16, 0xE) = AF(p, s16, 0x8C) = v.z;
+                    p->pos[0].h.i = p->origin[0] = v.x;
+                    p->pos[1].h.i = p->origin[1] = v.y;
+                    p->pos[2].h.i = p->origin[2] = v.z;
                     a = HeadingToTarget(p);
-                    AF(p, s32, 0x10) = -rsin(a) * 0x180;
-                    AF(p, s32, 0x18) = -rcos(a) * 0x180;
+                    p->vel[0].w = -rsin(a) * 0x180;
+                    p->vel[2].w = -rcos(a) * 0x180;
                 }
             }
         }
@@ -1455,15 +1456,15 @@ void BenTripleShot(StageActor *o) {
     }
 }
 
-void BenLunge(StageActor *o) {
+void BenLunge(BenActor *o) {
     SV8 pos;
     s32 sxy;
     s32 p;
     s32 flag;
     s32 v;
     s32 w;
-    u8 *c;
-    u8 *q;
+    ParticleFxActor *c;
+    SpriteRec *q;
 
     switch (o->stateCount) {
     case 0:
@@ -1473,8 +1474,8 @@ void BenLunge(StageActor *o) {
         pos.x = o->model->coord.coord.t[0];
         pos.y = o->model->coord.coord.t[1];
         pos.z = o->model->coord.coord.t[2];
-        SetRotMatrix(&D_800AF630.wsm);
-        SetTransMatrix(&D_800AF648);
+        SetRotMatrix(&g_Work.wsm);
+        SetTransMatrix(&g_WorkWsm);
         RotTransPers(&pos, &sxy, &p, &flag);
         if (flag >= 0 && (u16) (((s16 *)&sxy)[0] + 0x9F) < 0x13F && (u16) (((s16 *)&sxy)[1] + 0x77) < 0xEF) {
             w = ((((s16 *)&sxy)[0] << 7) + 0x5000) / 320;
@@ -1528,12 +1529,12 @@ void BenLunge(StageActor *o) {
         o->vel[2].w -= o->accel[2];
         c = (u8 *)SpawnKind205(o, 0);
         if (c != 0) {
-            AF(c, s32, 0x18) = o->vel[2].w;
-            AF(c, s16, 0x16) = -((rand() & 3) + 4);
-            AF(c, s32, 0x10) = o->vel[0].w;
-            q = AF(c, u8 *, 0xCC);
-            AF(q, s16, 0x18) = AF(q, s16, 0x1A) = 0x6000;
-            StartSpriteAnim(q, c + 0xD0, &D_sc06_030_80185AC8);
+            c->vel[2].w = o->vel[2].w;
+            c->vel[1].h.i = -((rand() & 3) + 4);
+            c->vel[0].w = o->vel[0].w;
+            q = c->ext0;
+            q->unk18[0] = q->unk18[1] = 0x6000;
+            StartSpriteAnim(q, (u8 *)c + 0xD0, &D_sc06_030_80185AC8);
         }
         if (--o->timer == 0) {
             o->stateCount = 4;
@@ -1557,7 +1558,7 @@ void BenLunge(StageActor *o) {
     }
 }
 
-void BenDefeat(StageActor *o) {
+void BenDefeat(BenActor *o) {
     u8 *p;
     s32 i;
 
@@ -1569,7 +1570,7 @@ void BenDefeat(StageActor *o) {
         D_sc06_030_80185C14 = AF(AF(o, u8 *, 0x20), u16, 0x12) + 0x100;
         AF(AF(o, u8 *, 0x20), s32, 0x20) = D_sc06_030_8019EB9C;
         o->animTimer = 0;
-        AF(o->ext0, s32, 4) |= 0x80000000;
+        o->ext0->unk04 |= 0x80000000;
         StartEvent(o, &D_sc06_030_80185C9C);
         o->stateCount = 1;
         o->vel[1].h.i = -4;
@@ -1641,7 +1642,7 @@ void BenDefeat(StageActor *o) {
     }
 }
 
-void BenUpdate(StageActor *o) {
+void BenUpdate(BenActor *o) {
     typedef struct { s32 flg; WMtx m; u8 rest[0x34]; } Coord;
     u8 buf[0x10];
     SV8 rot;
@@ -1700,15 +1701,15 @@ void BenUpdate(StageActor *o) {
 
 void BenLeapBombExplode(StageActor *o) {
     s32 i;
-    u8 *p;
+    Prop *p;
     for (i = 0; i < 4; i++) {
         p = (u8 *)SpawnProp(0x23);
         if (p != 0) {
-            AF(p, s16, 6) = o->pos[0].h.i + rand() % 160 - 0x50;
-            AF(p, s16, 0xA) = o->pos[1].h.i - rand() % 160;
-            AF(p, s16, 0xE) = o->pos[2].h.i + rand() % 160 - 0x50;
-            AF(p, s16, 0x34) = 0x7000;
-            AF(p, s32, 0x10) = AF(p, s32, 0x14) = AF(p, s32, 0x18) = 0;
+            p->pos[0].h.i = o->pos[0].h.i + rand() % 160 - 0x50;
+            p->pos[1].h.i = o->pos[1].h.i - rand() % 160;
+            p->pos[2].h.i = o->pos[2].h.i + rand() % 160 - 0x50;
+            p->unk34.h.frac = 0x7000;
+            p->vel[0].w = p->vel[1].w = p->vel[2].w = 0;
         }
     }
     o->model->unk04 |= 0x80000000;
@@ -1772,8 +1773,8 @@ void BenAimedShotFly(StageActor *o) {
         pos.x = o->model->coord.coord.t[0];
         pos.y = o->model->coord.coord.t[1];
         pos.z = o->model->coord.coord.t[2];
-        SetRotMatrix(&D_800AF630.wsm);
-        SetTransMatrix(&D_800AF648);
+        SetRotMatrix(&g_Work.wsm);
+        SetTransMatrix(&g_WorkWsm);
         RotTransPers(&pos, &sxy, &p, &flag);
         if (flag >= 0 && (u16) (((s16 *)&sxy)[0] + 0x9F) < 0x13F && (u16) (((s16 *)&sxy)[1] + 0x77) < 0xEF) {
             s32 x = ((s16 *)&sxy)[0];
@@ -1843,7 +1844,7 @@ void BenLungeTrailDraw(u8 *o) {
     s16 h;
     s16 w;
     s16 k;
-    u8 *wk = (u8 *)&D_800AF630;
+    u8 *wk = (u8 *)&g_Work;
 
     v = AF(o, s32, 0x1C) * 15;
     h = v >> 1;
@@ -1877,7 +1878,7 @@ void BenLungeTrailDraw(u8 *o) {
     gte_stsxy(&q.p[3]);
     gte_avsz4();
     gte_stotz(&otz);
-    if (otz > 0 && flag[0] >= 0 && (u32)(g_WorldOtOrg[D_800B9A02].ot + otz) <= (u32)&g_PadLostFrames && (flag[0] & ~0x1000) == 0) {
+    if (otz > 0 && flag[0] >= 0 && (u32)(g_WorldOtOrg[g_WorkFrame].ot + otz) <= (u32)&g_PadLostFrames && (flag[0] & ~0x1000) == 0) {
         q.p[0].z = otz;
         DrawPrimG4Screen(&q);
     }
@@ -1887,7 +1888,7 @@ s32 BenIntroBgmReady(void) {
     return RequestBgmPack(0x7C) != 0;
 }
 
-s32 BenTakeCue(StageActor *o) {
+s32 BenTakeCue(BenActor *o) {
     if (o->work10A != 0) {
         o->work10A = 0;
         return 1;
@@ -1895,7 +1896,7 @@ s32 BenTakeCue(StageActor *o) {
     return 0;
 }
 
-void BenDefeatCall(StageActor *arg0, s32 arg1) {
+void BenDefeatCall(BenActor *arg0, s32 arg1) {
     func_800D0C48(1, arg1);
 }
 
@@ -1914,7 +1915,7 @@ void BenFinish(StageActor *arg0) {
     FreeActor((s32) arg0);
 }
 
-void BenInit(StageActor *arg0) {
+void BenInit(BenActor *arg0) {
     ModelObj *temp_v0;
 
     if (SetupActor(arg0, (s32) &D_sc06_030_80185D14) != 0) {
@@ -1941,7 +1942,7 @@ void BenInit(StageActor *arg0) {
     }
 }
 
-void BenIntro(StageActor *arg0, s32 arg1, s32 arg2) {
+void BenIntro(BenActor *arg0, s32 arg1, s32 arg2) {
     s32 temp_v0;
     u16 temp_v1;
     void *temp_a0;
@@ -1971,7 +1972,7 @@ void BenIntro(StageActor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void BenChooseAttack(StageActor *o) {
+void BenChooseAttack(BenActor *o) {
     if (o->timer != 0) {
         o->timer--;
         o->model->rot.vy += TurnStepToPlayer(o, 8);
@@ -2008,7 +2009,7 @@ void BenLeapBombInit(StageActor *arg0) {
         RejectSpawn((s32) arg0);
         return;
     }
-    func_8001CA1C(temp_v0, (s32) &D_sc06_030_80185DA0);
+    InitModelKind3(temp_v0, (s32) &D_sc06_030_80185DA0);
     SetScript((s32) arg0, (s32) &D_sc06_030_80185DB8);
     arg0->state = 1;
 }
@@ -2143,16 +2144,16 @@ s32 RequestBgmPack6F(void) {
     return RequestBgmPack(0x6F);
 }
 
-void func_sc06_030_80180C7C(void) {
+void StartRoomEntryAction_2(void) {
     StartPlayerActionScript((s32) &D_sc06_030_801B4C6C, 0x01000000);
 }
 
-void func_sc06_030_80180CA4(u8 *arg0) {
+void RoomEntryActionMain(u8 *arg0) {
     D_sc06_030_801B4C84[AF(arg0, u8, 0x216)]();
 }
 
-void func_sc06_030_80180CE0(u8 *o) {
-    func_sc06_030_80180FF4(o);
+void RoomEntryActionStep_0(u8 *o) {
+    FindTurnBlock(o);
     if (AF(o, s16, 0x210) < 0) {
         AF(o, s16, 0x210) = -0x30;
     } else {
@@ -2161,8 +2162,8 @@ void func_sc06_030_80180CE0(u8 *o) {
     BumpSub2Copy(o);
 }
 
-void func_sc06_030_80180D28(s32 arg0) {
-    if (func_sc06_030_801810D0() != 0) {
+void RoomEntryActionStep_1(s32 arg0) {
+    if (TurnWithBlock() != 0) {
         PlaySoundId(0x8B1, 0);
         NextPlayerActionHandler(arg0);
     }
@@ -2182,7 +2183,7 @@ void PushStartBlockActionStep_0(u8 *o) {
     s32 c;
     s32 d;
     m = AF(o, u8 *, 0x20);
-    func_sc06_030_80180FF4(o);
+    FindTurnBlock(o);
     if (D_sc06_030_801B9F10 != 0) {
         a = (AF(m, u16, 0x12) + 0x800) & 0xFFF;
         if (AF(AF(D_sc06_030_801B9F10, u8 *, 0x20), u16, 0x12) & 0x400) {
@@ -2207,7 +2208,7 @@ void PushStartBlockActionStep_0(u8 *o) {
 }
 
 void PushStartBlockActionStep_1(s32 arg0) {
-    if (func_sc06_030_801810D0() != 0) {
+    if (TurnWithBlock() != 0) {
         PlaySoundId(0x8B1, 0);
         BumpSub2Copy(arg0);
     }
@@ -2235,7 +2236,7 @@ void PushStartBlockActionStep_2(u8 *o) {
     NextPlayerActionHandler(o);
 }
 
-void func_sc06_030_80180FF4(u8 *o) {
+void FindTurnBlock(u8 *o) {
     typedef struct { u8 b[0x10C]; } O10C;
     SV8 v;
     s32 i;
@@ -2261,7 +2262,7 @@ void func_sc06_030_80180FF4(u8 *o) {
     PlaySoundId(0x8B0, 0);
 }
 
-s32 func_sc06_030_801810D0(u8 *o) {
+s32 TurnWithBlock(u8 *o) {
     SV8 v;
     u8 *q;
     u8 *t;
@@ -2305,14 +2306,14 @@ void GlowPropDrawQuads(o)
     gte_SetRotMatrix(m);
     gte_SetTransMatrix(m);
     RotTransSV(&D_sc06_030_801B4CA4, &v, &flag);
-    SetRotMatrix(&D_800AF648);
-    SetTransMatrix(&D_800AF648);
+    SetRotMatrix(&g_WorkWsm);
+    SetTransMatrix(&g_WorkWsm);
     z = RotTransPers(&v, &sxy, &p, &flag);
     if (z > 0 && flag >= 0) {
         sx = AF(&sxy, s16, 0);
         sy = AF(&sxy, s16, 2);
         r = (g_CameraProj + 500) * 48 / (z * 4);
-        ot = g_WorldOtOrg[D_800B9A02].ot + z;
+        ot = g_WorldOtOrg[g_WorkFrame].ot + z;
         h = r * 179 >> 8;
         x[0] = sx - r;
         x[1] = sx - h;
@@ -2359,7 +2360,7 @@ void GlowPropDrawQuads(o)
 void WindFanUpdate(StageActor *o) {
     s32 dz;
     s32 s;
-    u8 *p;
+    ParticleFxActor *p;
 
     o->model->rot.vz += o->unkFC;
     if (g_Player.pos[1].h.i < -0x4E0) {
@@ -2397,14 +2398,14 @@ void WindFanUpdate(StageActor *o) {
         o->timer = 3;
         p = (u8 *) SpawnKind205(o, 0);
         if (p != 0) {
-            AF(p, s16, 6) = rand() % 0x120 - 0xE0;
-            AF(p, s16, 0xA) = -(rand() & 0x3F) - 0x502;
+            p->pos[0].h.i = rand() % 0x120 - 0xE0;
+            p->pos[1].h.i = -(rand() & 0x3F) - 0x502;
             dz = rand() % 0x560 + 0x140;
-            AF(p, s16, 0xE) += dz;
+            p->pos[2].h.i += dz;
             s = o->unkFC * 13 / 0x300;
             s = s * (0x800 - dz) / 0x800;
-            AF(p, s16, 0x1A) = s * 2;
-            AF(p, s32, 0x48) = -((rand() & 0x1FF) << 7);
+            p->vel[2].h.i = s * 2;
+            p->accel[1] = -((rand() & 0x1FF) << 7);
         }
     }
     if (o->workFE == 2) {

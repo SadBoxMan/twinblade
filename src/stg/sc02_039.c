@@ -1,6 +1,7 @@
 #include "common.h"
 #include "gte.h"
 #include "game.h"
+#include "actor_kinds.h"
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
 void UnusedBE9C(void) {
@@ -71,7 +72,7 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
 typedef struct { u32 x; u32 y; u32 z; u32 n; u32 *poly; } ChunkDCM;
 typedef struct { s32 zbox; s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteDCM;
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
 void DrawRoomMeshC(u8 *obj) {
@@ -106,7 +107,7 @@ void DrawRoomMeshC(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -461,7 +462,7 @@ extern void RotorHangerSwing();
 extern void RotorHangerFollow();
 extern s32 DeckEdgeHitsPlayer();
 extern u8 D_sc02_039_8019B57C;
-extern void func_8001C810();
+extern void InitModelKind5();
 extern void SetModelParent();
 extern u8 D_sc02_039_8019CDBC;
 extern u8 D_sc02_039_8019D81C;
@@ -495,7 +496,7 @@ extern s16 D_sc02_039_8019B584;
 extern void RotMatrixZ();
 extern void WorldToLocal16();
 extern void LocalToWorld16();
-extern s32 func_80132784();
+extern s32 AttachToModelPart();
 
 void RoomCameraMode_0(Camera *o) {
     SV8 v;
@@ -528,23 +529,23 @@ void RoomCameraMode_0(Camera *o) {
     EaseCameraAroundPointYaw(o, r, &v);
 }
 
-void EaseCameraAroundPointYaw(Camera *arg0, s32 arg1, s32 arg2) {
+void EaseCameraAroundPointYaw(Camera *arg0, s32 arg1, Vec3s *arg2) {
     WMtx m;
     SV a;
     u16 o[4];
     SV r;
 
-    arg0->proj = (s16) EaseValue(AF(arg0, s16, 8), AF(arg0, s16, 0xC), 4);
-    arg0->dist = (s16) EaseValue(AF(arg0, s16, 0x10), AF(arg0, s16, 0x14), 4);
+    arg0->proj = (s16) EaseValue((s16)arg0->proj, (s16)arg0->projTo, 4);
+    arg0->dist = (s16) EaseValue((s16)arg0->dist, (s16)arg0->distTo, 4);
     arg0->angle.vx = EaseAngle(arg0->angle.vx, arg0->angleTo.vx, 4);
     arg0->angle.vy = EaseAngle(arg0->angle.vy, arg0->angleTo.vy, 4);
     arg0->angle.vz = EaseAngle(arg0->angle.vz, arg0->angleTo.vz, 4);
     arg0->ofs.x = EaseValue(arg0->ofs.x, arg0->ofsTo.x, 0x10);
     arg0->ofs.y = EaseValue(arg0->ofs.y, arg0->ofsTo.y, 0x10);
     arg0->ofs.z = EaseValue(arg0->ofs.z, arg0->ofsTo.z, 0x10);
-    arg0->base.vrx = arg0->ofs.x + AF(arg2, s16, 0);
-    arg0->base.vry = arg0->ofs.y + AF(arg2, s16, 2);
-    arg0->base.vrz = arg0->ofs.z + AF(arg2, s16, 4);
+    arg0->base.vrx = arg0->ofs.x + arg2->x;
+    arg0->base.vry = arg0->ofs.y + arg2->y;
+    arg0->base.vrz = arg0->ofs.z + arg2->z;
     r.vx = arg0->angle.vx;
     r.vy = arg0->angle.vy + arg1;
     r.vz = arg0->angle.vz;
@@ -553,9 +554,9 @@ void EaseCameraAroundPointYaw(Camera *arg0, s32 arg1, s32 arg2) {
     a.vy = 0;
     a.vz = arg0->dist;
     ApplyMatrixSV(&m, &a, o);
-    arg0->base.vpx = ((s16) o[0] >> 3) + arg0->ofs.x + AF(arg2, s16, 0);
-    arg0->base.vpy = ((s16) o[1] >> 3) + arg0->ofs.y + AF(arg2, s16, 2);
-    arg0->base.vpz = ((s16) o[2] >> 3) + arg0->ofs.z + AF(arg2, s16, 4);
+    arg0->base.vpx = ((s16) o[0] >> 3) + arg0->ofs.x + arg2->x;
+    arg0->base.vpy = ((s16) o[1] >> 3) + arg0->ofs.y + arg2->y;
+    arg0->base.vpz = ((s16) o[2] >> 3) + arg0->ofs.z + arg2->z;
 }
 
 s32 CameraZoneYaw(E14 *e, s32 arg1, s16 *w) {
@@ -850,7 +851,7 @@ void SpawnRotorHangers(StageActor *o) {
     }
 }
 
-void RotorHangerInit(StageActor *o) {
+void RotorHangerInit(RotorHangerActor *o) {
     ModelObj *r;
     s16 k;
 
@@ -864,12 +865,12 @@ void RotorHangerInit(StageActor *o) {
     o->workFE = k;
     switch (k) {
     case 0:
-        func_8001C810(o->model, &D_sc02_039_8019CDBC);
+        InitModelKind5(o->model, &D_sc02_039_8019CDBC);
         o->model->unk04 |= 0x8040;
         SpawnActorArg(0x199, 2, o);
         break;
     case 1:
-        func_8001C810(o->model, &D_sc02_039_8019D81C);
+        InitModelKind5(o->model, &D_sc02_039_8019D81C);
         o->model->unk04 |= 0x8040;
         SpawnActorArg(0x199, 3, o);
         break;
@@ -890,11 +891,11 @@ void RotorHangerInit(StageActor *o) {
     NextState(o);
 }
 
-void RotorHangerUpdate(StageActor *arg0) {
+void RotorHangerUpdate(RotorHangerActor *arg0) {
     D_sc02_039_8019B58C[arg0->state]();
 }
 
-void RotorHangerFollow(StageActor *o) {
+void RotorHangerFollow(RotorHangerActor *o) {
     u8 unused[16];
     SV8 v;
     V4 a;
@@ -924,11 +925,11 @@ void RotorHangerFollow(StageActor *o) {
             a.y = D_80126B60;
             a.z = D_80126B64;
             WorldToLocal16((u8 *)o->model + 0x34, &a, &b);
-            if (AF(o, u8, 0x102) == 0) {
+            if (o->unk102 == 0) {
                 o->parent->workE0 += b.x >> 2;
             }
         }
-        func_80132784(o, o->parent, 0);
+        AttachToModelPart(o, o->parent, 0);
         if (o->unk74 != 0) {
             b.y = (D_sc02_039_8019B584 - 1) << 16;
             LocalToWorld16((u8 *)o->model + 0x34, &b, &r);
@@ -940,11 +941,11 @@ void RotorHangerFollow(StageActor *o) {
 }
 
 
-void RotorHangerSwing(StageActor *o) {
+void RotorHangerSwing(RotorHangerActor *o) {
     s16 v;
     s32 t;
 
-    v = AF(o, s16, 0xDE);
+    v = o->message.h.hi;
     if (v < -2) {
         o->workE0 += 0x20000;
     } else if (v > 2) {
@@ -963,11 +964,11 @@ void RotorHangerSwing(StageActor *o) {
             o->workE0 = 0;
         }
     }
-    o->message += o->workE0;
-    o->model->rot.vz = AF(o, u16, 0xDE);
+    o->message.w += o->workE0;
+    o->model->rot.vz = (u16)o->message.h.hi;
 }
 
-s32 DeckEdgeHitsPlayer(StageActor *o, u8 *b) {
+s32 DeckEdgeHitsPlayer(RotorHangerActor *o, u8 *b) {
     SV8 p;
     SV8 q;
     s16 m;
@@ -1009,7 +1010,7 @@ void RotorHubInit(StageActor *o) {
         RejectSpawn(o);
         return;
     }
-    func_8001C810(r, &D_sc02_039_8019CA6C);
+    InitModelKind5(r, &D_sc02_039_8019CA6C);
     o->model->unk04 |= 0x8040;
     o->model->colour = 0x1800180;
     p = (u8 *)AllocActorModel();
@@ -1023,7 +1024,7 @@ void RotorHubInit(StageActor *o) {
     NextState(o);
 }
 
-void RotorHangerStep(StageActor *o) {
+void RotorHangerStep(RotorHangerActor *o) {
     s16 d;
 
     if ((u16)o->workFE < 2) {
@@ -1049,7 +1050,7 @@ void RotorHangerStep(StageActor *o) {
             g_PlayerHitKind = 0x4007;
             g_PlayerHitDamage = 0x20;
         }
-        AF(o, u8, 0x102) = o->unk74;
+        o->unk102 = o->unk74;
     }
 }
 
@@ -1205,7 +1206,7 @@ void BounceFallerFall(StageActor *o) {
     s32 flag;
     s32 r;
     u16 s;
-    u8 *q;
+    Prop *q;
     s16 x;
     s16 pan;
     s16 vol;
@@ -1239,9 +1240,9 @@ void BounceFallerFall(StageActor *o) {
         if (s != 0) {
             q = SpawnPropFrom(o, 0x22);
             if (q != 0) {
-                t = AF(q, u16, 0xA) + D_sc02_039_8019B5E6[o->work102].x;
-                AF(q, s16, 0x34) = s + 1;
-                AF(q, s16, 0xA) = t;
+                t = (u16)q->pos[1].h.i + D_sc02_039_8019B5E6[o->work102].x;
+                q->unk34.h.frac = s + 1;
+                q->pos[1].h.i = t;
             }
         }
         s = ((u16)o->param & 0x80) ? 0x6DC : 0;

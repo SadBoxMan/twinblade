@@ -26,7 +26,7 @@ extern void func_801466F0();
 extern void func_801599A4();
 extern void func_80159B3C();
 extern void func_80161208();
-extern void func_8001CA1C();
+extern void InitModelKind3();
 extern s32 func_8014659C();
 extern void func_80146DE8();
 extern void func_80146E90();
@@ -110,7 +110,7 @@ void Acid_BlobInit(u8 *arg0) {
     temp_v0 = func_8014659C();
     AF(arg0, void *, 0x20) = temp_v0;
     if (temp_v0 != NULL) {
-        func_8001CA1C(temp_v0, &D_ovl2b_800CB61C);
+        InitModelKind3(temp_v0, &D_ovl2b_800CB61C);
         AF(temp_v0, u16, 0x12) = (u16) AF(AF(temp_s2, void *, 0x20), u16, 0x12);
         func_80149374(temp_s2, arg0 + 4);
         func_80146DE8(arg0, 0, 0xFFF40000, 0xFFE80000);

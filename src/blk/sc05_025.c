@@ -99,13 +99,13 @@ typedef struct { char *field_0; s32 field_4; } struct_8_19;
 typedef struct { u32 field_0, field_4, field_8, field_C; u32 *field_10; } struct_14_12;
 extern u8 D_sc05_025_801EE9B4;
 extern void StartFade();
-extern void func_80175414();
+extern void HudShow();
 extern s32 D_80126B10;
 
 s32 func_sc05_025_801ED99C(u8 *arg0) {
     D_80126B10 = (s32) &D_sc05_025_801EE9B4;
     StartFade(0);
-    func_80175414();
+    HudShow();
     AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
     return 0;
 }
@@ -201,11 +201,11 @@ void func_sc05_025_801EDBB4(u8 *arg0) {
 }
 
 extern void NextPhase();
-extern void func_80175414();
+extern void HudShow();
 
 void func_sc05_025_801EDBF0(s32 arg0) {
     NextPhase(arg0);
-    func_80175414();
+    HudShow();
 }
 
 extern u8 D_sc05_025_801ED98C;
@@ -366,7 +366,7 @@ void func_sc05_025_801EE10C(u8 *arg0) {
 }
 
 typedef struct { s32 field_0[0x29]; } struct_A4;
-extern u8 D_80078EBA;
+extern u8 g_Weekday;
 extern u8 D_sc05_025_801EED7C;
 extern u8 D_sc05_025_801EEDBC;
 extern s32 D_sc05_025_801F51FC;
@@ -374,7 +374,7 @@ extern void *D_sc05_017_801ED90C;
 
 void func_sc05_025_801EE148(void) {
     D_sc05_025_801F51FC = 0;
-    if (D_80078EBA == 4) {
+    if (g_Weekday == 4) {
         AF(D_sc05_017_801ED90C, void *, 4) = &D_sc05_025_801EEDBC;
     } else {
         AF(D_sc05_017_801ED90C, void *, 4) = &D_sc05_025_801EED7C;
@@ -426,7 +426,7 @@ extern s32 D_sc05_025_801EEB00[];
 extern s32 D_sc05_025_801EEB1C[];
 extern s32 GetProgress();
 extern s32 GetProgressBand();
-extern s32 func_sc05_017_80184AD0();
+extern s32 ProgressBucket_2();
 extern s32 GetLateProgressBand();
 extern void AdvanceProgress3A2To3AC();
 
@@ -436,7 +436,7 @@ void func_sc05_025_801EE258(u8 *o) {
     if (t < 200) {
         AF(o, s32, 0xE4) = D_sc05_025_801EEAEC[GetProgressBand()];
     } else if (t < 900) {
-        AF(o, s32, 0xE4) = D_sc05_025_801EEB00[func_sc05_017_80184AD0()];
+        AF(o, s32, 0xE4) = D_sc05_025_801EEB00[ProgressBucket_2()];
     } else {
         AF(o, s32, 0xE4) = D_sc05_025_801EEB1C[GetLateProgressBand()];
         AdvanceProgress3A2To3AC();
@@ -444,7 +444,7 @@ void func_sc05_025_801EE258(u8 *o) {
 }
 
 extern s32 UpdateScript();
-extern void func_sc05_017_80186160();
+extern void OpenStageMenu();
 extern void RunScript();
 extern void MapChangeAction();
 extern u8 D_sc05_025_801EEB30;
@@ -457,7 +457,7 @@ void func_sc05_025_801EE2F8(u8 *o) {
         switch (UpdateScript(o)) {
         case 1:
             AF(o, u16, 0x34) = 2;
-            func_sc05_017_80186160(0);
+            OpenStageMenu(0);
             break;
         case 2:
             RunScript(o, &D_sc05_025_801EEB30);

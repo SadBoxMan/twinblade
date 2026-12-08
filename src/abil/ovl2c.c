@@ -43,7 +43,7 @@ extern s32 func_801487F4();
 extern s32 D_ovl2c_800CBB64;
 extern s32 D_ovl2c_800CBB84;
 extern s32 RotMatrixYXZ();
-extern void func_8001CA1C();
+extern void InitModelKind3();
 extern s32 func_8014659C();
 extern void func_80146CA0();
 extern void func_80146DE8();
@@ -160,7 +160,7 @@ void ThreeWay_ShotInit(u8 *arg0) {
     temp_v0 = func_8014659C();
     AF(arg0, void *, 0x20) = temp_v0;
     if (temp_v0 != NULL) {
-        func_8001CA1C(temp_v0, &D_ovl2c_800CBBBC);
+        InitModelKind3(temp_v0, &D_ovl2c_800CBBBC);
         AF(temp_v0, s32, 4) = (s32) (AF(temp_v0, s32, 4) | 0x58000000);
         func_80149374(temp_s2, arg0 + 4);
         AF(arg0, u16, 0x60) = (u16) AF(temp_s2, u16, 0x100);
@@ -177,7 +177,7 @@ void ThreeWay_ShotInit(u8 *arg0) {
 extern u8 D_800636C8;
 extern u8 D_ovl2c_800CCA00;
 extern s32 func_801465E4();
-extern void func_8001C810();
+extern void InitModelKind5();
 extern void func_80149350();
 extern void SetScaleMatrix();
 
@@ -263,7 +263,7 @@ void ThreeWay_MuzzleInit(u8 *arg0) {
     o = (u8 *) func_801465E4();
     AF(arg0, u8 *, 0x20) = o;
     if (o != 0) {
-        func_8001C810(o, &D_ovl2c_800CCA00);
+        InitModelKind5(o, &D_ovl2c_800CCA00);
         AF(o, u8 *, 0x20) = &D_800636C8;
         AF(o, s32, 4) |= 0x50000040;
         v.vx = 0;

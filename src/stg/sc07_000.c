@@ -1,6 +1,7 @@
 #include "common.h"
 #include "gte.h"
 #include "game.h"
+#include "actor_kinds.h"
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
 void UnusedBE9C(void) {
@@ -54,9 +55,9 @@ extern s16 D_sc07_000_801D0A82;
 extern s32 RayFanFindFree();
 extern void RayFanSetRay();
 extern void PosToSVec();
-extern s32 func_sc07_000_80181EB8();
-extern s32 func_sc07_000_801821FC();
-extern void func_sc07_000_801820E0();
+extern s32 SealedRaysBurstScreen();
+extern s32 SealedRaysFindFree();
+extern void SealedRayLaunch();
 
 extern s16 D_sc07_000_801D097C;
 
@@ -66,7 +67,7 @@ extern void func_800D1724();
 extern s32 PreludeChaserEnterIntro();
 extern void PreludeBurstPieceSetPose();
 extern void NextState();
-extern void func_sc07_000_80181FAC();
+extern void SealedRaysSetOrigin();
 
 extern void SetClock();
 
@@ -89,7 +90,7 @@ extern u16 D_sc07_000_801D0B7C;
 extern u8 D_sc07_000_801862AC;
 extern void StartCameraShake();
 extern u16 D_sc07_000_801D0BB8;
-extern void func_sc07_000_8017DF84();
+extern void ShowPreludeMesh();
 extern s32 SpawnPreludeBurstPieces();
 extern s32 SpawnActorArg();
 extern u8 D_sc07_000_801863A0;
@@ -142,7 +143,7 @@ extern u8 D_sc07_000_801865C0;
 extern u8 D_sc07_000_801865C1;
 extern u8 D_sc07_000_801865C2;
 
-extern void func_80142454();
+extern void SpawnHeadMarkerOnPlayer();
 extern u8 D_sc07_000_801BCE04;
 extern u8 D_sc07_000_80182DD8;
 extern u16 D_sc07_000_801867A0[];
@@ -154,7 +155,7 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
 typedef struct { u32 x; u32 y; u32 z; u32 n; u32 *poly; } ChunkDCM;
 typedef struct { s32 zbox; s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteDCM;
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02[];
+extern u16 g_WorkFrame[];
 extern u32 g_WorldOtTable[2][0x1000];
 
 void DrawRoomMeshC(u8 *obj) {
@@ -189,7 +190,7 @@ void DrawRoomMeshC(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02[0]];
+    ot = g_WorldOtTable[g_WorkFrame[0]];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -444,7 +445,7 @@ typedef struct { u32 *ot; u8 pad[0x10]; } OtRef;
 typedef struct { u8 b[0x14]; } Ot14;
 typedef struct { unsigned addr : 24; unsigned len : 8; } PTag;
 extern PtSys D_sc07_000_801D0970;
-extern void func_sc07_000_80182238();
+extern void SealedRaysStep();
 extern s16 D_sc07_000_801D0976;
 extern void SealedRayDraw();
 
@@ -466,7 +467,7 @@ extern u8 D_sc07_000_801865BD;
 extern u8 D_sc07_000_801865BE;
 extern void CopyPropPos();
 
-extern u8 D_800AF648;
+extern u8 g_WorkWsm;
 
 
 typedef struct { s16 m[3][3]; s32 t[3]; } SMtx;
@@ -481,21 +482,21 @@ extern void LocalToWorld();
 
 extern u8 D_sc07_000_801CCFA8;
 extern u8 D_sc07_000_801CE7A4;
-extern void func_8001CD9C();
+extern void InitSpriteKind6();
 extern void SetShapeCircle();
 
 extern s32 D_sc07_000_801D0C5C;
 extern s32 D_sc07_000_801861C8[];
 extern s32 D_sc07_000_80186150[];
 extern s32 D_sc07_000_801860D8[];
-extern void func_8013C0F8();
+extern void RelocateMeshBlock();
 extern u8 D_sc07_000_801A3560;
 extern u8 D_sc07_000_801D0540;
 extern u8 D_sc07_000_801D0C78;
 extern void DrawStageMesh();
 extern void PreludeChaserEaseSpeed();
 extern SV8 D_sc07_000_801865D8[];
-extern void func_8001CA88();
+extern void InitModelKind4();
 extern CV D_sc07_000_80186540[];
 extern u8 D_sc07_000_801CE6E0;
 extern void SetModelParent();
@@ -583,7 +584,7 @@ void DrawStageMesh(u8 *obj, u8 *hdr, MtxDCM *m) {
     zlim = ReadGeomScreen() + AF(obj, s32, 0x64);
     GsGetLs(m, &ls);
     GsSetLsMatrix(&ls);
-    ot = g_WorldOtTable[D_800B9A02[0]];
+    ot = g_WorldOtTable[g_WorkFrame[0]];
     pk = g_PrimNext;
     n = AF(hdr, s32, 8);
     verts = AF(hdr, u8 *, 0x10);
@@ -794,7 +795,7 @@ void StartRoomEntryAction(void) {
     StartPlayerActionScript((s32) &D_sc07_000_801860CC, 0x01000000);
 }
 
-void func_sc07_000_8017DAA0(void) {
+void StartRoomExitAction(void) {
     StartPlayerActionScript((s32) &D_sc07_000_801860D0, 0x01000000);
 }
 
@@ -838,26 +839,26 @@ void RoomCameraMode_0(Camera *o) {
     EaseCameraAroundPoint(o, &v);
 }
 
-void EaseCameraAroundPoint(Camera *arg0, u8 *arg1) {
+void EaseCameraAroundPoint(Camera *arg0, Vec3s *arg1) {
     FeMtx m;
     FeSv v;
     FeSv o;
 
-    arg0->proj = (s16) EaseValue(AF(arg0, s16, 8), AF(arg0, s16, 0xC), 4);
-    arg0->dist = (s16) EaseValue(AF(arg0, s16, 0x10), AF(arg0, s16, 0x14), 4);
+    arg0->proj = (s16) EaseValue((s16)arg0->proj, (s16)arg0->projTo, 4);
+    arg0->dist = (s16) EaseValue((s16)arg0->dist, (s16)arg0->distTo, 4);
     arg0->angle.vx = EaseAngle(arg0->angle.vx, arg0->angleTo.vx, 4);
     arg0->angle.vy = EaseAngle(arg0->angle.vy, arg0->angleTo.vy, 4);
     arg0->angle.vz = EaseAngle(arg0->angle.vz, arg0->angleTo.vz, 4);
     arg0->ofs.x = EaseValue(arg0->ofs.x, arg0->ofsTo.x, 0x10);
     arg0->ofs.y = EaseValue(arg0->ofs.y, arg0->ofsTo.y, 0x10);
     arg0->ofs.z = EaseValue(arg0->ofs.z, arg0->ofsTo.z, 0x10);
-    arg0->base.vrx = arg0->ofs.x + AF(arg1, s16, 0);
-    arg0->base.vry = arg0->ofs.y + AF(arg1, s16, 2);
-    arg0->base.vrz = arg0->ofs.z + AF(arg1, s16, 4);
+    arg0->base.vrx = arg0->ofs.x + arg1->x;
+    arg0->base.vry = arg0->ofs.y + arg1->y;
+    arg0->base.vrz = arg0->ofs.z + arg1->z;
     RotMatrixZYX((u8 *)arg0 + 0x18, &m);
-    m.t[0] = arg0->ofs.x + AF(arg1, s16, 0);
-    m.t[1] = arg0->ofs.y + AF(arg1, s16, 2);
-    m.t[2] = arg0->ofs.z + AF(arg1, s16, 4);
+    m.t[0] = arg0->ofs.x + arg1->x;
+    m.t[1] = arg0->ofs.y + arg1->y;
+    m.t[2] = arg0->ofs.z + arg1->z;
     v.x = 0;
     v.y = 0;
     v.z = arg0->dist;
@@ -873,12 +874,12 @@ void RoomFrame(void) {
     switch (D_sc07_000_801D0C5C) {
     case 0:
         for (i = 0; i < 30; i++) {
-            func_8013C0F8(D_sc07_000_801860D8[i]);
+            RelocateMeshBlock(D_sc07_000_801860D8[i]);
             InitMeshCoord(D_sc07_000_80186150[i]);
             D_sc07_000_801861C8[i] = 1;
         }
         D_sc07_000_801D0598 = 1;
-        func_8013C0F8(&D_sc07_000_801A3560);
+        RelocateMeshBlock(&D_sc07_000_801A3560);
         InitMeshCoord((s32) &D_sc07_000_801D0540);
         D_sc07_000_801D0C5C++;
         break;
@@ -895,7 +896,7 @@ void RoomFrame(void) {
     }
 }
 
-void func_sc07_000_8017DF84(s32 arg0) {
+void ShowPreludeMesh(s32 arg0) {
     D_sc07_000_801D0598 = arg0;
 }
 
@@ -911,11 +912,11 @@ s32 PickMusicPack_86(void) {
     return 0x86;
 }
 
-s32 PreludeChaserEnterIntro(StageActor *arg0) {
+s32 PreludeChaserEnterIntro(PreludeChaserActor *arg0) {
     return SetState(arg0, 2);
 }
 
-void Spawn38D(StageActor *arg0) {
+void Spawn38D(PreludeChaserActor *arg0) {
     SpawnActor(0x38D, arg0);
 }
 
@@ -948,7 +949,7 @@ s32 PreludeChaserIntroEventWait_3(Mover *arg0) {
 }
 
 void PreludeIntroBurst(StageActor *arg0) {
-    func_sc07_000_8017DF84(0);
+    ShowPreludeMesh(0);
     D_sc07_000_801D0BB8 |= 1;
     SpawnPreludeBurstPieces();
     arg0->ext0 = SpawnActorArg(0x3B3, 0, arg0);
@@ -962,13 +963,13 @@ s32 PreludeChaserIntroEventWait_4(StageActor *arg0) {
     return arg0->pos[2].h.i >= 0x1C1;
 }
 
-s32 PreludeChaserStartChase(StageActor *arg0) {
+s32 PreludeChaserStartChase(PreludeChaserActor *arg0) {
     D_sc07_000_801D0BB8 |= 2;
     SpawnActor(0x38E, arg0);
     return SetState(arg0, 3);
 }
 
-s32 PreludeChaserStartFinale(StageActor *arg0) {
+s32 PreludeChaserStartFinale(PreludeChaserActor *arg0) {
     func_800D0C48(1);
     PreludeChaserBakeBob(arg0);
     arg0->timer = 0x20;
@@ -977,7 +978,7 @@ s32 PreludeChaserStartFinale(StageActor *arg0) {
     return SetState(arg0, 4);
 }
 
-void PreludeChaserFinale(StageActor *o) {
+void PreludeChaserFinale(PreludeChaserActor *o) {
     u16 t;
 
     switch (o->stateCount) {
@@ -1027,13 +1028,13 @@ void PreludeChaserFinale(StageActor *o) {
     }
 }
 
-void PreludeChaserMarkPlayerOnce(StageActor *arg0) {
+void PreludeChaserMarkPlayerOnce(PreludeChaserActor *arg0) {
     s16 temp_v0;
 
     temp_v0 = arg0->work100;
     if ((temp_v0 == 0) && (D_80126B66 >= 0x2E41)) {
         arg0->work100 = (s16) (temp_v0 + 1);
-        func_80142454(-0x80);
+        SpawnHeadMarkerOnPlayer(-0x80);
     }
 }
 
@@ -1089,28 +1090,28 @@ void RoomExit(void) {
     func_800D1724((s32) &D_sc07_000_8018608C);
 }
 
-s32 func_sc07_000_8017E5B4(void) {
+s32 PreludeChaserStartFinaleWait_4(void) {
     return 0;
 }
 
-s16 func_sc07_000_8017E5BC(void) {
+s16 IsPad2TriangleHeld(void) {
     return TestPadAll(1, 0, 0x10);
 }
 
-void func_sc07_000_8017E5E8(void) {
+void PreludeSetStep6(void) {
     D_sc07_000_801D0B7C = 6;
 }
 
-void PreludeChaserHandler(StageActor *arg0) {
+void PreludeChaserHandler(PreludeChaserActor *arg0) {
     D_sc07_000_80186528[arg0->state]();
 }
 
-void PreludeChaserResetPath(StageActor *arg0) {
+void PreludeChaserResetPath(PreludeChaserActor *arg0) {
     arg0->workFE = 0;
     StopMotion(arg0);
 }
 
-void PreludeChaserFollowPath(StageActor *o) {
+void PreludeChaserFollowPath(PreludeChaserActor *o) {
     s16 y;
     s16 d;
     s32 t;
@@ -1155,7 +1156,7 @@ void PreludeChaserFollowPath(StageActor *o) {
     PreludeChaserBob(o);
 }
 
-s32 PreludeChaserBob(StageActor *arg0) {
+s32 PreludeChaserBob(PreludeChaserActor *arg0) {
     s32 temp_v0;
     u16 temp_a0;
 
@@ -1166,13 +1167,13 @@ s32 PreludeChaserBob(StageActor *arg0) {
     return temp_v0;
 }
 
-void PreludeChaserBakeBob(StageActor *arg0) {
+void PreludeChaserBakeBob(PreludeChaserActor *arg0) {
     arg0->pos[1].h.i += (u16)arg0->ofs[1];
     arg0->ofs[1] = 0;
     arg0->work102 = 0;
 }
 
-void PreludeChaserEaseSpeed(StageActor *o, s32 lim, s32 step) {
+void PreludeChaserEaseSpeed(PreludeChaserActor *o, s32 lim, s32 step) {
     s32 v;
 
     v = o->vel[2].w;
@@ -1217,7 +1218,7 @@ void PreludeChaserRingInit(StageActor *o) {
         return;
     }
     p = (o->param << 6) + &D_sc07_000_801D05A0;
-    func_8001CA88(e, p);
+    InitModelKind4(e, p);
     SetShapeCircle(p, 0x100);
     *(CV *)p = D_sc07_000_80186540[o->param];
     *(CV *)(p + 4) = *(CV *)&D_sc07_000_801CE6E0;
@@ -1271,7 +1272,7 @@ extern u8 D_sc07_000_80186250;
 extern void SetModelCullBox();
 extern u8 D_sc07_000_801B0A20;
 extern void SpawnCollapseFloors();
-void PreludeChaserInit(StageActor *o) {
+void PreludeChaserInit(PreludeChaserActor *o) {
     typedef struct { u8 pad[0x18]; s16 f18, f1A, f1C; u8 pad2[0xE]; u16 f2C; } T20;
     T20 *p;
 
@@ -1321,7 +1322,7 @@ void PreludeChaserIntroEvent(Mover *o) {
     }
 }
 
-void PreludeChaserChase(StageActor *arg0) {
+void PreludeChaserChase(PreludeChaserActor *arg0) {
     s16 temp_v1;
 
     PreludeChaserFollowPath(arg0);
@@ -1411,7 +1412,7 @@ void PreludeRunnerEnterTurn(o)
 }
 
 void PreludeRunnerLeap(StageActor *arg0) {
-    s32 temp_v0;
+    Prop *temp_v0;
 
     SetScript(arg0, (s32) &D_sc07_000_801BCE04);
     arg0->vel[0].w = 0x80000;
@@ -1420,7 +1421,7 @@ void PreludeRunnerLeap(StageActor *arg0) {
     arg0->timer = 0xC;
     temp_v0 = SpawnPropFrom(arg0, 0x76);
     if (temp_v0 != 0) {
-        AF(temp_v0, u16, 0xA) = (u16) (AF(temp_v0, u16, 0xA) - 0x50);
+        temp_v0->pos[1].h.i = (u16) ((u16)temp_v0->pos[1].h.i - 0x50);
     }
     SetState(arg0, 6);
     PlaySoundId(0xC1B, 0);
@@ -1428,7 +1429,7 @@ void PreludeRunnerLeap(StageActor *arg0) {
 
 void PreludeRunnerFlyAway(StageActor *o) {
     ModelObj *p;
-    s32 r;
+    Prop *r;
 
     switch (o->stateCount) {
     case 0:
@@ -1491,7 +1492,7 @@ void PreludeRunnerFlyAway(StageActor *o) {
             o->timer = 0xC;
             r = SpawnPropFrom(o, 0x76);
             if (r != 0) {
-                AF(r, s16, 0xA) -= 0x50;
+                r->pos[1].h.i -= 0x50;
             }
             SetState(o, 6);
             PlaySoundId(0xC1B, 0);
@@ -1505,14 +1506,14 @@ void PreludeRunnerHandler(StageActor *arg0) {
 }
 
 void PreludeRunnerKickDust(StageActor *o) {
-    s32 r;
+    Prop *r;
 
     r = SpawnPropFrom(o, 0x22);
     if (r != 0) {
-        AF(r, s32, 0x34) = 0x2000;
-        AF(r, s32, 0x10) = -(o->vel[0].w >> 2);
-        AF(r, s32, 0x14) = -0x4000;
-        AF(r, s32, 0x18) = -(o->vel[2].w >> 2);
+        r->unk34.w = 0x2000;
+        r->vel[0].w = -(o->vel[0].w >> 2);
+        r->vel[1].w = -0x4000;
+        r->vel[2].w = -(o->vel[2].w >> 2);
     }
 }
 
@@ -1555,7 +1556,7 @@ s32 PreludeWatcherEnterTurn(StageActor *arg0) {
 }
 
 void PreludeWatcherLeapToParent(StageActor *o) {
-    s32 r;
+    Prop *r;
     s32 y;
     s32 w;
 
@@ -1566,10 +1567,10 @@ void PreludeWatcherLeapToParent(StageActor *o) {
     o->timer = 0x10;
     r = SpawnPropFrom(o, 0x77);
     if (r != 0) {
-        AF(r, s32, 4) += o->vel[0].w * 4;
-        w = AF(r, s32, 8) - 0x300000;
-        AF(r, s32, 8) = w + o->vel[1].w * 4;
-        AF(r, s32, 0xC) += o->vel[2].w * 4;
+        r->pos[0].w += o->vel[0].w * 4;
+        w = r->pos[1].w - 0x300000;
+        r->pos[1].w = w + o->vel[1].w * 4;
+        r->pos[2].w += o->vel[2].w * 4;
     }
     SetScript(o, &D_sc07_000_801CCFA8);
     SetState(o, 3);
@@ -1577,7 +1578,7 @@ void PreludeWatcherLeapToParent(StageActor *o) {
 }
 
 void PreludeWatcherLeap(StageActor *o) {
-    s32 r;
+    Prop *r;
     s32 y;
     s32 w;
     switch (o->stateCount) {
@@ -1603,10 +1604,10 @@ void PreludeWatcherLeap(StageActor *o) {
             o->timer = 0x10;
             r = SpawnPropFrom(o, 0x77);
             if (r != 0) {
-                AF(r, s32, 4) += o->vel[0].w * 4;
-                w = AF(r, s32, 8) - 0x300000;
-                AF(r, s32, 8) = w + o->vel[1].w * 4;
-                AF(r, s32, 0xC) += o->vel[2].w * 4;
+                r->pos[0].w += o->vel[0].w * 4;
+                w = r->pos[1].w - 0x300000;
+                r->pos[1].w = w + o->vel[1].w * 4;
+                r->pos[2].w += o->vel[2].w * 4;
             }
             SetScript(o, &D_sc07_000_801CCFA8);
             SetState(o, 3);
@@ -1668,7 +1669,7 @@ void PreludeRunnerShapeInit(Prop *o) {
     s32 i;
 
     e = &D_sc07_000_801D0620;
-    func_8001CD9C(o->model, e);
+    InitSpriteKind6(o->model, e);
     SetShapeCircle(e, 0x40);
     for (i = 0; i < 6; i++) {
         D_sc07_000_801D0660[i].x = (s16) D_sc07_000_801D0630[i].x >> 3;
@@ -1676,10 +1677,10 @@ void PreludeRunnerShapeInit(Prop *o) {
     }
     *(CV *)&D_sc07_000_801D0620 = *(CV *)&D_sc07_000_801865A8;
     *(CV *)&D_sc07_000_801D0624 = *(CV *)&D_sc07_000_801CE7A4;
-    AF(o->model, s32, 4) |= 0x50000000;
-    AF(o->model, s16, 0x18) = 0x800;
-    AF(o->model, s16, 0x1A) = 0x800;
-    AF(o->model, u16, 0x2C) = 0xC040;
+    o->model->unk04 |= 0x50000000;
+    o->model->unk18[0] = 0x800;
+    o->model->unk18[1] = 0x800;
+    o->model->unk2C = 0xC040;
     o->timer = 4;
     o->unk2C.h.frac = 0;
     o->unk2C.h.i = 0;
@@ -1717,38 +1718,38 @@ void PreludeWatcherShapeInit(Prop *o) {
     u8 *e = (n << 6) + &D_sc07_000_801D0678;
     switch (n) {
     case 0:
-        func_8001CD9C(o->model, e);
+        InitSpriteKind6(o->model, e);
         SetShapeCircle(e, 0x80);
         *(CV *)e = *(CV *)&D_sc07_000_801CE7A4;
         *(CV *)(e + 4) = *(CV *)&D_sc07_000_801CE7A4;
-        AF(o->model, s32, 4) |= 0x60000000;
-        AF(o->model, s16, 0x18) = 0;
-        AF(o->model, s16, 0x1A) = 0;
-        AF(o->model, u16, 0x2C) = 0xC040;
+        o->model->unk04 |= 0x60000000;
+        o->model->unk18[0] = 0;
+        o->model->unk18[1] = 0;
+        o->model->unk2C = 0xC040;
         o->unk2C.h.i = 1;
         o->timer = 2;
         o->state = 1;
         break;
     case 1:
-        func_8001CD9C(o->model, e);
+        InitSpriteKind6(o->model, e);
         SetShapeCircle(e, 0x40);
         *(CV *)e = *(CV *)&D_sc07_000_801CE7A4;
         *(CV *)(e + 4) = *(CV *)&D_sc07_000_801CE7A4;
-        AF(o->model, s32, 4) |= 0x50000000;
-        AF(o->model, s16, 0x18) = 0;
-        AF(o->model, s16, 0x1A) = 0;
-        AF(o->model, u16, 0x2C) = 0xC040;
+        o->model->unk04 |= 0x50000000;
+        o->model->unk18[0] = 0;
+        o->model->unk18[1] = 0;
+        o->model->unk2C = 0xC040;
         o->state = 3;
         break;
     case 2:
-        func_8001CD9C(o->model, e);
+        InitSpriteKind6(o->model, e);
         SetShapeCircle(e, 0x80);
         *(CV *)e = *(CV *)&D_sc07_000_801CE7A4;
         *(CV *)(e + 4) = *(CV *)&D_sc07_000_801865C0;
-        AF(o->model, s32, 4) |= 0x50000000;
-        AF(o->model, s16, 0x18) = 0;
-        AF(o->model, s16, 0x1A) = 0;
-        AF(o->model, u16, 0x2C) = 0xC040;
+        o->model->unk04 |= 0x50000000;
+        o->model->unk18[0] = 0;
+        o->model->unk18[1] = 0;
+        o->model->unk2C = 0xC040;
         o->state = 4;
         break;
     }
@@ -1759,25 +1760,25 @@ void PreludeWatcherShapeMain(Prop *arg0) {
 }
 
 void PreludeWatcherAttachProp(StageActor *arg0) {
-    s32 temp_v0;
+    Prop *temp_v0;
 
     temp_v0 = SpawnPropFrom(arg0, 0x77);
     if (temp_v0 != 0) {
-        AF(temp_v0, s16, 0x2C) = 1;
-        AF(temp_v0, s32, 0x34) = arg0;
+        temp_v0->unk2C.h.frac = 1;
+        temp_v0->unk34.w = arg0;
     }
 }
 
 void PreludeWatcherShapeSpawnCopy(Prop *o) {
     SV8 v;
-    s32 p;
+    Prop *p;
 
     v.x = o->pos[0].h.i;
     v.y = o->pos[1].h.i;
     v.z = o->pos[2].h.i;
     p = SpawnPropAt(0x77, &v);
     if (p != 0) {
-        AF(p, s16, 0x2C) = 2;
+        p->unk2C.h.frac = 2;
     }
 }
 
@@ -1911,16 +1912,16 @@ void CollapseFloorPlayerDust(StageActor *o) {
 }
 
 void CollapseFloorDustAt(StageActor *arg0, s32 arg1) {
-    s32 temp_v0;
+    Prop *temp_v0;
 
     temp_v0 = SpawnPropAt(0x22, arg1);
     if (temp_v0 != 0) {
-        AF(temp_v0, s32, 0x34) = 0x4000;
-        AF(temp_v0, s32, 0x14) = (s32) -(((rand() & 0x3FF0) | 0x8000) * 0x10);
+        temp_v0->unk34.w = 0x4000;
+        temp_v0->vel[1].w = (s32) -(((rand() & 0x3FF0) | 0x8000) * 0x10);
     }
 }
 
-void SpawnCollapseFloors(StageActor *o) {
+void SpawnCollapseFloors(PreludeChaserActor *o) {
     s32 i;
 
     for (i = 0; i < 0x1E; i++) {
@@ -1962,7 +1963,7 @@ void CollapseFloorShatter(StageActor *o, s32 n) {
     s32 k;
     u8 *q;
     s32 i;
-    Prop *p;
+    StageActor *p;
 
     k = D_sc07_000_801867E8[n];
     q = D_sc07_000_80186830[k];
@@ -1979,26 +1980,26 @@ void CollapseFloorShatter(StageActor *o, s32 n) {
     PlaySoundId(0xC02, 0);
 }
 
-s32 CollapseShardAim(s32 arg0, s32 arg1) {
+s32 CollapseShardAim(StageActor *arg0, s32 arg1) {
     s32 temp_v0;
 
-    AF(arg0, s32, 0x10) = (s32) ((AF(arg0, s16, 6) - AF(AF(arg0, void *, 0x64), s16, 6)) << 0xB);
-    AF(arg0, s32, 0x14) = (s32) (((AF(arg0, s16, 0xA) - AF(AF(arg0, void *, 0x64), s16, 0xA)) << 0xA) + 0xFFE00000);
+    arg0->vel[0].w = (s32) ((arg0->pos[0].h.i - arg0->parent->pos[0].h.i) << 0xB);
+    arg0->vel[1].w = (s32) (((arg0->pos[1].h.i - arg0->parent->pos[1].h.i) << 0xA) + 0xFFE00000);
     temp_v0 = rand(arg0, arg1) & 0xFF;
-    AF(arg0, s32, 0x18) = (s32) ((((AF(arg0, s16, 0xE) - AF(AF(arg0, void *, 0x64), s16, 0xE)) + temp_v0) - 0x80) << 0xC);
+    arg0->vel[2].w = (s32) ((((arg0->pos[2].h.i - arg0->parent->pos[2].h.i) + temp_v0) - 0x80) << 0xC);
     return temp_v0;
 }
 
-void CollapseShardDust(Prop *arg0) {
-    s32 temp_v0;
+void CollapseShardDust(StageActor *arg0) {
+    Prop *temp_v0;
 
     temp_v0 = SpawnPropFrom(arg0, 0x22);
     if (temp_v0 != 0) {
-        AF(temp_v0, s32, 0x34) = 0x7002;
-        AF(AF(temp_v0, void *, 0x20), u16, 0x2C) = 0xC020;
-        AF(temp_v0, s32, 0x10) = (s32) (((s32) arg0->vel[0].w >> 2) * 3);
-        AF(temp_v0, s32, 0x14) = (s32) ((s32) arg0->vel[1].w >> 2);
-        AF(temp_v0, s32, 0x18) = (s32) (((s32) arg0->vel[2].w >> 2) * 3);
+        temp_v0->unk34.w = 0x7002;
+        temp_v0->model->unk2C = 0xC020;
+        temp_v0->vel[0].w = (s32) (((s32) arg0->vel[0].w >> 2) * 3);
+        temp_v0->vel[1].w = (s32) ((s32) arg0->vel[1].w >> 2);
+        temp_v0->vel[2].w = (s32) (((s32) arg0->vel[2].w >> 2) * 3);
     }
 }
 
@@ -2008,8 +2009,8 @@ void PreludeBurstPieceHandler(StageActor *arg0) {
 
 s32 SpawnPreludeBurstPieces(s32 arg0) {
     s32 temp_v0;
-    Prop *temp_v0_2;
-    s32 temp_v0_3;
+    StageActor *temp_v0_2;
+    Prop *temp_v0_3;
     s32 var_s1;
     s32 var_s2;
 
@@ -2022,10 +2023,10 @@ s32 SpawnPreludeBurstPieces(s32 arg0) {
             PreludeBurstPieceAim(temp_v0_2);
             temp_v0_3 = SpawnPropFrom(temp_v0_2, 0x22);
             if (temp_v0_3 != 0) {
-                AF(temp_v0_3, s32, 0x34) = 0x7002;
-                AF(temp_v0_3, s32, 0x10) = (s32) ((s32) temp_v0_2->vel[0].w >> 2);
-                AF(temp_v0_3, s32, 0x14) = (s32) ((s32) temp_v0_2->vel[1].w >> 2);
-                AF(temp_v0_3, s32, 0x18) = (s32) ((s32) temp_v0_2->vel[2].w >> 2);
+                temp_v0_3->unk34.w = 0x7002;
+                temp_v0_3->vel[0].w = (s32) ((s32) temp_v0_2->vel[0].w >> 2);
+                temp_v0_3->vel[1].w = (s32) ((s32) temp_v0_2->vel[1].w >> 2);
+                temp_v0_3->vel[2].w = (s32) ((s32) temp_v0_2->vel[2].w >> 2);
             }
         }
         var_s1 += 1;
@@ -2035,16 +2036,16 @@ s32 SpawnPreludeBurstPieces(s32 arg0) {
     return temp_v0;
 }
 
-void PreludeBurstPieceSetPose(Prop *arg0, s32 arg1) {
+void PreludeBurstPieceSetPose(StageActor *arg0, s32 arg1) {
     arg0->pos[0].h.i = (u16) AF(arg1, u16, 0);
     arg0->pos[1].h.i = (u16) AF(arg1, u16, 2);
     arg0->pos[2].h.i = (u16) AF(arg1, u16, 4);
-    AF(arg0->model, u16, 0x10) = (u16) AF(arg1, u16, 6);
-    AF(arg0->model, u16, 0x12) = (u16) AF(arg1, u16, 8);
-    AF(arg0->model, u16, 0x14) = (u16) AF(arg1, u16, 0xA);
+    arg0->model->rot.vx = (u16) AF(arg1, u16, 6);
+    arg0->model->rot.vy = (u16) AF(arg1, u16, 8);
+    arg0->model->rot.vz = (u16) AF(arg1, u16, 0xA);
 }
 
-s32 PreludeBurstPieceAim(Prop *arg0, s32 arg1) {
+s32 PreludeBurstPieceAim(StageActor *arg0, s32 arg1) {
     s32 temp_v0;
 
     arg0->vel[0].w = (s32) (arg0->pos[0].h.i << 0xD);
@@ -2235,8 +2236,8 @@ void PreludeRunnerShapeStep_1(Prop *o) {
             p[i].x += D_sc07_000_801D0660[i >> 1].x;
             p[i].y += D_sc07_000_801D0660[i >> 1].y;
         }
-        AF(o->model, u16, 0x18) += 0x200;
-        AF(o->model, u16, 0x1A) += 0x200;
+        o->model->unk18[0] += 0x200;
+        o->model->unk18[1] += 0x200;
     } else {
         o->timer = 4;
         o->state++;
@@ -2256,8 +2257,8 @@ void PreludeRunnerShapeStep_2(Prop *o) {
     e[0] -= s[0] >> 2;
     e[1] -= s[1] >> 2;
     e[2] -= s[2] >> 2;
-    AF(o->model, u16, 0x18) += 0x200;
-    AF(o->model, u16, 0x1A) += 0x200;
+    o->model->unk18[0] += 0x200;
+    o->model->unk18[1] += 0x200;
     PreludeRunnerShapeFadeWhite(o);
 }
 
@@ -2266,16 +2267,16 @@ void PreludeWatcherShapeStep_1(Prop *arg0) {
     s16 temp_v1;
     s32 temp_v0_2;
     void *temp_a0;
-    void *temp_a2;
-    void *temp_v1_2;
+    SpriteRec *temp_a2;
+    SpriteRec *temp_v1_2;
 
     temp_a2 = arg0->model;
-    temp_v1 = AF(temp_a2, s16, 0x18);
+    temp_v1 = temp_a2->unk18[0];
     temp_a0 = ((s16)arg0->unk2C.h.frac << 6) + &D_sc07_000_801D0678;
     if (temp_v1 < 0xC00) {
-        AF(temp_a2, s16, 0x18) = (s16) (temp_v1 + 0x180);
+        temp_a2->unk18[0] = (s16) (temp_v1 + 0x180);
         temp_v1_2 = arg0->model;
-        AF(temp_v1_2, u16, 0x1A) = (u16) (AF(temp_v1_2, u16, 0x1A) + 0x200);
+        temp_v1_2->unk18[1] = (u16) ((u16)temp_v1_2->unk18[1] + 0x200);
         AF(temp_a0, u8, 0) = (u8) (AF(temp_a0, u8, 0) + ((u8) D_sc07_000_801865B8 >> 3));
         AF(temp_a0, u8, 1) = (u8) (AF(temp_a0, u8, 1) + ((u8) D_sc07_000_801865B9 >> 3));
         AF(temp_a0, u8, 2) = (u8) (AF(temp_a0, u8, 2) + ((u8) D_sc07_000_801865BA >> 3));
@@ -2297,16 +2298,16 @@ void PreludeWatcherShapeStep_1(Prop *arg0) {
 void PreludeWatcherShapeStep_2(Prop *arg0) {
     s16 temp_a0;
     void *temp_a2;
-    void *temp_a3;
-    void *temp_v1;
+    SpriteRec *temp_a3;
+    SpriteRec *temp_v1;
 
     temp_a3 = arg0->model;
-    temp_a0 = AF(temp_a3, s16, 0x18);
+    temp_a0 = temp_a3->unk18[0];
     temp_a2 = ((s16)arg0->unk2C.h.frac << 6) + &D_sc07_000_801D0678;
     if (temp_a0 != 0) {
-        AF(temp_a3, s16, 0x18) = (s16) (temp_a0 - 0x180);
+        temp_a3->unk18[0] = (s16) (temp_a0 - 0x180);
         temp_v1 = arg0->model;
-        AF(temp_v1, u16, 0x1A) = (u16) (AF(temp_v1, u16, 0x1A) - 0x200);
+        temp_v1->unk18[1] = (u16) ((u16)temp_v1->unk18[1] - 0x200);
         AF(temp_a2, u8, 0) = (u8) (AF(temp_a2, u8, 0) - ((u8) D_sc07_000_801865B8 >> 3));
         AF(temp_a2, u8, 1) = (u8) (AF(temp_a2, u8, 1) - ((u8) D_sc07_000_801865B9 >> 3));
         AF(temp_a2, u8, 2) = (u8) (AF(temp_a2, u8, 2) - ((u8) D_sc07_000_801865BA >> 3));
@@ -2319,16 +2320,16 @@ void PreludeWatcherShapeStep_3(Prop *arg0) {
     Prop *p34;
     s16 temp_v1;
     void *temp_a0;
-    void *temp_a1;
-    void *temp_v1_2;
+    SpriteRec *temp_a1;
+    SpriteRec *temp_v1_2;
 
     temp_a1 = arg0->model;
-    temp_v1 = AF(temp_a1, s16, 0x18);
+    temp_v1 = temp_a1->unk18[0];
     temp_a0 = ((s16)arg0->unk2C.h.frac << 6) + &D_sc07_000_801D0678;
     if (temp_v1 < 0x1000) {
-        AF(temp_a1, s16, 0x18) = (s16) (temp_v1 + 0x200);
+        temp_a1->unk18[0] = (s16) (temp_v1 + 0x200);
         temp_v1_2 = arg0->model;
-        AF(temp_v1_2, u16, 0x1A) = (u16) (AF(temp_v1_2, u16, 0x1A) + 0x300);
+        temp_v1_2->unk18[1] = (u16) ((u16)temp_v1_2->unk18[1] + 0x300);
         AF(temp_a0, u8, 0) = (u8) (AF(temp_a0, u8, 0) + ((u8) D_sc07_000_801865BC >> 3));
         AF(temp_a0, u8, 1) = (u8) (AF(temp_a0, u8, 1) + ((u8) D_sc07_000_801865BD >> 3));
         AF(temp_a0, u8, 2) = (u8) (AF(temp_a0, u8, 2) + ((u8) D_sc07_000_801865BE >> 3));
@@ -2343,19 +2344,19 @@ void PreludeWatcherShapeStep_3(Prop *arg0) {
 void PreludeWatcherShapeStep_4(Prop *arg0) {
     s16 temp_v1;
     void *temp_a0;
-    void *temp_a2;
-    void *temp_v1_2;
-    void *temp_v1_3;
+    SpriteRec *temp_a2;
+    SpriteRec *temp_v1_2;
+    SpriteRec *temp_v1_3;
 
     temp_a2 = arg0->model;
-    temp_v1 = AF(temp_a2, s16, 0x18);
+    temp_v1 = temp_a2->unk18[0];
     temp_a0 = ((s16)arg0->unk2C.h.frac << 6) + &D_sc07_000_801D0678;
     if (temp_v1 < 0x1400) {
-        AF(temp_a2, s16, 0x18) = (s16) (temp_v1 + 0x280);
+        temp_a2->unk18[0] = (s16) (temp_v1 + 0x280);
         temp_v1_2 = arg0->model;
-        AF(temp_v1_2, u16, 0x1A) = (u16) (AF(temp_v1_2, u16, 0x1A) + 0x3C0);
+        temp_v1_2->unk18[1] = (u16) ((u16)temp_v1_2->unk18[1] + 0x3C0);
         temp_v1_3 = arg0->model;
-        AF(temp_v1_3, u16, 0x1E) = (u16) (AF(temp_v1_3, u16, 0x1E) + 0x100);
+        temp_v1_3->unk1E = (u16) (temp_v1_3->unk1E + 0x100);
         AF(temp_a0, u8, 4) = (u8) (AF(temp_a0, u8, 4) - ((u8) D_sc07_000_801865C0 >> 3));
         AF(temp_a0, u8, 5) = (u8) (AF(temp_a0, u8, 5) - ((u8) D_sc07_000_801865C1 >> 3));
         AF(temp_a0, u8, 6) = (u8) (AF(temp_a0, u8, 6) - ((u8) D_sc07_000_801865C2 >> 3));
@@ -2468,7 +2469,7 @@ void BackdropScrollStep_3CA(void) {
     D_800B9ABA = v.y;
 }
 
-void func_sc07_000_80181790(void) {
+void SealedRaysClear(void) {
     s16 *var_v1;
     s32 var_v0;
 
@@ -2481,7 +2482,7 @@ void func_sc07_000_80181790(void) {
     } while (var_v0 >= 0);
 }
 
-void func_sc07_000_801817B4(s32 arg0, s32 arg1, s32 arg2, u16 *arg3) {
+void RayFanSetAllRays(s32 arg0, s32 arg1, s32 arg2, u16 *arg3) {
     SV4 v;
     s32 i;
     s16 ang;
@@ -2514,8 +2515,8 @@ void RayFanSetCenter_1(s32 arg0) {
     s32 sp24;
 
     PosToSVec(arg0, (s32) &sp18);
-    SetRotMatrix((s32) &D_800AF648);
-    SetTransMatrix((s32) &D_800AF648);
+    SetRotMatrix((s32) &g_WorkWsm);
+    SetTransMatrix((s32) &g_WorkWsm);
     RotTransPers((s32) &sp18, (s32) sp10, (s32) &sp20, (s32) &sp24);
     D_sc07_000_801D0A7C = sp10[0];
     D_sc07_000_801D0A7E = sp10[1];
@@ -2649,9 +2650,9 @@ void RayFanDrawRay(s32 i) {
     ApplyMatrixSV(&m, &v, &o);
     AF(p, u16, 0x18) = cx + o.x;
     AF(p, u16, 0x1A) = cy + o.y;
-    ((PTag *)p)->addr = ((PTag *)&g_WorldOtOrg[D_800B9A02[0]].ot[16])->addr;
-    ((PTag *)&g_WorldOtOrg[D_800B9A02[0]].ot[16])->addr = (u32)p;
-    AddDrawModeAbr(&g_WorldOt[D_800B9A02[0]], 0x10, 1);
+    ((PTag *)p)->addr = ((PTag *)&g_WorldOtOrg[g_WorkFrame[0]].ot[16])->addr;
+    ((PTag *)&g_WorldOtOrg[g_WorkFrame[0]].ot[16])->addr = (u32)p;
+    AddDrawModeAbr(&g_WorldOt[g_WorkFrame[0]], 0x10, 1);
 }
 
 s32 RayFanClear(void) {
@@ -2668,37 +2669,37 @@ s32 RayFanClear(void) {
     return var_v0;
 }
 
-s32 func_sc07_000_80181E90(s32 arg0) {
+s32 SealedRaysBurstAt(s32 arg0) {
     s32 sp10;
 
     PosToSVec(arg0, (s32) &sp10);
-    return func_sc07_000_80181EB8((s32) &sp10);
+    return SealedRaysBurstScreen((s32) &sp10);
 }
 
-s32 func_sc07_000_80181EB8(s32 arg0) {
+s32 SealedRaysBurstScreen(s32 arg0) {
     s16 sxy[2];
     CV4 col;
     s32 p;
     s32 flag;
 
     col = D_sc07_000_801CE7A8;
-    SetRotMatrix((s32) &D_800AF648);
-    SetTransMatrix((s32) &D_800AF648);
+    SetRotMatrix((s32) &g_WorkWsm);
+    SetTransMatrix((s32) &g_WorkWsm);
     RotTransPers(arg0, (s32) sxy, (s32) &p, (s32) &flag);
-    return func_sc07_000_80181F40((s32) sxy, (s32) &col, 0x10, 0x18);
+    return SealedRaysLaunchAll((s32) sxy, (s32) &col, 0x10, 0x18);
 }
 
-s32 func_sc07_000_80181F40(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 SealedRaysLaunchAll(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 pad[4];
     s16 var_s1;
     s32 temp_v0;
     s32 var_s0;
 
-    func_sc07_000_80181FAC(arg0, arg1, (s32) (s16) arg2);
+    SealedRaysSetOrigin(arg0, arg1, (s32) (s16) arg2);
     var_s0 = 0;
     var_s1 = 0;
     do {
-        func_sc07_000_801820E0(var_s0, (s32) var_s1, arg3 & 0xFFFF);
+        SealedRayLaunch(var_s0, (s32) var_s1, arg3 & 0xFFFF);
         var_s0 += 1;
         temp_v0 = var_s0 < 0x10;
         var_s1 += 0x100;
@@ -2706,7 +2707,7 @@ s32 func_sc07_000_80181F40(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return temp_v0;
 }
 
-void func_sc07_000_80181FAC(u16 *p, u8 *c, s32 g) {
+void SealedRaysSetOrigin(u16 *p, u8 *c, s32 g) {
     if (p != 0) {
         D_sc07_000_801D0970.a = p[0];
         D_sc07_000_801D0970.b = p[1];
@@ -2727,23 +2728,23 @@ void RayFanSetCenter_2(s32 arg0) {
     s32 sp24;
 
     PosToSVec(arg0, (s32) &sp18);
-    SetRotMatrix((s32) &D_800AF648);
-    SetTransMatrix((s32) &D_800AF648);
+    SetRotMatrix((s32) &g_WorkWsm);
+    SetTransMatrix((s32) &g_WorkWsm);
     RotTransPers((s32) &sp18, (s32) sp10, (s32) &sp20, (s32) &sp24);
     D_sc07_000_801D0970.a = sp10[0];
     D_sc07_000_801D0970.b = sp10[1];
 }
 
-void func_sc07_000_80182094(s16 arg0, s32 arg1) {
+void SealedRaysAddRay(s16 arg0, s32 arg1) {
     s32 temp_v0;
 
-    temp_v0 = func_sc07_000_801821FC();
+    temp_v0 = SealedRaysFindFree();
     if (temp_v0 >= 0) {
-        func_sc07_000_801820E0(temp_v0, (s32) arg0, arg1 & 0xFFFF);
+        SealedRayLaunch(temp_v0, (s32) arg0, arg1 & 0xFFFF);
     }
 }
 
-void func_sc07_000_801820E0(s32 i, s32 ang, s32 spd) {
+void SealedRayLaunch(s32 i, s32 ang, s32 spd) {
     u8 unused[0x10];
     Pt16 *p;
     s16 vx;
@@ -2767,7 +2768,7 @@ void func_sc07_000_801820E0(s32 i, s32 ang, s32 spd) {
     p->dy = gg << 6;
 }
 
-s32 func_sc07_000_801821FC(void) {
+s32 SealedRaysFindFree(void) {
     s32 i;
     s32 off;
 
@@ -2779,7 +2780,7 @@ s32 func_sc07_000_801821FC(void) {
     return -1;
 }
 
-void func_sc07_000_80182238(void) {
+void SealedRaysStep(void) {
     Pt16 *p;
     s32 i;
     s16 g;
@@ -2849,7 +2850,7 @@ void SealedRayDraw(s32 i) {
     ApplyMatrixSV(&m, &v, &o);
     AF(p, u16, 0x10) += o.x;
     AF(p, u16, 0x12) += o.y;
-    ((PTag *)p)->addr = ((PTag *)&g_WorldOtOrg[D_800B9A02[0]].ot[16])->addr;
-    ((PTag *)&g_WorldOtOrg[D_800B9A02[0]].ot[16])->addr = (u32)p;
-    AddDrawModeAbr(&g_WorldOt[D_800B9A02[0]], 0x10, 1);
+    ((PTag *)p)->addr = ((PTag *)&g_WorldOtOrg[g_WorkFrame[0]].ot[16])->addr;
+    ((PTag *)&g_WorldOtOrg[g_WorkFrame[0]].ot[16])->addr = (u32)p;
+    AddDrawModeAbr(&g_WorldOt[g_WorkFrame[0]], 0x10, 1);
 }

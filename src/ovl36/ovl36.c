@@ -15,13 +15,13 @@ extern s32 RequestLoad(s32 a, s32 b, void *c, s32 d, s32 e);
 extern void ResetBgmPacks(void);
 extern void ResetBgmPackStep(void);
 extern void ClearObjectPoolsAlt(void);
-extern void func_80029254(void);
+extern void ClearEndingPending(void);
 extern void UpdateClockPhase(void);
 extern void ClearSaveRequest(void);
 extern void ClearPictureRequest(void);
 extern s32 FieldLoadAbilityPackage(s32 a);
 extern s32 LoadSlot3Package(s32 a);
-extern u8 D_80078EC0;
+extern u8 g_LuminaSelection;
 extern u8 D_80078EC1;
 extern u8 D_800AF218[];
 extern u16 D_800B99F0;
@@ -29,10 +29,10 @@ extern u16 D_800B99F6;
 extern u16 D_800B99FC;
 extern s16 D_800B9A00;
 extern s16 D_800B9A0E;
-extern u8 D_800B9A10;
-extern u8 D_800B9A11;
+extern u8 g_WorkMapLive;
+extern u8 g_WorkDrawHideMask;
 extern u8 D_800B9A12;
-extern u8 D_800B9A17;
+extern u8 g_WorkPauseAllowed;
 extern void (*g_FieldStateTable[])(void);
 extern void (*D_800D3480[])(void);
 extern void (*g_FieldLoadSubSteps[])(void);
@@ -61,7 +61,7 @@ void FieldInitSetup(void) {
     }
     ResetBgmPacks();
     ClearSaveRequest();
-    func_80029254();
+    ClearEndingPending();
     ClearPictureRequest();
     DemoClearEndRequest();
     SetOtDepthLimit(0x3E0);
@@ -84,8 +84,8 @@ void FieldStateMapReset(void) {
 
     ResetBgmPacks();
     D_800B9A12 = 1;
-    D_800B9A10 = 0;
-    D_800B9A17 = 0;
+    g_WorkMapLive = 0;
+    g_WorkPauseAllowed = 0;
     ClearObjectPoolsAlt();
     D_800B9A0E = 0;
     NextGameState();
@@ -170,15 +170,15 @@ extern void FinishMapChange(void);
 extern void SaveEntryVitals(void);
 extern u16 D_80078E50;
 extern s32 g_Money;
-extern u16 D_80078EB4;
-extern u16 D_80078EB8;
+extern u16 g_Hp;
+extern u16 g_Bp;
 typedef struct { s32 next; s32 unk4; s32 cur; } FieldMap;
 extern FieldMap g_EntryPoint;
 extern s32 D_800AE6AC;
 extern s32 D_800AE6B0;
 extern u16 D_800B9A0A;
 extern u16 D_800B9A0C;
-extern u8 D_800B9A13;
+extern u8 g_WorkPauseMenu;
 extern u8 D_80115110[];
 extern s32 D_8011DB14;
 extern s32 D_8011DB1C;
@@ -204,7 +204,7 @@ extern s32 FadeStep(s32 arg0);
 extern void ClearTimeChime(void);
 extern void InitSpriteKind2(void *p, s32 a, s32 b, s32 c);
 extern void InitSpriteKind3(void *p, s32 a, s32 b, s32 c);
-extern void func_8001CD9C(void *p, s32 a);
+extern void InitSpriteKind6(void *p, s32 a);
 extern FieldObj *func_801465C0(s32 a);
 extern void func_8016EDEC(void *fn, s32 flags);
 extern void SoundCmd1(u16 a);
@@ -254,7 +254,7 @@ extern void (*D_800D3488[])(void);
 extern s32 D_80114E9C;
 
 void FieldLoadLoopWipeA(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
 
     D_80114E98 = 0;
     D_80114E9C = 0;
@@ -278,7 +278,7 @@ loop:
 }
 
 void FieldLoadLoopWipeB(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
 
     D_80114E98 = 0;
     D_80114E9C = 0;
@@ -302,7 +302,7 @@ loop:
 }
 
 void FieldLoadLoopHidden(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
 
     D_80114E98 = 0;
     ResetScreenWipe();
@@ -342,7 +342,7 @@ void FieldState15Pass(void) {
 extern s32 GetSubRoomBaseMap(void);
 
 void FieldLoadLoopPlain(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
 
     D_80114E98 = 0;
     D_80114E9C = 0;
@@ -376,7 +376,7 @@ void FieldLoadSubSteps(void) {
 
 void FieldLoadReset(void) {
     ResetMallocHeap();
-    D_800B9A11 = 1;
+    g_WorkDrawHideMask = 1;
     ClearObjectPoolsAlt();
     ClearDebugText();
     ResetBgmPackStep();
@@ -397,7 +397,7 @@ void FieldLoadReloadAbility(void) {
 void FieldLoadReloadSlot3(void) {
     s32 t;
 
-    if (g_FullReload != 0 && ((t = D_80078EC0 & 0x7F) == 0 || LoadSlot3Package(t) != 0)) {
+    if (g_FullReload != 0 && ((t = g_LuminaSelection & 0x7F) == 0 || LoadSlot3Package(t) != 0)) {
         NextGameStateSubStep();
     }
 }
@@ -508,7 +508,7 @@ void FieldLoadStageEngine(void) {
 
 extern void DrawFieldPicture(void);
 extern s32 g_SoundLoadTable;
-extern void *D_800C7C64[];
+extern void *g_SoundLoadTableBuf[];
 extern s32 g_SoundLoadBuf;
 extern s16 D_800D3408[];
 
@@ -530,7 +530,7 @@ void FieldStatePicture(void) {
         break;
     case 2:
         DrawFieldPicture();
-        if (++D_800B9A00 >= 0x5B && D_800AF630.dispIdx != 0) {
+        if (++D_800B9A00 >= 0x5B && g_Work.dispIdx != 0) {
             SetGameState(6);
         }
         break;
@@ -553,7 +553,7 @@ typedef struct { u8 unk0; u8 unk1; u8 pad2[10]; } FieldItemDef;
 extern FieldItemDef D_8010EDF0[];
 
 extern void ResetFade(s32 a);
-extern s32 func_800168C4(s32 a);
+extern s32 FadeStepNoDraw(s32 a);
 extern void SetNextMap(void *p);
 extern s32 D_800AE6B4;
 extern u8 D_800AE6BC;
@@ -578,7 +578,7 @@ extern s32 GetMapChangeKind(void);
 extern s32 DemoEndRequested();
 extern void SetMode(s32 a);
 extern s32 GetSaveRequest();
-extern s32 func_80029264();
+extern s32 GetEndingPending();
 extern void ResetXaCancel();
 extern s32 CancelXaClipStep();
 typedef struct { s32 next, unk4, cur; u8 padC[8]; u8 step; u8 pad15[2]; u8 unk17; } FieldMapS;
@@ -591,7 +591,7 @@ typedef struct { s32 w[9]; } FieldBlk24;
 typedef struct { s32 next, unk4, cur; u8 padC[0xA]; u8 unk16; u8 pad17[2]; u8 unk19; } FieldMapX;
 
 extern void StopPadRumble(void);
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u16 D_80115114;
 extern s16 D_80115124;
 extern s16 D_8011512A;
@@ -649,8 +649,8 @@ typedef struct {
 } FieldG4;
 typedef struct { u32 tag; u32 code; } FieldTPage;
 #define ADDPRIM2(p) \
-    ((OtTag *)(p))->addr = ((OtTag *)(g_FrontOtOrg[D_800AF630.frame].ot + 2))->addr; \
-    ((OtTag *)(g_FrontOtOrg[D_800AF630.frame].ot + 2))->addr = (u32)(p)
+    ((OtTag *)(p))->addr = ((OtTag *)(g_FrontOtOrg[g_Work.frame].ot + 2))->addr; \
+    ((OtTag *)(g_FrontOtOrg[g_Work.frame].ot + 2))->addr = (u32)(p)
 
 extern s32 g_TimeChime;
 extern u32 g_TimeChimeTimer;
@@ -682,7 +682,7 @@ void DrawFieldPicture(void) {
     D_80114E7C.h = 0x90;
     D_80114E7C.u0 = 0;
     D_80114E7C.v0 = 0;
-    addPrim(D_800AA60C[D_800B9A02], &D_80114E7C);
+    addPrim(D_800AA60C[g_WorkFrame], &D_80114E7C);
 }
 
 void ClearPictureRequest(void) {
@@ -767,11 +767,11 @@ void PrefetchMapHeader(s32 a) {
 extern s32 GetFlag(s32 n);
 extern void ClearStageSfxTable(void);
 extern s32 GetStageSfxTableId(void);
-extern s32 func_8002F658(void);
+extern s32 GetAreaBankId(void);
 void SetMapSoundRecord(s32 a);
 
 s32 LoadMapStage(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     u32 mask = 0xFFFF0FFF;
     s32 file;
     s32 slot;
@@ -817,12 +817,12 @@ s32 LoadMapStage(void) {
         file = 0xC1;
         slot = 0x41;
     }
-    v = func_8002F658();
+    v = GetAreaBankId();
     if (v != slot || mode >= 0) {
         s32 *q = &g_SoundLoadTable;
         *q = slot;
         p = q;
-        D_800C7C64[0] = &g_SoundLoadBuf;
+        g_SoundLoadTableBuf[0] = &g_SoundLoadBuf;
     } else {
         p = NULL;
     }
@@ -874,7 +874,7 @@ s32 LoadMapFileAt(s32 a) {
 
     i = MapIdTable[k].file;
     t = MapIdTable[k].slot;
-    D_800C7C64[0] = &g_SoundLoadBuf;
+    g_SoundLoadTableBuf[0] = &g_SoundLoadBuf;
     *p = t;
     if (i >= 0) {
         if (g_ArchiveFileLoc[i][0] != 0) {
@@ -928,7 +928,7 @@ s32 FieldLoadAbilityPackage(s32 n) {
     }
     t = g_AbilityPackageTable[n].unk4;
     p = &g_SoundLoadTable;
-    D_800C7C64[0] = &g_SoundLoadBuf;
+    g_SoundLoadTableBuf[0] = &g_SoundLoadBuf;
     *p = t;
     if (n >= 0) {
         r = RequestLoad(0, 0, g_ArchiveFileLoc[g_AbilityPackageTable[n].file], D_80072C78, (s32)p);
@@ -957,7 +957,7 @@ s32 LoadSlot3Package(s32 a) {
     default: i = -1; break;
     }
     t = g_Slot3PackageTable[i].arg;
-    D_800C7C64[0] = &g_SoundLoadBuf;
+    g_SoundLoadTableBuf[0] = &g_SoundLoadBuf;
     p = &g_SoundLoadTable;
     *p = t;
     if (i >= 0) {
@@ -1688,7 +1688,7 @@ s32 MapEnterRun(FieldTask *p) {
 }
 
 s32 MapEnterDone(FieldTask *p) {
-    D_800B9A10 = 1;
+    g_WorkMapLive = 1;
     return 1;
 }
 
@@ -1725,7 +1725,7 @@ s32 MapLeaveBegin(FieldTask *p) {
     PlaySoundId(4, 0x448);
     PlaySoundId(4, 0x449);
     PlaySoundId(4, 0x8ED);
-    D_800B9A10 = 0;
+    g_WorkMapLive = 0;
     p->step++;
     p->unk15 = 0;
     do { return 0; } while (0); /* MATCH-TRICK: keeps the return 0 in its own block */
@@ -1758,8 +1758,8 @@ void FinishMapChange(void) {
     } else if (GetPictureRequest() != 0) {
         ClearPictureRequest();
         SetGameState(0x13);
-    } else if (func_80029264() != 0) {
-        func_80029254();
+    } else if (GetEndingPending() != 0) {
+        ClearEndingPending();
         SetGameState(0x12);
     } else {
         switch (GetMapChangeKind()) {
@@ -1783,7 +1783,7 @@ void FinishMapChange(void) {
 }
 
 void MapStart(void) {
-    D_800B9A11 = 1;
+    g_WorkDrawHideMask = 1;
     D_800B9A08 = D_80078E50;
     D_800B9A0C = D_800B9A0A;
     D_800B9A0A = D_80078E50 & 0xF000;
@@ -1860,7 +1860,7 @@ s32 StepMapChangeFade(void) {
     switch (k) {
     case 0:
     case 1:
-        r = func_800168C4(4) & 0xFFFF;
+        r = FadeStepNoDraw(4) & 0xFFFF;
         break;
     case 2:
     default:
@@ -1871,14 +1871,14 @@ s32 StepMapChangeFade(void) {
 }
 
 void SaveEntryVitals(void) {
-    D_8011DB14 = D_80078EB4;
-    D_8011DB1C = D_80078EB8;
+    D_8011DB14 = g_Hp;
+    D_8011DB1C = g_Bp;
     D_80128150 = g_Money;
 }
 
 void RestoreEntryVitals(void) {
-    D_80078EB4 = D_8011DB14;
-    D_80078EB8 = D_8011DB1C;
+    g_Hp = D_8011DB14;
+    g_Bp = D_8011DB1C;
     g_Money = D_80128150;
 }
 
@@ -1944,7 +1944,7 @@ FieldObj *SpawnSpriteType6(s32 a, s32 b) {
     FieldObj *o = func_801465C0(a);
 
     if (o != NULL) {
-        func_8001CD9C(o, b);
+        InitSpriteKind6(o, b);
         return o;
     }
     return NULL;
@@ -1997,8 +1997,8 @@ void OpenSubscreen(s16 mode) {
     StopPadRumble();
     DrawSync(0);
     j = 0;
-    src = (s32 *)&g_WorldOt[D_800B9A02 ^ 1];
-    dst = (s32 *)&g_WorldOt[D_800B9A02];
+    src = (s32 *)&g_WorldOt[g_WorkFrame ^ 1];
+    dst = (s32 *)&g_WorldOt[g_WorkFrame];
     do {
         *dst++ = *src++;
         j++;
@@ -2008,10 +2008,10 @@ void OpenSubscreen(s16 mode) {
     D_8011512A = 0;
     D_80115124 = 0;
     *(s16 *)D_80115110 = mode;
-    D_800B9A13 = mode + 1;
-    D_80115114 = D_800B9A02;
-    D_801151C8 = g_PrimBuf + D_800B9A02 * 0x13880;
-    D_801151CC = D_800856B0 + D_800B9A02 * 0x13880;
+    g_WorkPauseMenu = mode + 1;
+    D_80115114 = g_WorkFrame;
+    D_801151C8 = g_PrimBuf + g_WorkFrame * 0x13880;
+    D_801151CC = D_800856B0 + g_WorkFrame * 0x13880;
     for (; j < 8; j++) {
         p = D_80115110 + j * 4; *(s32 *)(p + 0x78) = 0;
         D_80115168[j].v = 0;
@@ -2024,7 +2024,7 @@ void SubscreenUpdate(void) {
 }
 
 void CloseSubscreen(void) {
-    D_800B9A13 = 0;
+    g_WorkPauseMenu = 0;
     PlaySoundId(0x15, 0);
 }
 
@@ -2063,8 +2063,8 @@ FieldSprt *DrawTextLine(FieldSprt *p, u8 *s, s16 x, s16 y, s16 clut, s32 rgb) {
         p->clut = ((clut + 0x100) << 6) | 0x16;
         p->w = 8;
         p->h = 8;
-        ((OtTag *)p)->addr = ((OtTag *)(g_FrontOtOrg[D_800AF630.frame].ot + 2))->addr;
-        ((OtTag *)(g_FrontOtOrg[D_800AF630.frame].ot + 2))->addr = (u32)p;
+        ((OtTag *)p)->addr = ((OtTag *)(g_FrontOtOrg[g_Work.frame].ot + 2))->addr;
+        ((OtTag *)(g_FrontOtOrg[g_Work.frame].ot + 2))->addr = (u32)p;
         p++;
     }
     return p;
@@ -2113,8 +2113,8 @@ FieldFt4 *DrawQuadRow(u16 flags, FieldFt4 *p, u16 *d, s16 n, u16 dx) {
         p->y2 = p->y3 = y + h;
         p->u1 = p->u3 = u + du;
         p->v2 = p->v3 = v + dv;
-        ((OtTag *)p)->addr = ((OtTag *)(g_FrontOtOrg[D_800AF630.frame].ot + 2))->addr;
-        ((OtTag *)(g_FrontOtOrg[D_800AF630.frame].ot + 2))->addr = (u32)p;
+        ((OtTag *)p)->addr = ((OtTag *)(g_FrontOtOrg[g_Work.frame].ot + 2))->addr;
+        ((OtTag *)(g_FrontOtOrg[g_Work.frame].ot + 2))->addr = (u32)p;
         p++;
     }
     return p;

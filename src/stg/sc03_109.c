@@ -2,6 +2,7 @@
 #include "gte.h"
 #include "psyq.h"
 #include "game.h"
+#include "actor_kinds.h"
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
 void UnusedBE9C(void) {
@@ -101,7 +102,7 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
 typedef struct { u32 x; u32 y; u32 z; u32 n; u32 *poly; } ChunkDCM;
 typedef struct { s32 zbox; s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteDCM;
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
 typedef struct { s16 vx, vy, vz, pad; } SV;
@@ -272,7 +273,7 @@ void DrawRoomMeshC(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -649,26 +650,26 @@ void CameraClampByHeight(Camera *o) {
     EaseCameraAroundPoint(o, &v);
 }
 
-void EaseCameraAroundPoint(Camera *arg0, u8 *arg1) {
+void EaseCameraAroundPoint(Camera *arg0, Vec3s *arg1) {
     FeMtx m;
     FeSv v;
     FeSv o;
 
-    arg0->proj = (s16) EaseValue(AF(arg0, s16, 8), AF(arg0, s16, 0xC), 4);
-    arg0->dist = (s16) EaseValue(AF(arg0, s16, 0x10), AF(arg0, s16, 0x14), 4);
+    arg0->proj = (s16) EaseValue((s16)arg0->proj, (s16)arg0->projTo, 4);
+    arg0->dist = (s16) EaseValue((s16)arg0->dist, (s16)arg0->distTo, 4);
     arg0->angle.vx = EaseAngle(arg0->angle.vx, arg0->angleTo.vx, 4);
     arg0->angle.vy = EaseAngle(arg0->angle.vy, arg0->angleTo.vy, 4);
     arg0->angle.vz = EaseAngle(arg0->angle.vz, arg0->angleTo.vz, 4);
     arg0->ofs.x = EaseValue(arg0->ofs.x, arg0->ofsTo.x, 0x10);
     arg0->ofs.y = EaseValue(arg0->ofs.y, arg0->ofsTo.y, 0x10);
     arg0->ofs.z = EaseValue(arg0->ofs.z, arg0->ofsTo.z, 0x10);
-    arg0->base.vrx = arg0->ofs.x + AF(arg1, s16, 0);
-    arg0->base.vry = arg0->ofs.y + AF(arg1, s16, 2);
-    arg0->base.vrz = arg0->ofs.z + AF(arg1, s16, 4);
+    arg0->base.vrx = arg0->ofs.x + arg1->x;
+    arg0->base.vry = arg0->ofs.y + arg1->y;
+    arg0->base.vrz = arg0->ofs.z + arg1->z;
     RotMatrixZYX((u8 *)arg0 + 0x18, &m);
-    m.t[0] = arg0->ofs.x + AF(arg1, s16, 0);
-    m.t[1] = arg0->ofs.y + AF(arg1, s16, 2);
-    m.t[2] = arg0->ofs.z + AF(arg1, s16, 4);
+    m.t[0] = arg0->ofs.x + arg1->x;
+    m.t[1] = arg0->ofs.y + arg1->y;
+    m.t[2] = arg0->ofs.z + arg1->z;
     v.x = 0;
     v.y = 0;
     v.z = arg0->dist;
@@ -922,11 +923,11 @@ s32 *PlainTalkerMarker(StageActor *arg0) {
     return r;
 }
 
-void ContinuePointMain(StageActor *arg0) {
+void ContinuePointMain(ContinuePointActor *arg0) {
     D_sc03_109_80197274[arg0->state]();
 }
 
-void ContinuePointInit(StageActor *arg0) {
+void ContinuePointInit(ContinuePointActor *arg0) {
     StageActor *temp_v0;
 
     if (SetupActor((s32) arg0, (s32) ((((u16)arg0->param & 0xF) * 0x34) + &D_sc03_109_80197174)) != 0) {
@@ -947,7 +948,7 @@ void ContinuePointInit(StageActor *arg0) {
     }
 }
 
-void ContinuePointFaceAway(StageActor *arg0) {
+void ContinuePointFaceAway(ContinuePointActor *arg0) {
     arg0->link->model->rot.vy = (s16) (((u16)arg0->model->rot.vy + 0x800) & 0xFFF);
     arg0->state = 2;
 }
@@ -955,19 +956,19 @@ void ContinuePointFaceAway(StageActor *arg0) {
 void ContinuePointIdle(void) {
 }
 
-void ContinuePointTalk(StageActor *arg0) {
+void ContinuePointTalk(ContinuePointActor *arg0) {
     arg0->state = 4;
     RunScript((s32) arg0, (s32) &D_sc03_109_80197224);
 }
 
-void ContinuePointWaitScript(StageActor *arg0) {
+void ContinuePointWaitScript(ContinuePointActor *arg0) {
     if (UpdateScript(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 2;
     }
 }
 
-void ContinuePointPartWait(StageActor *arg0, s32 arg1) {
+void ContinuePointPartWait(ContinuePointActor *arg0, s32 arg1) {
     s16 temp_v1;
 
     if (arg0->work100 != (s16)arg0->parent->id) {
@@ -989,7 +990,7 @@ void ContinuePointPartWait(StageActor *arg0, s32 arg1) {
     }
 }
 
-void ContinuePointPartPlay(StageActor *arg0, s32 arg1, s32 arg2) {
+void ContinuePointPartPlay(ContinuePointActor *arg0, s32 arg1, s32 arg2) {
     if (arg0->animTimer == 0) {
         if (arg0->workFE == 2) {
             PlaySoundId(0x888, 0, arg2);
@@ -1000,11 +1001,11 @@ void ContinuePointPartPlay(StageActor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void func_sc03_109_8017E150(StageActor *arg0) {
+void ContinuePointOpenPart(ContinuePointActor *arg0) {
     arg0->link->workFE = 1;
 }
 
-void func_sc03_109_8017E160(StageActor *arg0) {
+void ContinuePointClosePart(ContinuePointActor *arg0) {
     arg0->link->workFE = 2;
 }
 

@@ -54,8 +54,8 @@ void StartRoomExitAction_1(void);
 extern void SetPlayerMotionIndex();
 extern void BumpSub2Copy();
 extern void NextPlayerActionHandler();
-extern s32 func_sc05_019_8017EE68();
-extern s32 func_sc05_019_8017EC2C();
+extern s32 RoomEntryActionAltCamera();
+extern s32 RoomEntryActionZoomCamera();
 extern u8 D_sc05_019_80183080;
 extern s32 GetMessageAnswer();
 extern void CloseMessage();
@@ -102,7 +102,7 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
 typedef struct { u32 x; u32 y; u32 z; u32 n; u32 *poly; } ChunkDCM;
 typedef struct { s32 zbox; s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteDCM;
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
 typedef struct { s16 x, y, z, pad; } SV4;
@@ -362,7 +362,7 @@ void DrawRoomMeshB(u8 *o) {
     GsSetLsMatrix(&ls);
     GetViewBoundsXZ(&D_sc05_019_8018F9C0, &r, AF(o, s32, 0x60));
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     x0 = (r.x + 0x4000) / 512;
     x1 = (r.x + r.z + 0x4000) / 512 + 2;
     x0 = x0 < 0 ? 0 : (x0 > 63 ? 63 : x0);
@@ -621,7 +621,7 @@ void DrawRoomMeshC(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -989,7 +989,7 @@ void RoomEntryActionMain_2(u8 *arg0) {
 }
 
 void RoomEntryActionStep_2_0(u8 *arg0) {
-    func_sc05_019_8017EE68();
+    RoomEntryActionAltCamera();
     AF(arg0, s32, 0x200) = 8;
     AF(arg0, s32, 0x204) = 0x100000;
     BumpSub2Copy((s32) arg0);
@@ -998,7 +998,7 @@ void RoomEntryActionStep_2_0(u8 *arg0) {
 void RoomEntryActionStep_2_1(u8 *arg0) {
     s32 temp_v0;
 
-    func_sc05_019_8017EC2C();
+    RoomEntryActionZoomCamera();
     temp_v0 = AF(arg0, s32, 0x200) - 1;
     AF(arg0, s32, 0x200) = temp_v0;
     if (temp_v0 == -1) {
@@ -1007,7 +1007,7 @@ void RoomEntryActionStep_2_1(u8 *arg0) {
 }
 
 void RoomEntryActionStep_2_2(u8 *arg0) {
-    if (func_sc05_019_8017EC2C() < 0x190) {
+    if (RoomEntryActionZoomCamera() < 0x190) {
         AF(arg0, s32, 0x198) = OpenMessage((s32) &D_sc05_019_80183058);
         SetPlayerMotion((s32) arg0, (s32) &D_sc05_019_80182D0C);
         PlaySe(0x7E7);
@@ -1016,14 +1016,14 @@ void RoomEntryActionStep_2_2(u8 *arg0) {
 }
 
 void RoomEntryActionStep_2_3(u8 *arg0) {
-    if ((func_sc05_019_8017EC2C(arg0) == 0x12C) && (AF(arg0, u16, 0xB8) & 0x8000)) {
+    if ((RoomEntryActionZoomCamera(arg0) == 0x12C) && (AF(arg0, u16, 0xB8) & 0x8000)) {
         AF(arg0, u16, 0xB8) = (u16) AF(arg0, u16, 0xBA);
         BumpSub2Copy((s32) arg0);
     }
 }
 
 void RoomEntryActionStep_2_4(u8 *arg0) {
-    func_sc05_019_8017EC2C();
+    RoomEntryActionZoomCamera();
     if ((AF(arg0, u16, 0xB8) & 0x8000) && (GetMessageAnswer(AF(arg0, s32, 0x198)) != 0)) {
         CloseMessage(AF(arg0, s32, 0x198));
         AF(arg0, s32, 0x198) = OpenMessage((s32) &D_sc05_019_80183080);
@@ -1049,7 +1049,7 @@ void RoomEntryActionStep_2_6(u8 *arg0) {
     }
 }
 
-s32 func_sc05_019_8017EC2C(u8 *arg0) {
+s32 RoomEntryActionZoomCamera(u8 *arg0) {
     u8 *p = g_ActiveCamera;
     AF(arg0, s32, 0x204) += 0x30000;
     AF(p, s32, 0x10) -= AF(arg0, s16, 0x206);
@@ -1104,7 +1104,7 @@ void RoomCameraInit(void) {
     SetCameraUpdate((s32) RoomCameraUpdate, 1);
 }
 
-s32 func_sc05_019_8017EE68(void) {
+s32 RoomEntryActionAltCamera(void) {
     D_80126E6C = 0x1F4;
     D_80126E74 = 0x320;
     D_80126E80 = 0xAA;
@@ -1133,33 +1133,33 @@ void RoomCameraMode_1(void) {
     EaseCameraAroundFocus();
 }
 
-void EaseCameraAroundFocus(u8 *p) {
+void EaseCameraAroundFocus(Camera *p) {
     WMtx m;
     SV4 v;
     SV4 o;
 
-    AF(p, s32, 8) = (s16) EaseValue(AF(p, s16, 8), AF(p, s16, 0xC), 4);
-    AF(p, s32, 0x10) = (s16) EaseValue(AF(p, s16, 0x10), AF(p, s16, 0x14), 4);
-    AF(p, s16, 0x18) = EaseAngle(AF(p, s16, 0x18), AF(p, s16, 0x20), 4);
-    AF(p, s16, 0x1A) = EaseAngle(AF(p, s16, 0x1A), AF(p, s16, 0x22), 4);
-    AF(p, s16, 0x1C) = EaseAngle(AF(p, s16, 0x1C), AF(p, s16, 0x24), 4);
-    AF(p, s16, 0x28) = EaseValue(AF(p, s16, 0x28), AF(p, s16, 0x2E), 0x10);
-    AF(p, s16, 0x2A) = EaseValue(AF(p, s16, 0x2A), AF(p, s16, 0x30), 0x10);
-    AF(p, s16, 0x2C) = EaseValue(AF(p, s16, 0x2C), AF(p, s16, 0x32), 0x10);
-    AF(p, s32, 0x48) = AF(p, s16, 0x28) + g_CameraFocus[0];
-    AF(p, s32, 0x4C) = AF(p, s16, 0x2A) + D_80126942;
-    AF(p, s32, 0x50) = AF(p, s16, 0x2C) + D_80126944;
-    RotMatrixZYX(p + 0x18, &m);
-    m.t[0] = AF(p, s16, 0x28) + g_CameraFocus[0];
-    m.t[1] = AF(p, s16, 0x2A) + D_80126942;
-    m.t[2] = AF(p, s16, 0x2C) + D_80126944;
+    p->proj = (s16) EaseValue((s16)p->proj, (s16)p->projTo, 4);
+    p->dist = (s16) EaseValue((s16)p->dist, (s16)p->distTo, 4);
+    p->angle.vx = EaseAngle(p->angle.vx, p->angleTo.vx, 4);
+    p->angle.vy = EaseAngle(p->angle.vy, p->angleTo.vy, 4);
+    p->angle.vz = EaseAngle(p->angle.vz, p->angleTo.vz, 4);
+    p->ofs.x = EaseValue(p->ofs.x, p->ofsTo.x, 0x10);
+    p->ofs.y = EaseValue(p->ofs.y, p->ofsTo.y, 0x10);
+    p->ofs.z = EaseValue(p->ofs.z, p->ofsTo.z, 0x10);
+    AF(p, s32, 0x48) = p->ofs.x + g_CameraFocus[0];
+    AF(p, s32, 0x4C) = p->ofs.y + D_80126942;
+    p->base.vrz = p->ofs.z + D_80126944;
+    RotMatrixZYX((u8 *)p + 0x18, &m);
+    m.t[0] = p->ofs.x + g_CameraFocus[0];
+    m.t[1] = p->ofs.y + D_80126942;
+    m.t[2] = p->ofs.z + D_80126944;
     v.x = 0;
     v.y = 0;
-    v.z = AF(p, s32, 0x10);
+    v.z = p->dist;
     LocalToWorld(&m, &v, &o);
-    AF(p, s32, 0x3C) = o.x;
-    AF(p, s32, 0x40) = o.y;
-    AF(p, s32, 0x44) = o.z;
+    p->base.vpx = o.x;
+    p->base.vpy = o.y;
+    p->base.vpz = o.z;
 }
 
 s32 PickMusicPack_87(void) {

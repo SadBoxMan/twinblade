@@ -2,6 +2,7 @@
 #include "gte.h"
 #include "psyq.h"
 #include "game.h"
+#include "actor_kinds.h"
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
 void UnusedBE9C(void) {
@@ -20,7 +21,7 @@ typedef struct { s16 x, y, z, pad; } SV8;
 typedef struct { s16 v[6]; } S12;
 extern void (*D_sc05_002_8018402C[])();
 extern s32 func_800D222C();
-extern void func_8001CF30();
+extern void SetSpriteNoLight();
 extern void FreeEffect();
 extern s32 SpawnEffect();
 extern void func_800D20C0();
@@ -103,13 +104,13 @@ extern u8 D_sc05_002_80196B4C;
 extern s32 D_sc05_002_8019FE48;
 extern s32 D_sc05_002_8019FF34;
 extern u8 D_sc05_002_8019FF50;
-extern void func_8013C0F8();
+extern void RelocateMeshBlock();
 extern void DrawRippleMesh();
 
 extern u8 D_sc05_002_8019C808;
 extern u8 D_sc05_002_8019CA2C;
 extern s32 AllocActorModel();
-extern void func_8001C810();
+extern void InitModelKind5();
 extern void SetState();
 extern void NextState();
 
@@ -130,7 +131,7 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
 typedef struct { u32 x; u32 y; u32 z; u32 n; u32 *poly; } ChunkDCM;
 typedef struct { s32 zbox; s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteDCM;
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
 void DrawRoomMeshC(u8 *obj) {
@@ -165,7 +166,7 @@ void DrawRoomMeshC(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -446,7 +447,7 @@ extern u8 D_sc05_002_80199FA4;
 
 extern u8 D_sc05_002_80199F68;
 extern u8 D_sc05_002_80199FAC;
-extern void func_80143994();
+extern void SpawnShadowSized();
 extern void ShowModel();
 extern s32 IsOnScreen();
 extern s16 g_PlayerTargetOff;
@@ -564,7 +565,7 @@ void DrawRippleMesh(u8 *obj, u8 *hdr, s32 ph, s32 dy) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = (ChunkDCM *)(hdr + 0x14);
     p = ph;
     yo = dy;
@@ -741,7 +742,7 @@ void WaterSplashFxInit(Effect *a) {
     u8 *t;
     s16 i;
     ModelObj *o;
-    s32 m;
+    Effect *m;
 
     t = (u8 *)a->owner;
     SpawnEffect(0x11, a, a->pos[0].h.i, (s16)((u16)a->pos[1].h.i - 0x10), a->pos[2].h.i, 0, 0);
@@ -757,16 +758,16 @@ void WaterSplashFxInit(Effect *a) {
     for (i = 0; i < 3; i++) {
         m = SpawnEffect(0x12, a, AF(t, s16, 6), AF(t, s16, 0xA), AF(t, s16, 0xE), i, 0);
         if (m != 0) {
-            AF(m, s16, 0x12) = r.x;
-            AF(m, s16, 0x16) = r.y;
-            AF(m, s16, 0x1A) = 0;
+            m->vel[0].h.i = r.x;
+            m->vel[1].h.i = r.y;
+            m->vel[2].h.i = 0;
         }
     }
     o = func_800D222C(a, &D_sc05_002_80184014, 0xFD);
     if (o != 0) {
         a->model = o;
         o->unk04 |= 0x5D000100;
-        func_8001CF30(o);
+        SetSpriteNoLight(o);
         o->scale.vx = 0x4000;
         o->scale.vy = 0x200;
         a->vel[1].h.i = 0x200;
@@ -819,7 +820,7 @@ void RippleFxInit(Effect *arg0) {
     if (temp_v0 != 0) {
         arg0->model = temp_v0;
         temp_v0->unk04 = (s32) ((s32)temp_v0->unk04 | 0x5C000140);
-        func_8001CF30(temp_v0);
+        SetSpriteNoLight(temp_v0);
         temp_v0->rot.vx = 0x400;
         temp_v0->scale.vx = 0x3000;
         temp_v0->scale.vy = 0x3000;
@@ -969,26 +970,26 @@ void RoomCameraMode_0(Camera *arg0) {
     EaseCameraAroundPoint((s32) arg0, (s32) &v);
 }
 
-void EaseCameraAroundPoint(Camera *arg0, u8 *arg1) {
+void EaseCameraAroundPoint(Camera *arg0, Vec3s *arg1) {
     FeMtx m;
     FeSv v;
     FeSv o;
 
-    arg0->proj = (s16) EaseValue(AF(arg0, s16, 8), AF(arg0, s16, 0xC), 4);
-    arg0->dist = (s16) EaseValue(AF(arg0, s16, 0x10), AF(arg0, s16, 0x14), 4);
+    arg0->proj = (s16) EaseValue((s16)arg0->proj, (s16)arg0->projTo, 4);
+    arg0->dist = (s16) EaseValue((s16)arg0->dist, (s16)arg0->distTo, 4);
     arg0->angle.vx = EaseAngle(arg0->angle.vx, arg0->angleTo.vx, 4);
     arg0->angle.vy = EaseAngle(arg0->angle.vy, arg0->angleTo.vy, 4);
     arg0->angle.vz = EaseAngle(arg0->angle.vz, arg0->angleTo.vz, 4);
     arg0->ofs.x = EaseValue(arg0->ofs.x, arg0->ofsTo.x, 0x10);
     arg0->ofs.y = EaseValue(arg0->ofs.y, arg0->ofsTo.y, 0x10);
     arg0->ofs.z = EaseValue(arg0->ofs.z, arg0->ofsTo.z, 0x10);
-    arg0->base.vrx = arg0->ofs.x + AF(arg1, s16, 0);
-    arg0->base.vry = arg0->ofs.y + AF(arg1, s16, 2);
-    arg0->base.vrz = arg0->ofs.z + AF(arg1, s16, 4);
+    arg0->base.vrx = arg0->ofs.x + arg1->x;
+    arg0->base.vry = arg0->ofs.y + arg1->y;
+    arg0->base.vrz = arg0->ofs.z + arg1->z;
     RotMatrixZYX((u8 *)arg0 + 0x18, &m);
-    m.t[0] = arg0->ofs.x + AF(arg1, s16, 0);
-    m.t[1] = arg0->ofs.y + AF(arg1, s16, 2);
-    m.t[2] = arg0->ofs.z + AF(arg1, s16, 4);
+    m.t[0] = arg0->ofs.x + arg1->x;
+    m.t[1] = arg0->ofs.y + arg1->y;
+    m.t[2] = arg0->ofs.z + arg1->z;
     v.x = 0;
     v.y = 0;
     v.z = arg0->dist;
@@ -1005,7 +1006,7 @@ s32 PickMusicPack_5F(void) {
 void RoomFrame(void) {
     switch (D_sc05_002_8019FF34) {                  /* irregular */
     case 0:
-        func_8013C0F8((s32) &D_sc05_002_80196B4C);
+        RelocateMeshBlock((s32) &D_sc05_002_80196B4C);
         D_sc05_002_8019FE48 = 0;
         D_sc05_002_8019FF34 += 1;
         return;
@@ -1037,7 +1038,7 @@ void SphereBatDiverInit(StageActor *arg0) {
         arg0->reactOpts |= 1;
         arg0->workE4 = -((rand() % 8 + 12) << 16);
         SetScript(arg0, (s32) &D_sc05_002_8019C4C4);
-        func_80143994(arg0, 0x1000);
+        SpawnShadowSized(arg0, 0x1000);
         if ((u16)arg0->param & 0x10) {
             arg0->state = 3;
         } else {
@@ -1399,15 +1400,15 @@ void UpdateColumnSound(StageActor *o) {
 
 void ColumnSpawnRow(StageActor *o) {
     s16 n;
-    u8 *q;
+    StageActor *q;
     if (o->workFE != 0 && (GetFlag(0xBA) & 0xFF) == 0) {
         for (n = D_sc05_002_8019C800[o->param]; n < D_sc05_002_8019C7C4[o->param]; n += 0x100) {
             q = (u8 *)SpawnActor(0x1A4, o);
             if (q != 0) {
                 if (D_sc05_002_8019C7D4[o->param] < 0) {
-                    AF(q, u16, 0xA) -= n;
+                    q->pos[1].h.i -= n;
                 } else {
-                    AF(q, u16, 0xA) += n;
+                    q->pos[1].h.i += n;
                 }
             }
         }
@@ -1417,9 +1418,9 @@ void ColumnSpawnRow(StageActor *o) {
         q = (u8 *)SpawnActor(0x1A4, o);
         if (q != 0) {
             if (D_sc05_002_8019C7D4[o->param] < 0) {
-                AF(q, u16, 0xA) -= n;
+                q->pos[1].h.i -= n;
             } else {
-                AF(q, u16, 0xA) += n;
+                q->pos[1].h.i += n;
             }
         }
     }
@@ -1466,7 +1467,7 @@ void ColumnPlatformInit(StageActor *arg0, s32 arg1, s32 arg2) {
         RejectSpawn(arg0);
         return;
     }
-    func_8001C810(temp_v0, (s32) &D_sc05_002_8019CA2C);
+    InitModelKind5(temp_v0, (s32) &D_sc05_002_8019CA2C);
     arg0->hitData = (s32) ((s32) &D_sc05_002_8019C808 | 0x40000000);
     arg0->hitState = 0x4400;
     arg0->targetClass = 8;
@@ -1501,15 +1502,15 @@ void ColumnPlatformMove(StageActor *o) {
 void MovingStepIdle(void) {
 }
 
-void ChestMain(StageActor *arg0) {
+void ChestMain(ChestActor *arg0) {
     D_sc05_002_8019CD64[arg0->state]();
 }
 
-void ChestInit(StageActor *arg0) {
+void ChestInit(ChestActor *arg0) {
     StageActor *temp_v0;
 
     if (SetupActor(arg0, (s32) &D_sc05_002_8019CA54) != 0) {
-        if (!(GetFlag(D_sc05_002_8019CABC[AF(arg0->message, u16, 0xA)]) & 0xFF)) {
+        if (!(GetFlag(D_sc05_002_8019CABC[arg0->message->unk0A]) & 0xFF)) {
             arg0->ext0 = SpawnTalkMarker(arg0, (s32) &ChestCanOpen);
         } else {
             arg0->param = (u16) ((u16)arg0->param | 0x4000);
@@ -1525,7 +1526,7 @@ void ChestInit(StageActor *arg0) {
     }
 }
 
-void ChestAlignLid(StageActor *arg0) {
+void ChestAlignLid(ChestActor *arg0) {
     arg0->link->model->rot.vy = (s16) (((u16)arg0->model->rot.vy + 0x800) & 0xFFF);
     arg0->state = 2;
 }
@@ -1533,24 +1534,24 @@ void ChestAlignLid(StageActor *arg0) {
 void ChestIdle(void) {
 }
 
-void ChestStartOpen(StageActor *arg0) {
+void ChestStartOpen(ChestActor *arg0) {
     s32 *var_a1;
     s32 var_v0;
-    void *temp_s0;
+    ChestRec *temp_s0;
 
     temp_s0 = arg0->message;
-    if (!(AF(temp_s0, u16, 8) & 0x8000)) {
+    if (!(temp_s0->unk08 & 0x8000)) {
         if (GetFlag(0x1D) & 0xFF) {
-            D_sc05_002_8019CCA0 = AF(temp_s0, s32, 4);
+            D_sc05_002_8019CCA0 = temp_s0->unk04;
             if (!(AF(temp_s0, u16, 8) & 0x4000)) {
-                var_v0 = D_sc05_002_8019CC04[AF(temp_s0, u16, 0xC)];
+                var_v0 = D_sc05_002_8019CC04[temp_s0->unk0C];
                 goto block_6;
             }
             D_sc05_002_8019CC8C = 0;
             SetFlag(D_sc05_002_8019CC04[AF(temp_s0, u16, 0xC)], 1);
             D_sc05_002_8019CC88 = 2;
         } else {
-            D_sc05_002_8019CCA0 = AF(temp_s0, s32, 0);
+            D_sc05_002_8019CCA0 = temp_s0->unk00;
             var_v0 = D_sc05_002_8019CB80[AF(temp_s0, u16, 0xC)];
 block_6:
             D_sc05_002_8019CC88 = 0;
@@ -1559,25 +1560,25 @@ block_6:
         RunScript((s32) arg0, (s32) &D_sc05_002_8019CCB4);
     } else {
         var_a1 = &D_sc05_002_8019CD20;
-        *var_a1 = AF(temp_s0, s32, 0);
+        *var_a1 = temp_s0->unk00;
         RunScript((s32) arg0, (s32) (var_a1 - 7));
     }
     arg0->state = 4;
     arg0->param = (u16) ((u16)arg0->param | 0x8000);
 }
 
-void ChestFinishOpen(StageActor *arg0) {
-    void *temp_s2;
+void ChestFinishOpen(ChestActor *arg0) {
+    ChestRec *temp_s2;
 
     temp_s2 = arg0->message;
     if (UpdateScript((s32) arg0) != 0) {
         EndEvent((s32) arg0);
-        if (GetFlag(D_sc05_002_8019CABC[AF(temp_s2, u16, 0xA)]) & 0xFF) {
-            if (D_sc05_002_8019CABC[AF(temp_s2, u16, 0xA)] == 0x54) {
+        if (GetFlag(D_sc05_002_8019CABC[temp_s2->unk0A]) & 0xFF) {
+            if (D_sc05_002_8019CABC[temp_s2->unk0A] == 0x54) {
                 SetProgress(0x5A);
                 SetFlag(0xEA, 1);
             }
-            if ((AF(temp_s2, u16, 8) & 0x4000) && (GetFlag(0x1D) & 0xFF)) {
+            if ((temp_s2->unk08 & 0x4000) && (GetFlag(0x1D) & 0xFF)) {
                 UploadFlagImages(0);
             }
             if (ChestAllFlagsSet() == 1) {
@@ -1590,16 +1591,16 @@ void ChestFinishOpen(StageActor *arg0) {
     }
 }
 
-void ChestRemoveMarker(StageActor *arg0) {
+void ChestRemoveMarker(ChestActor *arg0) {
     arg0->state = 2;
     FreeActor(arg0->ext0);
 }
 
-void func_sc05_002_8017FDD4(u8 *arg0) {
+void ChestOpenLid(u8 *arg0) {
     AF(AF(arg0, void *, 0x6C), s16, 0xFE) = 1;
 }
 
-void func_sc05_002_8017FDE4(u8 *arg0) {
+void ChestCloseLid(u8 *arg0) {
     AF(AF(arg0, void *, 0x6C), s16, 0xFE) = 2;
 }
 

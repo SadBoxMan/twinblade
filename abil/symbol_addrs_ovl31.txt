@@ -26,7 +26,6 @@ ScrollEarth_ShockwaveRippleFree = 0x800CD650; // type:func
 ScrollEarth_ShockwaveRippleRingShape = 0x800CD670; // type:func
 ScrollEarth_ShockwaveRippleColorEmpty = 0x800CD6D4; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
-func_8001CD50 = 0x8001CD50; // type:func
 D_800B9A08 = 0x800B9A08;
 D_800D3414 = 0x800D3414;
 D_800D3428 = 0x800D3428;

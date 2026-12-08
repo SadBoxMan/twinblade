@@ -39,7 +39,7 @@ s16 ScrollSky_GlideTrailDraw(void);
 
 extern u8 D_ovl35_800CD7A4[];
 extern s32 func_801465C0();
-extern void func_8001CD50();
+extern void InitSpriteKind5();
 extern void ScrollSky_GlideRingPulse();
 
 extern AMtx GsIDMATRIX;
@@ -265,7 +265,7 @@ void ScrollSky_GlideRingInit(u8 *arg0) {
     o = (u8 *) func_801465C0();
     if (o != NULL) {
         p = D_ovl35_800CD7A4;
-        func_8001CD50(o, p);
+        InitSpriteKind5(o, p);
         AF(arg0, u8 *, 0x20) = o;
         AF(o, u8 *, 0x34) = arg0 + 0x38;
         AF(o, s16, 0x1E) = -0x7400;

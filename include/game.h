@@ -82,6 +82,12 @@ typedef struct ActorInit {
     /* 0x30 */ s16 damageScale;     /* 0x1000 = damage as dealt (TakeDamageAndRecoil) */
 } ActorInit;                        /* 0x32 known */
 
+/* r1084, AI- type name: a 4-byte work-area slot that one actor family uses both as a word and as two halves */
+typedef union {
+    s32 w;
+    struct { s16 lo; s16 hi; } h;
+} WorkPair;
+
 /*
  * Stage actor: one pool slot of the stage engine (g_ActorSlots, 97 slots of 0x10C at 0x80120194; slot 0 is never
  * handed out, g_Actors = slot 1 at 0x801202A0). Fields from docs/actor_families.md section 3 (r389, code evidence),
@@ -91,77 +97,9 @@ typedef struct ActorInit {
  * +0x00..+0x23 is the header Musashi (Player) and the effects share; from +0x24 on the three differ.
  */
 typedef struct StageActor {
-    /* 0x000 */ u16 kind;           /* index into the room's kind table D_8011DB08 (room record +0x60, 0x3DC handlers);
-                                       0 = free slot (InitSpawnedActor, UpdateActors, FindFreeActorAfter) */
-    /* 0x002 */ u16 state;          /* the kind's state: its handler indexes its own table with it; 0 = set-up, run
-                                       inside the spawn call; SetState sets it, NextState steps it */
-    /* 0x004 */ Fixed pos[3];       /* 16.16 */
-    /* 0x010 */ Fixed vel[3];       /* added to pos by MoveObject (0x8012AD80); 16.16 like pos, many kinds read the
-                                       integer halves (.h.i) as s16 (r1058: Fixed on LuciDin's yes, was s32) */
-    /* 0x01C */ s32 timer;          /* a countdown: TickTimer (0x8012BEE8), TickTimerReload, SetMoverTimer */
-    /* 0x020 */ ModelObj *model;    /* the drawn model; UpdateActors writes pos + ofs into it each frame */
-    /* 0x024 */ s32 work24[4];      /* per kind: no engine use; nonzero on kinds 0x2F, 0x24, 0x16, 0x76, 0x15 (r286) */
-    /* 0x034 */ u16 stateCount;     /* restarted by SetState / NextState, stepped only by IncCounter (r286: not a
-                                       frame clock) */
-    /* 0x036 */ u16 id;             /* serial from g_NextActorId (D_801270C4) at spawn, never 0; linked actors keep a
-                                       copy and free themselves when it changes */
-    /* 0x038 */ Fixed prev[3];      /* = pos, set by UpdateActors right before the kind's handler runs */
-    /* 0x044 */ s32 accel[3];       /* added to vel by MoveObject; 0xC000 / 0x18000 in accel[1] is gravity
-                                       (object_struct conflict 2: the display word at +0x44 is Musashi's) */
-    /* 0x050 */ s16 ofs[3];         /* added to pos for the model each frame */
-    /* 0x056 */ u8 pad056[2];       /* no access; 0 in every live actor (r286) */
-    /* 0x058 */ u32 hitData;        /* hit box address with a flag nibble on top (0x60000000 at set-up) */
-    /* 0x05C */ u16 hitState;       /* bit 0 a hit is waiting (UpdateActors' first pass starts the reaction from it;
-                                       pickups: touched), bit 14 immune, bit 15 hittable (SetHittable / 68) */
-    /* 0x05E */ u16 hitCode;        /* low byte = the hit's type, index of the reaction step table D_80190D5C;
-                                       0xB forces a BP drop, 0xC adds rumble, 0x1D records hitPos (r286: no serial) */
-    /* 0x060 */ s16 hitDamage;      /* damage of the waiting hit */
-    /* 0x062 */ s16 hitAngle;       /* the hit's direction; the model turns to it + 0x800 */
-    /* 0x064 */ struct StageActor *parent;  /* the spawner (SpawnActor*), else NULL; func_80142454 stores Musashi */
-    /* 0x068 */ struct SpawnDef *def;  /* the spawn row (NULL with a parent); may dangle: SpawnActor builds the def on
-                                       its stack (r286: 4 511 live actors hold a scratchpad address) */
-    /* 0x06C */ struct StageActor *link;   /* next actor of a chain: func_80178744 scales every linked actor */
-    /* 0x070 */ s16 param;          /* def.unk8, the per-instance argument of the kind (variant, size, message) */
-    /* 0x072 */ u16 animFlags;      /* 0x4000 wrapped, 0x2000 marker passed, 0x0400 / 0x0200 direction, 0x1000 keep
-                                       running when D_801270C0 != 1, 0x8000 came from a spawn row; def.flags & 0xF7FF */
-    /* 0x074 */ u8 unk74;           /* picks CarryPlayerExact (nonzero) or CarryPlayerClipped (CarryPlayer) */
-    /* 0x075 */ u8 targetClass;     /* written by kinds, read by Musashi's targeting (his +0x16E); the classes'
-                                       meaning is Unconfirmed */
-    /* 0x076 */ s16 hp;             /* hit points: init->hp, x1.5 when D_80078EAE is 0; <= 0 starts defeat step 0xC */
-    /* 0x078 */ struct ActorInit *init;  /* the kind's record; D_80190D1C until set-up */
-    /* 0x07C */ s16 hitPos[3];      /* where it was when hit (hit code 0x1D, TakeDamage) */
-    /* 0x082 */ u16 hitFlags;       /* bit 0: the hit finished it (TakeDamage) */
-    /* 0x084 */ s16 unk84;          /* per kind: a counter (sc01_077) */
-    /* 0x086 */ u16 unk86;          /* per kind: flag bits 1 and 2 (sc01_077) */
-    /* 0x088 */ s16 origin[3];      /* where it was spawned */
-    /* 0x08E */ u8 pad08E[2];       /* no access; 0 in every live actor (r286) */
-    /* 0x090 */ struct AnimEntry *script;   /* current animation script (AnimTick, SetScript) */
-    /* 0x094 */ s32 index;          /* current entry */
-    /* 0x098 */ s16 animTimer;      /* frames left on the current pose */
-    /* 0x09A */ s16 retIndex;       /* return entry of a called script (-3) */
-    /* 0x09C */ struct AnimEntry *retScript;
-    /* 0x0A0 */ u8 unkA0[4];        /* no code use found; nonzero only on kind 0x5B (r286) */
-    /* 0x0A4 */ s32 unkA4;          /* per kind (sc02_000 / sc02_003) */
-    /* 0x0A8 */ u16 unkA8;          /* per kind (sc02_000 / sc02_003) */
-    /* 0x0AA */ s16 shrinkTimer;    /* a countdown: func_8017869C steps it and scales the model (and the link chain)
-                                       to 0x700/0x1000 while it runs; SegmentHitsPlayer ignores the actor's attacks
-                                       while nonzero; at 0 a hit code 0x1E is cleared */
-    /* 0x0AC */ s16 heightAdd;      /* added to a linked object's height (TimedGlide) */
-    /* 0x0AE */ u16 hitMask;        /* bit 0: left out of the area hit; kinds write -1 / 0 */
-    /* 0x0B0 */ s32 step;           /* the reaction step running (SetReactionStep, table D_8018D9DC) */
-    /* 0x0B4 */ u32 reactMask;      /* which reaction steps apply: 1, 4, 8, 0x80, 0x100 ... 0x40000 (r286: a mask) */
-    /* 0x0B8 */ u8 pad0B8[4];       /* no actor access; 0 in every live actor (r286) */
-    /* 0x0BC */ s32 *params;        /* key / value pairs (FindParam; key 0xD continues at a pointer): hooks,
-                                       scripts, sounds, the drop */
-    /* 0x0C0 */ u8 reactive;        /* nonzero: takes part in hits and reactions (UpdateActors' hit pass) */
-    /* 0x0C1 */ u8 react;           /* reaction state; with reactive, RunReaction runs instead of the kind;
-                                       0x11 stops AnimTick; EndReaction clears it */
-    /* 0x0C2 */ u8 reactMode;       /* 0: the recoil ends with the script, 1: with the timer */
-    /* 0x0C3 */ u8 reactBits;       /* bit 0 set / tested by kinds and the reaction code */
-    /* 0x0C4 */ u32 reactOpts;      /* bit 1: no damage, hooks only; bit 2: a param script 8 / 0xB / 0x20 plays */
-    /* 0x0C8 */ u8 hitFx[2];        /* nonzero: a hit calls func_8002A520 / func_8002A790 (EXE; TakeDamage) */
-    /* 0x0CA */ u8 pad0CA[2];       /* no access; 0 in every live actor (r286) */
-    /* 0x0CC.. per kind (object_struct 3.3): the engine fixes only message and unkFC, at spawn */
+#include "actor_head.h"
+    /* 0x0CC.. per kind (object_struct 3.3): the engine fixes only message and unkFC, at spawn. A family that uses these
+       bytes its own way has its own struct: actor_kinds.h (r1084) */
     /* 0x0CC */ void *ext0;         /* a second object: the engine kinds keep a 0x38 shadow / sprite object here */
     /* 0x0D0 */ void *ext1;         /* engine sprite kinds: their sprite-animation player (StepSpriteAnim) */
     /* 0x0D4 */ s32 workD4;
@@ -195,7 +133,7 @@ typedef struct Subscreen {
     /* 0x04 */ u16 unk4;
     /* 0x06 */ u16 frames;          /* frames in the mode */
     /* 0x08 */ u16 fade;            /* 0 to 0x40 in steps of 0x10 */
-    /* 0x0A */ u16 cursor;          /* the selected entry (passed to func_8014168C; structs_2 6, M) */
+    /* 0x0A */ u16 cursor;          /* the selected entry (passed to GetColumnEntry; structs_2 6, M) */
     /* 0x0C */ s16 padHeld;         /* pad 0: GetPadHeldDirWide */
     /* 0x0E */ s16 padPressed;      /* GetPadPressedDirWide */
     /* 0x10 */ s32 unk10;           /* +0x12 is a countdown in some steps (structs_2 6: set to 3 / 8 / 12) */
@@ -204,13 +142,13 @@ typedef struct Subscreen {
     /* 0x18 */ s16 unk18;
     /* 0x1A */ s16 unk1A[2];
     /* 0x1E */ s16 unk1E;
-    /* 0x20 */ s32 message;         /* the message shown (func_8013EB7C) */
+    /* 0x20 */ s32 message;         /* the message shown (PauseMenuBrowse) */
     /* 0x24 */ s32 unk24[6];        /* +0x24: a list of 0x20-byte entries in sc01_004 (L) */
     /* 0x3C */ s16 unk3C;
     /* 0x3E */ s16 unk3E;
     /* 0x40 */ s32 unk40[2];
     /* 0x48 */ s16 unk48[8];
-    /* 0x58 */ s32 unk58[5];        /* D_8018E8AC >> 6 (func_8013E958); also read as D_80115168 */
+    /* 0x58 */ s32 unk58[5];        /* D_8018E8AC >> 6 (RequestSubscreenClose); also read as D_80115168 */
     /* 0x6C */ s32 unk6C[3];
     /* 0x78 */ s32 unk78[5];        /* also read as D_80115188 */
     /* 0x8C */ s32 unk8C[11];
@@ -308,7 +246,8 @@ typedef struct Prop {
     /* 0x04 */ Fixed pos[3];
     /* 0x10 */ Fixed vel[3];
     /* 0x1C */ s32 timer;           /* a countdown (436 accesses) */
-    /* 0x20 */ u8 *model;
+    /* 0x20 */ struct SpriteRec *model;  /* its sprite (SpawnProp; r1087). Only SC05_008's ride particles of variants 2 and 3
+                                       keep a ModelObj here (FreeProp reads the type word) */
     /* 0x24 */ s32 unk24;
     /* 0x28 */ s16 unk28;
     /* 0x2A */ u16 unk2A;

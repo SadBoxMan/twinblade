@@ -2,15 +2,16 @@
 #include "gte.h"
 #include "psyq.h"
 #include "game.h"
+#include "actor_kinds.h"
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
 extern void UpdateClockTint();
-extern void func_8017E408();
+extern void CycleClutColors();
 extern void func_800D06E8();
 extern s32 FadeStep();
 extern void func_800D1EBC();
 extern s32 D_80127050;
-extern void func_80175414();
+extern void HudShow();
 extern void EndPlayerActionOf();
 extern void ResumeHopAbility();
 extern s32 func_800D0EC4();
@@ -33,7 +34,7 @@ extern s32 NpcDaytimeOutEnterWalkOut();
 extern s32 NpcDaytimeOutEnterWalkIn();
 extern s32 StepPathWalk();
 extern s32 LoopNpcEnterLoop_A8();
-extern s32 func_80128C98();
+extern s32 LoadStageCodeBlock();
 extern void func_801EF734();
 extern void func_801EF904();
 extern void func_801EF46C();
@@ -89,8 +90,8 @@ extern u8 D_801929E8;
 extern u8 D_80192A18;
 extern u8 D_80192AC8;
 extern s32 UpdateModelZYX();
-extern s32 func_80187420();
-extern void func_80187584();
+extern s32 PickGreeting();
+extern void StampLastTalked();
 extern u8 g_ClockHour;
 extern s16 D_801EEB10;
 extern s32 IsEventDone();
@@ -138,7 +139,7 @@ extern s16 D_80126978;
 extern s16 D_8012697A;
 extern u8 g_CameraVarA0;
 extern void SetCameraUpdate();
-extern void func_8017E9E0();
+extern void RoomCameraUpdate();
 extern void SnapCamera();
 extern void (*D_801914A8[])();
 extern void (*D_801918FC[])();
@@ -159,14 +160,14 @@ extern void SetModelCullBox();
 extern s32 PlaceObject();
 extern u8 D_80191948;
 extern u8 D_801BE978;
-extern void func_8001C810();
+extern void InitModelKind5();
 extern u8 D_80191958;
 extern u8 D_801BEE78;
 extern void (*D_80191978[])();
 extern s32 DoorSchedule0DClosed();
 extern void DoorSchedule0DEnterShut();
 extern void (*D_8019198C[])();
-extern u8 D_80078EBA;
+extern u8 g_Weekday;
 extern void DoorSchedule08EnterShut();
 extern void (*D_801919A0[])();
 extern s32 DoorSchedule0COpen();
@@ -183,7 +184,7 @@ extern u8 D_801B92EC;
 extern void ClaimDoor();
 extern s32 RequestDoorOpen();
 extern s32 LoopWalkerEnterLoop();
-s32 LoopWalkerEnterHidden(StageActor *arg0);
+s32 LoopWalkerEnterHidden(LoopWalkerActor *arg0);
 extern u8 D_801919BC;
 extern s32 * LoopWalkerTalkCheck();
 extern s32 VillagerAllocModel();
@@ -200,7 +201,7 @@ extern u8 D_801E4340;
 extern u8 D_801F1370;
 extern u8 D_801B9348;
 extern void (*D_80191D3C[])();
-s32 NpcPairEnterHidden(StageActor *arg0);
+s32 NpcPairEnterHidden(NpcPairActor *arg0);
 extern s32 NpcPairEnterWalkOut();
 extern u8 D_80191CAC;
 extern u8 D_801C3890;
@@ -214,7 +215,7 @@ extern u8 D_801B9400;
 extern u8 D_80191E40;
 extern u8 D_801B940C;
 extern void (*D_801922F0[])();
-s32 NpcPairEnterHidden_A4(StageActor *arg0);
+s32 NpcPairEnterHidden_A4(NpcPairActor *arg0);
 extern s32 NpcPairEnterWalkOut_A4();
 extern s32 NpcPairEnterWalkBack_A4();
 extern u16 D_801EEB00;
@@ -232,11 +233,11 @@ extern void (*D_80192510[])();
 extern u8 CallActionHandler;
 extern s32 DistSqToPlayer();
 extern void ResetScriptVM();
-s32 HourlyNpcEnterHomeMorning_A6(StageActor *arg0);
+s32 HourlyNpcEnterHomeMorning_A6(HourlyNpcActor *arg0);
 extern s32 HourlyNpcEnterLeaveHouse_A6();
 extern s32 HourlyNpcEnterStroll_A6();
 extern s32 HourlyNpcEnterWalkHome_A6();
-s32 HourlyNpcEnterHomeAfternoon_A6(StageActor *arg0);
+s32 HourlyNpcEnterHomeAfternoon_A6(HourlyNpcActor *arg0);
 extern void (*D_80192544[])();
 extern u8 D_8019254C;
 extern u8 D_801B94FC;
@@ -244,7 +245,7 @@ extern u8 D_801C3990;
 extern void (*D_80192624[])();
 extern void (*D_80192828[])();
 extern void NpcLoopWalkEnterLoopB();
-s32 NpcLoopWalkEnterHidden(StageActor *arg0);
+s32 NpcLoopWalkEnterHidden(NpcLoopWalkActor *arg0);
 extern void NpcLoopWalkEnterLoopA();
 extern u8 D_801C36E8;
 extern void (*D_801928D8[])();
@@ -253,10 +254,10 @@ extern s32 GetPlayerAction();
 extern s32 IsClockTimeBetween();
 extern void Npc30GoOut();
 extern u8 D_801E6640;
-s32 FollowerStart(StageActor *arg0);
+s32 FollowerStart(FollowerActor *arg0);
 extern void (*D_801929D4[])();
 extern void (*D_80192A50[])();
-s32 NpcACEnterAtDoor(StageActor *arg0);
+s32 NpcACEnterAtDoor(NpcACActor *arg0);
 extern void (*D_80192AE8[])();
 extern void (*D_80192B10[])();
 extern void func_801EF558();
@@ -284,13 +285,13 @@ extern u16 D_80115112;
 extern u16 D_80115116;
 extern void (*D_801C1890[])();
 extern void TickPlayTime();
-extern void func_801754A8();
+extern void HudFrame();
 extern void StageModeNop();
 extern s16 D_8011511A;
 extern s32 D_80115130;
 extern s32 D_801EF1E0;
 extern void func_800D24A0();
-extern void func_80189030();
+extern void StageMenuLoadPage();
 extern s16 D_80115126;
 extern s32 D_801C16C4[];
 extern void (*D_801EB364[])();
@@ -306,16 +307,16 @@ extern u8 D_80190F74;
 extern u8 D_80190F7C;
 extern void SyncModelPos();
 extern s32 D_801919D0[];
-s32 LoopWalkerEnterWalkHome(StageActor *arg0);
+s32 LoopWalkerEnterWalkHome(LoopWalkerActor *arg0);
 extern s32 D_80191C44[];
 extern s32 D_80191CC8[];
 extern u8 D_801B9354;
 extern void NpcPairEnterStand();
 extern s32 D_80191D90[];
 extern u8 D_801B936C;
-s32 PostNpcEnterAtPost_A3(StageActor *arg0);
+s32 PostNpcEnterAtPost_A3(PostNpcActor *arg0);
 extern u8 D_801B9360;
-s32 PostNpcEnterHomeAfternoon_A3(StageActor *arg0);
+s32 PostNpcEnterHomeAfternoon_A3(PostNpcActor *arg0);
 extern s32 D_80191E5C[];
 extern void NpcPairEnterStand_A4();
 extern s32 D_80192344[];
@@ -338,23 +339,23 @@ extern void (*D_801913D0[])();
 extern u8 D_801C0B08;
 
 extern void StartPlayerAction();
-void func_8017E824(Player *arg0);
+void RoomEntryActionMain(Player *arg0);
 extern void StartFade();
 extern s32 g_PlayerFlags;
 extern s16 D_801270C0;
-void func_8017E8AC(Player *arg0);
+void RoomExitActionMain(Player *arg0);
 
 extern u8 D_80190FB0;
 extern s32 func_800D222C();
-extern void func_8001CF30();
+extern void SetSpriteNoLight();
 extern void FreeEffect();
-extern void func_8017EA58();
-extern void func_8017EB98();
+extern void TurnCameraByPad();
+extern void EaseCameraAroundFocusYawCap();
 
 
 
 extern s32 GetLateProgressBand();
-s32 Npc1EnterTalkable(StageActor *arg0);
+s32 Npc1EnterTalkable(Npc1Actor *arg0);
 extern u8 D_80193E78;
 extern s32 D_80192570[];
 extern void SetVar();
@@ -372,7 +373,7 @@ extern u8 D_801C0B28[];
 extern u8 D_801EE888;
 extern void DawnLightResetShaft();
 
-extern u16 D_800B99DA[];
+extern u16 g_WorkStageTick[];
 
 extern u8 D_80191904;
 extern u8 D_80191DA4;
@@ -408,11 +409,11 @@ extern void (*D_801C0DF8[])();
 extern void DoorEnterSwingOpen();
 extern void DoorEnterSwingShut();
 
-s32 Npc30EnterBand1(StageActor *arg0);
-s32 Npc30EnterBand3(StageActor *arg0);
-s32 Npc30EnterBand4(StageActor *arg0);
-s32 Npc30EnterBand2(StageActor *arg0);
-s32 Npc30EnterBand0(StageActor *arg0);
+s32 Npc30EnterBand1(Npc30Actor *arg0);
+s32 Npc30EnterBand3(Npc30Actor *arg0);
+s32 Npc30EnterBand4(Npc30Actor *arg0);
+s32 Npc30EnterBand2(Npc30Actor *arg0);
+s32 Npc30EnterBand0(Npc30Actor *arg0);
 extern u8 D_801B9608;
 extern u8 D_801B9614;
 
@@ -431,7 +432,7 @@ s32 DoorFrontOccupied(StageActor *arg0);
 
 extern u8 D_801B93A4;
 extern u8 D_801B93F4;
-s32 PostNpcEnterInDoorD_A3(StageActor *arg0);
+s32 PostNpcEnterInDoorD_A3(PostNpcActor *arg0);
 
 typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
 typedef struct { u32 x; u32 y; u32 z; u32 n; u32 *poly; } ChunkDCM;
@@ -440,7 +441,7 @@ extern s32 ReadGeomScreen();
 extern void GsGetLs();
 extern void GsSetLsMatrix();
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
 extern s16 D_800B9A08;
@@ -450,7 +451,7 @@ void CameraFacingSpawnerMain(StageActor *arg0) {
     D_80190F8C[arg0->state]();
 }
 
-void func_8017BED8(Prop *arg0) {
+void CameraYawPropMain_11(Prop *arg0) {
     D_80190F94[arg0->state]();
 }
 
@@ -540,7 +541,7 @@ void CameraFacingSpawnerPlace(StageActor *o) {
     BF70S s;
     u16 *p;
     u8 *t;
-    u8 *r;
+    Prop *r;
     s16 i;
     u16 v;
     p = (u16 *)o->message;
@@ -588,32 +589,32 @@ void CameraFacingSpawnerTrackCamera(void) {
     D_801EE880 = v.y;
 }
 
-void func_8017C100(StageActor *arg0) {
-    ModelObj *temp_s0;
+void CameraYawPropInit_11(Prop *arg0) {
+    SpriteRec *temp_s0;
 
     temp_s0 = arg0->model;
-    if (AF(arg0, s16, 0x2E) == 0) {
+    if (arg0->unk2C.h.i == 0) {
         InitSpriteKind2(temp_s0, (s32) &D_80190EF8, 0x3C0, 0xA0);
     } else {
         InitSpriteKind3(temp_s0, (s32) &D_80190EF8, 0x3C0, 0xA0);
     }
-    AF(temp_s0, u8, 0x27) = 0xFC;
-    temp_s0->scale.vy = 0x3C00;
-    temp_s0->scale.vx = 0x3C00;
+    temp_s0->unk27 = 0xFC;
+    temp_s0->unk18[1] = 0x3C00;
+    temp_s0->unk18[0] = 0x3C00;
     temp_s0->unk04 = (s32) ((s32)temp_s0->unk04 | 0x01000000);
-    AF(temp_s0, s32, 0x34) = (s32) arg0->work24[3];
+    temp_s0->unk34 = (MATRIX *) arg0->unk30.w;
     arg0->state = (u16) (arg0->state + 1);
 }
 
-void func_8017C1AC(StageActor *arg0) {
+void CameraYawPropTurn_11(Prop *arg0) {
     FeSv v;
-    ModelObj *p;
+    SpriteRec *p;
 
     p = arg0->model;
     v.x = -0x20;
     v.z = 0;
     v.y = D_801EE880;
-    RotMatrixYXZ((s32) &v, AF(p, s32, 0x34));
+    RotMatrixYXZ((s32) &v, p->unk34);
 }
 
 void CameraFacingPropInit(StageActor *arg0, s32 arg1) {
@@ -624,7 +625,7 @@ void CameraFacingPropInit(StageActor *arg0, s32 arg1) {
         RejectSpawn(arg0);
         return;
     }
-    func_8001C810(temp_v0, (s32) &D_80190F74);
+    InitModelKind5(temp_v0, (s32) &D_80190F74);
     SetScript(arg0, (s32) &D_8018D838);
     arg0->model = temp_v0;
     temp_v0->scale.vy = 0x3C00;
@@ -659,11 +660,11 @@ void CameraFacingPropTurn(StageActor *o) {
     }
 }
 
-void func_8017C338(Effect *arg0) {
+void WaterSplashFxMain(Effect *arg0) {
     D_80190FBC[arg0->state]();
 }
 
-void func_8017C374(Effect *a) {
+void WaterSplashFxInit(Effect *a) {
     SV8 p;
     SV8 r;
     u8 unused[0x20];
@@ -671,7 +672,7 @@ void func_8017C374(Effect *a) {
     u8 *t;
     s16 i;
     ModelObj *o;
-    s32 m;
+    Effect *m;
 
     t = (u8 *)a->owner;
     SpawnEffect(0x11, a, a->pos[0].h.i, (s16)((u16)a->pos[1].h.i - 0x10), a->pos[2].h.i, 0, 0);
@@ -687,16 +688,16 @@ void func_8017C374(Effect *a) {
     for (i = 0; i < 3; i++) {
         m = SpawnEffect(0x12, a, AF(t, s16, 6), AF(t, s16, 0xA), AF(t, s16, 0xE), i, 0);
         if (m != 0) {
-            AF(m, s16, 0x12) = r.x;
-            AF(m, s16, 0x16) = r.y;
-            AF(m, s16, 0x1A) = 0;
+            m->vel[0].h.i = r.x;
+            m->vel[1].h.i = r.y;
+            m->vel[2].h.i = 0;
         }
     }
     o = func_800D222C(a, &D_80190FA4, 0xFD);
     if (o != 0) {
         a->model = o;
         o->unk04 |= 0x5D000100;
-        func_8001CF30(o);
+        SetSpriteNoLight(o);
         o->scale.vx = 0x4000;
         o->scale.vy = 0x200;
         a->vel[1].h.i = 0x200;
@@ -711,7 +712,7 @@ void func_8017C374(Effect *a) {
     }
 }
 
-void func_8017C538(Effect *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void WaterSplashFxStep_1(Effect *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 temp_v0_2;
     u16 var_v0;
     u8 temp_v0;
@@ -737,11 +738,11 @@ void func_8017C538(Effect *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-void func_8017C5CC(Effect *arg0) {
+void RippleFxMain(Effect *arg0) {
     D_80190FC4[arg0->state]();
 }
 
-void func_8017C608(Effect *arg0) {
+void RippleFxInit(Effect *arg0) {
     s32 pad[12];
     ModelObj *temp_v0;
 
@@ -749,7 +750,7 @@ void func_8017C608(Effect *arg0) {
     if (temp_v0 != 0) {
         arg0->model = temp_v0;
         temp_v0->unk04 = (s32) ((s32)temp_v0->unk04 | 0x5C000140);
-        func_8001CF30(temp_v0);
+        SetSpriteNoLight(temp_v0);
         temp_v0->rot.vx = 0x400;
         temp_v0->scale.vx = 0x3000;
         temp_v0->scale.vy = 0x3000;
@@ -761,7 +762,7 @@ void func_8017C608(Effect *arg0) {
     FreeEffect(arg0);
 }
 
-void func_8017C6AC(Effect *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void RippleFxStep_1(Effect *arg0, s32 arg1, s32 arg2, s32 arg3) {
     ModelObj *temp_a1;
     s32 temp_v0;
     u16 temp_v0_2;
@@ -815,7 +816,7 @@ void DrawChunkedMesh(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -1116,7 +1117,7 @@ void WalkerHopAbout(StageActor *o) {
 
 void WalkerGoToPoint(StageActor *a) {
     s32 f;
-    s32 e;
+    Npc36Actor *e;
     s32 dx;
     s32 dz;
     s32 n;
@@ -1227,7 +1228,7 @@ void WalkerRunOff(StageActor *arg0) {
 
 void WalkerFollow(StageActor *a) {
     SV8 t;
-    u8 *e;
+    Npc36Actor *e;
     s32 f;
 
     e = (u8 *)FindActorByKind(0xAD);
@@ -1245,8 +1246,8 @@ void WalkerFollow(StageActor *a) {
         a->pos[1].w += a->vel[1].w;
         a->pos[2].w += a->vel[2].w;
     }
-    t.x = AF(e, u16, 6) + 0x20;
-    t.z = AF(e, u16, 0xE) + 0x20;
+    t.x = (u16)e->pos[0].h.i + 0x20;
+    t.z = (u16)e->pos[2].h.i + 0x20;
     a->model->rot.vy += TurnStep(a->model->rot.vy, HeadingToPoint((u8 *)a + 4, &t), 4);
 }
 
@@ -1298,7 +1299,7 @@ void DawnLightStart(StageActor *o) {
 }
 
 extern u8 g_Status;
-extern u8 D_800AF630;
+extern u8 g_Work;
 extern void SetState();
 extern void DawnLightDrawShaft();
 
@@ -1309,7 +1310,7 @@ void DawnLightUpdate(StageActor *arg0) {
     s32 n;
     s32 c;
     s16 a;
-    u8 *w = (u8 *) &D_800AF630;
+    u8 *w = (u8 *) &g_Work;
     u8 *g = &g_Status;
 
     if (g_ClockHour >= 9) {
@@ -1429,9 +1430,9 @@ void DawnLightDrawShaft(u8 *o) {
     }
 }
 
-void func_8017E3D8(void) {
+void RoomFrame(void) {
     UpdateClockTint();
-    func_8017E408();
+    CycleClutColors();
     func_800D06E8();
 }
 
@@ -1450,7 +1451,7 @@ extern u32 D_801EE918;
 extern u16 D_801EE91C[];
 extern void QueueImage();
 
-void func_8017E408(void) {
+void CycleClutColors(void) {
     u32 i;
 
     for (i = 0; i < 16; i++) {
@@ -1461,18 +1462,18 @@ void func_8017E408(void) {
 }
 
 s32 RoomEntryStep(SceneTask *arg0) {
-    StartPlayerAction((s32) func_8017E824, 0x01000000);
+    StartPlayerAction((s32) RoomEntryActionMain, 0x01000000);
     StartFade(0);
     arg0->unk15 = (u8) (arg0->unk15 + 1);
     return 0;
 }
 
-s32 func_8017E4E4(void) {
+s32 RoomEntryStep_1(void) {
     return (FadeStep(0) & 0xFFFF) != 0;
 }
 
-s32 func_8017E508(SceneTask *arg0) {
-    StartPlayerAction((s32) func_8017E8AC, 0x01000000);
+s32 RoomTaskStartExitAction(SceneTask *arg0) {
+    StartPlayerAction((s32) RoomExitActionMain, 0x01000000);
     D_801270C0 = 2;
     g_PlayerFlags |= 0x04000000;
     arg0->unk28 = 0xA;
@@ -1483,7 +1484,7 @@ s32 func_8017E508(SceneTask *arg0) {
 extern s16 D_800B9A0A;
 extern s32 func_800D1D94();
 
-s32 func_8017E578(SceneTask *o) {
+s32 RoomExitStep_1_1(SceneTask *o) {
     s32 t;
     s16 s;
 
@@ -1503,11 +1504,11 @@ s32 func_8017E578(SceneTask *o) {
     return 0;
 }
 
-void func_8017E628(void) {
+void MapChangeFadeStep(void) {
     func_800D1EBC();
 }
 
-s32 func_8017E648(SceneTask *arg0) {
+s32 RoomExitStep_2_1(SceneTask *arg0) {
     s32 temp_v0;
 
     temp_v0 = arg0->unk28 - 1;
@@ -1536,49 +1537,49 @@ s32 RoomExitStepVar(SceneTask *arg0) {
     return 0;
 }
 
-void func_8017E720(SceneTask *arg0) {
+void RoomEntryTask(SceneTask *arg0) {
     D_801910EC[arg0->unk15]();
 }
 
-void func_8017E75C(SceneTask *arg0) {
+void RoomExitTask_1(SceneTask *arg0) {
     D_801910F4[arg0->unk15]();
 }
 
-void func_8017E798(SceneTask *arg0) {
+void RoomExitTask_2(SceneTask *arg0) {
     D_80191100[arg0->unk15]();
 }
 
-void func_8017E7D4(SceneTask *arg0) {
+void RoomExitTask_3(SceneTask *arg0) {
     D_8019110C[arg0->unk15]();
 }
 
-void func_8017E810(void) {
+void RoomStart(void) {
     D_80127050 = 1;
 }
 
-void func_8017E824(Player *arg0) {
+void RoomEntryActionMain(Player *arg0) {
     D_801913C0[arg0->phase]();
 }
 
-void func_8017E860(Player *arg0) {
+void RoomEntryActionStep_0(Player *arg0) {
     arg0->phase = (u8) (arg0->phase + 1);
 }
 
-void func_8017E874(Player *arg0) {
-    func_80175414();
+void RoomEntryActionEnd(Player *arg0) {
+    HudShow();
     EndPlayerActionOf(arg0);
     ResumeHopAbility(arg0);
 }
 
-void func_8017E8AC(Player *arg0) {
+void RoomExitActionMain(Player *arg0) {
     D_801913C8[arg0->phase]();
 }
 
-void func_8017E8E8(Player *arg0) {
+void RoomExitActionStep_0(Player *arg0) {
     arg0->phase = (u8) (arg0->phase + 1);
 }
 
-void func_8017E8FC(Player *arg0) {
+void RoomExitActionEnd(Player *arg0) {
     EndPlayerActionOf(arg0);
 }
 
@@ -1595,25 +1596,25 @@ void RoomInitCamera(void) {
     g_CameraOfsTarget = 0;
     D_80126978 = 0;
     D_8012697A = 0;
-    SetCameraUpdate((s32) func_8017E9E0, 0);
+    SetCameraUpdate((s32) RoomCameraUpdate, 0);
     g_CameraVarA0 = temp_s1;
     SnapCamera((s32) &g_Camera);
-    func_8017E9E0((s32) &g_Camera);
+    RoomCameraUpdate((s32) &g_Camera);
     SnapCamera((s32) &g_Camera);
-    func_8017E9E0((s32) &g_Camera);
+    RoomCameraUpdate((s32) &g_Camera);
 }
 
-void func_8017E9E0(Camera *arg0) {
+void RoomCameraUpdate(Camera *arg0) {
     D_801913D0[arg0->mode]();
 }
 
-void func_8017EA1C(Player *arg0) {
+void RoomCameraMode_0(Camera *arg0) {
     s32 pad[2];
-    func_8017EA58(arg0, (u8 *)arg0 + 0xA0);
-    func_8017EB98(arg0);
+    TurnCameraByPad(arg0, (u8 *)arg0 + 0xA0);
+    EaseCameraAroundFocusYawCap(arg0);
 }
 
-void func_8017EA50(u8 *arg0) {
+void ResetCameraPadTurn(u8 *arg0) {
     AF(arg0, u8, 0xA0) = 0;
 }
 
@@ -1622,7 +1623,7 @@ extern s32 GetObjPadHeld();
 extern s32 GetObjPadPressed();
 extern s32 AngleDist();
 
-void func_8017EA58(Player *o, u8 *a1) {
+void TurnCameraByPad(Camera *o, u8 *a1) {
     s32 d;
     s32 s0;
     s32 s3;
@@ -1631,20 +1632,20 @@ void func_8017EA58(Player *o, u8 *a1) {
     d = *a1;
     b = GetObjPadHeld(&g_Player);
     v = GetObjPadPressed(&g_Player);
-    o->lastPos.vz = 0x5B;
+    AF(o, s16, 0x9C) = 0x5B;
     s0 = 0;
     if (v & 3) {
         s0 = 0x555;
         s3 = v;
-        o->returnPoint[1] = 8;
-    } else if (o->returnPoint[1] == 0) {
+        o->unkA2 = 8;
+    } else if (o->unkA2 == 0) {
         if (b & 3) {
             s0 = 0x555;
             s3 = b;
-            o->lastPos.vz = 0x2D;
+            AF(o, s16, 0x9C) = 0x2D;
         }
     } else {
-        o->returnPoint[1] = o->returnPoint[1] - 1;
+        o->unkA2 = o->unkA2 - 1;
     }
     if (s0 != 0) {
         if (s3 & 1) {
@@ -1652,11 +1653,11 @@ void func_8017EA58(Player *o, u8 *a1) {
         } else if (s3 & 2) {
             d = (d + 1) & 7;
         }
-        if ((s16)AngleDist(o->vel[2].h.i, D_8018D828[d]) < s0) {
+        if ((s16)AngleDist(o->angle.vy, D_8018D828[d]) < s0) {
             *a1 = d;
         }
     }
-    AF(o, s16, 0x22) = D_8018D828[*a1];
+    o->angleTo.vy = D_8018D828[*a1];
 }
 
 extern s16 g_CameraFocus[];
@@ -1667,41 +1668,41 @@ extern s32 EaseAngle();
 extern s32 EaseValue();
 extern void LocalToWorld();
 
-void func_8017EB98(Player *o) {
+void EaseCameraAroundFocusYawCap(Camera *o) {
     WMtx m;
     SV8 v;
     SV8 r;
     s16 lim;
     s16 d;
-    lim = o->lastPos.vz;
-    d = EaseAngleStep(o->vel[2].h.i, AF(o, s16, 0x22), 0x14);
+    lim = AF(o, s16, 0x9C);
+    d = EaseAngleStep(o->angle.vy, o->angleTo.vy, 0x14);
     if (d > lim) d = lim;
     else if (d < -lim) d = -lim;
-    o->vel[2].h.i = (o->vel[2].h.i + d) & 0xFFF;
-    o->vel[2].h.frac = EaseAngle((s16)o->vel[2].h.frac, AF(o, s16, 0x20), 4);
-    AF(o, s16, 0x1C) = EaseAngle(AF(o, s16, 0x1C), AF(o, s16, 0x24), 4);
-    o->pos[1].w = (s16)EaseValue((s16)o->pos[1].h.frac, (s16)o->pos[2].h.frac, 4);
-    o->vel[0].w = (s16)EaseValue((s16)o->vel[0].h.frac, (s16)o->vel[1].h.frac, 4);
-    AF(o, s16, 0x28) = EaseValue(AF(o, s16, 0x28), AF(o, s16, 0x2E), 0x10);
-    AF(o, s16, 0x2A) = EaseValue(AF(o, s16, 0x2A), AF(o, s16, 0x30), 0x10);
-    AF(o, s16, 0x2C) = EaseValue(AF(o, s16, 0x2C), AF(o, s16, 0x32), 0x10);
-    AF(o, s32, 0x48) = AF(o, s16, 0x28) + g_CameraFocus[0];
-    AF(o, s32, 0x4C) = AF(o, s16, 0x2A) + D_80126942;
-    o->travel[0] = AF(o, s16, 0x2C) + D_80126944;
+    o->angle.vy = (o->angle.vy + d) & 0xFFF;
+    o->angle.vx = EaseAngle(o->angle.vx, o->angleTo.vx, 4);
+    o->angle.vz = EaseAngle(o->angle.vz, o->angleTo.vz, 4);
+    o->proj = (s16)EaseValue((s16)o->proj, (s16)o->projTo, 4);
+    o->dist = (s16)EaseValue((s16)o->dist, (s16)o->distTo, 4);
+    o->ofs.x = EaseValue(o->ofs.x, o->ofsTo.x, 0x10);
+    o->ofs.y = EaseValue(o->ofs.y, o->ofsTo.y, 0x10);
+    o->ofs.z = EaseValue(o->ofs.z, o->ofsTo.z, 0x10);
+    AF(o, s32, 0x48) = o->ofs.x + g_CameraFocus[0];
+    AF(o, s32, 0x4C) = o->ofs.y + D_80126942;
+    o->base.vrz = o->ofs.z + D_80126944;
     RotMatrixZYX((u8 *)o + 0x18, &m);
-    m.t[0] = AF(o, s16, 0x28) + g_CameraFocus[0];
-    m.t[1] = AF(o, s16, 0x2A) + D_80126942;
-    m.t[2] = AF(o, s16, 0x2C) + D_80126944;
+    m.t[0] = o->ofs.x + g_CameraFocus[0];
+    m.t[1] = o->ofs.y + D_80126942;
+    m.t[2] = o->ofs.z + D_80126944;
     v.x = 0;
     v.y = 0;
-    v.z = o->vel[0].w;
+    v.z = o->dist;
     LocalToWorld(&m, &v, &r);
-    AF(o, s32, 0x3C) = r.x;
-    AF(o, s32, 0x40) = r.y;
-    o->status = r.z;
+    o->base.vpx = r.x;
+    o->base.vpy = r.y;
+    o->base.vpz = r.z;
 }
 
-s32 Npc1EnterTalkable(StageActor *arg0) {
+s32 Npc1EnterTalkable(Npc1Actor *arg0) {
     arg0->state = 2;
     VillagerHideAt(arg0, (s32) &D_801913D4);
 }
@@ -1724,7 +1725,7 @@ typedef struct {
     union { s16 h[8]; S16R r[8]; } f40;
 } W80115118;
 
-void Villager1Init(StageActor *arg0) {
+void Villager1Init(Npc1Actor *arg0) {
     extern s32 *Npc1TalkCheck();
     ModelObj *t;
     s32 r;
@@ -1761,23 +1762,23 @@ void Villager1Init(StageActor *arg0) {
     arg0->workD4 = SpawnTalkMarker(arg0, Npc1TalkCheck);
 }
 
-void Npc1Main(StageActor *arg0) {
+void Npc1Main(Npc1Actor *arg0) {
     D_801914A8[arg0->state]();
 }
 
-void Npc1TalkStart(StageActor *arg0) {
+void Npc1TalkStart(Npc1Actor *arg0) {
     arg0->state = 4;
     RunScript((s32) arg0, (s32) &D_80191438);
 }
 
-s32 func_8017EF10(void) {
+s32 Npc1NoFreeSlot(void) {
     return func_800D0EC4() == 0;
 }
 
 extern u16 g_PlayerX;
 extern u16 D_80126B66;
 
-s32 *Npc1TalkCheck(StageActor *arg0) {
+s32 *Npc1TalkCheck(Npc1Actor *arg0) {
     if (arg0->parent->state != 2) {
         return NULL;
     }
@@ -1795,7 +1796,7 @@ s32 *Npc1TalkCheck(StageActor *arg0) {
     return (s32 *) &CallActionHandler;
 }
 
-void Npc1Wait(StageActor *arg0, s32 arg1) {
+void Npc1Wait(Npc1Actor *arg0, s32 arg1) {
     s32 temp_v0;
     s32 var_v0;
     s32 var_v1;
@@ -1824,7 +1825,7 @@ block_7:
     }
 }
 
-void Npc1Talkable(StageActor *arg0, s32 arg1) {
+void Npc1Talkable(Npc1Actor *arg0, s32 arg1) {
     s32 temp_v0;
     s32 var_v0;
     s32 var_v1;
@@ -1856,7 +1857,7 @@ block_7:
     }
 }
 
-void Npc1TalkEnd(StageActor *arg0) {
+void Npc1TalkEnd(Npc1Actor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 2;
@@ -1866,7 +1867,7 @@ void Npc1TalkEnd(StageActor *arg0) {
 
 extern s32 AllocSpriteInRange();
 extern void SetShapeCircle();
-extern void func_8001CD50();
+extern void InitSpriteKind5();
 
 void RoomManagerMakeLightSprites(void) {
     s32 i;
@@ -1875,14 +1876,14 @@ void RoomManagerMakeLightSprites(void) {
         D_801EE950[i] = AllocSpriteInRange(0x3E, 0x7D);
         AF(D_801EE968 + i * 0x40, s32, 4) = 0;
         SetShapeCircle(D_801EE968 + i * 0x40, 0x30);
-        func_8001CD50(D_801EE950[i], D_801EE968 + i * 0x40);
+        InitSpriteKind5(D_801EE950[i], D_801EE968 + i * 0x40);
         AF(D_801EE950[i], s32, 4) |= 0xD0000040;
     }
 }
 
 extern s32 D_801EEAEC;
 
-s32 func_8017F1F0(s32 arg0, s32 arg1) {
+s32 WindowLitLevel(s32 arg0, s32 arg1) {
     s32 v1 = D_801EEAEC;
 
     if (arg1 < arg0) {
@@ -1927,7 +1928,7 @@ void DrawWindowLightQuads(SV *arg0, s32 arg1) {
     s32 t;
     s32 b;
 
-    b = D_801918EC[D_800B99DA[0] & 0xF];
+    b = D_801918EC[g_WorkStageTick[0] & 0xF];
     if (b == 0) {
         m = 0x60;
     } else {
@@ -2017,7 +2018,7 @@ void DrawWindowLightQuad(u8 *o, s32 col) {
         AF(prim, s32, 0x10) = sxy[idx.y];
         AF(prim, s32, 0x18) = sxy[idx.z];
         AF(prim, s32, 0x20) = sxy[idx.pad];
-        AddPrim(g_WorldOtOrg[D_800B9A02].ot + otz, prim);
+        AddPrim(g_WorldOtOrg[g_WorkFrame].ot + otz, prim);
         prim += 0x24;
     }
     AF(prim, s32, 4) = col;
@@ -2027,7 +2028,7 @@ void DrawWindowLightQuad(u8 *o, s32 col) {
     AF(prim, s32, 0xC) = sxy[1];
     AF(prim, s32, 0x10) = sxy[2];
     AF(prim, s32, 0x14) = sxy[3];
-    AddPrim(g_WorldOtOrg[D_800B9A02].ot + otz, prim);
+    AddPrim(g_WorldOtOrg[g_WorkFrame].ot + otz, prim);
     AddDrawModeAt(otz, 1);
 }
 
@@ -2076,7 +2077,7 @@ void DriftSpriteEmitterMain(StageActor *arg0) {
     D_80191928[arg0->state]();
 }
 
-void DriftSpriteMain(StageActor *arg0) {
+void DriftSpriteMain(DriftSpriteActor *arg0) {
     D_80191930[arg0->state]();
 }
 
@@ -2088,7 +2089,7 @@ void RockingPropMain(StageActor *arg0) {
     D_80191950[arg0->state]();
 }
 
-void func_8017FA10(void) {
+void EmptyMarkerMain_143(void) {
 }
 
 void RandomYawPropTurn(StageActor *a) {
@@ -2146,7 +2147,7 @@ void RandomYawPropMain(StageActor *arg0) {
     D_80191960[arg0->state]();
 }
 
-extern WMtx D_800AF648;
+extern WMtx g_WorkWsm;
 extern SV8 D_80191968;
 extern s32 PosSVecDist();
 
@@ -2160,11 +2161,11 @@ void RoomManagerPointSound(void) {
     s32 a;
     s32 y;
 
-    if (D_800B99DA[0] & 1) {
+    if (g_WorkStageTick[0] & 1) {
         return;
     }
-    SetRotMatrix(&D_800AF648);
-    SetTransMatrix(&D_800AF648);
+    SetRotMatrix(&g_WorkWsm);
+    SetTransMatrix(&g_WorkWsm);
     if (RotTransPers(&D_80191968, &sxy, &p, &flag) <= 0 || flag < 0) {
         PlaySoundId(4, 0x7E6);
         return;
@@ -2187,37 +2188,37 @@ void RoomManagerPointSound(void) {
 
 extern u8 D_801915FC;
 
-void func_8017FD5C(void) {
+void Window2LitTime(void) {
     D_801EEAE8 = &D_801915FC;
-    func_8017F1F0(0x474, 0x4B0);
+    WindowLitLevel(0x474, 0x4B0);
 }
 
 extern u8 D_80191634;
 
-void func_8017FD90(void) {
+void Window3LitTime(void) {
     D_801EEAE8 = &D_80191634;
-    func_8017F1F0(0x474, 0x4EC);
+    WindowLitLevel(0x474, 0x4EC);
 }
 
 extern u8 D_8019166C;
 
-void func_8017FDC4(void) {
+void Window4LitTime(void) {
     D_801EEAE8 = &D_8019166C;
-    func_8017F1F0(0x474, 0x4B0);
+    WindowLitLevel(0x474, 0x4B0);
 }
 
 extern u8 D_80191694;
 
-void func_8017FDF8(void) {
+void Window5LitTime(void) {
     D_801EEAE8 = &D_80191694;
-    func_8017F1F0(0x474, 0x4B0);
+    WindowLitLevel(0x474, 0x4B0);
 }
 
 extern u8 D_801916CC;
 
-void func_8017FE2C(void) {
+void Window6LitTime(void) {
     D_801EEAE8 = &D_801916CC;
-    func_8017F1F0(0x474, 0x528);
+    WindowLitLevel(0x474, 0x528);
 }
 
 extern u8 D_80191704;
@@ -2226,9 +2227,9 @@ s32 WindowLitTime6(void) {
     s32 ret;
 
     D_801EEAE8 = &D_80191704;
-    ret = func_8017F1F0(0x168, 0x1A4);
+    ret = WindowLitLevel(0x168, 0x1A4);
     if (ret == -1) {
-        ret = func_8017F1F0(0x474, 0x4EC);
+        ret = WindowLitLevel(0x474, 0x4EC);
     }
     if ((u32) (GetProgress() - 0xC8) < 0xDCU) {
         return -1;
@@ -2238,9 +2239,9 @@ s32 WindowLitTime6(void) {
 
 extern u8 D_80191744;
 
-void func_8017FED4(void) {
+void Window10LitTime(void) {
     D_801EEAE8 = &D_80191744;
-    func_8017F1F0(0x474, 0x1A4);
+    WindowLitLevel(0x474, 0x1A4);
 }
 
 extern u8 D_8019177C;
@@ -2250,48 +2251,48 @@ s32 WindowLitTime8(s32 arg0) {
     if ((u32) (GetProgress(arg0) - 0x64) < 0x1F4U) {
         return -1;
     }
-    return func_8017F1F0(0x96, 0xF0);
+    return WindowLitLevel(0x96, 0xF0);
 }
 
 extern u8 D_8019179C;
 
-void func_8017FF54(void) {
+void Window11LitTime(void) {
     D_801EEAE8 = &D_8019179C;
-    func_8017F1F0(0x12C, 0x1A4);
+    WindowLitLevel(0x12C, 0x1A4);
 }
 
 extern u8 D_801917EC;
 
-void func_8017FF88(void) {
+void Window12LitTime(void) {
     D_801EEAE8 = &D_801917EC;
-    func_8017F1F0(0x474, 0x4B0);
+    WindowLitLevel(0x474, 0x4B0);
 }
 
 extern u8 D_8019184C;
 
-void func_8017FFBC(void) {
+void Window13LitTime(void) {
     D_801EEAE8 = &D_8019184C;
-    func_8017F1F0(0x474, 0x4B0);
+    WindowLitLevel(0x474, 0x4B0);
 }
 
 extern u8 D_8019187C;
 
-s32 func_8017FFF0(void) {
+s32 Window14LitTime(void) {
     D_801EEAE8 = &D_8019187C;
     if ((u32) (GetProgress() - 0x64) < 0x1F4U) {
         return -1;
     }
-    return func_8017F1F0(0x474, 0x78);
+    return WindowLitLevel(0x474, 0x78);
 }
 
 extern u8 D_80191894;
 
-void func_8018003C(void) {
+void Window16LitTime(void) {
     D_801EEAE8 = &D_80191894;
-    func_8017F1F0(0x564, 0x1A4);
+    WindowLitLevel(0x564, 0x1A4);
 }
 
-s32 func_80180070(void) {
+s32 WindowNeverLit(void) {
     return -1;
 }
 
@@ -2347,10 +2348,10 @@ extern void AngleToVec2();
 extern u8 D_800D387C;
 extern u8 D_800D3888;
 
-void DriftSpriteInit(StageActor *o) {
+void DriftSpriteInit(DriftSpriteActor *o) {
     s32 v;
     SpriteRec *w;
-    u8 *p;
+    SpriteRec *p;
     s32 t;
 
     w = (u8 *)AllocActorSprite();
@@ -2365,10 +2366,10 @@ void DriftSpriteInit(StageActor *o) {
     w->unk18[0] = w->unk18[1] = 0x3000;
     w->unk04 |= 0x50000000;
     StartSpriteAnim(w, (u8 *)o + 0xD0, &D_800D3888);
-    p = (u8 *)o->ext0;
-    AF(p, s16, 8) = o->pos[0].h.i;
-    AF(p, s16, 0xA) = o->pos[1].h.i;
-    AF(p, s16, 0xC) = o->pos[2].h.i;
+    p = o->ext0;
+    p->unk08[0] = o->pos[0].h.i;
+    p->unk08[1] = o->pos[1].h.i;
+    p->unk08[2] = o->pos[2].h.i;
     t = o->param;
     o->timer = 0x5A;
     o->state = 1;
@@ -2384,16 +2385,16 @@ void DriftSpriteInit(StageActor *o) {
     }
 }
 
-void DriftSpriteMove(StageActor *arg0, s32 arg1, s32 arg2) {
-    void *temp_s1;
-    void *temp_v1;
+void DriftSpriteMove(DriftSpriteActor *arg0, s32 arg1, s32 arg2) {
+    SpriteRec *temp_s1;
+    SpriteRec *temp_v1;
 
     temp_s1 = arg0->ext0;
     MoveObject((s32) arg0, arg1, arg2);
     temp_v1 = arg0->ext0;
-    AF(temp_v1, u16, 8) = (u16) (u16)arg0->pos[0].h.i;
-    AF(temp_v1, u16, 0xA) = (u16) (u16)arg0->pos[1].h.i;
-    AF(temp_v1, u16, 0xC) = (u16) (u16)arg0->pos[2].h.i;
+    temp_v1->unk08[0] = (u16) (u16)arg0->pos[0].h.i;
+    temp_v1->unk08[1] = (u16) (u16)arg0->pos[1].h.i;
+    temp_v1->unk08[2] = (u16) (u16)arg0->pos[2].h.i;
     if (!(arg0->timer & 7)) {
         StepSpriteAnim((s32) temp_s1, (s32) ((u8 *)arg0 + 0xD0));
     }
@@ -2427,7 +2428,7 @@ void SpinPropInit(StageActor *arg0, s32 arg1) {
 }
 
 void RockingPropSway(StageActor *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    arg0->model->rot.vx = (s16) ((u32) rsin(D_800B99DA[0] * 0x30, arg1, arg2, arg3) >> 5);
+    arg0->model->rot.vx = (s16) ((u32) rsin(g_WorkStageTick[0] * 0x30, arg1, arg2, arg3) >> 5);
 }
 
 void RockingPropInit(StageActor *arg0, s32 arg1) {
@@ -2438,7 +2439,7 @@ void RockingPropInit(StageActor *arg0, s32 arg1) {
         RejectSpawn(arg0);
         return;
     }
-    func_8001C810(temp_v0, (s32) &D_801BE978);
+    InitModelKind5(temp_v0, (s32) &D_801BE978);
     temp_v0_2 = arg0->model;
     temp_v0_2->unk04 = (s32) ((s32)temp_v0_2->unk04 | 0x8000);
     SetModelCullBox(arg0->model, 0x7FFF, 0x7FFF);
@@ -2464,11 +2465,11 @@ void RandomYawPropInit(StageActor *arg0, s32 arg1) {
     arg0->workE4 = 0;
 }
 
-void DoorSchedule0DEnterShut(StageActor *arg0) {
+void DoorSchedule0DEnterShut(DoorSchedule0DActor *arg0) {
     arg0->state = 2;
 }
 
-void DoorSchedule0DMain(StageActor *arg0) {
+void DoorSchedule0DMain(DoorSchedule0DActor *arg0) {
     D_80191978[arg0->state]();
 }
 
@@ -2477,27 +2478,27 @@ s32 DoorSchedule0DClosed()
     if (GetProgressBand() == 3) {
         return 1;
     }
-    if (GetLateProgressBand() == 1 || D_80078EBA == 2) {
+    if (GetLateProgressBand() == 1 || g_Weekday == 2) {
         return 1;
     }
     return IsHourBetween(0xC, 0x14) == 0;
 }
 
-void DoorSchedule0DHoldOpen(StageActor *arg0, s32 arg1) {
-    AF(arg0->ext0, s32, 0xB0) = 1;
+void DoorSchedule0DHoldOpen(DoorSchedule0DActor *arg0, s32 arg1) {
+    arg0->ext0->step = 1;
     if (DoorSchedule0DClosed((s32) arg0, arg1) == 1) {
         DoorSchedule0DEnterShut((s32) arg0);
     }
 }
 
-void DoorSchedule0DHoldShut(StageActor *arg0) {
-    AF(arg0->ext0, s32, 0xB0) = 2;
+void DoorSchedule0DHoldShut(DoorSchedule0DActor *arg0) {
+    arg0->ext0->step = 2;
     if (DoorSchedule0DClosed() == 0) {
         arg0->state = 1;
     }
 }
 
-void DoorSchedule0DInit(StageActor *arg0) {
+void DoorSchedule0DInit(DoorSchedule0DActor *arg0) {
     s32 v;
 
     arg0->ext0 = FindActorByKindArg(0x61, 0xD);
@@ -2510,19 +2511,19 @@ void DoorSchedule0DInit(StageActor *arg0) {
     arg0->state = v;
 }
 
-void DoorSchedule08EnterShut(StageActor *arg0) {
+void DoorSchedule08EnterShut(DoorSchedule08Actor *arg0) {
     arg0->state = 2;
 }
 
-void DoorSchedule08Main(StageActor *arg0) {
+void DoorSchedule08Main(DoorSchedule08Actor *arg0) {
     D_8019198C[arg0->state]();
 }
 
-void DoorSchedule08HoldOpen(StageActor *arg0) {
+void DoorSchedule08HoldOpen(DoorSchedule08Actor *arg0) {
     s32 var_v0;
 
-    AF(arg0->ext0, s32, 0xB0) = 1;
-    if (D_80078EBA == 3) {
+    arg0->ext0->step = 1;
+    if (g_Weekday == 3) {
         var_v0 = 0;
     } else {
         var_v0 = IsHourBetween(7, 0x13) != 0;
@@ -2532,11 +2533,11 @@ void DoorSchedule08HoldOpen(StageActor *arg0) {
     }
 }
 
-void DoorSchedule08HoldShut(StageActor *arg0) {
+void DoorSchedule08HoldShut(DoorSchedule08Actor *arg0) {
     s32 var_v0;
 
-    AF(arg0->ext0, s32, 0xB0) = 2;
-    if (D_80078EBA == 3) {
+    arg0->ext0->step = 2;
+    if (g_Weekday == 3) {
         var_v0 = 0;
     } else {
         var_v0 = IsHourBetween(7, 0x13) != 0;
@@ -2546,11 +2547,11 @@ void DoorSchedule08HoldShut(StageActor *arg0) {
     }
 }
 
-void DoorSchedule08Init(StageActor *arg0) {
+void DoorSchedule08Init(DoorSchedule08Actor *arg0) {
     s32 v;
 
     AF(arg0, s32, 0xCC) = FindActorByKindArg(0x61, 8);
-    if (D_80078EBA == 3) {
+    if (g_Weekday == 3) {
         v = 0;
     } else {
         v = IsHourBetween(7, 0x13) != 0;
@@ -2558,11 +2559,11 @@ void DoorSchedule08Init(StageActor *arg0) {
     arg0->state = v ? 1 : 2;
 }
 
-void DoorSchedule0CEnterShut(StageActor *arg0) {
+void DoorSchedule0CEnterShut(DoorSchedule0CActor *arg0) {
     arg0->state = 2;
 }
 
-void DoorSchedule0CMain(StageActor *arg0) {
+void DoorSchedule0CMain(DoorSchedule0CActor *arg0) {
     D_801919A0[arg0->state]();
 }
 
@@ -2574,21 +2575,21 @@ s32 DoorSchedule0COpen()
     return IsHourBetween(0xA, 0x14) != 0;
 }
 
-void DoorSchedule0CHoldOpen(StageActor *arg0, s32 arg1) {
-    AF(arg0->ext0, s32, 0xB0) = 1;
+void DoorSchedule0CHoldOpen(DoorSchedule0CActor *arg0, s32 arg1) {
+    arg0->ext0->step = 1;
     if (DoorSchedule0COpen((s32) arg0, arg1) == 0) {
         DoorSchedule0CEnterShut((s32) arg0);
     }
 }
 
-void DoorSchedule0CHoldShut(StageActor *arg0) {
-    AF(arg0->ext0, s32, 0xB0) = 2;
+void DoorSchedule0CHoldShut(DoorSchedule0CActor *arg0) {
+    arg0->ext0->step = 2;
     if (DoorSchedule0COpen() != 0) {
         arg0->state = 1;
     }
 }
 
-void DoorSchedule0CInit(StageActor *arg0) {
+void DoorSchedule0CInit(DoorSchedule0CActor *arg0) {
     s32 v;
 
     arg0->ext0 = FindActorByKindArg(0x61, 0xC);
@@ -2601,13 +2602,13 @@ void DoorSchedule0CInit(StageActor *arg0) {
     arg0->state = v;
 }
 
-void func_80180A58(StageActor *arg0) {
+void LoopWalkerEnterState7(StageActor *arg0) {
     arg0->state = 7;
     arg0->stateCount = 0;
     SetScript((s32) arg0, (s32) &D_801C3B38);
 }
 
-void LoopWalkerHandler(StageActor *arg0) {
+void LoopWalkerHandler(LoopWalkerActor *arg0) {
     D_80191B0C[arg0->state]();
 }
 
@@ -2622,13 +2623,13 @@ s32 LoopWalkerInWindow(void) {
     }
 }
 
-s32 LoopWalkerEnterHidden(StageActor *arg0) {
+s32 LoopWalkerEnterHidden(LoopWalkerActor *arg0) {
     arg0->state = 1;
     ReleaseDoor(arg0, 0xC, 1);
     return LoopWalkerHideAtHome(arg0);
 }
 
-s32 LoopWalkerEnterWalkOut(StageActor *arg0) {
+s32 LoopWalkerEnterWalkOut(LoopWalkerActor *arg0) {
     arg0->state = 2;
     PlaceObject(arg0, (s32) &D_801919AC);
     ShowModel(arg0);
@@ -2637,7 +2638,7 @@ s32 LoopWalkerEnterWalkOut(StageActor *arg0) {
     return StartPathWalk(arg0, (s32) &D_801B92EC, 0, 0x60);
 }
 
-s32 LoopWalkerEnterLoop(StageActor *arg0) {
+s32 LoopWalkerEnterLoop(LoopWalkerActor *arg0) {
     arg0->state = 3;
     ShowModel(arg0);
     SetScript(arg0, (s32) &D_801C3B38);
@@ -2646,12 +2647,12 @@ s32 LoopWalkerEnterLoop(StageActor *arg0) {
     return StartPathWalk(arg0, (s32) &D_801B92FC, 0, 0x40);
 }
 
-s32 LoopWalkerResumeLoop(StageActor *arg0) {
+s32 LoopWalkerResumeLoop(LoopWalkerActor *arg0) {
     arg0->state = 3;
     return SetScript(arg0, (s32) &D_801C3B38);
 }
 
-void LoopWalkerTalk(StageActor *arg0) {
+void LoopWalkerTalk(LoopWalkerActor *arg0) {
     arg0->state = 5;
     if (GetProgressBand((s32) arg0) != 1) {
         RunScript((s32) arg0, (s32) &D_80191A0C);
@@ -2662,7 +2663,7 @@ void LoopWalkerTalk(StageActor *arg0) {
     arg0->stateCount = 1;
 }
 
-s32 LoopWalkerEnterWalkHome(StageActor *arg0) {
+s32 LoopWalkerEnterWalkHome(LoopWalkerActor *arg0) {
     arg0->state = 6;
     ShowModel(arg0);
     SetScript(arg0, (s32) &D_801C3B38);
@@ -2670,11 +2671,11 @@ s32 LoopWalkerEnterWalkHome(StageActor *arg0) {
     return StartPathWalk(arg0, (s32) &D_801B92EC, 1, 0x60);
 }
 
-s32 LoopWalkerHideAtHome(StageActor *arg0) {
+s32 LoopWalkerHideAtHome(LoopWalkerActor *arg0) {
     VillagerHideAt(arg0, (s32) &D_801919AC);
 }
 
-void func_80180D5C(StageActor *arg0) {
+void LoopWalkerTalkCall(LoopWalkerActor *arg0) {
     arg0->workE4 = D_801919D0[GetProgressBand(arg0)];
 }
 
@@ -2686,20 +2687,20 @@ s32 ScriptOnceFlag110(StageActor *arg0, s32 arg1) {
     return 0;
 }
 
-void LoopWalkerHidden(StageActor *arg0) {
+void LoopWalkerHidden(LoopWalkerActor *arg0) {
     if (LoopWalkerInWindow() != 0) {
         LoopWalkerEnterWalkOut(arg0);
     }
 }
 
-void LoopWalkerWalkOut(StageActor *arg0) {
+void LoopWalkerWalkOut(LoopWalkerActor *arg0) {
     ClaimDoor(arg0, 0xC, 1);
     if ((RequestDoorOpen(0xC) != 0) && (StepPathWalk(arg0) != 0)) {
         LoopWalkerEnterLoop(arg0);
     }
 }
 
-void LoopWalkerLoop(StageActor *arg0) {
+void LoopWalkerLoop(LoopWalkerActor *arg0) {
     if (StepPathWalk(arg0) != 0) {
         if (LoopWalkerInWindow() == 0) {
             LoopWalkerEnterWalkHome(arg0);
@@ -2713,7 +2714,7 @@ extern s32 UpdateScript();
 extern u8 D_80191AC4;
 extern u8 D_80191AEC;
 
-void VillagerTalkChoice(StageActor *arg0) {
+void VillagerTalkChoice(LoopWalkerActor *arg0) {
     s32 v;
 
     switch (arg0->stateCount) {
@@ -2738,14 +2739,14 @@ void VillagerTalkChoice(StageActor *arg0) {
     }
 }
 
-void LoopWalkerWalkHome(StageActor *arg0) {
+void LoopWalkerWalkHome(LoopWalkerActor *arg0) {
     ClaimDoor(arg0, 0xC, 1);
     if ((RequestDoorOpen(0xC) != 0) && (StepPathWalk(arg0) != 0)) {
         LoopWalkerEnterHidden(arg0);
     }
 }
 
-void LoopWalkerSetup(StageActor *arg0) {
+void LoopWalkerSetup(LoopWalkerActor *arg0) {
     if (VillagerAllocModel(arg0, (s32) &D_801919BC) != 0) {
         if (LoopWalkerInWindow() != 0) {
             LoopWalkerEnterLoop(arg0);
@@ -2769,19 +2770,19 @@ s32 *LoopWalkerTalkCheck(StageActor *arg0) {
     return (s32 *) &CallActionHandler;
 }
 
-void DoorSchedule09EnterShut(StageActor *arg0) {
+void DoorSchedule09EnterShut(DoorSchedule09Actor *arg0) {
     arg0->state = 2;
 }
 
-void DoorSchedule09Main(StageActor *arg0) {
+void DoorSchedule09Main(DoorSchedule09Actor *arg0) {
     D_80191B30[arg0->state]();
 }
 
-void DoorSchedule09HoldOpen(StageActor *arg0) {
+void DoorSchedule09HoldOpen(DoorSchedule09Actor *arg0) {
     s32 var_v0;
 
     AF(arg0->ext0, s32, 0xB0) = 1;
-    if (D_80078EBA == 0) {
+    if (g_Weekday == 0) {
         var_v0 = 0;
     } else {
         var_v0 = IsHourBetween(0xB, 0x10) != 0;
@@ -2791,11 +2792,11 @@ void DoorSchedule09HoldOpen(StageActor *arg0) {
     }
 }
 
-void DoorSchedule09HoldShut(StageActor *arg0) {
+void DoorSchedule09HoldShut(DoorSchedule09Actor *arg0) {
     s32 var_v0;
 
     AF(arg0->ext0, s32, 0xB0) = 2;
-    if (D_80078EBA == 0) {
+    if (g_Weekday == 0) {
         var_v0 = 0;
     } else {
         var_v0 = IsHourBetween(0xB, 0x10) != 0;
@@ -2805,11 +2806,11 @@ void DoorSchedule09HoldShut(StageActor *arg0) {
     }
 }
 
-void DoorSchedule09Init(StageActor *arg0) {
+void DoorSchedule09Init(DoorSchedule09Actor *arg0) {
     s32 v;
 
     AF(arg0, s32, 0xCC) = FindActorByKindArg(0x61, 9);
-    if (D_80078EBA == 0) {
+    if (g_Weekday == 0) {
         v = 0;
     } else {
         v = IsHourBetween(0xB, 0x10) != 0;
@@ -2817,51 +2818,51 @@ void DoorSchedule09Init(StageActor *arg0) {
     arg0->state = v ? 1 : 2;
 }
 
-s32 CurePoisonTalkerEnterDay(StageActor *arg0) {
+s32 CurePoisonTalkerEnterDay(CurePoisonTalkerActor *arg0) {
     arg0->state = 2;
     VillagerHideAt(arg0, (s32) &D_80191B3C);
 }
 
-s32 CurePoisonTalkerEnterEvening(StageActor *arg0) {
+s32 CurePoisonTalkerEnterEvening(CurePoisonTalkerActor *arg0) {
     arg0->state = 3;
     VillagerHideAt(arg0, (s32) &D_80191B3C);
 }
 
-void CurePoisonTalkerMain(StageActor *arg0) {
+void CurePoisonTalkerMain(CurePoisonTalkerActor *arg0) {
     D_80191C08[arg0->state]();
 }
 
-extern s32 func_80187890();
+extern s32 ProgressBucket_2();
 extern s32 D_80191B58[];
 extern s32 D_80191B6C[];
 
-void func_80181300(StageActor *arg0, s32 arg1) {
+void CurePoisonTalkerTalkCall(CurePoisonTalkerActor *arg0, s32 arg1) {
     if (GetProgress(arg0, arg1) < 0xC8) {
         arg0->workE4 = D_80191B58[GetProgressBand()];
         return;
     }
-    arg0->workE4 = D_80191B6C[func_80187890()];
+    arg0->workE4 = D_80191B6C[ProgressBucket_2()];
 }
 
-s32 func_80181374(void) {
+s32 IsPlayerPoisoned(void) {
     return GetPoisonWord() != 0;
 }
 
-void func_80181394(void) {
+void ScriptCurePoison(void) {
     CurePlayerPoison();
     PlaySoundId(0x464, 0);
 }
 
-void CurePoisonTalkerTalkStart(StageActor *arg0) {
+void CurePoisonTalkerTalkStart(CurePoisonTalkerActor *arg0) {
     arg0->state = 5;
     arg0->stateCount = 0;
     RunScript((s32) arg0, (s32) &D_80191BC0);
 }
 
-void CurePoisonTalkerNight(StageActor *arg0) {
+void CurePoisonTalkerNight(CurePoisonTalkerActor *arg0) {
     s32 v;
 
-    AF(arg0->ext0, s32, 0xB0) = 2;
+    arg0->ext0->step = 2;
     if (IsHourBetween(6, 0x12) != 0) {
         v = 1;
     } else {
@@ -2872,10 +2873,10 @@ void CurePoisonTalkerNight(StageActor *arg0) {
     }
 }
 
-void CurePoisonTalkerDay(StageActor *arg0) {
+void CurePoisonTalkerDay(CurePoisonTalkerActor *arg0) {
     s32 v;
 
-    AF(arg0->ext0, s32, 0xB0) = 1;
+    arg0->ext0->step = 1;
     if (IsHourBetween(6, 0x12) != 0) {
         v = 1;
     } else {
@@ -2886,10 +2887,10 @@ void CurePoisonTalkerDay(StageActor *arg0) {
     }
 }
 
-void CurePoisonTalkerEvening(StageActor *arg0) {
+void CurePoisonTalkerEvening(CurePoisonTalkerActor *arg0) {
     s32 var_v1;
 
-    AF(arg0->ext0, s32, 0xB0) = 2;
+    arg0->ext0->step = 2;
     if (IsHourBetween(6, 0x12) != 0) {
         var_v1 = 1;
     } else if (IsHourBetween(0x12, 0x15) != 0) {
@@ -2903,7 +2904,7 @@ void CurePoisonTalkerEvening(StageActor *arg0) {
     }
 }
 
-void CurePoisonTalkerTalkEnd(StageActor *arg0) {
+void CurePoisonTalkerTalkEnd(CurePoisonTalkerActor *arg0) {
     if ((arg0->stateCount == 0) && (IsEventDone((s32) arg0) != 0)) {
         EndEvent((s32) arg0);
         arg0->state = 3;
@@ -2913,7 +2914,7 @@ void CurePoisonTalkerTalkEnd(StageActor *arg0) {
 
 extern u8 D_80191B44;
 
-void CurePoisonTalkerInit(StageActor *arg0) {
+void CurePoisonTalkerInit(CurePoisonTalkerActor *arg0) {
     extern s32 *CurePoisonTalkerTalkCheck();
     s32 v;
 
@@ -2942,7 +2943,7 @@ void CurePoisonTalkerInit(StageActor *arg0) {
     }
 }
 
-s32 *CurePoisonTalkerTalkCheck(StageActor *arg0) {
+s32 *CurePoisonTalkerTalkCheck(CurePoisonTalkerActor *arg0) {
     if (arg0->parent->state == 3) {
     } else {
         return NULL;
@@ -2958,11 +2959,11 @@ s32 *CurePoisonTalkerTalkCheck(StageActor *arg0) {
 s32 ScheduleSwitchTest(void) {
     s32 t;
 
-    if (D_80078EBA == 6) {
+    if (g_Weekday == 6) {
         if (IsHourBetween(0, 0xC) == 0) {
             return 0;
         }
-    } else if (D_80078EBA == 0) {
+    } else if (g_Weekday == 0) {
         if (IsHourBetween(0, 0xC) != 0) {
             return 0;
         }
@@ -2990,11 +2991,11 @@ s32 ScheduleSwitchTest(void) {
     }
 }
 
-void ScheduleSwitchMain(StageActor *arg0) {
+void ScheduleSwitchMain(ScheduleSwitchActor *arg0) {
     D_80191C20[arg0->state]();
 }
 
-void ScheduleSwitchUpdate(StageActor *arg0) {
+void ScheduleSwitchUpdate(ScheduleSwitchActor *arg0) {
     if (ScheduleSwitchTest() != 0) {
         AF(arg0->ext0, s32, 0xB0) = 1;
         D_801EF3D6 = 1;
@@ -3004,7 +3005,7 @@ void ScheduleSwitchUpdate(StageActor *arg0) {
     D_801EF3D6 = 0;
 }
 
-void ScheduleSwitchInit(StageActor *arg0) {
+void ScheduleSwitchInit(ScheduleSwitchActor *arg0) {
     arg0->state = 1;
     arg0->ext0 = FindActorByKindArg(0x61, 0xE);
     if (ScheduleSwitchTest() != 0) {
@@ -3016,52 +3017,52 @@ void ScheduleSwitchInit(StageActor *arg0) {
     D_801EF3D6 = 0;
 }
 
-s32 DoorPartnerNpcEnterTalkable(StageActor *arg0) {
+s32 DoorPartnerNpcEnterTalkable(DoorPartnerNpcActor *arg0) {
     arg0->state = 2;
     VillagerHideAt(arg0, (s32) &D_80191C28);
 }
 
-void DoorPartnerNpcHandler(StageActor *arg0) {
+void DoorPartnerNpcHandler(DoorPartnerNpcActor *arg0) {
     D_80191C90[arg0->state]();
 }
 
 s32 IsPartnerA2State3(void) {
-    u8 *p = (u8 *)FindActorByKind(0xA2);
-    if (p != 0) return AF(p, u16, 2) == 3;
+    NpcPairActor *p = (u8 *)FindActorByKind(0xA2);
+    if (p != 0) return p->state == 3;
     return 0;
 }
 
-void DoorPartnerNpcStartTalk(StageActor *arg0) {
+void DoorPartnerNpcStartTalk(DoorPartnerNpcActor *arg0) {
     arg0->state = 4;
     arg0->stateCount = 0;
     arg0->timer = 0x3C;
 }
 
-void func_801819A0(StageActor *arg0) {
+void DoorPartnerNpcTalkCall(DoorPartnerNpcActor *arg0) {
     arg0->workE4 = D_80191C44[GetProgressBand(arg0)];
 }
 
-void DoorPartnerNpcWait(StageActor *arg0) {
+void DoorPartnerNpcWait(DoorPartnerNpcActor *arg0) {
     if (IsPartnerA2State3() != 0) {
         DoorPartnerNpcEnterTalkable(arg0);
     }
 }
 
-void DoorPartnerNpcTalkable(StageActor *arg0) {
-    AF(arg0->ext0, s32, 0xB0) = 2;
+void DoorPartnerNpcTalkable(DoorPartnerNpcActor *arg0) {
+    arg0->ext0->step = 2;
     if (IsPartnerA2State3() == 0) {
         arg0->state = 1;
         VillagerHideAt((s32) arg0, (s32) &D_80191C28);
     }
 }
 
-void VillagerLoadExtraScene(StageActor *arg0) {
+void VillagerLoadExtraScene(DoorPartnerNpcActor *arg0) {
     u16 temp_v1;
 
     temp_v1 = arg0->stateCount;
     switch (temp_v1) {                              /* irregular */
     case 0:
-        if (func_80128C98(4) != 0) {
+        if (LoadStageCodeBlock(4) != 0) {
             arg0->stateCount = (u16) (arg0->stateCount + 1);
             MapPartsTmd((s32) &D_801F1370);
             arg0->model->parts = &D_801F1370;
@@ -3083,7 +3084,7 @@ void VillagerLoadExtraScene(StageActor *arg0) {
 extern u8 D_80191C30;
 extern s32 *DoorPartnerNpcTalkCheck();
 
-void DoorPartnerNpcInit(StageActor *arg0) {
+void DoorPartnerNpcInit(DoorPartnerNpcActor *arg0) {
     if (VillagerAllocModel(arg0, (s32) &D_80191C30) != 0) {
         if (IsPartnerA2State3() != 0) {
             arg0->state = 2;
@@ -3111,7 +3112,7 @@ s32 *DoorPartnerNpcTalkCheck(StageActor *arg0) {
     return (s32 *) &CallActionHandler;
 }
 
-s32 NpcPairEnterWalkOut(StageActor *arg0) {
+s32 NpcPairEnterWalkOut(NpcPairActor *arg0) {
     arg0->state = 2;
     arg0->stateCount = 0;
     PlaceObject(arg0, (s32) &D_80191CA4);
@@ -3121,7 +3122,7 @@ s32 NpcPairEnterWalkOut(StageActor *arg0) {
     return StartPathWalk(arg0, (s32) &D_801B9348, 0, 0x60);
 }
 
-void NpcPairEnterStand(StageActor *arg0) {
+void NpcPairEnterStand(NpcPairActor *arg0) {
     arg0->state = 3;
     PlaceObject(arg0, (s32) &D_80191CAC);
     ShowModel(arg0);
@@ -3129,7 +3130,7 @@ void NpcPairEnterStand(StageActor *arg0) {
     SetNpcHitBox(arg0);
 }
 
-s32 NpcPairEnterWalkBack(StageActor *arg0) {
+s32 NpcPairEnterWalkBack(NpcPairActor *arg0) {
     ModelObj *temp_v1;
 
     arg0->state = 4;
@@ -3143,7 +3144,7 @@ s32 NpcPairEnterWalkBack(StageActor *arg0) {
     return StartPathWalk(arg0, (s32) &D_801B9354, 1, 0x40);
 }
 
-s32 NpcPairEnterHidden(StageActor *arg0) {
+s32 NpcPairEnterHidden(NpcPairActor *arg0) {
     arg0->state = 5;
     VillagerHideAt(arg0, (s32) &D_80191CA4);
 }
@@ -3152,7 +3153,7 @@ extern u8 D_80191CB4;
 extern s32 *NpcPairDoorTalkCheck();
 extern s32 *NpcPairTalkCheck();
 
-void NpcPairInit(StageActor *arg0) {
+void NpcPairInit(NpcPairActor *arg0) {
     if (VillagerAllocModel(arg0, (s32) &D_80191CB4) != 0) {
         VillagerHideAt(arg0, (s32) &D_80191CA4);
         arg0->def->unkC = 0x7FFF;
@@ -3180,13 +3181,13 @@ void NpcPairInit(StageActor *arg0) {
     }
 }
 
-void NpcPairMain(StageActor *arg0) {
+void NpcPairMain(NpcPairActor *arg0) {
     D_80191D3C[arg0->state]();
 }
 
 extern s32 PickPairTalkScript();
 
-void NpcPairFaceTalk(StageActor *arg0) {
+void NpcPairFaceTalk(NpcPairActor *arg0) {
     arg0->state = 9;
     PlaceObject((s32) arg0, (s32) &D_80191CAC);
     ShowModel((s32) arg0);
@@ -3194,12 +3195,12 @@ void NpcPairFaceTalk(StageActor *arg0) {
     RunScript((s32) arg0, PickPairTalkScript((s32) arg0));
 }
 
-void NpcPairDoorTalk(StageActor *arg0) {
+void NpcPairDoorTalk(NpcPairActor *arg0) {
     arg0->state = 7;
     RunScript((s32) arg0, (s32) &D_80191CDC);
 }
 
-void func_80181FA0(StageActor *arg0) {
+void NpcPairDoorTalkCall(NpcPairActor *arg0) {
     arg0->workE4 = D_80191CC8[GetProgressBand(arg0)];
 }
 
@@ -3254,8 +3255,8 @@ s32 *NpcPairTalkCheck(StageActor *o) {
     return (s32 *)&CallActionHandler;
 }
 
-void NpcPairWaitMorning(StageActor *arg0) {
-    AF(arg0->ext0, s32, 0xB0) = 2;
+void NpcPairWaitMorning(NpcPairActor *arg0) {
+    arg0->ext0->step = 2;
     if (GetProgressBand((s32) arg0) == 3) {
         if (IsHourBetween(0xA, 0x16) != 0) {
             NpcPairEnterHidden((s32) arg0);
@@ -3265,27 +3266,27 @@ void NpcPairWaitMorning(StageActor *arg0) {
     }
 }
 
-void NpcPairWalkOut(StageActor *arg0, s32 arg1, s32 arg2) {
+void NpcPairWalkOut(NpcPairActor *arg0, s32 arg1, s32 arg2) {
     if (arg0->stateCount == 0) {
         if ((RequestDoorOpen(6, arg1, arg2) != 0) && (StepPathWalk((s32) arg0) != 0)) {
             StartPathWalk((s32) arg0, (s32) &D_801B9354, 0, 0x40);
             arg0->stateCount = 1U;
         }
     } else {
-        AF(arg0->ext0, s32, 0xB0) = 2;
+        arg0->ext0->step = 2;
         if (StepPathWalk((s32) arg0) != 0) {
             NpcPairEnterStand((s32) arg0);
         }
     }
 }
 
-void NpcPairStand(StageActor *arg0) {
+void NpcPairStand(NpcPairActor *arg0) {
     if (IsHourBetween(0xA, 0x10) == 0) {
         NpcPairEnterWalkBack(arg0);
     }
 }
 
-void NpcPairFaceTalkEnd(StageActor *arg0) {
+void NpcPairFaceTalkEnd(NpcPairActor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 3;
@@ -3296,7 +3297,7 @@ void NpcPairFaceTalkEnd(StageActor *arg0) {
     }
 }
 
-void NpcPairWalkBack(StageActor *arg0, s32 arg1, s32 arg2) {
+void NpcPairWalkBack(NpcPairActor *arg0, s32 arg1, s32 arg2) {
     if (arg0->stateCount == 0) {
         if (StepPathWalk((s32) arg0) != 0) {
             StartPathWalk((s32) arg0, (s32) &D_801B9348, 1, 0x40);
@@ -3308,15 +3309,15 @@ void NpcPairWalkBack(StageActor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void NpcPairHiddenAtHome(StageActor *arg0) {
-    AF(arg0->ext0, s32, 0xB0) = 2;
+void NpcPairHiddenAtHome(NpcPairActor *arg0) {
+    arg0->ext0->step = 2;
     if (IsHourBetween(GetProgressBand() == 3 ? 0xA : 0x10, 0x16) == 0) {
         arg0->state = 1;
         VillagerHideAt(arg0, (s32) &D_80191CA4);
     }
 }
 
-void NpcPairDoorTalkEnd(StageActor *arg0) {
+void NpcPairDoorTalkEnd(NpcPairActor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 5;
@@ -3324,12 +3325,12 @@ void NpcPairDoorTalkEnd(StageActor *arg0) {
     }
 }
 
-void NpcPairWalkTalk(StageActor *arg0) {
+void NpcPairWalkTalk(NpcPairActor *arg0) {
     arg0->state = 0xB;
     RunScript((s32) arg0, (s32) &D_80191D14);
 }
 
-void NpcPairWalkTalkEnd(StageActor *arg0) {
+void NpcPairWalkTalkEnd(NpcPairActor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         AF(arg0, u16, 2) = (u16) D_801EEAF0;
@@ -3338,7 +3339,7 @@ void NpcPairWalkTalkEnd(StageActor *arg0) {
     }
 }
 
-s32 PostNpcEnterGoToPost_A3(StageActor *arg0) {
+s32 PostNpcEnterGoToPost_A3(PostNpcActor *arg0) {
     arg0->state = 2;
     ShowModel(arg0);
     SetScript(arg0, (s32) &D_801C36E8);
@@ -3348,7 +3349,7 @@ s32 PostNpcEnterGoToPost_A3(StageActor *arg0) {
     return PostNpcSwapPart_A3();
 }
 
-s32 PostNpcEnterAtPost_A3(StageActor *arg0) {
+s32 PostNpcEnterAtPost_A3(PostNpcActor *arg0) {
     arg0->state = 3;
     PlaceObject(arg0, (s32) &D_80191D74);
     ShowModel(arg0);
@@ -3357,7 +3358,7 @@ s32 PostNpcEnterAtPost_A3(StageActor *arg0) {
     return PostNpcSwapPart_A3();
 }
 
-s32 PostNpcEnterLeavePost_A3(StageActor *arg0) {
+s32 PostNpcEnterLeavePost_A3(PostNpcActor *arg0) {
     arg0->state = 6;
     ShowModel(arg0);
     SetScript(arg0, (s32) &D_801C36E8);
@@ -3366,14 +3367,14 @@ s32 PostNpcEnterLeavePost_A3(StageActor *arg0) {
     return StartPathWalk(arg0, (s32) &D_801B936C, 1, 0x80);
 }
 
-s32 PostNpcEnterHomeAfternoon_A3(StageActor *arg0) {
+s32 PostNpcEnterHomeAfternoon_A3(PostNpcActor *arg0) {
     arg0->state = 7;
     VillagerHideAt(arg0, (s32) &D_80191D6C);
 }
 
 extern s32 PostNpcRestorePart_A3();
 
-void PostNpcEnterVisitDoorD_A3(StageActor *arg0) {
+void PostNpcEnterVisitDoorD_A3(PostNpcActor *arg0) {
     arg0->state = 8;
     ShowModel(arg0);
     SetScript(arg0, (s32) &D_801C36E8);
@@ -3382,12 +3383,12 @@ void PostNpcEnterVisitDoorD_A3(StageActor *arg0) {
     arg0->stateCount = 0;
 }
 
-s32 PostNpcEnterInDoorD_A3(StageActor *arg0) {
+s32 PostNpcEnterInDoorD_A3(PostNpcActor *arg0) {
     arg0->state = 9;
     VillagerHideAt(arg0, (s32) &D_80191D6C);
 }
 
-void PostNpcEnterReturnFromDoorD_A3(StageActor *arg0) {
+void PostNpcEnterReturnFromDoorD_A3(PostNpcActor *arg0) {
     arg0->state = 0xA;
     ShowModel(arg0);
     SetScript(arg0, (s32) &D_801C36E8);
@@ -3395,7 +3396,7 @@ void PostNpcEnterReturnFromDoorD_A3(StageActor *arg0) {
     arg0->stateCount = 0;
 }
 
-void PostNpcReturnFromDoorD_A3(StageActor *o) {
+void PostNpcReturnFromDoorD_A3(PostNpcActor *o) {
     switch (o->stateCount) {
     case 0:
         if (RequestDoorOpen(0xD) != 0) {
@@ -3432,7 +3433,7 @@ void PostNpcReturnFromDoorD_A3(StageActor *o) {
     }
 }
 
-void PostNpcMain_A3(StageActor *arg0) {
+void PostNpcMain_A3(PostNpcActor *arg0) {
     D_80191E0C[arg0->state]();
 }
 
@@ -3454,7 +3455,7 @@ s32 PostNpcRestorePart_A3(s32 arg0) {
     return D_801EEAF8;
 }
 
-void PostNpcTalkStart_A3(StageActor *arg0, s32 arg1, s32 arg2) {
+void PostNpcTalkStart_A3(PostNpcActor *arg0, s32 arg1, s32 arg2) {
     arg0->state = 5;
     PlaceObject((s32) arg0, (s32) &D_80191D74, arg2);
     ShowModel((s32) arg0);
@@ -3462,17 +3463,17 @@ void PostNpcTalkStart_A3(StageActor *arg0, s32 arg1, s32 arg2) {
     RunScript((s32) arg0, (s32) &D_80191DA4);
 }
 
-void func_80182928(StageActor *arg0) {
+void PostNpcTalkCall_A3(PostNpcActor *arg0) {
     arg0->workE4 = D_80191D90[GetProgressBand(arg0)];
 }
 
-void PostNpcHomeNight_A3(StageActor *arg0) {
+void PostNpcHomeNight_A3(PostNpcActor *arg0) {
     if (IsHourBetween(9, 0x12) != 0) {
         PostNpcEnterGoToPost_A3(arg0);
     }
 }
 
-void PostNpcGoToPost_A3(StageActor *arg0, s32 arg1, s32 arg2) {
+void PostNpcGoToPost_A3(PostNpcActor *arg0, s32 arg1, s32 arg2) {
     if (arg0->stateCount == 0) {
         if ((RequestDoorOpen(3, arg1, arg2) != 0) && (StepPathWalk((s32) arg0) != 0)) {
             StartPathWalk((s32) arg0, (s32) &D_801B936C, 0, 0x80);
@@ -3483,13 +3484,13 @@ void PostNpcGoToPost_A3(StageActor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void PostNpcAtPost_A3(StageActor *arg0) {
+void PostNpcAtPost_A3(PostNpcActor *arg0) {
     if (IsHourBetween(9, 0xF) == 0) {
         PostNpcEnterLeavePost_A3(arg0);
     }
 }
 
-void PostNpcTalkEnd_A3(StageActor *arg0) {
+void PostNpcTalkEnd_A3(PostNpcActor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 3;
@@ -3501,7 +3502,7 @@ void PostNpcTalkEnd_A3(StageActor *arg0) {
     }
 }
 
-void PostNpcLeavePost_A3(StageActor *arg0, s32 arg1, s32 arg2) {
+void PostNpcLeavePost_A3(PostNpcActor *arg0, s32 arg1, s32 arg2) {
     if (arg0->stateCount == 0) {
         if (StepPathWalk((s32) arg0) != 0) {
             StartPathWalk((s32) arg0, (s32) &D_801B9360, 1, 0x80);
@@ -3512,13 +3513,13 @@ void PostNpcLeavePost_A3(StageActor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void PostNpcHomeAfternoon_A3(StageActor *arg0) {
+void PostNpcHomeAfternoon_A3(PostNpcActor *arg0) {
     if (IsHourBetween(0xF, 0x11) == 0) {
         PostNpcEnterVisitDoorD_A3(arg0);
     }
 }
 
-void PostNpcVisitDoorD_A3(StageActor *arg0) {
+void PostNpcVisitDoorD_A3(PostNpcActor *arg0) {
     switch (arg0->stateCount) {
     case 0:
         if (RequestDoorOpen(3) != 0) {
@@ -3553,7 +3554,7 @@ void PostNpcVisitDoorD_A3(StageActor *arg0) {
     }
 }
 
-void PostNpcInDoorD_A3(StageActor *arg0) {
+void PostNpcInDoorD_A3(PostNpcActor *arg0) {
     if (IsHourBetween(0x11, 0x12) == 0) {
         PostNpcEnterReturnFromDoorD_A3(arg0);
     }
@@ -3562,7 +3563,7 @@ void PostNpcInDoorD_A3(StageActor *arg0) {
 extern s32 * PostNpcTalk_A3();
 extern u8 D_80191D7C;
 
-void PostNpcInit_A3(StageActor *o) {
+void PostNpcInit_A3(PostNpcActor *o) {
     if (VillagerAllocModel(o, &D_80191D7C) != 0) {
         PostNpcLoadParts_A3();
         if (IsHourBetween(9, 0xF) != 0) {
@@ -3599,7 +3600,7 @@ s32 *PostNpcTalk_A3(StageActor *arg0) {
     return (s32 *) &CallActionHandler;
 }
 
-s32 NpcPairEnterWalkOut_A4(StageActor *arg0) {
+s32 NpcPairEnterWalkOut_A4(NpcPairActor *arg0) {
     arg0->state = 2;
     PlaceObject(arg0, (s32) &D_80191E38);
     ShowModel(arg0);
@@ -3609,7 +3610,7 @@ s32 NpcPairEnterWalkOut_A4(StageActor *arg0) {
     return StartPathWalk(arg0, (s32) &D_801B9400, 0, 0x40);
 }
 
-void NpcPairEnterStand_A4(StageActor *arg0) {
+void NpcPairEnterStand_A4(NpcPairActor *arg0) {
     arg0->state = 3;
     PlaceObject(arg0, (s32) &D_80191E40);
     ShowModel(arg0);
@@ -3631,12 +3632,12 @@ extern u8 D_80192278;
 extern u8 D_801922A0;
 
 static inline s32 chk(s32 id) {
-    u8 *p = (u8 *)FindActorByKind(id);
+    StageActor *p = (u8 *)FindActorByKind(id);
     if (p == 0) return 0;
-    return AF(p, u16, 2) == 3;
+    return p->state == 3;
 }
 
-s32 PickPairTalkScript(StageActor *a) {
+s32 PickPairTalkScript(NpcPairActor *a) {
     s32 ok;
     u8 *r;
     s32 n;
@@ -3708,7 +3709,7 @@ s32 PickPairTalkScript(StageActor *a) {
     return (s32)r;
 }
 
-s32 NpcPairEnterWalkBack_A4(StageActor *arg0) {
+s32 NpcPairEnterWalkBack_A4(NpcPairActor *arg0) {
     ModelObj *temp_v1;
 
     arg0->state = 4;
@@ -3722,7 +3723,7 @@ s32 NpcPairEnterWalkBack_A4(StageActor *arg0) {
     return StartPathWalk(arg0, (s32) &D_801B940C, 1, 0x40);
 }
 
-s32 NpcPairEnterHidden_A4(StageActor *arg0) {
+s32 NpcPairEnterHidden_A4(NpcPairActor *arg0) {
     arg0->state = 5;
     VillagerHideAt(arg0, (s32) &D_80191E38);
 }
@@ -3731,7 +3732,7 @@ extern u8 D_80191E48;
 extern s32 *NpcPairDoorTalkCheck_A4();
 extern s32 *NpcPairTalkCheck_A4();
 
-void NpcPairInit_A4(StageActor *arg0) {
+void NpcPairInit_A4(NpcPairActor *arg0) {
     Mover *t;
 
     if (VillagerAllocModel(arg0, (s32) &D_80191E48) != 0) {
@@ -3764,11 +3765,11 @@ void NpcPairInit_A4(StageActor *arg0) {
     }
 }
 
-void NpcPairMain_A4(StageActor *arg0) {
+void NpcPairMain_A4(NpcPairActor *arg0) {
     D_801922F0[arg0->state]();
 }
 
-void NpcPairFaceTalk_A4(StageActor *arg0) {
+void NpcPairFaceTalk_A4(NpcPairActor *arg0) {
     arg0->state = 9;
     PlaceObject((s32) arg0, (s32) &D_80191E40);
     ShowModel((s32) arg0);
@@ -3776,12 +3777,12 @@ void NpcPairFaceTalk_A4(StageActor *arg0) {
     RunScript((s32) arg0, PickPairTalkScript((s32) arg0));
 }
 
-void NpcPairDoorTalk_A4(StageActor *arg0) {
+void NpcPairDoorTalk_A4(NpcPairActor *arg0) {
     arg0->state = 7;
     RunScript((s32) arg0, (s32) &D_80191E70);
 }
 
-void func_80183408(StageActor *arg0) {
+void NpcPairDoorTalkCall_A4(NpcPairActor *arg0) {
     arg0->workE4 = D_80191E5C[GetProgressBand(arg0)];
 }
 
@@ -3836,8 +3837,8 @@ s32 *NpcPairTalkCheck_A4(StageActor *o) {
     return (s32 *)&CallActionHandler;
 }
 
-void NpcPairWaitMorning_A4(StageActor *arg0) {
-    AF(arg0->ext0, s32, 0xB0) = 2;
+void NpcPairWaitMorning_A4(NpcPairActor *arg0) {
+    arg0->ext0->step = 2;
     if (GetProgressBand((s32) arg0) == 3) {
         if (IsHourBetween(0xA, 0x15) != 0) {
             NpcPairEnterHidden_A4((s32) arg0);
@@ -3847,28 +3848,28 @@ void NpcPairWaitMorning_A4(StageActor *arg0) {
     }
 }
 
-void NpcPairWalkOut_A4(StageActor *arg0, s32 arg1, s32 arg2) {
+void NpcPairWalkOut_A4(NpcPairActor *arg0, s32 arg1, s32 arg2) {
     if (arg0->stateCount == 0) {
         if ((RequestDoorOpen(3, arg1, arg2) != 0) && (StepPathWalk((s32) arg0) != 0)) {
             StartPathWalk((s32) arg0, (s32) &D_801B940C, 0, 0x40);
             arg0->stateCount = 1U;
         }
     } else {
-        AF(arg0->ext0, s32, 0xB0) = 2;
+        arg0->ext0->step = 2;
         if (StepPathWalk((s32) arg0) != 0) {
             NpcPairEnterStand_A4((s32) arg0);
         }
     }
 }
 
-void NpcPairStand_A4(StageActor *arg0) {
-    AF(arg0->ext0, s32, 0xB0) = 2;
+void NpcPairStand_A4(NpcPairActor *arg0) {
+    arg0->ext0->step = 2;
     if (IsHourBetween(0xA, 0x10) == 0) {
         NpcPairEnterWalkBack_A4((s32) arg0);
     }
 }
 
-void NpcPairFaceTalkEnd_A4(StageActor *arg0) {
+void NpcPairFaceTalkEnd_A4(NpcPairActor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 3;
@@ -3879,7 +3880,7 @@ void NpcPairFaceTalkEnd_A4(StageActor *arg0) {
     }
 }
 
-void NpcPairWalkBack_A4(StageActor *arg0, s32 arg1, s32 arg2) {
+void NpcPairWalkBack_A4(NpcPairActor *arg0, s32 arg1, s32 arg2) {
     if (arg0->stateCount == 0) {
         if (StepPathWalk((s32) arg0) != 0) {
             StartPathWalk((s32) arg0, (s32) &D_801B9400, 1, 0x40);
@@ -3890,15 +3891,15 @@ void NpcPairWalkBack_A4(StageActor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void NpcPairHiddenAtHome_A4(StageActor *arg0) {
-    AF(arg0->ext0, s32, 0xB0) = 2;
+void NpcPairHiddenAtHome_A4(NpcPairActor *arg0) {
+    arg0->ext0->step = 2;
     if (IsHourBetween(GetProgressBand() == 3 ? 0xA : 0x10, 0x15) == 0) {
         arg0->state = 1;
         VillagerHideAt(arg0, (s32) &D_80191E38);
     }
 }
 
-void NpcPairDoorTalkEnd_A4(StageActor *arg0) {
+void NpcPairDoorTalkEnd_A4(NpcPairActor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 5;
@@ -3906,12 +3907,12 @@ void NpcPairDoorTalkEnd_A4(StageActor *arg0) {
     }
 }
 
-void NpcPairWalkTalk_A4(StageActor *arg0) {
+void NpcPairWalkTalk_A4(NpcPairActor *arg0) {
     arg0->state = 0xB;
     RunScript((s32) arg0, (s32) &D_801922C8);
 }
 
-void NpcPairWalkTalkEnd_A4(StageActor *arg0) {
+void NpcPairWalkTalkEnd_A4(NpcPairActor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         AF(arg0, u16, 2) = (u16) D_801EEB00;
@@ -3920,7 +3921,7 @@ void NpcPairWalkTalkEnd_A4(StageActor *arg0) {
     }
 }
 
-s32 NpcDaytimeOutEnterWalkOut(StageActor *arg0) {
+s32 NpcDaytimeOutEnterWalkOut(NpcDaytimeOutActor *arg0) {
     arg0->state = 2;
     PlaceObject(arg0, (s32) &D_80192320);
     ShowModel(arg0);
@@ -3930,7 +3931,7 @@ s32 NpcDaytimeOutEnterWalkOut(StageActor *arg0) {
     return StartPathWalk(arg0, (s32) &D_801B9434, 0, 0x60);
 }
 
-void NpcDaytimeOutEnterStand(StageActor *arg0) {
+void NpcDaytimeOutEnterStand(NpcDaytimeOutActor *arg0) {
     arg0->state = 3;
     PlaceObject(arg0, (s32) &D_80192328);
     ShowModel(arg0);
@@ -3938,7 +3939,7 @@ void NpcDaytimeOutEnterStand(StageActor *arg0) {
     SetNpcHitBox(arg0);
 }
 
-s32 NpcDaytimeOutEnterWalkIn(StageActor *arg0) {
+s32 NpcDaytimeOutEnterWalkIn(NpcDaytimeOutActor *arg0) {
     arg0->state = 6;
     PlaceObject(arg0, (s32) &D_80192328);
     ShowModel(arg0);
@@ -3948,7 +3949,7 @@ s32 NpcDaytimeOutEnterWalkIn(StageActor *arg0) {
     return StartPathWalk(arg0, (s32) &D_801B9440, 1, 0x60);
 }
 
-void NpcDaytimeOutMain(StageActor *arg0) {
+void NpcDaytimeOutMain(NpcDaytimeOutActor *arg0) {
     D_80192418[arg0->state]();
 }
 
@@ -3962,7 +3963,7 @@ void NpcDaytimeOutSwapPart(void) {
     D_801DAAAC = *(s32 *)&D_801DD950;
 }
 
-void NpcDaytimeOutTalk(StageActor *arg0, s32 arg1, s32 arg2) {
+void NpcDaytimeOutTalk(NpcDaytimeOutActor *arg0, s32 arg1, s32 arg2) {
     arg0->state = 5;
     PlaceObject((s32) arg0, (s32) &D_80192328, arg2);
     ShowModel((s32) arg0);
@@ -3970,11 +3971,11 @@ void NpcDaytimeOutTalk(StageActor *arg0, s32 arg1, s32 arg2) {
     RunScript((s32) arg0, (s32) &D_80192398);
 }
 
-void func_80183B74(StageActor *arg0) {
+void NpcDaytimeOutTalkCall(NpcDaytimeOutActor *arg0) {
     arg0->workE4 = D_80192344[GetProgressBand(arg0)];
 }
 
-s32 func_80183BB4(StageActor *arg0, s32 arg1) {
+s32 ScriptOnceFlag113(NpcDaytimeOutActor *arg0, s32 arg1) {
     if (!(GetFlag(0x113, arg1) & 0xFF)) {
         SetFlag(0x113, 1);
         return 1;
@@ -3982,31 +3983,31 @@ s32 func_80183BB4(StageActor *arg0, s32 arg1) {
     return 0;
 }
 
-void NpcDaytimeOutWaitMorning(StageActor *arg0) {
+void NpcDaytimeOutWaitMorning(NpcDaytimeOutActor *arg0) {
     if (IsHourBetween(7, 0xE) != 0) {
         NpcDaytimeOutEnterWalkOut(arg0);
     }
 }
 
-void NpcDaytimeOutWalkOut(StageActor *arg0) {
+void NpcDaytimeOutWalkOut(NpcDaytimeOutActor *arg0) {
     if (arg0->stateCount == 0) {
         if ((RequestDoorOpen(2) != 0) && (StepPathWalk((s32) arg0) != 0)) {
             arg0->stateCount = 1U;
             StartPathWalk((s32) arg0, (s32) &D_801B9440, 0, 0x60);
-            AF(arg0->ext0, s32, 0xB0) = 2;
+            arg0->ext0->step = 2;
         }
     } else if (StepPathWalk((s32) arg0) != 0) {
         NpcDaytimeOutEnterStand((s32) arg0);
     }
 }
 
-void NpcDaytimeOutStand(StageActor *arg0) {
+void NpcDaytimeOutStand(NpcDaytimeOutActor *arg0) {
     if (IsHourBetween(7, 0xE) == 0) {
         NpcDaytimeOutEnterWalkIn(arg0);
     }
 }
 
-void NpcDaytimeOutTalkEnd(StageActor *arg0) {
+void NpcDaytimeOutTalkEnd(NpcDaytimeOutActor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 3;
@@ -4017,7 +4018,7 @@ void NpcDaytimeOutTalkEnd(StageActor *arg0) {
     }
 }
 
-void NpcDaytimeOutWalkIn(StageActor *arg0, s32 arg1, s32 arg2) {
+void NpcDaytimeOutWalkIn(NpcDaytimeOutActor *arg0, s32 arg1, s32 arg2) {
     if (arg0->stateCount == 0) {
         if (StepPathWalk((s32) arg0) != 0) {
             arg0->stateCount = 1U;
@@ -4029,7 +4030,7 @@ void NpcDaytimeOutWalkIn(StageActor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void NpcDaytimeOutInit(StageActor *arg0) {
+void NpcDaytimeOutInit(NpcDaytimeOutActor *arg0) {
     if (VillagerAllocModel(arg0, (s32) &D_80192330) != 0) {
         NpcDaytimeOutMapPart();
         NpcDaytimeOutSwapPart();
@@ -4060,12 +4061,12 @@ s32 *NpcDaytimeOutTalkCheck(StageActor *arg0) {
     return (s32 *) &CallActionHandler;
 }
 
-s32 HourlyNpcEnterHomeMorning_A6(StageActor *arg0) {
+s32 HourlyNpcEnterHomeMorning_A6(HourlyNpcActor *arg0) {
     arg0->state = 2;
     VillagerHideAt(arg0, (s32) &D_80192434);
 }
 
-s32 HourlyNpcEnterLeaveHouse_A6(StageActor *arg0) {
+s32 HourlyNpcEnterLeaveHouse_A6(HourlyNpcActor *arg0) {
     arg0->state = 5;
     PlaceObject(arg0, (s32) &D_80192434);
     ShowModel(arg0);
@@ -4074,7 +4075,7 @@ s32 HourlyNpcEnterLeaveHouse_A6(StageActor *arg0) {
     return StartPathWalk(arg0, (s32) &D_801B9464, 0, 0x40);
 }
 
-s32 HourlyNpcEnterStroll_A6(StageActor *arg0) {
+s32 HourlyNpcEnterStroll_A6(HourlyNpcActor *arg0) {
     arg0->state = 6;
     ShowModel(arg0);
     SetScript(arg0, (s32) &D_801C37E8);
@@ -4082,7 +4083,7 @@ s32 HourlyNpcEnterStroll_A6(StageActor *arg0) {
     return StartPathWalk(arg0, (s32) &D_801B9470, 0, 0x40);
 }
 
-s32 HourlyNpcEnterWalkHome_A6(StageActor *arg0) {
+s32 HourlyNpcEnterWalkHome_A6(HourlyNpcActor *arg0) {
     arg0->state = 7;
     ShowModel(arg0);
     SetScript(arg0, (s32) &D_801C37E8);
@@ -4091,7 +4092,7 @@ s32 HourlyNpcEnterWalkHome_A6(StageActor *arg0) {
     return StartPathWalk(arg0, (s32) &D_801B9464, 1, 0x40);
 }
 
-s32 HourlyNpcEnterHomeAfternoon_A6(StageActor *arg0) {
+s32 HourlyNpcEnterHomeAfternoon_A6(HourlyNpcActor *arg0) {
     arg0->state = 8;
     VillagerHideAt(arg0, (s32) &D_80192434);
 }
@@ -4100,7 +4101,7 @@ extern u8 D_80192444;
 extern s32 *HourlyNpcDoorTalk_A6();
 extern s32 *HourlyNpcStrollTalk_A6();
 
-void HourlyNpcInit_A6(StageActor *arg0) {
+void HourlyNpcInit_A6(HourlyNpcActor *arg0) {
     if (VillagerAllocModel(arg0, (s32) &D_80192444) != 0) {
         if (GetProgressBand() == 3) {
             if (IsHourBetween(7, 0x14) != 0) {
@@ -4132,30 +4133,30 @@ void HourlyNpcInit_A6(StageActor *arg0) {
     }
 }
 
-void HourlyNpcMain_A6(StageActor *arg0) {
+void HourlyNpcMain_A6(HourlyNpcActor *arg0) {
     D_80192510[arg0->state]();
 }
 
-void HourlyNpcDoorTalkMorningStart_A6(StageActor *arg0) {
+void HourlyNpcDoorTalkMorningStart_A6(HourlyNpcActor *arg0) {
     arg0->state = 4;
     RunScript((s32) arg0, (s32) &D_8019246C);
 }
 
-void HourlyNpcDoorTalkAfternoonStart_A6(StageActor *arg0) {
+void HourlyNpcDoorTalkAfternoonStart_A6(HourlyNpcActor *arg0) {
     arg0->state = 0xA;
     RunScript((s32) arg0, (s32) &D_8019246C);
 }
 
-void HourlyNpcStrollTalkStart_A6(StageActor *arg0) {
+void HourlyNpcStrollTalkStart_A6(HourlyNpcActor *arg0) {
     arg0->state = 0xC;
     RunScript((s32) arg0, (s32) &D_801924B8);
 }
 
-void func_801842D0(StageActor *arg0) {
+void HourlyNpcDoorTalkCall_A6(HourlyNpcActor *arg0) {
     arg0->workE4 = D_80192458[GetProgressBand(arg0)];
 }
 
-void func_80184310(StageActor *arg0) {
+void HourlyNpcStrollTalkCall_A6(HourlyNpcActor *arg0) {
     arg0->workE4 = D_801924A4[GetProgressBand(arg0)];
 }
 
@@ -4195,15 +4196,15 @@ s32 *HourlyNpcStrollTalk_A6(StageActor *arg0) {
     return NULL;
 }
 
-void HourlyNpcHomeNight_A6(StageActor *arg0) {
-    AF(arg0->ext0, s32, 0xB0) = 2;
+void HourlyNpcHomeNight_A6(HourlyNpcActor *arg0) {
+    arg0->ext0->step = 2;
     if (IsHourBetween(7, 0x14) != 0) {
         HourlyNpcEnterHomeMorning_A6((s32) arg0);
     }
 }
 
-void HourlyNpcHomeMorning_A6(StageActor *arg0) {
-    AF(arg0->ext0, s32, 0xB0) = 2;
+void HourlyNpcHomeMorning_A6(HourlyNpcActor *arg0) {
+    arg0->ext0->step = 2;
     if (GetProgressBand((s32) arg0) == 3) {
         if (IsHourBetween(7, 0x14) == 0) {
             arg0->state = 1;
@@ -4214,7 +4215,7 @@ void HourlyNpcHomeMorning_A6(StageActor *arg0) {
     }
 }
 
-void HourlyNpcDoorTalkMorningEnd_A6(StageActor *arg0) {
+void HourlyNpcDoorTalkMorningEnd_A6(HourlyNpcActor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 2;
@@ -4222,34 +4223,34 @@ void HourlyNpcDoorTalkMorningEnd_A6(StageActor *arg0) {
     }
 }
 
-void HourlyNpcLeaveHouse_A6(StageActor *arg0, s32 arg1, s32 arg2) {
+void HourlyNpcLeaveHouse_A6(HourlyNpcActor *arg0, s32 arg1, s32 arg2) {
     if ((RequestDoorOpen(2, arg1, arg2) != 0) && (StepPathWalk(arg0) != 0)) {
         HourlyNpcEnterStroll_A6(arg0);
     }
 }
 
-void HourlyNpcStroll_A6(StageActor *arg0) {
-    AF(arg0->ext0, s32, 0xB0) = 2;
+void HourlyNpcStroll_A6(HourlyNpcActor *arg0) {
+    arg0->ext0->step = 2;
     if (StepPathWalk((s32) arg0) != 0) {
         HourlyNpcEnterWalkHome_A6((s32) arg0);
     }
 }
 
-void HourlyNpcWalkHome_A6(StageActor *arg0, s32 arg1, s32 arg2) {
+void HourlyNpcWalkHome_A6(HourlyNpcActor *arg0, s32 arg1, s32 arg2) {
     if ((RequestDoorOpen(2, arg1, arg2) != 0) && (StepPathWalk(arg0) != 0)) {
         HourlyNpcEnterHomeAfternoon_A6(arg0);
     }
 }
 
-void HourlyNpcHomeAfternoon_A6(StageActor *arg0) {
-    AF(arg0->ext0, s32, 0xB0) = 2;
+void HourlyNpcHomeAfternoon_A6(HourlyNpcActor *arg0) {
+    arg0->ext0->step = 2;
     if (IsHourBetween(0xC, 0x14) == 0) {
         arg0->state = 1;
         VillagerHideAt((s32) arg0, (s32) &D_80192434);
     }
 }
 
-void HourlyNpcDoorTalkAfternoonEnd_A6(StageActor *arg0) {
+void HourlyNpcDoorTalkAfternoonEnd_A6(HourlyNpcActor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 8;
@@ -4257,7 +4258,7 @@ void HourlyNpcDoorTalkAfternoonEnd_A6(StageActor *arg0) {
     }
 }
 
-void HourlyNpcStrollTalkEnd_A6(StageActor *arg0) {
+void HourlyNpcStrollTalkEnd_A6(HourlyNpcActor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 6;
@@ -4266,20 +4267,20 @@ void HourlyNpcStrollTalkEnd_A6(StageActor *arg0) {
     }
 }
 
-void DoorSchedule0AMain(StageActor *arg0) {
+void DoorSchedule0AMain(DoorSchedule0AActor *arg0) {
     D_80192544[arg0->state]();
 }
 
-void DoorSchedule0AHoldOpen(StageActor *arg0) {
-    AF(arg0->ext0, s32, 0xB0) = 1;
+void DoorSchedule0AHoldOpen(DoorSchedule0AActor *arg0) {
+    arg0->ext0->step = 1;
 }
 
-void DoorSchedule0AInit(StageActor *arg0) {
+void DoorSchedule0AInit(DoorSchedule0AActor *arg0) {
     arg0->state = 1;
     arg0->ext0 = FindActorByKindArg(0x61, 0xA);
 }
 
-s32 LoopNpcEnterWalkOut_A8(StageActor *arg0) {
+s32 LoopNpcEnterWalkOut_A8(LoopNpcActor *arg0) {
     arg0->state = 2;
     PlaceObject(arg0, (s32) &D_8019254C);
     ShowModel(arg0);
@@ -4288,7 +4289,7 @@ s32 LoopNpcEnterWalkOut_A8(StageActor *arg0) {
     return StartPathWalk(arg0, (s32) &D_801B94FC, 0, 0x60);
 }
 
-s32 LoopNpcEnterLoop_A8(StageActor *arg0) {
+s32 LoopNpcEnterLoop_A8(LoopNpcActor *arg0) {
     arg0->state = 3;
     ShowModel(arg0);
     SetScript(arg0, (s32) &D_801C3990);
@@ -4296,7 +4297,7 @@ s32 LoopNpcEnterLoop_A8(StageActor *arg0) {
     return StartPathWalk(arg0, (s32) &D_801B9510, 0, 0x40);
 }
 
-s32 LoopNpcEnterWalkHome_A8(StageActor *arg0) {
+s32 LoopNpcEnterWalkHome_A8(LoopNpcActor *arg0) {
     arg0->state = 6;
     ShowModel(arg0);
     SetScript(arg0, (s32) &D_801C3990);
@@ -4304,16 +4305,16 @@ s32 LoopNpcEnterWalkHome_A8(StageActor *arg0) {
     return StartPathWalk(arg0, (s32) &D_801B94FC, 1, 0x60);
 }
 
-void LoopNpcMain_A8(StageActor *arg0) {
+void LoopNpcMain_A8(LoopNpcActor *arg0) {
     D_80192624[arg0->state]();
 }
 
-void LoopNpcTalkStart_A8(StageActor *arg0) {
+void LoopNpcTalkStart_A8(LoopNpcActor *arg0) {
     arg0->state = 5;
     RunScript((s32) arg0, (s32) &D_801925AC);
 }
 
-void PickTalkScriptVarDA(StageActor *arg0) {
+void PickTalkScriptVarDA(LoopNpcActor *arg0) {
     AF(arg0, s32 *, 0xE4) = (s32 *) D_80192570[GetProgressBand(arg0)];
     if ((GetVar(0xDA) & 0xFF) && (GetProgressBand() == 1)) {
         AF(arg0, s32 *, 0xE4) = &D_80193E78;
@@ -4321,7 +4322,7 @@ void PickTalkScriptVarDA(StageActor *arg0) {
     SetVar(0xDA, 1);
 }
 
-s32 func_801849E0(StageActor *arg0, s32 arg1) {
+s32 ScriptOnceFlag115(StageActor *arg0, s32 arg1) {
     if (!(GetFlag(0x115, arg1) & 0xFF)) {
         SetFlag(0x115, 1);
         return 1;
@@ -4329,7 +4330,7 @@ s32 func_801849E0(StageActor *arg0, s32 arg1) {
     return 0;
 }
 
-void LoopNpcHome_A8(StageActor *arg0) {
+void LoopNpcHome_A8(LoopNpcActor *arg0) {
     s32 v;
 
     switch (GetProgressBand()) {
@@ -4348,13 +4349,13 @@ void LoopNpcHome_A8(StageActor *arg0) {
     }
 }
 
-void LoopNpcWalkOut_A8(StageActor *arg0) {
+void LoopNpcWalkOut_A8(LoopNpcActor *arg0) {
     if (StepPathWalk(arg0) != 0) {
         LoopNpcEnterLoop_A8(arg0);
     }
 }
 
-void LoopNpcLoop_A8(StageActor *arg0) {
+void LoopNpcLoop_A8(LoopNpcActor *arg0) {
     s32 v;
 
     if (StepPathWalk(arg0) != 0) {
@@ -4377,7 +4378,7 @@ void LoopNpcLoop_A8(StageActor *arg0) {
     }
 }
 
-void LoopNpcTalkEnd_A8(StageActor *arg0) {
+void LoopNpcTalkEnd_A8(LoopNpcActor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 3;
@@ -4385,7 +4386,7 @@ void LoopNpcTalkEnd_A8(StageActor *arg0) {
     }
 }
 
-void LoopNpcWalkHome_A8(StageActor *arg0) {
+void LoopNpcWalkHome_A8(LoopNpcActor *arg0) {
     if (StepPathWalk(arg0) != 0) {
         arg0->state = 1;
         VillagerHideAt(arg0, (s32) &D_8019254C);
@@ -4395,7 +4396,7 @@ void LoopNpcWalkHome_A8(StageActor *arg0) {
 extern u8 D_8019255C;
 extern s32 *LoopNpcTalk_A8();
 
-void LoopNpcInit_A8(StageActor *arg0) {
+void LoopNpcInit_A8(LoopNpcActor *arg0) {
     s32 v;
 
     if (VillagerAllocModel(arg0, (s32) &D_8019255C) != 0) {
@@ -4437,12 +4438,12 @@ s32 *LoopNpcTalk_A8(StageActor *arg0) {
     return (s32 *) &CallActionHandler;
 }
 
-s32 NpcLoopWalkEnterHidden(StageActor *arg0) {
+s32 NpcLoopWalkEnterHidden(NpcLoopWalkActor *arg0) {
     arg0->state = 1;
     VillagerHideAt(arg0, (s32) &D_80192640);
 }
 
-void NpcLoopWalkEnterLoopA(StageActor *arg0) {
+void NpcLoopWalkEnterLoopA(NpcLoopWalkActor *arg0) {
     arg0->state = 2;
     ShowModel(arg0);
     SetScript(arg0, (s32) &D_801C36E8);
@@ -4453,7 +4454,7 @@ void NpcLoopWalkEnterLoopA(StageActor *arg0) {
 extern u8 D_801B9544;
 extern u8 D_801B9550;
 
-void NpcLoopWalkA(StageActor *o) {
+void NpcLoopWalkA(NpcLoopWalkActor *o) {
     switch (o->stateCount) {
     case 0:
         if (RequestDoorOpen(4) != 0) {
@@ -4469,7 +4470,7 @@ void NpcLoopWalkA(StageActor *o) {
         }
         break;
     case 2:
-        AF(o->ext0, s32, 0xB0) = 2;
+        o->ext0->step = 2;
         if (StepPathWalk(o) != 0) {
             o->stateCount = 3;
         }
@@ -4490,7 +4491,7 @@ void NpcLoopWalkA(StageActor *o) {
     }
 }
 
-void NpcLoopWalkEnterLoopB(StageActor *arg0) {
+void NpcLoopWalkEnterLoopB(NpcLoopWalkActor *arg0) {
     arg0->state = 9;
     arg0->stateCount = 0;
     ShowModel(arg0);
@@ -4498,7 +4499,7 @@ void NpcLoopWalkEnterLoopB(StageActor *arg0) {
     SetNpcHitBox(arg0);
 }
 
-void NpcLoopWalkB(StageActor *o) {
+void NpcLoopWalkB(NpcLoopWalkActor *o) {
     switch (o->stateCount) {
     case 0:
         if (RequestDoorOpen(4) != 0) {
@@ -4514,7 +4515,7 @@ void NpcLoopWalkB(StageActor *o) {
         }
         break;
     case 2:
-        AF(o->ext0, s32, 0xB0) = 2;
+        o->ext0->step = 2;
         if (StepPathWalk(o) != 0) {
             o->stateCount = 3;
         }
@@ -4535,23 +4536,23 @@ void NpcLoopWalkB(StageActor *o) {
     }
 }
 
-void NpcLoopWalkMain(StageActor *arg0) {
+void NpcLoopWalkMain(NpcLoopWalkActor *arg0) {
     D_80192828[arg0->state]();
 }
 
-void func_801850DC(StageActor *arg0) {
+void NpcLoopWalkDoorTalkCall(NpcLoopWalkActor *arg0) {
     arg0->workE4 = D_80192664[GetProgressBand(arg0)];
 }
 
-void func_8018511C(StageActor *arg0) {
+void NpcLoopWalkLoopATalkCall(NpcLoopWalkActor *arg0) {
     arg0->workE4 = D_80192678[GetProgressBand(arg0)];
 }
 
-void func_8018515C(StageActor *arg0) {
+void NpcLoopWalkLoopBTalkCall(NpcLoopWalkActor *arg0) {
     arg0->workE4 = D_8019268C[GetProgressBand(arg0)];
 }
 
-s32 func_8018519C(StageActor *arg0, s32 arg1) {
+s32 ScriptOnceFlag116(NpcLoopWalkActor *arg0, s32 arg1) {
     if (!(GetFlag(0x116, arg1) & 0xFF)) {
         SetFlag(0x116, 1);
         return 1;
@@ -4559,38 +4560,38 @@ s32 func_8018519C(StageActor *arg0, s32 arg1) {
     return 0;
 }
 
-void NpcLoopWalkDayDoorTalk(StageActor *arg0) {
+void NpcLoopWalkDayDoorTalk(NpcLoopWalkActor *arg0) {
     arg0->state = 8;
     arg0->stateCount = 0;
     RunScript((s32) arg0, (s32) &D_801926F8);
 }
 
-void NpcLoopWalkEveningDoorTalk(StageActor *arg0) {
+void NpcLoopWalkEveningDoorTalk(NpcLoopWalkActor *arg0) {
     arg0->state = 0xE;
     arg0->stateCount = 0;
     RunScript((s32) arg0, (s32) &D_80192740);
 }
 
-void NpcLoopWalkLoopATalk(StageActor *arg0) {
+void NpcLoopWalkLoopATalk(NpcLoopWalkActor *arg0) {
     arg0->state = 4;
     arg0->stateCount = 0;
     RunScript((s32) arg0, (s32) &D_80192748);
 }
 
-void NpcLoopWalkLoopBTalk(StageActor *arg0) {
+void NpcLoopWalkLoopBTalk(NpcLoopWalkActor *arg0) {
     arg0->state = 0xB;
     arg0->stateCount = 0;
     RunScript((s32) arg0, (s32) &D_801927B8);
 }
 
-void NpcLoopWalkWaitAfternoon(StageActor *arg0) {
-    AF(arg0->ext0, s32, 0xB0) = 2;
+void NpcLoopWalkWaitAfternoon(NpcLoopWalkActor *arg0) {
+    arg0->ext0->step = 2;
     if (IsHourBetween(7, 0x10) == 0) {
         NpcLoopWalkEnterLoopB((s32) arg0);
     }
 }
 
-void NpcLoopWalkDayDoorTalkEnd(StageActor *arg0) {
+void NpcLoopWalkDayDoorTalkEnd(NpcLoopWalkActor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 6;
@@ -4598,14 +4599,14 @@ void NpcLoopWalkDayDoorTalkEnd(StageActor *arg0) {
     }
 }
 
-void NpcLoopWalkWaitNight(StageActor *arg0) {
-    AF(arg0->ext0, s32, 0xB0) = 2;
+void NpcLoopWalkWaitNight(NpcLoopWalkActor *arg0) {
+    arg0->ext0->step = 2;
     if (IsHourBetween(0x10, 0x14) == 0) {
         NpcLoopWalkEnterHidden((s32) arg0);
     }
 }
 
-void NpcLoopWalkEveningDoorTalkEnd(StageActor *arg0) {
+void NpcLoopWalkEveningDoorTalkEnd(NpcLoopWalkActor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 0xC;
@@ -4613,22 +4614,22 @@ void NpcLoopWalkEveningDoorTalkEnd(StageActor *arg0) {
     }
 }
 
-void NpcLoopWalkWaitDawn(StageActor *arg0) {
-    AF(arg0->ext0, s32, 0xB0) = 2;
+void NpcLoopWalkWaitDawn(NpcLoopWalkActor *arg0) {
+    arg0->ext0->step = 2;
     if (IsHourBetween(6, 0x14) != 0) {
         NpcLoopWalkEnterLoopA((s32) arg0);
     }
 }
 
-void NpcLoopWalkWaitPastSix(StageActor *arg0) {
-    AF(arg0->ext0, s32, 0xB0) = 2;
+void NpcLoopWalkWaitPastSix(NpcLoopWalkActor *arg0) {
+    arg0->ext0->step = 2;
     if (IsHourBetween(6, 7) == 0) {
         arg0->state = 6;
         VillagerHideAt((s32) arg0, (s32) &D_80192640);
     }
 }
 
-void NpcLoopWalkLoopATalkEnd(StageActor *arg0) {
+void NpcLoopWalkLoopATalkEnd(NpcLoopWalkActor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 2;
@@ -4637,7 +4638,7 @@ void NpcLoopWalkLoopATalkEnd(StageActor *arg0) {
     }
 }
 
-void NpcLoopWalkLoopBTalkEnd(StageActor *arg0) {
+void NpcLoopWalkLoopBTalkEnd(NpcLoopWalkActor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 9;
@@ -4649,7 +4650,7 @@ void NpcLoopWalkLoopBTalkEnd(StageActor *arg0) {
 extern u8 D_80192650;
 extern s32 * NpcLoopWalkTalkCheck();
 
-void NpcLoopWalkInit(StageActor *arg0) {
+void NpcLoopWalkInit(NpcLoopWalkActor *arg0) {
     if (VillagerAllocModel(arg0, (s32) &D_80192650) != 0) {
         if (IsHourBetween(6, 7) != 0) {
             arg0->state = 5;
@@ -4761,32 +4762,32 @@ found:
     return (s32)&CallActionHandler;
 }
 
-s32 Npc30EnterBand0(StageActor *arg0) {
+s32 Npc30EnterBand0(Npc30Actor *arg0) {
     arg0->state = 2;
     VillagerHideAt(arg0, (s32) &D_80192864);
 }
 
-s32 Npc30EnterBand1(StageActor *arg0) {
+s32 Npc30EnterBand1(Npc30Actor *arg0) {
     arg0->state = 7;
     VillagerHideAt(arg0, (s32) &D_80192864);
 }
 
-s32 Npc30EnterBand3(StageActor *arg0) {
+s32 Npc30EnterBand3(Npc30Actor *arg0) {
     arg0->state = 0x12;
     VillagerHideAt(arg0, (s32) &D_80192864);
 }
 
-s32 Npc30EnterBand4(StageActor *arg0) {
+s32 Npc30EnterBand4(Npc30Actor *arg0) {
     arg0->state = 0x17;
     VillagerHideAt(arg0, (s32) &D_80192864);
 }
 
-s32 Npc30EnterBand2(StageActor *arg0) {
+s32 Npc30EnterBand2(Npc30Actor *arg0) {
     arg0->state = 0x1F;
     VillagerHideAt(arg0, (s32) &D_80192864);
 }
 
-void Npc30GoOut(StageActor *arg0) {
+void Npc30GoOut(Npc30Actor *arg0) {
     arg0->state = 0x1B;
     arg0->stateCount = 0;
     PlaceObject(arg0, (s32) &D_80192864);
@@ -4795,7 +4796,7 @@ void Npc30GoOut(StageActor *arg0) {
     SetNpcHitBox(arg0);
 }
 
-void Npc30Walk(StageActor *a) {
+void Npc30Walk(Npc30Actor *a) {
     switch (a->stateCount) {
     case 0:
         if (RequestDoorOpen(5) != 0) {
@@ -4808,8 +4809,8 @@ void Npc30Walk(StageActor *a) {
         if (StepPathWalk(a) != 0) {
             StartPathWalk(a, &D_801B9614, 1, 0x70);
             a->stateCount = 2;
-            AF(a->ext0, s16, 0x108) = 0;
-            AF(a->ext0, s32, 0xB0) = 2;
+            a->ext0->work108 = 0;
+            a->ext0->step = 2;
         }
         break;
     case 2:
@@ -4826,7 +4827,7 @@ void Npc30Walk(StageActor *a) {
     case 4:
         RequestDoorOpen(5);
         if (StepPathWalk(a) != 0) {
-            switch (AF(a, u8, 0x105)) {
+            switch (a->unk105) {
             case 7:
                 Npc30EnterBand1((s32)a);
                 break;
@@ -4851,7 +4852,7 @@ void Npc30Walk(StageActor *a) {
 
 extern u8 D_80192874;
 
-void Villager30Init(StageActor *o) {
+void Villager30Init(Npc30Actor *o) {
     s32 r;
     Mover *t;
 
@@ -4889,11 +4890,11 @@ void Villager30Init(StageActor *o) {
     PlaceObject(t, (s32) &D_80192864);
 }
 
-void Npc30Handler(StageActor *arg0) {
+void Npc30Handler(Npc30Actor *arg0) {
     D_801928D8[arg0->state]();
 }
 
-s32 FollowerStart(StageActor *arg0) {
+s32 FollowerStart(FollowerActor *arg0) {
     s32 temp_v0;
 
     arg0->state = 1;
@@ -4902,55 +4903,55 @@ s32 FollowerStart(StageActor *arg0) {
     return temp_v0;
 }
 
-void FollowerMain(StageActor *arg0) {
+void FollowerMain(FollowerActor *arg0) {
     D_80192968[arg0->state]();
 }
 
-void Npc30TalkBlock(StageActor *arg0) {
-    if (func_80128C98(1) != 0) {
+void Npc30TalkBlock(Npc30Actor *arg0) {
+    if (LoadStageCodeBlock(1) != 0) {
         func_801EF734(arg0);
     }
 }
 
-void Npc30TalkBlockBand1(StageActor *arg0) {
-    if (func_80128C98(1) != 0) {
+void Npc30TalkBlockBand1(Npc30Actor *arg0) {
+    if (LoadStageCodeBlock(1) != 0) {
         func_801EF904(arg0);
     }
 }
 
-void Npc30TalkBlockFollower(StageActor *arg0) {
-    if (func_80128C98(1) != 0) {
+void Npc30TalkBlockFollower(Npc30Actor *arg0) {
+    if (LoadStageCodeBlock(1) != 0) {
         func_801EF46C(arg0);
     }
 }
 
-void ExtraVillagerClock1(StageActor *arg0) {
+void ExtraVillagerClock1(Npc30Actor *arg0) {
     if (GetPlayerAction(arg0) == 0) {
-        AF(arg0->ext0, s32, 0xB0) = 2;
+        arg0->ext0->step = 2;
     }
     if ((IsClockTimeBetween(0xA, 0, 0xA, 0x1E) != 0) || (IsClockTimeBetween(0xF, 0, 0xF, 0x1E) != 0)) {
-        AF(arg0, u8, 0x105) = (s8) arg0->state;
+        arg0->unk105 = (s8) arg0->state;
         Npc30GoOut(arg0);
     }
 }
 
-void ExtraVillagerClock2(StageActor *arg0, s32 arg1) {
-    AF(arg0->ext0, s32, 0xB0) = 2;
+void ExtraVillagerClock2(Npc30Actor *arg0, s32 arg1) {
+    arg0->ext0->step = 2;
     if ((GetFlag(0xDF, arg1) & 0xFF) && ((IsClockTimeBetween(0xA, 0, 0xA, 0x1E) != 0) || (IsClockTimeBetween(0xF, 0, 0xF, 0x1E) != 0))) {
-        AF(arg0, u8, 0x105) = (s8) arg0->state;
+        arg0->unk105 = (s8) arg0->state;
         Npc30GoOut((s32) arg0);
     }
 }
 
-void Npc30WaitBand1(StageActor *arg0) {
-    AF(arg0->ext0, s32, 0xB0) = 2;
+void Npc30WaitBand1(Npc30Actor *arg0) {
+    arg0->ext0->step = 2;
     if ((IsClockTimeBetween(0xA, 0, 0xA, 0x1E) != 0) || (IsClockTimeBetween(0xF, 0, 0xF, 0x1E) != 0)) {
-        AF(arg0, u8, 0x105) = (s8) arg0->state;
+        arg0->unk105 = (s8) arg0->state;
         Npc30GoOut((s32) arg0);
     }
 }
 
-void Npc30EnterFollower(StageActor *arg0, s32 arg1, s32 arg2) {
+void Npc30EnterFollower(Npc30Actor *arg0, s32 arg1, s32 arg2) {
     arg0->state = 0xC;
     arg0->stateCount = 0;
     PlaceObject((s32) arg0, (s32) &D_8019286C, arg2);
@@ -4963,36 +4964,36 @@ void Npc30EnterFollower(StageActor *arg0, s32 arg1, s32 arg2) {
 void Npc30FollowerIdle(void) {
 }
 
-void Npc30WaitBand3(StageActor *arg0) {
-    AF(arg0->ext0, s32, 0xB0) = 2;
+void Npc30WaitBand3(Npc30Actor *arg0) {
+    arg0->ext0->step = 2;
 }
 
-void Npc30TalkBlockBand3(StageActor *arg0) {
-    if (func_80128C98(1) != 0) {
+void Npc30TalkBlockBand3(Npc30Actor *arg0) {
+    if (LoadStageCodeBlock(1) != 0) {
         func_801EF58C(arg0);
     }
 }
 
-void Npc30WaitBand4(StageActor *arg0) {
-    AF(arg0->ext0, s32, 0xB0) = 2;
+void Npc30WaitBand4(Npc30Actor *arg0) {
+    arg0->ext0->step = 2;
     if ((IsClockTimeBetween(0xA, 0, 0xA, 0x1E) != 0) || (IsClockTimeBetween(0xF, 0, 0xF, 0x1E) != 0)) {
-        AF(arg0, u8, 0x105) = (s8) arg0->state;
+        arg0->unk105 = (s8) arg0->state;
         Npc30GoOut((s32) arg0);
     }
 }
 
-void Npc30TalkBlockBand4(StageActor *arg0) {
-    if (func_80128C98(1) != 0) {
+void Npc30TalkBlockBand4(Npc30Actor *arg0) {
+    if (LoadStageCodeBlock(1) != 0) {
         func_801EF624(arg0);
     }
 }
 
-void Npc30WalkTalkStart(StageActor *arg0) {
+void Npc30WalkTalkStart(Npc30Actor *arg0) {
     arg0->state = 0x1D;
     RunScript((s32) arg0, (s32) &D_80192888);
 }
 
-void Npc30WalkTalkEnd(StageActor *arg0) {
+void Npc30WalkTalkEnd(Npc30Actor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 0x1B;
@@ -5001,7 +5002,7 @@ void Npc30WalkTalkEnd(StageActor *arg0) {
     }
 }
 
-void FollowerInit(StageActor *arg0, s32 arg1) {
+void FollowerInit(FollowerActor *arg0, s32 arg1) {
     ModelObj *temp_v0;
 
     temp_v0 = AllocActorModel(arg0, arg1);
@@ -5014,14 +5015,14 @@ void FollowerInit(StageActor *arg0, s32 arg1) {
     FollowerStart(arg0);
 }
 
-void FollowerUpdate(StageActor *o) {
-    u8 *p;
+void FollowerUpdate(FollowerActor *o) {
+    StageActor *p;
 
     if ((u8 *)o->ext0 == 0) {
         o->ext0 = FindActorByKind(0xAA);
         return;
     }
-    p = (u8 *)o->ext0;
+    p = o->ext0;
     switch (o->unkFC) {
     case 0:
         break;
@@ -5037,23 +5038,23 @@ void FollowerUpdate(StageActor *o) {
     }
     o->unkFC = 0;
     if (o->stateCount == 0) {
-        o->pos[0].h.i = AF(p, s16, 6) - 0x40;
-        o->pos[1].h.i = AF(p, s16, 0xA);
-        o->pos[2].h.i = AF(p, s16, 0xE) + 0x40;
-        o->model->rot.vy = AF(AF(p, u8 *, 0x20), s16, 0x12);
+        o->pos[0].h.i = p->pos[0].h.i - 0x40;
+        o->pos[1].h.i = p->pos[1].h.i;
+        o->pos[2].h.i = p->pos[2].h.i + 0x40;
+        o->model->rot.vy = p->model->rot.vy;
     }
 }
 
-s32 IndoorTalkerEnterTalkable(StageActor *arg0) {
+s32 IndoorTalkerEnterTalkable(IndoorTalkerActor *arg0) {
     arg0->state = 2;
     VillagerHideAt(arg0, (s32) &D_80192970);
 }
 
-void IndoorTalkerMain(StageActor *arg0) {
+void IndoorTalkerMain(IndoorTalkerActor *arg0) {
     D_801929D4[arg0->state]();
 }
 
-void IndoorTalkerTalkStart(StageActor *arg0) {
+void IndoorTalkerTalkStart(IndoorTalkerActor *arg0) {
     arg0->state = 4;
     RunScript((s32) arg0, (s32) &D_8019299C);
 }
@@ -5065,7 +5066,7 @@ extern u8 D_801951A8;
 extern u8 D_801953B4;
 extern u8 D_80195214;
 
-void PickTalkScriptVarDB(StageActor *o) {
+void PickTalkScriptVarDB(IndoorTalkerActor *o) {
     switch (GetProgressBand()) {
     case 0:
         AF(o, void *, 0xE4) = &D_80195268;
@@ -5094,20 +5095,20 @@ void PickTalkScriptVarDB(StageActor *o) {
     }
 }
 
-void IndoorTalkerWaitHours(StageActor *arg0) {
+void IndoorTalkerWaitHours(IndoorTalkerActor *arg0) {
     if (IsHourBetween(8, 0x14) != 0) {
         IndoorTalkerEnterTalkable(arg0);
     }
 }
 
-void IndoorTalkerTalkable(StageActor *arg0) {
+void IndoorTalkerTalkable(IndoorTalkerActor *arg0) {
     if (IsHourBetween(8, 0x14) == 0) {
         arg0->state = 1;
         VillagerHideAt((s32) arg0, (s32) &D_80192970);
     }
 }
 
-void IndoorTalkerTalkEnd(StageActor *arg0) {
+void IndoorTalkerTalkEnd(IndoorTalkerActor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 2;
@@ -5118,7 +5119,7 @@ void IndoorTalkerTalkEnd(StageActor *arg0) {
 extern u8 D_80192978;
 extern s32 * IndoorTalkerTalkCheck();
 
-void IndoorTalkerInit(StageActor *arg0) {
+void IndoorTalkerInit(IndoorTalkerActor *arg0) {
     if (VillagerAllocModel(arg0, (s32) &D_80192978) != 0) {
         if (IsHourBetween(8, 0x14) != 0) {
             arg0->state = 2;
@@ -5146,40 +5147,40 @@ s32 *IndoorTalkerTalkCheck(StageActor *arg0) {
     return (s32 *) &CallActionHandler;
 }
 
-s32 NpcACEnterAtDoor(StageActor *arg0) {
+s32 NpcACEnterAtDoor(NpcACActor *arg0) {
     arg0->state = 2;
     VillagerHideAt(arg0, (s32) &D_801929E8);
 }
 
-void NpcACMain(StageActor *arg0) {
+void NpcACMain(NpcACActor *arg0) {
     D_80192A50[arg0->state]();
 }
 
-void NpcACStartDoorTalk(StageActor *arg0) {
+void NpcACStartDoorTalk(NpcACActor *arg0) {
     arg0->state = 4;
     RunScript((s32) arg0, (s32) &D_80192A18);
 }
 
-void func_80186674(StageActor *arg0) {
+void NpcACDoorTalkCall(NpcACActor *arg0) {
     arg0->workE4 = D_80192A04[GetProgressBand(arg0)];
 }
 
-void NpcACWaitHoursEnd(StageActor *arg0) {
-    AF(arg0->ext0, s32, 0xB0) = 2;
+void NpcACWaitHoursEnd(NpcACActor *arg0) {
+    arg0->ext0->step = 2;
     if (IsHourBetween(0xB, 0x17) == 0) {
         NpcACEnterAtDoor((s32) arg0);
     }
 }
 
-void NpcACAtDoor(StageActor *arg0) {
-    AF(arg0->ext0, s32, 0xB0) = 2;
+void NpcACAtDoor(NpcACActor *arg0) {
+    arg0->ext0->step = 2;
     if (IsHourBetween(0xB, 0x17) != 0) {
         arg0->state = 1;
         VillagerHideAt((s32) arg0, (s32) &D_801929E8);
     }
 }
 
-void NpcACDoorTalkEnd(StageActor *arg0) {
+void NpcACDoorTalkEnd(NpcACActor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 2;
@@ -5190,7 +5191,7 @@ void NpcACDoorTalkEnd(StageActor *arg0) {
 extern u8 D_801929F0;
 u8 *NpcACDoorTalk(StageActor *arg0);
 
-void NpcACInit(StageActor *arg0) {
+void NpcACInit(NpcACActor *arg0) {
     if (VillagerAllocModel((s32) arg0, (s32) &D_801929F0) != 0) {
         if (IsHourBetween(0xB, 0x17) != 0) {
             arg0->state = 1;
@@ -5215,14 +5216,14 @@ u8 *NpcACDoorTalk(StageActor *arg0) {
     return 0;
 }
 
-s32 Npc36SetLate(StageActor *arg0) {
+s32 Npc36SetLate(Npc36Actor *arg0) {
     arg0->state = 4;
     PlaceObject(arg0, (s32) &D_80192A64);
     SetNpcHitBox(arg0);
     return SetScript(arg0, (s32) &D_801C3C90);
 }
 
-void Npc36Main(StageActor *arg0) {
+void Npc36Main(Npc36Actor *arg0) {
     D_80192AE8[arg0->state]();
 }
 
@@ -5230,25 +5231,25 @@ void TimedPropMain(StageActor *arg0) {
     D_80192B10[arg0->state]();
 }
 
-void Npc36TalkStart(StageActor *arg0) {
+void Npc36TalkStart(Npc36Actor *arg0) {
     arg0->state = 3;
     RunScript((s32) arg0, (s32) &D_80192AC8);
 }
 
-void Npc36LateTalk(StageActor *arg0) {
+void Npc36LateTalk(Npc36Actor *arg0) {
     arg0->state = 5;
-    if (func_80128C98(2) != 0) {
+    if (LoadStageCodeBlock(2) != 0) {
         func_801EF558((s32) arg0);
     }
 }
 
-void Npc36WaitProgress(StageActor *arg0, s32 arg1) {
+void Npc36WaitProgress(Npc36Actor *arg0, s32 arg1) {
     if (GetProgress(arg0, arg1) >= 0x1EU) {
         Npc36SetLate(arg0);
     }
 }
 
-void Npc36TalkEnd(StageActor *arg0) {
+void Npc36TalkEnd(Npc36Actor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 1;
@@ -5274,7 +5275,7 @@ extern u8 D_80192A6C;
 extern u8 D_801EB318;
 extern s32 * Npc36TalkCb();
 
-void Villager36Init(StageActor *arg0) {
+void Villager36Init(Npc36Actor *arg0) {
     s32 r;
 
     if (VillagerAllocModel(arg0, &D_80192A6C) == 0) {
@@ -5342,7 +5343,7 @@ s32 *Npc36TalkCb(StageActor *arg0) {
 
 extern u8 g_Daytime;
 
-s32 func_80186CD0(s32 a) {
+s32 PickByProgressDaytime(s32 a) {
     if ((u32)(a - 0x384) < 0x6E) return 0x65;
     if ((u32)(a - 0x64) < 0x1E) return 0x28;
     if (g_Daytime == 1) return 0xF;
@@ -5440,8 +5441,8 @@ s32 *GateLeafTalkCheck(StageActor *arg0) {
     return NULL;
 }
 
-void func_80187004(StageActor *arg0) {
-    s32 temp_v0;
+void GateLeafUnlock(StageActor *arg0) {
+    StageActor *temp_v0;
 
     arg0->stateCount = (u16) (arg0->stateCount + 1);
     PlaySoundId(0x7A0, 0);
@@ -5449,15 +5450,15 @@ void func_80187004(StageActor *arg0) {
     func_800D0F4C(0x59);
     temp_v0 = FindActorByKindArg(0x1F2, 1);
     if (temp_v0 != 0) {
-        AF(temp_v0, u16, 0x34) = (u16) (AF(temp_v0, u16, 0x34) + 1);
+        temp_v0->stateCount = (u16) (temp_v0->stateCount + 1);
     }
 }
 
-s32 func_80187074(void) {
+s32 GateLeafChoseLumina(void) {
     return D_801EF2E0 == 2;
 }
 
-void func_8018708C(void) {
+void PlaySound7E0(void) {
     PlaySoundId(0x7E0, 0);
 }
 
@@ -5528,11 +5529,11 @@ void GateLeafOpenIdleA(void) {
 void GateLeafOpenIdleB(void) {
 }
 
-void func_8018725C(StageActor *arg0) {
+void OpenLinkedDoor(StageActor *arg0) {
     AF(arg0->ext0, s32, 0xB0) = 1;
 }
 
-void func_8018726C(StageActor *arg0) {
+void ShutLinkedDoor(StageActor *arg0) {
     AF(arg0->ext0, s32, 0xB0) = 2;
 }
 
@@ -5566,7 +5567,7 @@ block_6:
     return 1;
 }
 
-void func_80187318(StageActor *arg0) {
+void NpcSetDefScript(StageActor *arg0) {
     SetScript((s32) arg0, AF(arg0->ext1, s32, 4));
 }
 
@@ -5574,12 +5575,12 @@ s32 NpcSetRecordScript(StageActor *arg0) {
     return SetScript(arg0, AF(arg0->ext1, s32, 8));
 }
 
-void func_80187370(StageActor *arg0) {
+void NpcSetTalkScript(StageActor *arg0) {
     SetScript((s32) arg0, AF(arg0->ext1, s32, 0xC));
 }
 
 extern void WorldToActorLocal();
-extern s32 func_8012CB64();
+extern s32 PointInRectXZ();
 
 s32 PlayerInDoorFront(u8 *arg0) {
     s32 o[2];
@@ -5594,16 +5595,16 @@ s32 PlayerInDoorFront(u8 *arg0) {
     v.y = D_80126B62;
     v.z = D_80126B66;
     WorldToActorLocal((s32) AF(p, void *, 0xCC), (s32) &v, (s32) o);
-    return func_8012CB64((s32) o, -0xC0, 0x40, -0x60, 0);
+    return PointInRectXZ((s32) o, -0xC0, 0x40, -0x60, 0);
 }
 
 extern s16 D_801C0A9C[];
 extern s16 D_801C0AD0[];
 extern s32 D_801C099C[][8];
 extern s32 D_801EF2D8[];
-extern s32 func_801875C4();
+extern s32 GetLastTalked();
 
-s32 func_80187420(o)
+s32 PickGreeting(o)
     u8 *o;
 {
     u8 *g;
@@ -5616,7 +5617,7 @@ s32 func_80187420(o)
         D_801EF2D8[0] = 0;
         return 0;
     }
-    n = func_801875C4();
+    n = GetLastTalked();
     h = g_ClockHour;
     q = n / 24;
     r = n % 24;
@@ -5635,16 +5636,16 @@ s32 func_80187420(o)
     return D_801C099C[i][k];
 }
 
-void func_80187550(StageActor *arg0) {
-    arg0->workE0 = func_80187420();
-    func_80187584((s32) arg0);
+void ScriptPickGreeting(StageActor *arg0) {
+    arg0->workE0 = PickGreeting();
+    StampLastTalked((s32) arg0);
 }
 
-void func_80187584(StageActor *arg0) {
+void StampLastTalked(StageActor *arg0) {
     (*(s16 *)((u8 *)D_800BA2BA + (AF(arg0->ext1, s16, 0x10)) * 4)) = g_ClockHour + (g_Day * 0x18);
 }
 
-s32 func_801875C4(u8 *arg0) {
+s32 GetLastTalked(u8 *arg0) {
     return ((s16 *)&D_800BA2BA)[AF(AF(arg0, void *, 0xD0), s16, 0x10) * 2];
 }
 
@@ -5652,10 +5653,10 @@ void ResetKindMain(StageActor *arg0) {
     D_801C0B00[arg0->state]();
 }
 
-void func_80187628(void) {
+void EmptyKindMain_9E(void) {
 }
 
-void func_80187630(u8 *arg0, s32 arg1, s32 arg2) {
+void SetDoorByHour(u8 *arg0, s32 arg1, s32 arg2) {
     if ((s32) g_ClockHour >= arg1 && (s32) g_ClockHour < arg2) {
         AF(AF(arg0, void *, 0xCC), s32, 0xB0) = 1;
     } else {
@@ -5693,7 +5694,7 @@ s32 IsClockTimeBetween(s32 a0, s32 a1, s32 a2, s32 a3) {
 
 extern s32 CollidePath();
 
-void func_801876E8(StageActor *o, s32 n) {
+void CollideAhead(StageActor *o, s32 n) {
     SV8 a;
     SV8 b;
     SV8 c;
@@ -5713,8 +5714,8 @@ void SetNpcHitBox(StageActor *arg0) {
     arg0->hitState = 0x800;
 }
 
-void func_80187770(u8 *arg0) {
-    AF(arg0, s16, 0x5C) = 0;
+void NpcBodyBoxOff(StageActor *arg0) {
+    arg0->hitState = 0;
 }
 
 void VillagerHideAt(StageActor *arg0, s32 arg1) {
@@ -5743,7 +5744,7 @@ s32 GetProgressBand(void) {
     return 4;
 }
 
-s32 func_8018781C(void) {
+s32 ProgressBucket_1(void) {
     s32 r;
 
     r = GetProgress();
@@ -5768,7 +5769,7 @@ s32 func_8018781C(void) {
     return 6;
 }
 
-s32 func_80187890(void) {
+s32 ProgressBucket_2(void) {
     s32 r;
 
     r = GetProgress();
@@ -5812,7 +5813,7 @@ s32 GetLateProgressBand(void) {
     return 4;
 }
 
-void func_80187960(s32 arg0, s32 arg1) {
+void AdvanceProgress3A2To3AC(s32 arg0, s32 arg1) {
     if (GetProgress(arg0, arg1) == 0x3A2) {
         SetProgress(0x3AC);
     }
@@ -5910,16 +5911,16 @@ void VillageStaticPropMain(StageActor *arg0) {
     D_801C0B20[arg0->state]();
 }
 
-void func_80187CB0(void) {
+void Unused7CB0(void) {
 }
 
-void func_80187CB8(void) {
+void Unused7CB8(void) {
 }
 
-void func_80187CC0(void) {
+void Unused7CC0(void) {
 }
 
-void func_80187CC8(void) {
+void Unused7CC8(void) {
 }
 
 void ResetKindIdle(void) {
@@ -5952,7 +5953,7 @@ void VillageStaticPropInit(StageActor *arg0, s32 arg1) {
     arg0->state = 1;
 }
 
-void DoorMain(StageActor *a) {
+void DoorMain(DoorActor *a) {
     s16 v;
     s16 w;
     u32 k;
@@ -5969,26 +5970,26 @@ void DoorMain(StageActor *a) {
     k = (u32)a->step;
     switch (k) {
     case 1:
-        if ((a->state != 2 || a->stateCount == 0) && AF(a, s16, 0xEA) != k) {
-            AF(a, s16, 0xEA) = k;
-            if (AF(a, s16, 0xE8) != 0) {
+        if ((a->state != 2 || a->stateCount == 0) && a->unkEA != k) {
+            a->unkEA = k;
+            if (a->unkE8 != 0) {
                 DoorEnterSwingOpen(a);
-                AF(a, s16, 0xE8) = 1;
+                a->unkE8 = 1;
             } else {
                 DoorEnterOpen(a);
-                AF(a, s16, 0xE8) = 1;
+                a->unkE8 = 1;
             }
         }
         break;
     case 2:
-        if ((a->state != 2 || a->stateCount == 0) && AF(a, s16, 0xEA) != k) {
-            AF(a, s16, 0xEA) = k;
-            if (AF(a, s16, 0xE8) != 0) {
+        if ((a->state != 2 || a->stateCount == 0) && a->unkEA != k) {
+            a->unkEA = k;
+            if (a->unkE8 != 0) {
                 DoorEnterSwingShut(a);
-                AF(a, s16, 0xE8) = 1;
+                a->unkE8 = 1;
             } else {
                 DoorEnterShut(a);
-                AF(a, s16, 0xE8) = 1;
+                a->unkE8 = 1;
             }
         }
         break;
@@ -6006,7 +6007,7 @@ void DoorMain(StageActor *a) {
     D_801C0DF8[a->state](a);
 }
 
-void DoorInit(StageActor *a, s32 arg1) {
+void DoorInit(DoorActor *a, s32 arg1) {
     ModelObj *m;
     s16 k;
     s16 *p;
@@ -6023,7 +6024,7 @@ void DoorInit(StageActor *a, s32 arg1) {
     case 9:
     case 10:
     case 12:
-        func_8001C810(m, *(s32 *)((u8 *)D_801C0B28 + *p * 8));
+        InitModelKind5(m, *(s32 *)((u8 *)D_801C0B28 + *p * 8));
         m->unk04 |= 0x8040;
         break;
     default:
@@ -6035,7 +6036,7 @@ void DoorInit(StageActor *a, s32 arg1) {
     a->hitData = (u32)&D_801C0B40 | 0x40000000;
     a->hitState = 0x800;
     a->model->pose = &D_801C0B5C;
-    AF(a, s16, 0xE8) = 0;
+    a->unkE8 = 0;
     AF(a, S12, 0xEC) = D_801C0B50;
     a->work10A = 6;
     DoorEnterShut(a);
@@ -6044,7 +6045,7 @@ void DoorInit(StageActor *a, s32 arg1) {
 
 extern void DoorRunTalkScript();
 
-void DoorClosedTalk(StageActor *o) {
+void DoorClosedTalk(DoorActor *o) {
     switch (o->stateCount) {
     case 0:
         break;
@@ -6061,7 +6062,7 @@ void DoorClosedTalk(StageActor *o) {
     }
 }
 
-void DoorSwingOpen(StageActor *arg0) {
+void DoorSwingOpen(DoorActor *arg0) {
     u16 temp_v0;
     u16 temp_v0_2;
     u16 temp_v0_3;
@@ -6087,11 +6088,11 @@ void DoorSwingOpen(StageActor *arg0) {
     DoorApplySwing(arg0);
 }
 
-void DoorOpenIdle(StageActor *arg0) {
+void DoorOpenIdle(DoorActor *arg0) {
     DoorApplySwing(arg0);
 }
 
-void DoorSwingShut(StageActor *arg0) {
+void DoorSwingShut(DoorActor *arg0) {
     u16 temp_v0;
     u16 temp_v0_2;
 
@@ -6121,7 +6122,7 @@ block_5:
     }
 }
 
-void DoorEnterShut(StageActor *arg0, s32 arg1, s32 arg2) {
+void DoorEnterShut(DoorActor *arg0, s32 arg1, s32 arg2) {
     arg0->state = 2;
     arg0->stateCount = 0;
     arg0->workFE = 0;
@@ -6131,7 +6132,7 @@ void DoorEnterShut(StageActor *arg0, s32 arg1, s32 arg2) {
     DoorApplySwing(arg0);
 }
 
-void DoorEnterOpen(StageActor *arg0) {
+void DoorEnterOpen(DoorActor *arg0) {
     arg0->state = 4;
     arg0->stateCount = 0;
     arg0->workFE = 0x600;
@@ -6144,7 +6145,7 @@ void DoorEnterOpen(StageActor *arg0) {
     DoorApplySwing(arg0);
 }
 
-void DoorEnterSwingOpen(StageActor *arg0) {
+void DoorEnterSwingOpen(DoorActor *arg0) {
     arg0->state = 3;
     arg0->stateCount = 0;
     arg0->workFE = 0;
@@ -6156,7 +6157,7 @@ void DoorEnterSwingOpen(StageActor *arg0) {
     arg0->step = 0;
 }
 
-void DoorEnterSwingShut(StageActor *arg0) {
+void DoorEnterSwingShut(DoorActor *arg0) {
     arg0->state = 1;
     arg0->timer = 8;
     arg0->workFE = 0x600;
@@ -6171,7 +6172,7 @@ void DoorEnterSwingShut(StageActor *arg0) {
 
 extern u16 g_Actors;
 
-void func_80188518(s32 arg0, s32 arg1) {
+void SetDoorRequest(s32 arg0, s32 arg1) {
     u8 *p;
     u8 *end;
 
@@ -6185,65 +6186,65 @@ void func_80188518(s32 arg0, s32 arg1) {
     }
 }
 
-void func_80188AEC(s32 arg0, s32 arg1);
+void ExtendDoorHold(s32 arg0, s32 arg1);
 
-void func_80188570(s32 arg0) {
-    s32 temp_v0;
+void RequestDoorHoldOpen(s32 arg0) {
+    DoorActor *temp_v0;
 
     temp_v0 = FindActorByKindArg(0x61, (s32) (s16) arg0);
     if (temp_v0 != 0) {
-        if (AF(temp_v0, u16, 2) == 2) {
-            AF(temp_v0, s32, 0xB0) = 1;
+        if (temp_v0->state == 2) {
+            temp_v0->step = 1;
         }
-        func_80188AEC(arg0, 0x3C);
+        ExtendDoorHold(arg0, 0x3C);
     }
 }
 
-void func_801885D0(s16 arg0) {
-    s32 temp_v0;
+void RequestDoorShut(s16 arg0) {
+    DoorActor *temp_v0;
 
     temp_v0 = FindActorByKindArg(0x61, (s32) arg0);
-    if ((temp_v0 != 0) && (AF(temp_v0, u16, 2) == 4)) {
-        AF(temp_v0, s32, 0xB0) = 2;
+    if ((temp_v0 != 0) && (temp_v0->state == 4)) {
+        temp_v0->step = 2;
     }
 }
 
-void func_80188618(s32 arg0) {
-    s32 temp_v0;
+void RequestDoorSwingOpen(s32 arg0) {
+    DoorActor *temp_v0;
 
     temp_v0 = FindActorByKindArg(0x61, (s16) arg0);
     if (temp_v0 != 0) {
-        AF(temp_v0, s16, 0x108) = 1;
-        func_80188AEC(arg0, 0x3C);
+        temp_v0->work108 = 1;
+        ExtendDoorHold(arg0, 0x3C);
     }
 }
 
-void func_80188668(s16 arg0) {
-    s32 temp_v0;
+void RequestDoorSwingShut(s16 arg0) {
+    DoorActor *temp_v0;
 
     temp_v0 = FindActorByKindArg(0x61, (s32) arg0);
     if (temp_v0 != 0) {
-        AF(temp_v0, s16, 0x108) = 2;
+        temp_v0->work108 = 2;
     }
 }
 
 s32 RequestDoorOpen(s32 arg0) {
-    s32 t;
+    DoorActor *t;
 
     t = FindActorByKindArg(0x61, (s16) arg0);
     if (t == 0) {
         return 1;
     }
-    switch (AF(t, u16, 2)) {
+    switch (t->state) {
     case 1:
     case 2:
-        AF(t, s16, 0x108) = 1;
+        t->work108 = 1;
         return 0;
     case 3:
-        AF(t, s16, 0x108) = 1;
+        t->work108 = 1;
         return 0;
     case 4:
-        AF(t, s16, 0x108) = 1;
+        t->work108 = 1;
         return 1;
     }
 }
@@ -6269,14 +6270,14 @@ s32 IsPlayerAtDoor(StageActor *arg0) {
     v.y = D_80126B62;
     v.z = D_80126B66;
     WorldToActorLocal(arg0, (s32) &v, (s32) o);
-    return func_8012CB64((s32) o, -0x80, 0x80, -0x60, 0);
+    return PointInRectXZ((s32) o, -0x80, 0x80, -0x60, 0);
 }
 
 extern u8 *D_801C0DB0[];
 extern u8 D_801C0D80;
 extern u8 D_801C0D98;
 
-void DoorRunTalkScript(StageActor *o) {
+void DoorRunTalkScript(DoorActor *o) {
     u8 *s1;
     u8 *s0;
     s32 v;
@@ -6309,13 +6310,13 @@ void DoorRunTalkScript(StageActor *o) {
 
 extern s32 DoorUpdateHitState();
 
-s32 DoorApplySwing(StageActor *arg0) {
-    AF(arg0, s16, 0xF4) = (s16) -(s16) (u16)arg0->workFE;
+s32 DoorApplySwing(DoorActor *arg0) {
+    arg0->unkF4 = (s16) -(s16) (u16)arg0->workFE;
     arg0->model->pose = (s32) ((u8 *)arg0 + 0xEC);
     return DoorUpdateHitState(arg0);
 }
 
-s32 DoorUpdateHitState(StageActor *o) {
+s32 DoorUpdateHitState(DoorActor *o) {
     if (o->state == 4 && (s32)o->ext0 != 1) {
         o->hitState = 0;
     } else {
@@ -6324,31 +6325,31 @@ s32 DoorUpdateHitState(StageActor *o) {
 }
 
 void ClaimDoor(StageActor *arg0, s32 arg1, s32 arg2) {
-    s32 temp_v0;
+    DoorActor *temp_v0;
 
     temp_v0 = FindActorByKindArg(0x61, (s32) (s16) arg1);
-    if ((temp_v0 != 0) && (AF(temp_v0, s32, 0xCC) == 0)) {
-        AF(temp_v0, s32, 0xCC) = arg2;
-        AF(temp_v0, s32, 0xD0) = arg0;
+    if ((temp_v0 != 0) && ((s32)temp_v0->ext0 == 0)) {
+        temp_v0->ext0 = arg2;
+        temp_v0->ext1 = arg0;
     }
 }
 
 void ReleaseDoor(StageActor *arg0, s32 arg1, s32 arg2) {
-    s32 temp_v0;
+    DoorActor *temp_v0;
 
     temp_v0 = FindActorByKindArg(0x61, (s32) (s16) arg1);
-    if ((temp_v0 != 0) && (AF(temp_v0, s32, 0xCC) == arg2) && (AF(temp_v0, s32, 0xD0) == arg0)) {
-        AF(temp_v0, s32, 0xCC) = 0;
-        AF(temp_v0, s32, 0xD0) = 0;
+    if ((temp_v0 != 0) && ((s32)temp_v0->ext0 == arg2) && ((s32)temp_v0->ext1 == arg0)) {
+        temp_v0->ext0 = 0;
+        temp_v0->ext1 = 0;
     }
 }
 
-void func_80188AEC(s32 arg0, s32 arg1) {
-    s32 temp_v0;
+void ExtendDoorHold(s32 arg0, s32 arg1) {
+    DoorActor *temp_v0;
 
     temp_v0 = FindActorByKindArg(0x61, (s32) (s16) arg0);
-    if ((temp_v0 != 0) && (AF(temp_v0, s16, 0x10A) < arg1)) {
-        AF(temp_v0, s16, 0x10A) = (s16) arg1;
+    if ((temp_v0 != 0) && (temp_v0->work10A < arg1)) {
+        temp_v0->work10A = (s16) arg1;
     }
 }
 
@@ -6438,7 +6439,7 @@ s32 DoorFrontOccupiedTest(StageActor *o) {
         v.y = AF(p, s16, 0xA);
         v.z = AF(p, s16, 0xE);
         WorldToActorLocal(o, &v, &xy);
-        if (func_8012CB64(&xy, -0xA0, 0x80, -0xC0, 0x80)) return 1;
+        if (PointInRectXZ(&xy, -0xA0, 0x80, -0xC0, 0x80)) return 1;
     }
     return 0;
 }
@@ -6457,42 +6458,42 @@ s32 IsDoorBlockerKind(u16 *a) {
 extern u8 D_801C0BB8;
 extern void *D_801EF3EC;
 
-void func_80188ED0(StageActor *arg0) {
+void ScriptFillPointArg(StageActor *arg0) {
     u16 sp10[3];
 
     FaceHelper(arg0, (s32) &D_801C0BB8, (s32) sp10);
     AF(D_801EF3EC, s32, 4) = (s32) (sp10[0] | ((s16) sp10[2] << 0x10));
 }
 
-s16 func_80188F10(void) {
+s16 GetStageMenuChoice(void) {
     return D_801EEB10;
 }
 
-extern s8 D_800B9A15;
-extern u8 D_800B9A13;
-void func_80188F6C(void); extern StepFn g_SubscreenHook;
+extern s8 g_WorkPauseBlock;
+extern u8 g_WorkPauseMenu;
+void StageMenuFrame(void); extern StepFn g_SubscreenHook;
 
-void func_80188F20(s32 arg0) {
-    D_800B9A15 = 1;
-    D_800B9A13 = 4;
+void OpenStageMenu(s32 arg0) {
+    g_WorkPauseBlock = 1;
+    g_WorkPauseMenu = 4;
     g_Subscreen.unk0 = 3;
     D_80115112 = 0;
     D_80115126 = arg0;
-    g_SubscreenHook = func_80188F6C;
+    g_SubscreenHook = StageMenuFrame;
 }
 
-void func_80188F6C(void) {
+void StageMenuFrame(void) {
     TickPlayTime();
-    func_801754A8();
+    HudFrame();
     D_801C1890[D_80115112]();
     StageModeNop();
     D_80115116 += 1;
 }
 
-void func_80188FDC(void) {
+void StageMenuStep_0(void) {
     func_800D24A0(3);
     D_8011511A = 0;
-    func_80189030();
+    StageMenuLoadPage();
     D_80115130 = 0;
     D_801EF1E0 = 0;
     D_80115112 += 1;
@@ -6501,7 +6502,7 @@ void func_80188FDC(void) {
 extern s32 *D_801EF254[];
 extern u8 D_80115138[];
 extern u8 D_80115140[];
-extern void func_801898E4();
+extern void StageMenuFillList();
 extern s32 D_80115134;
 extern s16 D_801EF274;
 extern u8 D_801EF290[];
@@ -6534,7 +6535,7 @@ extern u8 D_801C167C;
 extern u8 D_801C1686;
 extern u8 D_801C1688;
 
-void func_80189030(void) {
+void StageMenuLoadPage(void) {
     s16 i;
     s16 j;
     s16 lim;
@@ -6699,7 +6700,7 @@ void func_80189030(void) {
             case 4:
                 if (v < 0x3B6) {
                     rec[2] = 0xC;
-                    rec[1] = D_801C181C[D_800B99DA[0] % 5];
+                    rec[1] = D_801C181C[g_WorkStageTick[0] % 5];
                     D_801EF254[4] = rec;
                 }
                 break;
@@ -6709,7 +6710,7 @@ void func_80189030(void) {
     }
     D_801EF26C = 0;
     if (D_80115126 == 0) {
-        if (D_80078EBA == 4) {
+        if (g_Weekday == 4) {
             D_801EF26C = 0x14;
         }
         if (v < 600) {
@@ -6723,7 +6724,7 @@ void func_80189030(void) {
     if (D_80115126 == 1 && g_ClockMinutes >= 0x438) {
         D_801EF26C = 3;
     }
-    func_801898E4();
+    StageMenuFillList();
 }
 
 extern s16 D_800A6586[];
@@ -6763,7 +6764,7 @@ extern u8 *D_801C12F4[];
 extern u8 *D_801C1324;
 extern u8 *D_801C1264[];
 
-void func_801898E4(void) {
+void StageMenuFillList(void) {
     u8 *a = D_801ED214;
     u8 *bb = D_801ED234;
     s16 i;
@@ -6965,15 +6966,15 @@ void func_801898E4(void) {
 
 extern s32 D_801151C8[];
 extern s32 D_801151D0;
-extern s32 func_8014168C();
+extern s32 GetColumnEntry();
 extern void CloseMessage0();
 extern s32 OpenMessageAt();
 extern void UpdateMessage0();
 extern s32 D_801EF1E4;
 extern u8 D_801C17F0;
-extern void func_8018B238();
+extern void StageMenuDraw();
 
-void func_8018A270(void) {
+void StageMenuStep_2(void) {
     u8 unused[8];
     s16 r;
     s32 p;
@@ -6983,16 +6984,16 @@ void func_8018A270(void) {
     s32 *q;
     u16 *w;
 
-    D_801151D0 = D_801151C8[D_800B9A02];
-    r = func_8018AEE8();
-    func_8018B238();
-    a = func_8014168C(D_8011511A);
+    D_801151D0 = D_801151C8[g_WorkFrame];
+    r = StageMenuInput();
+    StageMenuDraw();
+    a = GetColumnEntry(D_8011511A);
     k = D_80115138[(u16)D_8011511A];
     t = D_801EF1E0;
     if (t != 0) {
         p = t;
     } else {
-        p = func_8018B8DC(k, (s16)a);
+        p = StageMenuGetMessage(k, (s16)a);
     }
     if (p != 0) {
         q = &D_80115130;
@@ -7005,7 +7006,7 @@ void func_8018A270(void) {
     UpdateMessage0();
     if (r < 0) {
         CloseMessage0();
-        D_800B9A15 = 0;
+        g_WorkPauseBlock = 0;
         if (D_801EEB10 == 0) {
             PlaySoundId(0x474, 0);
         }
@@ -7022,7 +7023,7 @@ extern s16 D_801EF1F0;
 extern s16 D_801EF270;
 extern u8 D_80115148[];
 extern s32 SetMessageNumber();
-extern s32 func_8018C000();
+extern s32 StageMenuConfirm();
 extern s32 g_BgmPackPlaying;
 extern s16 D_801EF278;
 extern s16 D_801EF27C;
@@ -7037,9 +7038,9 @@ extern s32 D_801C184C[];
 extern u8 D_801C1884[];
 extern void ShowItemIcon();
 extern s32 GetPadPressedDir();
-extern s32 func_8018C914();
+extern s32 AddMoneyClamped();
 
-void func_8018A3A8(void) {
+void StageMenuStep_3(void) {
     u8 unused[8];
     s16 v;
     s16 a;
@@ -7048,7 +7049,7 @@ void func_8018A3A8(void) {
     u16 *w;
     s32 n;
 
-    D_801151D0 = D_801151C8[D_800B9A02];
+    D_801151D0 = D_801151C8[g_WorkFrame];
     if (D_80115126 == 4) {
         if (GetMessageAnswer(D_801EF1E4) == 0) {
             goto end;
@@ -7101,7 +7102,7 @@ void func_8018A3A8(void) {
                 CloseMessage0();
                 w = &D_80115112;
                 n = *w;
-                D_800B9A15 = 0;
+                g_WorkPauseBlock = 0;
                 *w = n + 1;
             } else {
                 D_801EF274 = -2;
@@ -7118,7 +7119,7 @@ void func_8018A3A8(void) {
             if (D_801EF28C == 1) {
                 D_801EF274++;
                 if (D_801EF288 == 0) {
-                    if ((s16)func_8018C914(-10) != 0) {
+                    if ((s16)AddMoneyClamped(-10) != 0) {
                         PlaySoundId(0x472, 0);
                         D_801EF274 = 0x10C;
                         break;
@@ -7141,7 +7142,7 @@ void func_8018A3A8(void) {
         case 12:
         case 13:
             if (D_801EF278 != 0) {
-                func_8018C914(D_801EF278);
+                AddMoneyClamped(D_801EF278);
                 PlaySoundId(0x5EE, 0);
             }
             D_801EF274 = -1;
@@ -7221,11 +7222,11 @@ void func_8018A3A8(void) {
             }
         } else if (GetPadPressedDir(0) & 0x50) {
             if (D_80115138[(u16)D_8011511A] == 8) {
-                func_8018C000(0xF, (s16)func_8014168C(D_8011511A));
+                StageMenuConfirm(0xF, (s16)GetColumnEntry(D_8011511A));
             }
             if (D_801EEB10 != 0) {
                 CloseMessage0();
-                D_800B9A15 = 0;
+                g_WorkPauseBlock = 0;
                 PlaySoundId(0x474, 0);
                 n = D_80115112 + 1;
             } else {
@@ -7236,7 +7237,7 @@ void func_8018A3A8(void) {
         }
     }
 end:
-    func_8018B238();
+    StageMenuDraw();
     UpdateMessage0();
 }
 
@@ -7248,9 +7249,9 @@ extern void ExpireDeadline8();
 extern s16 D_801C17F4[];
 extern u8 D_801F437C;
 extern void func_801F1A24();
-extern void func_8018C960();
+extern void StageMenuDrawFadeQuad();
 
-void func_8018ABAC(void) {
+void StageMenuStep_6(void) {
     u8 unused[8];
     s32 r;
     s32 n;
@@ -7258,11 +7259,11 @@ void func_8018ABAC(void) {
     s16 c;
     Player *m;
 
-    D_801151D0 = D_801151C8[D_800B9A02];
+    D_801151D0 = D_801151C8[g_WorkFrame];
     m = &g_Player;
     if (D_801EF1E8 != 0) {
         D_801EF1E8--;
-        r = func_8014168C(D_8011511A);
+        r = GetColumnEntry(D_8011511A);
         if ((s16)r != 3) {
             n = 8;
             t = 0x3E7;
@@ -7304,11 +7305,11 @@ void func_8018ABAC(void) {
             func_801F1A24(n);
             AddBp(m, t);
         }
-        func_8018C960();
+        StageMenuDrawFadeQuad();
         if (D_801EF1E8 == 0 && GetDeadline8Passed(n) != 0) {
             ExpireDeadline8();
             CloseMessage0();
-            D_800B9A15 = 0;
+            g_WorkPauseBlock = 0;
             D_80115112 = 4;
             return;
         }
@@ -7325,7 +7326,7 @@ void func_8018ABAC(void) {
         D_8011511A = 0;
         D_80115112 = 2;
     }
-    func_8018B238();
+    StageMenuDraw();
     UpdateMessage0();
 }
 
@@ -7336,7 +7337,7 @@ extern u16 D_80115120;
 extern u8 D_8011514E;
 extern u8 D_80115143;
 
-s32 func_8018AEE8(void) {
+s32 StageMenuInput(void) {
     s32 pad;
     s32 rep;
     s16 *q;
@@ -7358,11 +7359,11 @@ s32 func_8018AEE8(void) {
     }
     rep = GetPadHeldDirWide(0);
     q = &D_8011511A;
-    r = func_8014168C(*q);
+    r = GetColumnEntry(*q);
     idx = (u16)*q;
     kind = D_80115138[idx];
     if (pad & 0x40) {
-        d = func_8018C000(kind, (s16)r);
+        d = StageMenuConfirm(kind, (s16)r);
         if (d != 0) {
             return d;
         }
@@ -7452,7 +7453,7 @@ s32 func_8018AEE8(void) {
         if (kind == 12) {
             D_8011514E = 0;
             D_80115143 = 0;
-            func_801898E4();
+            StageMenuFillList();
         }
     }
     return 0;
@@ -7467,10 +7468,10 @@ extern u8 D_801C1568;
 extern u8 D_801C17E8;
 extern u8 *DrawMessage0();
 extern u8 *func_800D27DC();
-extern u8 *DrawChoiceCursor();
-extern u8 * func_8018B478();
+extern u8 *DrawBalloonFrame();
+extern u8 * StageMenuDrawPanel();
 
-void func_8018B238(void) {
+void StageMenuDraw(void) {
     typedef struct { s32 w; } W1;
     u8 *q;
     u8 *p;
@@ -7479,16 +7480,16 @@ void func_8018B238(void) {
     s16 m;
 
     q = (u8 *)D_80115134;
-    p = DrawMessage0(D_801151D0, &g_FrontOt[D_800B9A02], 2);
+    p = DrawMessage0(D_801151D0, &g_FrontOt[g_WorkFrame], 2);
     if (D_801EF274 == 3 || D_801EF274 == 7) {
         p = func_800D27DC(2, p, &D_801C0E94, 1, 0);
     } else {
         p = func_800D27DC(2, p, &D_801C0E80, 1, 0);
     }
-    p = DrawChoiceCursor(p, g_FrontOtOrg[D_800B9A02].ot + 2, &D_801C17E8, 0);
+    p = DrawBalloonFrame(p, g_FrontOtOrg[g_WorkFrame].ot + 2, &D_801C17E8, 0);
     if (D_80115126 == 3) {
         if ((u16)D_8011511A == 3) {
-            p = func_8018B478(p, &D_801C1568, 3);
+            p = StageMenuDrawPanel(p, &D_801C1568, 3);
             n = 3;
         } else {
             n = 4;
@@ -7501,7 +7502,7 @@ void func_8018B238(void) {
         m = n;
     top:
         if (((s16 *)D_80115158)[i] == 0) goto skip;
-        p = func_8018B478(p, q, i);
+        p = StageMenuDrawPanel(p, q, i);
         do {
         skip:
             i++;
@@ -7511,8 +7512,8 @@ void func_8018B238(void) {
     }
     SetDrawMode(p, 0, 0, 0x15, 0);
     *(u32 *)p = 0x02000000;
-    ((PTag *)p)->addr = ((PTag *)&g_FrontOtOrg[((U16R *)&D_800B9A02)->v].ot[2])->addr;
-    ((PTag *)&g_FrontOtOrg[((U16R *)&D_800B9A02)->v].ot[2])->addr = (u32)p;
+    ((PTag *)p)->addr = ((PTag *)&g_FrontOtOrg[((U16R *)&g_WorkFrame)->v].ot[2])->addr;
+    ((PTag *)&g_FrontOtOrg[((U16R *)&g_WorkFrame)->v].ot[2])->addr = (u32)p;
     p += 0x28;
     ((W1 *)&D_801151D0)->w = (s32)p;
 }
@@ -7529,7 +7530,7 @@ extern void SjisToGlyphs();
 extern u8 *func_800D2650();
 extern u8 *func_800D29F8();
 
-u8 *func_8018B478(u8 *p, u8 *t, s32 id0) {
+u8 *StageMenuDrawPanel(u8 *p, u8 *t, s32 id0) {
     s16 id = id0;
     u8 buf[0x48];
     u32 col;
@@ -7547,10 +7548,10 @@ u8 *func_8018B478(u8 *p, u8 *t, s32 id0) {
     f = a;
     p = func_800D2650(p, buf, AF(t, s16, 0x10), AF(t, s16, 0x12), 1, (u8)a ? 0x585858 : 0x808080);
     
-    p = (u8 *)func_8018BCD4((Sprt *)p, AF(t, u16 *, 0x18), id, AF(t, u8 *, 8), f ? 0x585858 : 0x808080);
+    p = (u8 *)StageMenuDrawCursor((Sprt *)p, AF(t, u16 *, 0x18), id, AF(t, u8 *, 8), f ? 0x585858 : 0x808080);
     i = 0; c = f; xy = AF(t, s16 *, 0x18);
     for (; ; xy += 2) {
-        r = func_8018B644(AF(t, s32 *, 0x1C), AF(t, s16, 0), id, i++, &col);
+        r = StageMenuGetItemText(AF(t, s32 *, 0x1C), AF(t, s16, 0), id, i++, &col);
         if (r == 0) break;
         if (r < 0) {
             SjisToGlyphs(r, buf);
@@ -7566,7 +7567,7 @@ u8 *func_8018B478(u8 *p, u8 *t, s32 id0) {
 extern u8 D_8018E5C0[];
 extern s32 D_801C12E8;
 
-s32 func_8018B644(s32 *tbl, s16 kind, s16 id, s16 idx, u32 *col) {
+s32 StageMenuGetItemText(s32 *tbl, s16 kind, s16 id, s16 idx, u32 *col) {
     s32 ret;
     s16 cnt;
     s16 j;
@@ -7648,7 +7649,7 @@ extern u8 D_801F44F8;
 extern u8 D_801F44E0;
 extern u8 D_801F0B80;
 
-s32 func_8018B8DC(s16 kind, s16 i) {
+s32 StageMenuGetMessage(s16 kind, s16 i) {
     s32 ret;
     u8 v;
     s32 n;
@@ -7670,10 +7671,10 @@ s32 func_8018B8DC(s16 kind, s16 i) {
             break;
         }
         if (D_8010EDEE[v].v != 0 && D_80115126 == D_8010EDF2[v].v) {
-            ret = func_8018C89C((i & 3) + 6);
+            ret = StageMenuPageText((i & 3) + 6);
             SetMessageNumber(D_8010EDEE[v].v, 0);
         } else {
-            ret = func_8018C89C(5);
+            ret = StageMenuPageText(5);
         }
         break;
     case 8:
@@ -7683,10 +7684,10 @@ s32 func_8018B8DC(s16 kind, s16 i) {
                 break;
             }
             if (D_8010EDEE[v].v != 0 && D_80115126 == D_8010EDF2[v].v) {
-                ret = func_8018C89C((i & 3) + 6);
+                ret = StageMenuPageText((i & 3) + 6);
                 SetMessageNumber(D_8010EDEE[v].v, 0);
             } else {
-                ret = func_8018C89C(5);
+                ret = StageMenuPageText(5);
             }
         } else {
             v = GetVar(D_8018E5C0[i]) ;
@@ -7708,7 +7709,7 @@ s32 func_8018B8DC(s16 kind, s16 i) {
         }
         v++;
         if ((GetVar(v + 0x62) & 0xF0) == 0xC0) {
-            ret = func_8018C89C((i & 1) | 6);
+            ret = StageMenuPageText((i & 1) | 6);
             SetMessageNumber((s16)(D_800A6586[v] * 9 / 10), 0);
         } else if ((GetVar(v + 0x62) & 0xF0) == 0xE0) {
             ret = (s32)&D_801F0700;
@@ -7737,7 +7738,7 @@ s32 func_8018B8DC(s16 kind, s16 i) {
         }
         break;
     default:
-        ret = func_8018C89C(0);
+        ret = StageMenuPageText(0);
         break;
     }
     return ret;
@@ -7746,7 +7747,7 @@ s32 func_8018B8DC(s16 kind, s16 i) {
 extern u16 D_801C11BA;
 extern u16 D_801C11CE;
 
-Sprt *func_8018BCD4(Sprt *p, u16 *tbl, s16 id, u8 *obj, s32 col) {
+Sprt *StageMenuDrawCursor(Sprt *p, u16 *tbl, s16 id, u8 *obj, s32 col) {
     s32 kind;
     s16 k;
     u16 *uv;
@@ -7760,7 +7761,7 @@ Sprt *func_8018BCD4(Sprt *p, u16 *tbl, s16 id, u8 *obj, s32 col) {
     p->clut = 0x4056;
     p->code = col | 0x64000000;
     if (kind < 10) {
-        k = func_8014168C(id) * 2;
+        k = GetColumnEntry(id) * 2;
     } else {
         k = (D_80115148[id * 2] - D_80115140[id]) * 2;
     }
@@ -7769,8 +7770,8 @@ Sprt *func_8018BCD4(Sprt *p, u16 *tbl, s16 id, u8 *obj, s32 col) {
     p->y = uv[1];
     p->h = 8;
     p->w = 8;
-    ((PTag *)p)->addr = ((PTag *)&g_FrontOtOrg[((U16R *)&D_800B9A02)->v].ot[2])->addr;
-    ((PTag *)&g_FrontOtOrg[((U16R *)&D_800B9A02)->v].ot[2])->addr = (u32)p;
+    ((PTag *)p)->addr = ((PTag *)&g_FrontOtOrg[((U16R *)&g_WorkFrame)->v].ot[2])->addr;
+    ((PTag *)&g_FrontOtOrg[((U16R *)&g_WorkFrame)->v].ot[2])->addr = (u32)p;
     p++;
     if (kind >= 10) {
         cur = D_8011511A;
@@ -7796,8 +7797,8 @@ Sprt *func_8018BCD4(Sprt *p, u16 *tbl, s16 id, u8 *obj, s32 col) {
                 p->x = *(s32 *)(obj + 8) + *(s32 *)(obj + 0xC) - 12;
                 p->w = 8;
                 p->h = 8;
-                ((PTag *)p)->addr = ((PTag *)&g_FrontOtOrg[((U16R *)&D_800B9A02)->v].ot[2])->addr;
-                ((PTag *)&g_FrontOtOrg[((U16R *)&D_800B9A02)->v].ot[2])->addr = (u32)p;
+                ((PTag *)p)->addr = ((PTag *)&g_FrontOtOrg[((U16R *)&g_WorkFrame)->v].ot[2])->addr;
+                ((PTag *)&g_FrontOtOrg[((U16R *)&g_WorkFrame)->v].ot[2])->addr = (u32)p;
                 p++;
             }
         }
@@ -7808,7 +7809,7 @@ Sprt *func_8018BCD4(Sprt *p, u16 *tbl, s16 id, u8 *obj, s32 col) {
 extern void func_800D0F0C();
 extern E12b D_8010EDF1[];
 extern void func_800D0FE0();
-extern s32 func_8018C8D4(s32 arg0);
+extern s32 StageMenuSetPageText(s32 arg0);
 extern void func_800D128C();
 extern u8 D_801F10F4;
 extern s32 D_801EB520[];
@@ -7817,7 +7818,7 @@ extern u8 D_801F1090;
 extern void SetMessageText();
 extern s8 D_801C1800[];
 
-s32 func_8018C000(s32 a, s32 b) {
+s32 StageMenuConfirm(s32 a, s32 b) {
     u16 x;
     s16 kind;
     s16 id;
@@ -7887,20 +7888,20 @@ s32 func_8018C000(s32 a, s32 b) {
             PlaySoundId(0x472, 0);
             break;
         }
-        if ((s16)func_8018C914(-D_800A6586[i]) != 0) {
-            func_8018C8D4(3);
+        if ((s16)AddMoneyClamped(-D_800A6586[i]) != 0) {
+            StageMenuSetPageText(3);
             PlaySoundId(0x472, 0);
             break;
         }
         SetVar(n, st | 0x40);
-        func_801898E4();
+        StageMenuFillList();
         d = (s8)D_80115140[12] - (s8)D_80115140[2];
         if (d >= 6) {
             D_80115140[2] = D_80115140[12] - 5;
         } else if (d < 0) {
             D_80115140[2] = D_80115140[12];
         }
-        func_8018C8D4(1);
+        StageMenuSetPageText(1);
         PlaySoundId(0x5EE, 0);
         break;
     case 14:
@@ -7912,11 +7913,11 @@ s32 func_8018C000(s32 a, s32 b) {
             PlaySoundId(0x472, 0);
             break;
         }
-        func_8018C914(D_800A6586[i] * 9 / 10);
+        AddMoneyClamped(D_800A6586[i] * 9 / 10);
         SetVar(n, x & 0xBF);
-        func_801898E4();
+        StageMenuFillList();
         D_801EF298[k] = 0xFF;
-        func_8018C8D4(4);
+        StageMenuSetPageText(4);
         PlaySoundId(0x5EE, 0);
         break;
     case 10:
@@ -7929,7 +7930,7 @@ s32 func_8018C000(s32 a, s32 b) {
             }
             r = func_800D0EC4();
             if (r == 0) {
-                func_8018C8D4(2);
+                StageMenuSetPageText(2);
                 PlaySoundId(0x45F, 0);
                 break;
             }
@@ -7943,8 +7944,8 @@ s32 func_8018C000(s32 a, s32 b) {
             } else {
                 v = D_8010EDEC[i].v;
             }
-            if ((s16)func_8018C914(-v) != 0) {
-                func_8018C8D4(3);
+            if ((s16)AddMoneyClamped(-v) != 0) {
+                StageMenuSetPageText(3);
                 PlaySoundId(0x472, 3);
                 break;
             }
@@ -7952,17 +7953,17 @@ s32 func_8018C000(s32 a, s32 b) {
             x = i;
             func_800D0F0C(r, x);
             if (x == 10) {
-                func_801898E4();
+                StageMenuFillList();
             }
         } else {
-            if ((s16)func_8018C914(-D_8010EDEC[j].v) != 0) {
-                func_8018C8D4(3);
+            if ((s16)AddMoneyClamped(-D_8010EDEC[j].v) != 0) {
+                StageMenuSetPageText(3);
                 PlaySoundId(0x472, 0);
                 break;
             }
             func_800D128C(i, 0);
         }
-        func_8018C8D4(1);
+        StageMenuSetPageText(1);
         break;
     case 7:
     use_item:
@@ -7974,16 +7975,16 @@ s32 func_8018C000(s32 a, s32 b) {
         }
         t = D_8010EDEE[x].v;
         if (t == 0 || D_80115126 != D_8010EDF2[x].v) {
-            func_8018C8D4(5);
+            StageMenuSetPageText(5);
             PlaySoundId(0x472, 0);
             break;
         }
-        func_8018C914(t);
+        AddMoneyClamped(t);
         func_800D0FE0(g);
         if (x == 10) {
-            func_801898E4();
+            StageMenuFillList();
         }
-        func_8018C8D4(4);
+        StageMenuSetPageText(4);
         PlaySoundId(0x5EE, 0);
         break;
     case 8:
@@ -8039,8 +8040,8 @@ s32 func_8018C000(s32 a, s32 b) {
                     PlaySoundId(0x472, 0);
                     break;
                 }
-                if ((s16)func_8018C914(D_801C1800[m]) != 0) {
-                    func_8018C8D4(3);
+                if ((s16)AddMoneyClamped(D_801C1800[m]) != 0) {
+                    StageMenuSetPageText(3);
                     PlaySoundId(0x472, 0);
                     break;
                 }
@@ -8085,11 +8086,11 @@ s32 func_8018C000(s32 a, s32 b) {
     return 0;
 }
 
-s32 func_8018C89C(s32 arg0) {
+s32 StageMenuPageText(s32 arg0) {
     return D_801C16C4[((D_80115126 * 0xA) + (s16) arg0)];
 }
 
-s32 func_8018C8D4(s32 arg0) {
+s32 StageMenuSetPageText(s32 arg0) {
     s32 temp_v0;
 
     temp_v0 = D_801C16C4[((D_80115126 * 0xA) + (s16) arg0)];
@@ -8097,7 +8098,7 @@ s32 func_8018C8D4(s32 arg0) {
     return temp_v0;
 }
 
-s32 func_8018C914(s32 arg0) {
+s32 AddMoneyClamped(s32 arg0) {
     s32 v;
     s32 ret;
 
@@ -8114,15 +8115,15 @@ s32 func_8018C914(s32 arg0) {
     return ret;
 }
 
-void func_8018C960(void) {
+void StageMenuDrawFadeQuad(void) {
     u8 *p;
     u8 *q;
 
     p = (u8 *)((S32R *)&D_801151D0)->v;
     ((PTag *)p)->len = 1;
     AF(p, u32, 4) = 0xE1000015;
-    ((PTag *)p)->addr = ((PTag *)g_FrontOtOrg[((U16R *)&D_800B9A02)->v].ot)->addr;
-    ((PTag *)g_FrontOtOrg[((U16R *)&D_800B9A02)->v].ot)->addr = (u32)p;
+    ((PTag *)p)->addr = ((PTag *)g_FrontOtOrg[((U16R *)&g_WorkFrame)->v].ot)->addr;
+    ((PTag *)g_FrontOtOrg[((U16R *)&g_WorkFrame)->v].ot)->addr = (u32)p;
     p += 8;
     ((PolyG4 *)p)->tag = 0x08000000;
     ((PolyG4 *)p)->code = 0x3A;
@@ -8132,13 +8133,13 @@ void func_8018C960(void) {
     ((PolyG4 *)p)->r2 = ((PolyG4 *)p)->r3 = ((PolyG4 *)p)->g2 = ((PolyG4 *)p)->g3 = ((PolyG4 *)p)->b2 = ((PolyG4 *)p)->b3 = D_801EF1F0;
     ((PolyG4 *)p)->y0 = ((PolyG4 *)p)->y1 = -0x78;
     ((PolyG4 *)p)->y2 = ((PolyG4 *)p)->y3 = 0x78;
-    ((PTag *)p)->addr = ((PTag *)g_FrontOtOrg[((U16R *)&D_800B9A02)->v].ot)->addr;
-    ((PTag *)g_FrontOtOrg[((U16R *)&D_800B9A02)->v].ot)->addr = (u32)p;
+    ((PTag *)p)->addr = ((PTag *)g_FrontOtOrg[((U16R *)&g_WorkFrame)->v].ot)->addr;
+    ((PTag *)g_FrontOtOrg[((U16R *)&g_WorkFrame)->v].ot)->addr = (u32)p;
     p = q = p + 0x24;
     ((PTag *)q)->len = 1;
     AF(q, u32, 4) = 0xE1000240;
-    ((PTag *)q)->addr = ((PTag *)g_FrontOtOrg[((U16R *)&D_800B9A02)->v].ot)->addr;
-    ((PTag *)g_FrontOtOrg[((U16R *)&D_800B9A02)->v].ot)->addr = (u32)q;
+    ((PTag *)q)->addr = ((PTag *)g_FrontOtOrg[((U16R *)&g_WorkFrame)->v].ot)->addr;
+    ((PTag *)g_FrontOtOrg[((U16R *)&g_WorkFrame)->v].ot)->addr = (u32)q;
     p += 8;
     ((S32R *)&D_801151D0)->v = (s32)p;
 }
@@ -8153,7 +8154,7 @@ void PropStreamSpawn(s32 arg0, s32 arg1) {
     u16 val;
     s16 r;
     s32 s;
-    s32 o;
+    Prop *o;
 
     val = D_801EB344[AF(arg0, s16, 0xFC)];
     if (D_801EB344[AF(arg0, s16, 0xFC)] == 0) {
@@ -8165,15 +8166,15 @@ void PropStreamSpawn(s32 arg0, s32 arg1) {
     s = (r - 0x1000) << 5;
     o = SpawnProp(4);
     if (o != 0) {
-        AF(o, s16, 6) = arg1;
-        AF(o, u16, 0xA) = val;
-        AF(o, s16, 0xE) = 0;
-        AF(o, s32, 0x10) = s;
-        AF(o, s16, 0x2C) = r;
+        o->pos[0].h.i = arg1;
+        o->pos[1].h.i = val;
+        o->pos[2].h.i = 0;
+        o->vel[0].w = s;
+        o->unk2C.h.frac = r;
     }
 }
 
-void func_8018CC74(Prop *arg0) {
+void StreamSpriteMain(Prop *arg0) {
     D_801EB378[arg0->state]();
 }
 
@@ -8202,7 +8203,7 @@ void PropStreamInit(StageActor *arg0) {
 }
 
 void PropStreamTick(StageActor *arg0) {
-    u8 *b = arg0;
+    StageActor *b = arg0;
 
     if (TickTimer(arg0) != 0) {
         arg0->timer = arg0->workFE;
@@ -8210,7 +8211,7 @@ void PropStreamTick(StageActor *arg0) {
     }
 }
 
-void func_8018CDD8(Prop *arg0) {
+void StreamSpriteInit(Prop *arg0) {
     SpriteRec *temp_s0;
     u16 temp_v1;
 
@@ -8226,7 +8227,7 @@ void func_8018CDD8(Prop *arg0) {
     arg0->state = (u16) (arg0->state + 1);
 }
 
-void func_8018CE60(Prop *arg0) {
+void StreamSpriteStep_1(Prop *arg0) {
     arg0->pos[0].w = (s32) (arg0->pos[0].w - arg0->vel[0].w);
     if (arg0->pos[0].h.i < -0x110) {
         FreeProp((s32) arg0);
@@ -8279,7 +8280,7 @@ void PlainTalkerInit(StageActor *arg0) {
 void PlainTalkerIdle(void) {
 }
 
-void func_8018CFFC(StageActor *arg0) {
+void PlainTalkerStartEvent(StageActor *arg0) {
     RunScript((s32) arg0, D_801EB468[arg0->param]);
     arg0->state = 3;
 }
@@ -8314,7 +8315,7 @@ extern s32 D_801EB5A8[];
 extern s32 D_801EB6D8[];
 extern void func_800D0FE0();
 
-void func_8018D0E4(void) {
+void AppraiseNextItem(void) {
     s16 i;
     s32 id;
     u8 k;

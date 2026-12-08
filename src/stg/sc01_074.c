@@ -1,6 +1,7 @@
 #include "common.h"
 #include "gte.h"
 #include "game.h"
+#include "actor_kinds.h"
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
 typedef struct { s16 x, y, z, pad; } SV8;
@@ -44,7 +45,7 @@ extern void HidePlayerScene();
 extern void SetPlayerFlag7E2();
 extern void PlaceRiderOnCable();
 extern void BumpSub2Copy();
-extern void func_sc01_074_8017DB04();
+extern void RideCableSpawnFx();
 extern void NextState();
 
 extern void NextPlayerActionHandler();
@@ -58,9 +59,9 @@ extern void PlaySe();
 extern u8 D_sc01_074_8018202C;
 extern void AddPushFacing();
 extern void MoveObjByVel();
-extern void func_sc01_074_8017D364();
+extern void LiftOffSpawnFx();
 extern u8 D_sc01_074_80182200[];
-extern s32 func_sc01_074_8017D918();
+extern s32 RideCableRelease();
 extern u8 D_sc01_074_801821D8;
 extern s32 FindActorByKind();
 extern s32 SVecToPos();
@@ -84,7 +85,7 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
 typedef struct { u32 x; u32 y; u32 z; u32 n; u32 *poly; } ChunkDCM;
 typedef struct { s32 zbox; s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteDCM;
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
 void DrawRoomMeshC(u8 *obj) {
@@ -119,7 +120,7 @@ void DrawRoomMeshC(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -449,7 +450,7 @@ void DrawCableQuad(SV4 *a, SV4 *b, SV4 *c, SV4 *d);
 
 extern void RotateSVectorY();
 extern void PackAngles10();
-extern u16 D_800B99DA;
+extern u16 g_WorkStageTick;
 extern void SpawnEffect();
 extern u8 D_sc01_074_801821C8;
 
@@ -498,11 +499,11 @@ s32 RoomEntryStep_3_0(SceneTask *arg0) {
     return 0;
 }
 
-void func_sc01_074_8017D134(void) {
+void StartRoomEntryAction(void) {
     StartPlayerActionScript((s32) &D_sc01_074_80182194, 0x01000000);
 }
 
-void func_sc01_074_8017D15C(void) {
+void StartRoomExitAction(void) {
     StartPlayerActionScript((s32) &D_sc01_074_801821A0, 0x01000000);
 }
 
@@ -532,34 +533,34 @@ void LiftOffRise(s32 arg0) {
         func_800D1724((s32) &D_sc01_074_8018202C);
         BumpSub2Copy(arg0);
     }
-    func_sc01_074_8017D364(arg0);
+    LiftOffSpawnFx(arg0);
 }
 
 void LiftOffStep_2(s32 arg0) {
     AddPushFacing(arg0, 0, 0, -0x8000);
     MoveObjByVel(arg0);
-    func_sc01_074_8017D364(arg0);
+    LiftOffSpawnFx(arg0);
 }
 
 void AttachKind195(s32 arg0, s32 arg1) {
-    s32 temp_v0;
+    StageActor *temp_v0;
 
     temp_v0 = FindActorByKind(0x195);
     if (temp_v0 != 0) {
-        AF(temp_v0, s32, 4) = (s32) AF(arg0, s32, 4);
-        AF(temp_v0, s32, 8) = (s32) (AF(arg0, s32, 8) + 0xFFC00000);
-        AF(temp_v0, s32, 0xC) = (s32) AF(arg0, s32, 0xC);
-        AF(temp_v0, s16, 0xFC) = (s16) arg1;
+        temp_v0->pos[0].w = (s32) AF(arg0, s32, 4);
+        temp_v0->pos[1].w = (s32) (AF(arg0, s32, 8) + 0xFFC00000);
+        temp_v0->pos[2].w = (s32) AF(arg0, s32, 0xC);
+        temp_v0->unkFC = (s16) arg1;
     }
 }
 
-void func_sc01_074_8017D364(u8 *o) {
+void LiftOffSpawnFx(u8 *o) {
     SV8 v;
     u32 c;
     RotateSVectorY(AF(AF(o, u8 *, 0x20), s16, 0x12), &D_sc01_074_801821C8, &v);
     PackAngles10(&v, &c);
     c |= 0x80000000;
-    if (!(D_800B99DA & 3)) {
+    if (!(g_WorkStageTick & 3)) {
         SpawnEffect(6, o, AF(o, s16, 6), (s16)(AF(o, u16, 0xA) - 0x40), AF(o, s16, 0xE), c, 0);
     }
 }
@@ -625,7 +626,7 @@ void RoomEntryActionStep_1_3(u8 *arg0, s32 arg1) {
         BumpSub2Copy((s32) arg0, arg1);
     }
     PlaceRiderOnCable((s32) arg0, (s32) AF(arg0, s16, 0x20C), AF(arg0, s32, 0x200), 0);
-    func_sc01_074_8017DB04((s32) arg0, 0);
+    RideCableSpawnFx((s32) arg0, 0);
 }
 
 extern u8 D_sc01_074_80182074;
@@ -650,7 +651,7 @@ void RideCableBack(u8 *o) {
         BumpSub2Copy(o);
     }
     PlaceRiderOnCable(o, AF(o, s16, 0x20C), AF(o, s32, 0x200), 0);
-    func_sc01_074_8017DB04(o, 0);
+    RideCableSpawnFx(o, 0);
 }
 
 void RoomEntryActionIdle_1(void) {
@@ -679,7 +680,7 @@ void RoomEntryActionStep_2_1(u8 *arg0) {
     s32 temp_v0;
 
     PlaceRiderOnCable((s32) arg0, (s32) AF(arg0, s16, 0x20C), AF(arg0, s32, 0x200), 0);
-    func_sc01_074_8017DB04((s32) arg0, 0);
+    RideCableSpawnFx((s32) arg0, 0);
     temp_v0 = AF(arg0, s32, 0x200) + 0xA;
     AF(arg0, s32, 0x200) = temp_v0;
     if (temp_v0 >= 0x258) {
@@ -693,7 +694,7 @@ void RideCableForward(u8 *arg0) {
     s32 temp_v1;
 
     PlaceRiderOnCable((s32) arg0, (s32) AF(arg0, s16, 0x20C), AF(arg0, s32, 0x200), 0);
-    func_sc01_074_8017DB04((s32) arg0, 0);
+    RideCableSpawnFx((s32) arg0, 0);
     temp_v1 = AF(arg0, s32, 0x204) - 0x4000;
     AF(arg0, s32, 0x204) = temp_v1;
     if (temp_v1 <= 0xFFFF) {
@@ -703,7 +704,7 @@ void RideCableForward(u8 *arg0) {
     AF(arg0, s32, 0x200) = temp_v0;
     if (temp_v0 >= 0x316) {
         AF(arg0, s32, 0x200) = 0x1E;
-        func_sc01_074_8017D918((s32) arg0);
+        RideCableRelease((s32) arg0);
         PlaySe(0xC25);
         BumpSub2Copy((s32) arg0);
     }
@@ -724,13 +725,13 @@ void RoomEntryActionStep_2_4(s32 arg0) {
     NextPlayerActionHandler(arg0);
 }
 
-s32 func_sc01_074_8017D918(s32 arg0) {
-    s32 temp_v0;
+s32 RideCableRelease(s32 arg0) {
+    StageActor *temp_v0;
     s32 var_v0;
 
     temp_v0 = FindActorByKind(0x19C);
     if (temp_v0 != 0) {
-        AF(temp_v0, s16, 0xFC) = 0;
+        temp_v0->unkFC = 0;
     }
     var_v0 = FindActorByKind(0x29A);
     if (var_v0 != 0) {
@@ -745,7 +746,7 @@ void StartRoomEntryAction_3(void) {
 
 void PlaceRiderOnCable(u8 *o, s32 a1, s32 t, s32 dy) {
     SV8 sv;
-    s32 p;
+    StageActor *p;
 
     sv.x = D_sc01_074_801821E0 + (AF(&D_sc01_074_801821D8, s16, 0) - D_sc01_074_801821E0) * t / 800;
     sv.y = D_sc01_074_801821E2 + (D_sc01_074_801821DA - D_sc01_074_801821E2) * t / 800;
@@ -754,26 +755,26 @@ void PlaceRiderOnCable(u8 *o, s32 a1, s32 t, s32 dy) {
     SVecToPos(&sv, o + 4);
     p = FindActorByKind(0x195);
     if (p != 0) {
-        AF(p, s32, 4) = AF(o, s32, 4);
-        AF(p, s32, 8) = AF(o, s32, 8);
-        AF(p, s32, 0xC) = AF(o, s32, 0xC);
-        AF(p, s16, 0xFC) = a1;
+        p->pos[0].w = AF(o, s32, 4);
+        p->pos[1].w = AF(o, s32, 8);
+        p->pos[2].w = AF(o, s32, 0xC);
+        p->unkFC = a1;
     }
     p = FindActorByKind(0x285);
     if (p != 0) {
-        AF(p, s32, 4) = AF(o, s32, 4);
-        AF(p, s32, 8) = AF(o, s32, 8);
-        AF(p, s32, 0xC) = AF(o, s32, 0xC);
+        p->pos[0].w = AF(o, s32, 4);
+        p->pos[1].w = AF(o, s32, 8);
+        p->pos[2].w = AF(o, s32, 0xC);
     }
 }
 
-void func_sc01_074_8017DB04(u8 *o, s32 a1) {
+void RideCableSpawnFx(u8 *o, s32 a1) {
     SV8 v;
     u32 c;
     RotateSVectorY((s16)(AF(AF(o, u8 *, 0x20), u16, 0x12) + a1), &D_sc01_074_80182224, &v);
     PackAngles10(&v, &c);
     c |= 0x80000000;
-    if (!(D_800B99DA & 3)) {
+    if (!(g_WorkStageTick & 3)) {
         SpawnEffect(6, o, AF(o, s16, 6), AF(o, s16, 0xA), AF(o, s16, 0xE), c, 0);
     }
 }
@@ -844,26 +845,26 @@ void RoomCameraMode_1(Camera *o) {
     EaseCameraAroundPoint(o, &D_801274E8);
 }
 
-void EaseCameraAroundPoint(Camera *arg0, u8 *arg1) {
+void EaseCameraAroundPoint(Camera *arg0, Vec3s *arg1) {
     FeMtx m;
     FeSv v;
     FeSv o;
 
-    arg0->proj = (s16) EaseValue(AF(arg0, s16, 8), AF(arg0, s16, 0xC), 4);
-    arg0->dist = (s16) EaseValue(AF(arg0, s16, 0x10), AF(arg0, s16, 0x14), 4);
+    arg0->proj = (s16) EaseValue((s16)arg0->proj, (s16)arg0->projTo, 4);
+    arg0->dist = (s16) EaseValue((s16)arg0->dist, (s16)arg0->distTo, 4);
     arg0->angle.vx = EaseAngle(arg0->angle.vx, arg0->angleTo.vx, 4);
     arg0->angle.vy = EaseAngle(arg0->angle.vy, arg0->angleTo.vy, 4);
     arg0->angle.vz = EaseAngle(arg0->angle.vz, arg0->angleTo.vz, 4);
     arg0->ofs.x = EaseValue(arg0->ofs.x, arg0->ofsTo.x, 0x10);
     arg0->ofs.y = EaseValue(arg0->ofs.y, arg0->ofsTo.y, 0x10);
     arg0->ofs.z = EaseValue(arg0->ofs.z, arg0->ofsTo.z, 0x10);
-    arg0->base.vrx = arg0->ofs.x + AF(arg1, s16, 0);
-    arg0->base.vry = arg0->ofs.y + AF(arg1, s16, 2);
-    arg0->base.vrz = arg0->ofs.z + AF(arg1, s16, 4);
+    arg0->base.vrx = arg0->ofs.x + arg1->x;
+    arg0->base.vry = arg0->ofs.y + arg1->y;
+    arg0->base.vrz = arg0->ofs.z + arg1->z;
     RotMatrixZYX((u8 *)arg0 + 0x18, &m);
-    m.t[0] = arg0->ofs.x + AF(arg1, s16, 0);
-    m.t[1] = arg0->ofs.y + AF(arg1, s16, 2);
-    m.t[2] = arg0->ofs.z + AF(arg1, s16, 4);
+    m.t[0] = arg0->ofs.x + arg1->x;
+    m.t[1] = arg0->ofs.y + arg1->y;
+    m.t[2] = arg0->ofs.z + arg1->z;
     v.x = 0;
     v.y = 0;
     v.z = arg0->dist;

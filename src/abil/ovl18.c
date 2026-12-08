@@ -79,7 +79,7 @@ extern void SetShapeCircle();
 extern s32 func_801465C0();
 extern void InitSpriteKind3();
 extern void func_80146C3C();
-extern void func_8001CD9C();
+extern void InitSpriteKind6();
 
 void Satiate_IconStart(u8 *arg0) {
     s32 pad[2];
@@ -116,7 +116,7 @@ void Satiate_IconStart(u8 *arg0) {
         return;
     }
     AF(arg0, u8 *, 0x34) = q;
-    func_8001CD9C(q, D_ovl18_800CB860);
+    InitSpriteKind6(q, D_ovl18_800CB860);
     AF(q, u16, 0x2C) = 0xC001;
     AF(q, s32, 4) |= 0xD0000000;
     AF(q, u16, 8) = AF(arg0, u16, 6);
@@ -125,7 +125,7 @@ void Satiate_IconStart(u8 *arg0) {
 }
 
 extern u8 D_80078EC1;
-extern u16 D_800B99DA;
+extern u16 g_WorkStageTick;
 extern u16 D_80126BC8;
 extern u16 D_80126BCA;
 extern u16 D_80126BCC;
@@ -178,7 +178,7 @@ void Satiate_IconEmit(u8 *arg0) {
             D_80126BC8 = x;
             D_80126BCA = t;
         }
-        if (!(D_800B99DA & 0xF)) {
+        if (!(g_WorkStageTick & 0xF)) {
             PlaySoundId(0x5FB, 0);
         }
     } else {

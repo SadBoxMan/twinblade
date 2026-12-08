@@ -304,7 +304,7 @@ extern u8 D_ovl2d_800CBE5C;
 extern AVec D_ovl2d_800CBEB8[];
 extern ALVec D_ovl2d_800CBEE8;
 
-extern u8 D_800AF648[];
+extern u8 g_WorkWsm[];
 
 s32 Homing_MissileOnScreen(u8 *arg0) {
     s32 v[3];
@@ -314,7 +314,7 @@ s32 Homing_MissileOnScreen(u8 *arg0) {
     v[0] = AF(arg0, s16, 6);
     v[1] = AF(arg0, s16, 0xA);
     v[2] = AF(arg0, s16, 0xE);
-    mt = D_800AF648;
+    mt = g_WorkWsm;
     gte_SetRotMatrix(mt);
     gte_SetTransMatrix(mt);
     gte_ldlv0(v);

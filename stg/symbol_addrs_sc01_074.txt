@@ -66,6 +66,12 @@ RoomFadeWait = 0x8017CDFC; // type:func
 RoomTaskStartTimer = 0x8017CE5C; // type:func
 MapChangeFadeStep = 0x8017CEF4; // type:func
 EaseCameraAroundPoint = 0x8017DE88; // type:func
+// ---- r1086 naming batch (docs/r1086_stage_names.csv, his sitting Mon 7 Dec 2026)
+StartRoomEntryAction = 0x8017D134; // type:func
+StartRoomExitAction = 0x8017D15C; // type:func
+LiftOffSpawnFx = 0x8017D364; // type:func
+RideCableRelease = 0x8017D918; // type:func
+RideCableSpawnFx = 0x8017DB04; // type:func
 // Outside symbols (the EXE and its bss: from the first splat pass, plain names)
 EaseAngle = 0x80012ABC; // type:func
 EaseValue = 0x80012C6C; // type:func
@@ -83,8 +89,8 @@ PlaySoundId = 0x8002D4C8; // type:func
 g_Daytime = 0x80078EAE;
 g_PrimNext = 0x800A5E60;
 g_WorldOtTable = 0x800A6610;
-D_800B99DA = 0x800B99DA;
-D_800B9A02 = 0x800B9A02;
+g_WorkStageTick = 0x800B99DA;
+g_WorkFrame = 0x800B9A02;
 func_800D0C48 = 0x800D0C48; // type:func
 func_800D1724 = 0x800D1724; // type:func
 func_800D1E28 = 0x800D1E28; // type:func

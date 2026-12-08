@@ -46,37 +46,37 @@ typedef struct {
 
 extern SpuCommonAttr g_SpuCommonAttr;
 extern s32 g_SoundVSyncCount;
-extern s32 D_800A463C;
+extern s32 g_SoundSlotSpuAddr;
 extern SoundSlot g_SoundSlot[5];
 extern SoundChan g_SoundChan[16];
-extern SoundUnk48 D_800A4C68[8];
+extern SoundUnk48 g_SfxVoiceAttrVoice[8];
 extern SoundUnkC g_SoundTimer[8];
 
-extern s32 D_800A4E68;
-extern s16 D_800A4E6C;
+extern s32 g_ReverbDelay;
+extern s16 g_ReverbDelayDepth;
 extern s16 D_800A4E6E;
-extern u8 D_800A4E70;
-extern u8 D_800A4E7A;
+extern u8 g_ReverbDelayOn;
+extern u8 g_ReverbSlideOn;
 extern u16 g_BgmFlags;
 extern u16 g_SuspendedBgmFlags;
 extern u16 g_MusicDuck;
-extern s16 D_800A4EE4;
-extern u8 D_800A4EE6;
+extern s16 g_MusicDuckTarget;
+extern u8 g_MusicDuckFlags;
 extern s32 g_StageSfxTable;
 extern s32 g_SoundRand;
 extern s16 g_StageSfxTableId;
-extern s16 D_800A4EF6;
+extern s16 g_ReverbLevel;
 extern s16 g_MusicVolume;
 extern s16 g_SfxVolume;
 extern s16 g_SfxMuteTimer;
-extern u8 D_800A4F16;
+extern u8 g_MusicVolumeDirty;
 extern u8 g_SoundLock;
 extern u8 g_SfxTickPending;
 extern u8 g_SoundStereo;
 extern u8 g_SfxEnabled;
 extern u8 g_BgmExtraParts;
-extern u8 D_800A4F1D;
-extern u8 D_800A4F1E;
+extern u8 g_SeqLock;
+extern u8 g_BgmBlocked;
 extern s16 g_NextBgm;
 extern s16 g_StartBgm;
 extern s32 g_SoundFrameHook;
@@ -89,56 +89,56 @@ extern s32 g_ReverbOnBits;
 
 extern void SpuInit(void);
 extern void SetReverbMode(s16 mode);
-extern void func_80037D98(void);
-extern void func_8002CC4C(void);
+extern void InitSequencer(void);
+extern void ClearToneCaches(void);
 extern void ResetBankLoader(void);
 extern void ResetSpuOwner(void);
 extern void InitCdAudio(void);
 extern void ClearBgmLoadQueue(void);
 
 
-extern s32 D_800A4E7C;
-extern u16 D_8006A990;
+extern s32 g_BgmFile;
+extern u16 g_QueuedBgmId;
 extern s32 g_SpuXferOwner;
-extern s32 D_8007623C;
+extern s32 g_StreamQueueSector;
 extern s32 g_CdAudioReqIds[];
 extern s32 g_CdAudioReqCount;
 extern s32 StopCdAudio();
 extern s32 PlaySoundId();
-extern u8 D_800B9CF0[];
+extern u8 g_SeqPlayerFadeOn[];
 extern void ReleaseSpuTransfer();
 extern s32 PlaySfx();
 extern void ReleaseAllSfx();
 extern s16 g_BankLoadStep;
 extern void ClearBankMap();
-extern u8 D_800638FE[];
-extern s32 D_80078EEC;
-extern u8 D_80063900[];
-extern s32 D_80078EFC;
+extern u8 g_StatTableStat1Value[];
+extern s32 g_Stat1Level;
+extern u8 g_StatTableStat3ExpNeeded[];
+extern s32 g_Stat3Level;
 extern u8 g_StatTable[];
 extern s32 g_Stat0Level;
 extern u8 g_SpuXferFlags;
-extern u8 D_80076251[];
+extern u8 g_StreamQueueSlotUsed[];
 
 extern u8 g_Vars[];
-extern u8 D_800B9E92[];
+extern u8 g_SeqPlayerMute[];
 extern void StopBgm(void);
 extern void StopCdTrack();
 extern void SsSetSerialVol(char s_num, short voll, short volr); /* libsnd.h */
 
-extern s32 D_800760E0;
+extern s32 g_CustomBgmData;
 extern void _SpuInit(s32 n);
-extern u8 D_80063904[];
-extern s32 D_80078EF4;
+extern u8 g_StatTableStat2ExpNeeded[];
+extern s32 g_Stat2Level;
 extern void ZeroFill(void *p, s32 size);
 extern u8 g_VarBlock60[];
 extern void FadeOutFlaggedSfxVoices();
 extern void ReleaseAllScriptSfx();
-extern s16 D_800760E8;
-extern s16 D_800760EC;
+extern s16 g_MovieFadeCount;
+extern s16 g_MovieFadeStep;
 extern void StepMovieFade();
 
-extern u8 D_80063902[];
+extern u8 g_StatTableStat3Value[];
 extern s32 GetStat3Exp();
 extern s32 GetStat3ExpNeeded();
 extern s32 GetStat1Exp();
@@ -152,31 +152,31 @@ extern u8 g_XaPlaying;
 extern s32 g_PausedCdTrack;
 extern void ResetSprite();
 
-extern u8 D_800B9ED2[];
-extern u8 D_800B9ED3[];
+extern u8 g_SeqPlayerPlaying[];
+extern u8 g_SeqPlayerOpen[];
 extern void DrawFadeBlack(s32 a, s32 b);
-extern s16 D_800AF7CE;
+extern s16 g_WorkFadeLevel;
 extern void DrawAllSprites();
 extern void DrawAllModels();
-extern u8 D_800B9A11;
-extern s32 D_80078EF0;
+extern u8 g_WorkDrawHideMask;
+extern s32 g_Stat1Exp;
 extern s32 GainStat0(s16 a);
-extern void func_8001B26C();
-extern s32 D_800C6D10;
-extern s32 D_800C6D34;
+extern void LoadSoundBank8Step();
+extern s32 g_SoundStepResult;
+extern s32 g_SoundStepArg;
 
 extern void GsGetLw(void *c, void *m);
 extern void GsInitCoordinate2(void *super, void *c);
 extern void ResetModelFields();
 extern s32 SpuRead(s32 a, s32 n);
 extern s32 SpuSetTransferStartAddr(s32 a);
-extern s32 D_80076218;
+extern s32 g_SpuXferAddr;
 extern s32 PlaySfx(u32 a, s32 b);
 extern void PlaySeq(s32 n);
 extern s16 g_BgmSeq;
 
-extern s32 D_80078F00;
-extern s32 D_80078EF8;
+extern s32 g_Stat3Exp;
+extern s32 g_Stat2Exp;
 extern void CdMix(u8 *v);
 
 extern u8 g_BgmPacks[];
@@ -185,18 +185,18 @@ extern void UpdateSeqVolume(u8 *p);
 extern u8 g_SeqPlayer[];
 
 extern s32 CdReadyCallback();
-extern s32 D_8006AEF0;
-extern u8 D_80076110;
+extern s32 g_SavedCdReadyCb;
+extern u8 g_CdReadyCbSet;
 extern s32 GetStat0Value();
 extern void MulMatrix2(void *a, void *b);
 extern void RotMatrix(void *r, void *m);
 
-extern s16 D_800760E4;
+extern s16 g_MovieVolume;
 extern void SsSetSerialAttr(s32 a, s32 b, s32 c);
 
 extern void CloseSeq(s32 n);
-extern s16 D_800A4E9A;
-extern u8 *D_800762B0;
+extern s16 g_SuspendedBgmSeq;
+extern u8 *g_SeqKeyStatus;
 extern u8 g_SeqVoiceKeyed;
 
 extern s32 ClaimSpuTransfer();
@@ -205,11 +205,11 @@ extern s32 CancelBankUpload();
 extern s32 g_CdAudioHead;
 extern s32 g_CdAudioTail;
 extern u8 g_CdAudioStatus;
-extern u8 D_8006ADD8[];
+extern u8 g_ReverbDepthTable[];
 extern s16 g_ReverbDepth;
-extern s32 D_800A4ECC;
-extern u16 D_800A4ED4;
-extern u16 D_800A4ED6;
+extern s32 g_ReverbAttr;
+extern u16 g_ReverbAttrDepthL;
+extern u16 g_ReverbAttrDepthR;
 extern void SpuSetReverbModeParam();
 
 extern void PlayCdTrack(s32 n);
@@ -220,8 +220,8 @@ extern Ch60 g_SeqVoice[];
 
 extern s32 SpuIsTransferCompleted(s32 n);
 
-extern u16 D_8006A9C8[];
-extern u16 D_800A4EE2;
+extern u16 g_MusicDuckRates[];
+extern u16 g_MusicDuckStep;
 typedef struct { u8 pad0[0x20]; s32 unk20; s32 unk24; s32 unk28; s32 unk2C; s16 unk30; u8 pad32[5]; u8 unk37; u8 unk38; u8 pad39[0x1B]; } Chan54;
 
 extern void StopSfxTrackVoices(s32 k, s16 n);
@@ -229,28 +229,28 @@ extern void StopSfxTrackVoices(s32 k, s16 n);
 extern void KeyOffSfxVoice(void *c, s16 n);
 extern void CancelCdAudioRequest(s16 n);
 extern void SpuNSetVoiceAttr(s32 n, void *a);
-extern s32 D_800A63E8;
+extern s32 g_CdTrack;
 extern void StopAllSfx(void);
 
 extern void PauseSeq(s32 n);
 
-extern u16 D_8006A9EC[];
+extern u16 g_MusicUndimRates[];
 extern u16 g_BgmIndex;
 
 extern s32 CdGetToc(void *p);
-extern s8 D_8006AEF5;
+extern s8 g_CdAudioLock;
 extern s32 g_BgmLoadStep;
-extern s32 D_8007610C;
-extern s32 D_80076114;
+extern s32 g_CdTrackReports;
+extern s32 g_CdAudioResult;
 extern u8 g_CdAudioError;
-extern s32 D_80078F20;
-extern s32 D_800A5BC8;
-extern u8 D_800A63E4;
-extern s32 D_800A6544;
-extern u8 D_800C7D30[];
+extern s32 g_CdAudioReqIds4;
+extern s32 g_CdTrackCount;
+extern u8 g_CdTrackWatch;
+extern s32 g_BgmCancelWait;
+extern u8 g_CdToc[];
 
 extern void PauseBgm(void);
-extern u16 D_8006A9D4[];
+extern u16 g_MusicDimRates[];
 
 extern void StopSfxTrack(u16 a);
 
@@ -261,23 +261,23 @@ extern void UpdateSfxVoices(void);
 extern void UpdateSfxTracks(void);
 
 extern u8 g_LoopSfxFlags;
-extern s8 D_800760D0;
-extern s8 D_800760D4;
-extern s8 D_800760D8;
-extern s8 D_800760DC;
+extern s8 g_LoopSfxLevel0;
+extern s8 g_LoopSfxLevel1;
+extern s8 g_LoopSfxLevel2;
+extern s8 g_LoopSfxLevel3;
 extern void UpdateLoopSfx();
 
 extern s32 g_StageImageEntry;
-extern s32 D_80078E88;
+extern s32 g_CrestCount;
 extern s32 g_LoadQueueState;
-extern s16 D_800B9ECA;
+extern s16 g_SeqPlayerSongVolume;
 extern void SortPresetObjectGBody();
 extern s32 GainStat3();
 extern void GsGetLw(void *coord, void *m);
 
 extern void ClearStageSfxTable(void);
 
-extern u16 D_8006A9E0[];
+extern u16 g_MusicUnduckRates[];
 
 typedef struct { u8 b0, b1, b2, b3, b4, b5, b6, b7; s32 w[10]; } Req;
 extern Req g_CdAudioRing[];
@@ -314,9 +314,9 @@ extern void ApplyBgColor(void);
 extern u16 g_Pad0PrevHeld;
 extern u16 g_Pad0Held;
 extern s32 g_Clock;
-extern s8 D_800AF7C2;
-extern s8 D_800AF7C3;
-extern s8 D_800AF7C4;
+extern s8 g_WorkBgColorR;
+extern s8 g_WorkBgColorG;
+extern s8 g_WorkBgColorB;
 typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } Mtx;
 
 /* Controller state, one per port (0x4C bytes) */
@@ -326,23 +326,23 @@ typedef struct {
     /* 0x08 */ u8 data[0x44]; /* receive buffer handed to PadInitDirect */
 } Pad;
 extern Pad g_Pads[2];
-extern s32 D_800A4ED0;
+extern s32 g_ReverbAttrMode;
 extern s32 DrawPrimG3();
 extern s32 DrawPrimGT3();
 extern void DrawFadeWhite(u8 a, s32 b);
 extern void RotMatrixZYX(void *r, void *m);
-extern s32 D_80078EE8;
+extern s32 g_Stat0Exp;
 typedef struct { s16 lo; s16 hi; } Pair;
-extern Pair g_BankSlotMap[]; /* 0x79 pairs; D_800C532A is the hi half */
-extern u8 D_800C532A[];
+extern Pair g_BankSlotMap[]; /* 0x79 pairs; g_BankSlotMapTag is the hi half */
+extern u8 g_BankSlotMapTag[];
 extern u8 g_StateSlots[];
 extern s32 GetLevelCap(void);
 extern void ApplyMatrixLV();
-extern s32 D_800747C8;
-extern u8 D_800B9A64;
+extern s32 g_RumbleBlocked;
+extern u8 g_WorkDemoActive;
 extern s32 g_RumbleScript;
-extern u8 D_800747C4;
-extern u8 D_800747C5;
+extern u8 g_RumbleScriptStep;
+extern u8 g_RumbleScriptFrames;
 extern void ApplyLight();
 extern s16 EaseValueStep(s16 a, s16 b, s16 c);
 extern s16 EaseAngleStepRec(s16 a, s16 b, s16 c, s16 *p);
@@ -352,7 +352,7 @@ void ClearBankMap(void) {
     u32 i;
     for (i = 0; i < 0x1E4; i += 4) {
         *(s16 *)((u8 *)g_BankSlotMap + i) = v;
-        *(s16 *)(D_800C532A + i) = v;
+        *(s16 *)(g_BankSlotMapTag + i) = v;
     }
 }
 
@@ -384,18 +384,18 @@ void InitSound(void)
     SpuReserveReverbWorkArea(1);
     SetReverbMode(4);
     SpuSetReverb(1);
-    func_80037D98();
+    InitSequencer();
 
-    D_800A4E68 = 0x3C;
-    D_800A4E6C = 0x2F;
+    g_ReverbDelay = 0x3C;
+    g_ReverbDelayDepth = 0x2F;
     D_800A4E6E = 0x2F;
-    D_800A4E70 = 1;
+    g_ReverbDelayOn = 1;
     g_SfxTickPending = 1;
     g_SoundStereo = 1;
-    D_800A4EF6 = 1;
-    D_800A463C = 0x1010;
+    g_ReverbLevel = 1;
+    g_SoundSlotSpuAddr = 0x1010;
     g_SoundVSyncCount = 0;
-    D_800A4E7A = 0;
+    g_ReverbSlideOn = 0;
     D_800A46E4 = 0;
     g_SoundSlot[0].spuAddr = 0x10000;
     g_SoundSlot[1].spuAddr = 0x14000;
@@ -422,11 +422,11 @@ void InitSound(void)
         ch->unk4 = 0;
         ch->unk40 = 0;
         ch->unk50 = 0;
-        D_800A4C68[i].unk0 = voice;
-        D_800A4C68[i].unk4 = 0;
-        D_800A4C68[i].unk5 = 0;
+        g_SfxVoiceAttrVoice[i].unk0 = voice;
+        g_SfxVoiceAttrVoice[i].unk4 = 0;
+        g_SfxVoiceAttrVoice[i].unk5 = 0;
     }
-    func_8002CC4C();
+    ClearToneCaches();
 
     g_SfxVolume = 0x7F;
     g_MusicVolume = 0x7F;
@@ -444,13 +444,13 @@ void InitSound(void)
     g_SfxMuteTimer = 0;
     g_NextBgm = 0;
     g_StartBgm = 0;
-    D_800A4F1D = 0;
+    g_SeqLock = 0;
     g_SoundRand = 0;
-    D_800A4EE6 = 0;
+    g_MusicDuckFlags = 0;
     g_MusicDuck = 0x4000;
-    D_800A4EE4 = 0x4000;
+    g_MusicDuckTarget = 0x4000;
     g_SoundFrameHook = 0;
-    D_800A4F16 = 0;
+    g_MusicVolumeDirty = 0;
     ResetBankLoader();
     ResetSpuOwner();
     SpuSetReverbVoice(0, 0xFFFFFF);
@@ -458,7 +458,7 @@ void InitSound(void)
     env.queueing = 0;
     SpuSetEnv(&env);
     g_BgmExtraParts = 0;
-    D_800A4F1E = 0;
+    g_BgmBlocked = 0;
     InitCdAudio();
     ClearBgmLoadQueue();
 }
@@ -467,7 +467,7 @@ typedef struct {
     s16 flag;
     u8 pad2[14];
 } Ent10;
-extern Ent10 D_800B97D8[];
+extern Ent10 g_WorkImageQueue[];
 extern s32 g_LoadKey;
 extern s32 D_800AE6F0;
 extern s32 D_800AE6F8;
@@ -479,8 +479,8 @@ extern s32 D_800AE748;
 extern s32 D_800AE74C;
 extern s8 D_800AE798;
 extern s8 D_800AE799;
-extern u8 *D_8006A970[];
-extern s32 D_80065504[];
+extern u8 *g_ToneCaches[];
+extern s32 g_ToneCacheSizes[];
 typedef struct { s32 w[9]; } Blk24;
 extern Blk24 g_ContinueMapRecord;
 extern s32 SetSoundMode(s32 a);
@@ -505,19 +505,19 @@ extern s32 StageAlwaysReloads(s32 n);
 extern s32 rand(void);
 extern void LoadStateSlot(s32 a);
 
-extern u8 D_800C6E2A[];
+extern u8 g_SeqVoiceOn[];
 typedef struct { u8 flag; } Flag8;
-extern Flag8 D_80076242;
+extern Flag8 g_StreamQueueXferBusy;
 extern void OpenStreamedMusic(void);
 
-extern s32 D_80074808;
-extern u16 D_800A4E8A;
-extern s16 D_800A4EF4;
-extern s16 D_800A46B8;
-extern u8 D_80075AC0[];
-extern s16 D_8006A9BC[];
-extern u16 D_8006A9B0[];
-extern Mtx D_800AF648;
+extern s32 g_WipeBarPrims;
+extern u16 g_BgmStopTimer;
+extern s16 g_CdFadeOutVolume;
+extern s16 g_CdFadeOutStep;
+extern u8 g_CardSummaries[];
+extern s16 g_BgmFadeOutRates[];
+extern u16 g_BgmFadeOutTimes[];
+extern Mtx g_WorkWsm;
 extern s32 rsin(s32 a);
 extern s32 rcos(s32 a);
 extern s32 ratan2(s32 y, s32 x);
@@ -530,26 +530,26 @@ extern void ZeroFill(void *p, s32 size); /* zero-fills size bytes */
 extern void StopMusic(void);
 extern void SetSeqFade(s32 i, s16 a, s16 b, s16 c);
 
-extern s32 func_800381E4(s32 a, s32 b);
+extern s32 IsSeqFading(s32 a, s32 b);
 
 extern void StopScriptSfx(u8 *a, s32 n);
 extern void DimScriptSfx(u8 *p);
 
-extern u8 D_800C6E2E[];
+extern u8 g_SeqVoiceFixRelease[];
 extern void SpuSetVoiceRR(s32 ch, s32 rr);
 
-extern s32 func_8002FF0C(s32 a, s32 b);
+extern s32 OpenSoundBankStep(s32 a, s32 b);
 extern void SetReverbDepth(s16 n);
 
-void func_8002CC4C(void) {
+void ClearToneCaches(void) {
     s32 i;
     s32 k;
     u8 **pp;
     u8 *q;
-    pp = D_8006A970;
+    pp = g_ToneCaches;
     for (i = 0; i < 4; i++, pp++) {
         q = *pp;
-        for (k = 0; k < D_80065504[i]; ) {
+        for (k = 0; k < g_ToneCacheSizes[i]; ) {
             k++;
             q[0xA] = 0;
             q += 0xC;
@@ -613,35 +613,35 @@ void SoundVSync(void) {
     *q += 1;
     n = g_StartBgm;
     if (n != 0) {
-        D_8006A990 = n;
+        g_QueuedBgmId = n;
         PlayBgm(n);
         g_StartBgm = 0;
     }
-    f = D_800A4EE6;
+    f = g_MusicDuckFlags;
     if (f & 1) {
-        e = D_800A4EE4;
-        D_800A4F16 = 1;
+        e = g_MusicDuckTarget;
+        g_MusicVolumeDirty = 1;
         if ((u16)e < g_MusicDuck) {
-            t = g_MusicDuck - D_800A4EE2;
+            t = g_MusicDuck - g_MusicDuckStep;
             g_MusicDuck = t;
             t = (u16)e < (u16)t;
         } else {
-            t = g_MusicDuck + D_800A4EE2;
+            t = g_MusicDuck + g_MusicDuckStep;
             g_MusicDuck = t;
             t = (u16)t < (u16)e;
         }
         if (!t) {
             g_MusicDuck = e;
-            D_800A4EE6 = f & 0xFE;
+            g_MusicDuckFlags = f & 0xFE;
         }
     }
     SpuRGetAllKeysStatus(0, 0x17, &g_VoiceKeyStatus);
     if (g_BgmFlags & 8) {
         UpdateBgm();
-        c = D_800A4E8A;
+        c = g_BgmStopTimer;
         if (c != 0) {
             c--;
-            D_800A4E8A = c;
+            g_BgmStopTimer = c;
             if (c == 0) {
                 StopBgm();
             }
@@ -672,8 +672,8 @@ void SfxTick(void) {
 }
 
 extern u8 g_MergedSfxFlags;
-extern s16 D_800A4E76;
-extern s16 D_800A4E78;
+extern s16 g_ReverbDepthTarget;
+extern s16 g_ReverbDepthStep;
 extern void StepCdFadeOut(void);
 extern s32 FlushMergedSfx(void);
 
@@ -701,24 +701,24 @@ void UpdateSound(void) {
     if (g_SoundFrameHook != 0) {
         PS1_FN((void (*)(void))g_SoundFrameHook)();
     }
-    if (D_800A4E70 != 0) {
-        if (--D_800A4E68 == 0) {
-            D_800A4E70 = 0;
-            SetReverbDepth(D_800A4E6C);
+    if (g_ReverbDelayOn != 0) {
+        if (--g_ReverbDelay == 0) {
+            g_ReverbDelayOn = 0;
+            SetReverbDepth(g_ReverbDelayDepth);
         }
     }
-    f = &D_800A4E7A;
+    f = &g_ReverbSlideOn;
     if (*f != 0) {
-        tgt = D_800A4E76;
+        tgt = g_ReverbDepthTarget;
         cur = g_ReverbDepth;
         if (tgt > cur) {
-            if (cur < tgt - D_800A4E78) {
-                g_ReverbDepth = cur + D_800A4E78;
+            if (cur < tgt - g_ReverbDepthStep) {
+                g_ReverbDepth = cur + g_ReverbDepthStep;
             } else {
                 goto snap;
             }
-        } else if (tgt + D_800A4E78 < cur) {
-            g_ReverbDepth = cur - D_800A4E78;
+        } else if (tgt + g_ReverbDepthStep < cur) {
+            g_ReverbDepth = cur - g_ReverbDepthStep;
         } else {
 snap:
             g_ReverbDepth = tgt;
@@ -730,31 +730,31 @@ snap:
 
 void SetReverbMode(s16 mode) {
     register s32 *r;
-    r = &D_800A4ECC;
+    r = &g_ReverbAttr;
     *r = 1;
-    D_800A4ED0 = mode;
-    D_800A4ED4 = 0;
-    D_800A4ED6 = 0;
+    g_ReverbAttrMode = mode;
+    g_ReverbAttrDepthL = 0;
+    g_ReverbAttrDepthR = 0;
     SpuSetReverbModeParam(r);
 }
 
 void SetReverbDepth(s16 n) {
     u16 v;
     register s32 *r;
-    v = *(u16 *)(D_8006ADD8 + n * 2);
-    r = &D_800A4ECC;
+    v = *(u16 *)(g_ReverbDepthTable + n * 2);
+    r = &g_ReverbAttr;
     *r = 6;
     g_ReverbDepth = n;
-    D_800A4ED4 = v;
-    D_800A4ED6 = v;
+    g_ReverbAttrDepthL = v;
+    g_ReverbAttrDepthR = v;
     SpuSetReverbModeParam(r, r);
 }
 
 void StepCdFadeOut(void) {
     register s32 *p = &g_SoundSlot[4].spuAddr;
     s32 v = *p;
-    SsSetSerialVol(0, (v * D_800A4EF4) >> 16, (v * D_800A4EF4) >> 16);
-    v -= D_800A46B8;
+    SsSetSerialVol(0, (v * g_CdFadeOutVolume) >> 16, (v * g_CdFadeOutVolume) >> 16);
+    v -= g_CdFadeOutStep;
     if (v <= 0) {
         g_CdFadeOut = 0;
         StopMusic();
@@ -863,7 +863,7 @@ void PlaySoundFor(u16 id, u16 b, u16 c) {
     }
 }
 
-s32 func_8002D678(s32 a, s32 b) {
+s32 PlaySfxHandle(s32 a, s32 b) {
     s32 r;
     u32 id = a & 0xFFFF;
     g_SoundLock = 1;
@@ -880,7 +880,7 @@ s32 func_8002D678(s32 a, s32 b) {
 extern u8 g_SfxTable[];
 extern s32 ResolveSfxAlias(u8 *p);
 
-void func_8002D6D8(u32 a) {
+void StopSfxHandle(u32 a) {
     u32 v;
     u8 *p;
     ((u8 *)g_SoundChan)[0x82F] = 1;
@@ -919,36 +919,36 @@ void func_8002D6D8(u32 a) {
 void SoundNop(void) {
 }
 
-void func_8002D7FC(s32 a) {
-    D_800A4E7C = a;
+void SetBgmFile(s32 a) {
+    g_BgmFile = a;
 }
 
-u16 func_8002D80C(void) {
+u16 GetQueuedBgmId(void) {
     if (g_BgmFlags & 1) {
-        return D_8006A990;
+        return g_QueuedBgmId;
     }
     return 0;
 }
 
-void func_8002D834(void) {
-    D_8006A990 = 0;
+void ClearQueuedBgmId(void) {
+    g_QueuedBgmId = 0;
 }
 
 s32 SetCustomBgmData(s32 v) {
-    return D_800760E0 = v;
+    return g_CustomBgmData = v;
 }
 
 s16 InitMovieSound(void) {
-    D_800760E4 = 0x64;
+    g_MovieVolume = 0x64;
     SsSetSerialAttr(0, 1, 0);
-    SsSetSerialVol(0, D_800760E4, D_800760E4);
-    return D_800760E4;
+    SsSetSerialVol(0, g_MovieVolume, g_MovieVolume);
+    return g_MovieVolume;
 }
 
 s32 FadeOutMovieSound(void) {
-    D_800760EC = 6;
+    g_MovieFadeStep = 6;
     g_SoundFrameHook = (s32)PS1_FN_ADDR(StepMovieFade);
-    D_800760E8 = 0;
+    g_MovieFadeCount = 0;
     return 0x10;
 }
 
@@ -962,16 +962,16 @@ void StopMusicForBgm(void);
 s32 OpenSeq(s32 a, s16 b, s32 c);
 void SetSeqVolume(s32 i, s16 v);
 void MuteSeqChannel(s32 a, s32 b);
-extern s16 D_800A4E84;
-extern u16 D_800A4EA0;
-extern u16 D_80068B66[];
+extern s16 g_BgmVolume;
+extern u16 g_SuspendedBgmIndex;
+extern u16 g_BgmTableFlags[];
 extern s16 g_BgmTable[];
-extern u16 D_80068B5E[];
-extern s16 D_80068B60[];
-extern s16 D_80068B62[];
+extern u16 g_BgmTableVolume[];
+extern s16 g_BgmTableFile[];
+extern s16 g_BgmTableSeqIndex[];
 typedef struct { u16 v; } U16R;
-extern U16R D_80065438[];
-extern s32 D_800652F0[];
+extern U16R g_BgmFileVab[];
+extern s32 g_MusicVabAddrs[];
 
 void PlayBgm(u32 n) {
     s32 i;
@@ -995,36 +995,36 @@ void PlayBgm(u32 n) {
     if (!(g_BgmFlags & 0x20)) {
         return;
     }
-    if (D_800A4F1E != 0) {
+    if (g_BgmBlocked != 0) {
         return;
     }
     if ((u16)n == 0x18E) {
-        p = D_800760E0;
+        p = g_CustomBgmData;
     } else {
-        h = D_80068B62[i * 8];
+        h = g_BgmTableSeqIndex[i * 8];
         if (h != 0) {
-            off = *(s32 *)(h * 4 + D_800A4E7C);
+            off = *(s32 *)(h * 4 + g_BgmFile);
             if (off == 0) {
                 return;
             }
-            p = D_800A4E7C + off + 4;
+            p = g_BgmFile + off + 4;
         } else {
-            p = D_800A4E7C + 0x10;
+            p = g_BgmFile + 0x10;
         }
     }
     ea2 = &g_SuspendedBgmFlags;
-    vol = D_800652F0[D_80065438[D_80068B60[i * 8]].v];
-    if ((*ea2 & 4) && D_800A4EA0 == i) {
-        D_800A4EA0 = 0;
+    vol = g_MusicVabAddrs[g_BgmFileVab[g_BgmTableFile[i * 8]].v];
+    if ((*ea2 & 4) && g_SuspendedBgmIndex == i) {
+        g_SuspendedBgmIndex = 0;
         g_BgmFlags = *ea2;
         *ea2 = 0;
         g_BgmFlags |= 4;
         g_BgmIndex = i;
-        D_800A4E8A = 0;
-        g_BgmSeq = D_800A4E9A;
-        D_800A4E84 = *(u16 *)((u8 *)D_80068B5E + g_BgmIndex * 16);
+        g_BgmStopTimer = 0;
+        g_BgmSeq = g_SuspendedBgmSeq;
+        g_BgmVolume = *(u16 *)((u8 *)g_BgmTableVolume + g_BgmIndex * 16);
         SetSeqFade(g_BgmSeq, 0, 0x4000, 0x111);
-        SetSeqVolume(g_BgmSeq, D_800A4E84);
+        SetSeqVolume(g_BgmSeq, g_BgmVolume);
         PlaySeq(g_BgmSeq);
         g_BgmFlags |= 9;
         return;
@@ -1050,30 +1050,30 @@ void PlayBgm(u32 n) {
     }
     fl = &g_BgmFlags;
     *fl = (*fl & 0x20) | 4;
-    D_800A4E84 = *(u16 *)((u8 *)D_80068B5E + i * 16);
+    g_BgmVolume = *(u16 *)((u8 *)g_BgmTableVolume + i * 16);
     g_BgmIndex = i;
-    if (*(u16 *)((u8 *)D_80068B66 + i * 16) & 1) {
+    if (*(u16 *)((u8 *)g_BgmTableFlags + i * 16) & 1) {
         *fl |= 0x100;
     } else {
         *fl &= ~0x100;
     }
     r2 = &g_BgmSeq;
-    SetSeqVolume(*r2, D_800A4E84);
-    D_800A4E8A = 0;
+    SetSeqVolume(*r2, g_BgmVolume);
+    g_BgmStopTimer = 0;
     PlaySeq(*r2);
     g_BgmFlags |= 9;
 }
 
-extern s16 D_8006A982;
-extern u8 D_8006A984;
-extern u8 D_8006A988[];
+extern s16 g_MergedSfxCount;
+extern u8 g_MergedSfxLevel;
+extern u8 g_MergedSfxWeights[];
 void SetLoopSfxLevel(s32 n, s32 v);
 s32 PlaySfxSingle(s32 a, u8 *p, u32 f);
 s32 PlaySfxRestart(s32 a, u8 *p, s32 flags0);
 extern s32 PlaySfxPoly(s32 a, u8 *p, s32 c, s32 d);
 extern s32 PlaySfxPerOwner(s32 a, u8 *p, s32 c);
 extern s32 PlayScriptSfx(s32 a, u8 *p, s32 c);
-extern void func_8002F248(u8 *p, s32 c);
+extern void PlaySfxVariant(u8 *p, s32 c);
 
 s32 PlaySfx(u32 a, s32 b) {
     u8 *p;
@@ -1119,14 +1119,14 @@ s32 PlaySfx(u32 a, s32 b) {
         r = PlayScriptSfx(a, p, b & 0xFFFF);
         break;
     case 2:
-        func_8002F248(p, b & 0xFFFF);
+        PlaySfxVariant(p, b & 0xFFFF);
         break;
     case 11:
         if (g_MergedSfxFlags & 4) {
-            D_8006A982 = D_8006A982 + D_8006A988[b & 7] - 2;
+            g_MergedSfxCount = g_MergedSfxCount + g_MergedSfxWeights[b & 7] - 2;
         } else {
             g_MergedSfxFlags |= 4;
-            D_8006A982 = D_8006A988[b & 7];
+            g_MergedSfxCount = g_MergedSfxWeights[b & 7];
         }
         if ((b & 7) == 6) {
             g_MergedSfxFlags |= 1;
@@ -1136,8 +1136,8 @@ s32 PlaySfx(u32 a, s32 b) {
         break;
     case 12:
         g_MergedSfxFlags |= 8;
-        if (D_8006A984 < (u8)b % 128) {
-            D_8006A984 = b & 0x7F;
+        if (g_MergedSfxLevel < (u8)b % 128) {
+            g_MergedSfxLevel = b & 0x7F;
         }
         break;
     case 13:
@@ -1164,8 +1164,8 @@ s32 PlaySfx(u32 a, s32 b) {
 }
 
 extern u8 g_MergedSfxFlags;
-extern s16 D_8006A982;
-extern u8 D_8006A984;
+extern s16 g_MergedSfxCount;
+extern u8 g_MergedSfxLevel;
 
 s32 FlushMergedSfx(void) {
     s32 var_a0;
@@ -1177,24 +1177,24 @@ s32 FlushMergedSfx(void) {
             g_MergedSfxFlags &= 0xF8;
         }
         if (g_MergedSfxFlags & 7) {
-            if (D_8006A982 <= 0) {
+            if (g_MergedSfxCount <= 0) {
                 var_a0 = 0x710;
             } else {
                 var_a0 = 0x711;
-                if (D_8006A982 >= 4) {
+                if (g_MergedSfxCount >= 4) {
                     var_a0 = 0x712;
                 }
             }
             PlaySfx(var_a0, 0);
-            D_8006A982 = 0;
+            g_MergedSfxCount = 0;
             g_MergedSfxFlags &= 0xF8;
         }
     }
     var_v0 = g_MergedSfxFlags & 8;
     if (var_v0 != 0) {
-        if (D_8006A984 != 0) {
-            PlaySfx(0xA75, D_8006A984 | 0x1000);
-            D_8006A984 = 0;
+        if (g_MergedSfxLevel != 0) {
+            PlaySfx(0xA75, g_MergedSfxLevel | 0x1000);
+            g_MergedSfxLevel = 0;
             g_MergedSfxFlags |= 0x10;
         } else {
             g_MergedSfxFlags &= 0xEF;
@@ -1222,16 +1222,16 @@ void SetCdMono(void);
 void SetCdStereo(void);
 void FadeOutMusic(s32 n);
 void FadeOutBgm(u16 n);
-void func_8002E79C(s32 n);
-void func_8002E818(s32 n);
-void func_8002E8DC(s32 n);
-void func_8002E94C(s32 n);
+void DuckMusic(s32 n);
+void DimMusic(s32 n);
+void UnduckMusic(s32 n);
+void UndimMusic(s32 n);
 void PauseMusic(void);
 void ResumeMusic(void);
 void StopMusicAndSfx(void);
 s32 StopCdAudioCmd(void);
 void StopSfx(s32 a);
-void func_8002EFD0(void);
+void FadeOutAllSfx(void);
 void ClearSoundTimers(void);
 void DimSfx(void);
 void UndimSfx(void);
@@ -1239,7 +1239,7 @@ void SilenceSfx(void);
 void UnsilenceSfx(void);
 void ReleaseSfx(s32 a);
 void UnmuteSeqChannel(s32 i, s32 j);
-extern u8 D_8006A994[];
+extern u8 g_SoundVolumeLevels[];
 
 void DoSoundCommand(u32 a0, s32 b, s32 c) {
     u16 a = a0;
@@ -1262,11 +1262,11 @@ void DoSoundCommand(u32 a0, s32 b, s32 c) {
         g_BgmExtraParts = 0;
         g_LoopSfxFlags = 0;
         g_MergedSfxFlags = 0;
-        D_8006A982 = 0;
-        D_8006A984 = 0;
-        D_800A4EE6 = 0;
+        g_MergedSfxCount = 0;
+        g_MergedSfxLevel = 0;
+        g_MusicDuckFlags = 0;
         g_SfxMuteTimer = 0x1E;
-        D_800A4F1E = 0;
+        g_BgmBlocked = 0;
         break;
     case 3:
         ClearSoundTimers();
@@ -1282,12 +1282,12 @@ void DoSoundCommand(u32 a0, s32 b, s32 c) {
     case 6:
     case 16:
     case 31:
-        D_800A4EF6 = 2;
+        g_ReverbLevel = 2;
         break;
     case 7:
     case 17:
     case 32:
-        D_800A4EF6 = 1;
+        g_ReverbLevel = 1;
         break;
     case 11:
         if (g_SoundStereo != 0) {
@@ -1309,18 +1309,18 @@ void DoSoundCommand(u32 a0, s32 b, s32 c) {
         ResumeMusic();
         break;
     case 18:
-        func_8002E79C((u16)b);
+        DuckMusic((u16)b);
         break;
     case 19:
-        func_8002E8DC((u16)b);
+        UnduckMusic((u16)b);
         break;
     case 20:
         SilenceSfx();
-        func_8002E818(0);
+        DimMusic(0);
         break;
     case 21:
         UnsilenceSfx();
-        func_8002E94C(0);
+        UndimMusic(0);
         break;
     case 22:
         StopCdAudioCmd();
@@ -1337,7 +1337,7 @@ void DoSoundCommand(u32 a0, s32 b, s32 c) {
         UndimSfx();
         break;
     case 28:
-        func_8002EFD0();
+        FadeOutAllSfx();
         break;
     case 29:
         g_SfxEnabled = 0;
@@ -1346,12 +1346,12 @@ void DoSoundCommand(u32 a0, s32 b, s32 c) {
         g_SfxEnabled = 1;
         break;
     case 33:
-        t = D_8006A994[b & 7];
-        D_800A4F16 = 1;
+        t = g_SoundVolumeLevels[b & 7];
+        g_MusicVolumeDirty = 1;
         g_MusicVolume = t;
         break;
     case 34:
-        g_SfxVolume = D_8006A994[b & 7];
+        g_SfxVolume = g_SoundVolumeLevels[b & 7];
         break;
     case 35:
         {
@@ -1393,7 +1393,7 @@ void DoSoundCommand(u32 a0, s32 b, s32 c) {
         break;
     case 39:
         if (g_BgmFlags & 1) {
-            D_8006A990 = 0;
+            g_QueuedBgmId = 0;
             g_NextBgm = b;
         } else {
             PlayBgm((u16)b);
@@ -1403,10 +1403,10 @@ void DoSoundCommand(u32 a0, s32 b, s32 c) {
         g_BgmExtraParts = 0;
         break;
     case 40:
-        D_800A4F1E = 1;
+        g_BgmBlocked = 1;
         break;
     case 41:
-        D_800A4F1E = 0;
+        g_BgmBlocked = 0;
         StopAllSfx();
         break;
     }
@@ -1432,8 +1432,8 @@ void SetCdStereo(void) {
     g_SoundStereo = 1;
 }
 
-extern u16 D_8006A99C[];
-extern u8 D_8006AEEC;
+extern u16 g_CdFadeOutSteps[];
+extern u8 g_CdAudioVolume;
 void FadeOutBgm(u16 n);
 
 void FadeOutMusic(s32 n) {
@@ -1444,15 +1444,15 @@ void FadeOutMusic(s32 n) {
     } else if (g_CdAudioReqIds[0] != 0) {
         k = n;
         if (k < 5) {
-            v = D_8006A99C[k * 2];
+            v = g_CdFadeOutSteps[k * 2];
         } else {
             v = 0x1F;
         }
-        D_800A46B8 = v;
+        g_CdFadeOutStep = v;
         g_SoundSlot[4].spuAddr = 0xFFFF;
         g_CdFadeOut = 1;
-        v = D_8006AEEC;
-        D_800A4EF4 = v;
+        v = g_CdAudioVolume;
+        g_CdFadeOutVolume = v;
     }
 }
 
@@ -1463,14 +1463,14 @@ void FadeOutBgm(u16 n) {
             if (k >= 5) {
                 k = 4;
             }
-            SetSeqFade(g_BgmSeq, 0, 0, D_8006A9BC[k]);
-            D_800A4E8A = D_8006A9B0[k];
+            SetSeqFade(g_BgmSeq, 0, 0, g_BgmFadeOutRates[k]);
+            g_BgmStopTimer = g_BgmFadeOutTimes[k];
         }
     }
 }
 
-void func_8002E79C(s32 n) {
-    register u8 *p = &D_800A4EE6;
+void DuckMusic(s32 n) {
+    register u8 *p = &g_MusicDuckFlags;
     u8 f = *p;
     u8 g;
     u16 t;
@@ -1482,13 +1482,13 @@ void func_8002E79C(s32 n) {
                 n = 4;
             }
             g_MusicDuck = 0x4000;
-            D_800A4EE4 = 0x2FFF;
-            t = D_8006A9C8[n & 0xFFFF]; *p = f | 3; D_800A4EE2 = t;
+            g_MusicDuckTarget = 0x2FFF;
+            t = g_MusicDuckRates[n & 0xFFFF]; *p = f | 3; g_MusicDuckStep = t;
         }
     }
 }
 
-void func_8002E818(s32 n) {
+void DimMusic(s32 n) {
     register u8 *p;
     u8 f;
     u8 g;
@@ -1496,7 +1496,7 @@ void func_8002E818(s32 n) {
     if ((g_BgmFlags & 4) && g_BgmIndex == 0x3E) {
         PauseBgm();
     }
-    p = &D_800A4EE6;
+    p = &g_MusicDuckFlags;
     f = *p;
     if (!(f & 4)) {
         g = f | 4;
@@ -1507,16 +1507,16 @@ void func_8002E818(s32 n) {
                 n = 4;
             }
             g_MusicDuck = 0x4000;
-            D_800A4EE4 = 0x2000;
-            t = D_8006A9D4[n & 0xFFFF];
+            g_MusicDuckTarget = 0x2000;
+            t = g_MusicDimRates[n & 0xFFFF];
             *p = f | 5;
-            D_800A4EE2 = t;
+            g_MusicDuckStep = t;
         }
     }
 }
 
-void func_8002E8DC(s32 n) {
-    register u8 *p = &D_800A4EE6;
+void UnduckMusic(s32 n) {
+    register u8 *p = &g_MusicDuckFlags;
     u8 f = *p;
     u16 t;
     if (f & 2) {
@@ -1525,13 +1525,13 @@ void func_8002E8DC(s32 n) {
             if ((u32)(n & 0xFFFF) >= 5) {
                 n = 4;
             }
-            D_800A4EE4 = 0x4000;
-            t = D_8006A9E0[n & 0xFFFF]; *p = (f & 0xFD) | 1; D_800A4EE2 = t;
+            g_MusicDuckTarget = 0x4000;
+            t = g_MusicUnduckRates[n & 0xFFFF]; *p = (f & 0xFD) | 1; g_MusicDuckStep = t;
         }
     }
 }
 
-void func_8002E94C(s32 n) {
+void UndimMusic(s32 n) {
     register u8 *p;
     u8 f;
     u8 g;
@@ -1539,7 +1539,7 @@ void func_8002E94C(s32 n) {
     if ((g_BgmFlags & 4) && g_BgmIndex == 0x3E && (g_BgmFlags & 0x10)) {
         ResumeBgm(g_BgmFlags);
     }
-    p = &D_800A4EE6;
+    p = &g_MusicDuckFlags;
     f = *p;
     if (f & 4) {
         g = f & 0xFB;
@@ -1548,8 +1548,8 @@ void func_8002E94C(s32 n) {
             if ((u32)(n & 0xFFFF) >= 5) {
                 n = 4;
             }
-            D_800A4EE4 = 0x4000;
-            t = D_8006A9EC[n & 0xFFFF]; *p = (f & 0xFB) | 1; D_800A4EE2 = t;
+            g_MusicDuckTarget = 0x4000;
+            t = g_MusicUndimRates[n & 0xFFFF]; *p = (f & 0xFB) | 1; g_MusicDuckStep = t;
         }
     }
 }
@@ -1558,7 +1558,7 @@ void PauseBgm(void) {
     register u16 *f = &g_BgmFlags;
     if (*f & 4) {
         if ((IsSeqPlaying(g_BgmSeq) << 16) != 0) {
-            if (func_800381E4(g_BgmSeq, 0) != 0) {
+            if (IsSeqFading(g_BgmSeq, 0) != 0) {
                 StopBgm();
             } else {
                 PauseSeq(g_BgmSeq);
@@ -1578,7 +1578,7 @@ void ResumeBgm(u16 flags) {
 
 void PauseMusic(void) {
     if ((g_BgmFlags & 4) && (IsSeqPlaying(g_BgmSeq) << 16) != 0) {
-        if (func_800381E4(g_BgmSeq, 0) != 0) {
+        if (IsSeqFading(g_BgmSeq, 0) != 0) {
             StopBgm();
         } else {
             PauseSeq(g_BgmSeq);
@@ -1596,25 +1596,25 @@ void ResumeMusic(void) {
     }
 }
 
-extern u16 D_800A4EA0;
-extern u16 D_80068B66[];
+extern u16 g_SuspendedBgmIndex;
+extern u16 g_BgmTableFlags[];
 void StopSeq(s32 i);
 
 void StopBgm(void) {
     g_NextBgm = 0;
     g_StartBgm = 0;
-    D_800A4E8A = 0;
+    g_BgmStopTimer = 0;
     if (g_BgmFlags & 4) {
-        if ((IsSeqPlaying(g_BgmSeq) << 16) != 0 && (D_80068B66[g_BgmIndex * 8] & 1)) {
+        if ((IsSeqPlaying(g_BgmSeq) << 16) != 0 && (g_BgmTableFlags[g_BgmIndex * 8] & 1)) {
             if (g_SuspendedBgmFlags & 4) {
-                CloseSeq(D_800A4E9A);
+                CloseSeq(g_SuspendedBgmSeq);
                 g_SuspendedBgmFlags &= 0xFEE8;
             }
             PauseSeq(g_BgmSeq);
             g_BgmFlags &= 0xFFFD;
             g_SuspendedBgmFlags = g_BgmFlags;
-            D_800A4E9A = g_BgmSeq;
-            D_800A4EA0 = g_BgmIndex;
+            g_SuspendedBgmSeq = g_BgmSeq;
+            g_SuspendedBgmIndex = g_BgmIndex;
             g_BgmFlags &= 0xFEFB;
         } else {
             s16 *p = &g_BgmSeq;
@@ -1631,7 +1631,7 @@ void StopBgmAll(void) {
     register u16 *f = &g_SuspendedBgmFlags;
     StopBgm();
     if (*f & 4) {
-        CloseSeq(D_800A4E9A);
+        CloseSeq(g_SuspendedBgmSeq);
         *f = 0;
     }
 }
@@ -1641,11 +1641,11 @@ void StopMusicAndSfx(void) {
     StopAllSfx();
     StopBgm();
     if (g_SuspendedBgmFlags & 4) {
-        CloseSeq(D_800A4E9A);
+        CloseSeq(g_SuspendedBgmSeq);
         g_SuspendedBgmFlags = 0;
     }
-    D_800A4EF6 = 1;
-    D_800A4EE6 &= 0xF9;
+    g_ReverbLevel = 1;
+    g_MusicDuckFlags &= 0xF9;
 }
 
 void StopMusicForBgm(void) {
@@ -1712,7 +1712,7 @@ void StopSfx(s32 a) {
     g_SoundLock = save;
 }
 
-void func_8002EFD0(void) {
+void FadeOutAllSfx(void) {
     ReleaseAllScriptSfx();
     FadeOutFlaggedSfxVoices();
 }
@@ -1759,7 +1759,7 @@ void PlayTimerSfx(u8 *a) {
     PlaySfx(*(s32 *)(a + 0x4), 0);
 }
 
-void func_8002F150(s32 a) {
+void SlideSfxPitchDown(s32 a) {
     u8 *t = (u8 *)&g_SoundChan[a - 1];
     s32 i;
     for (i = 0; i < 8; i++) {
@@ -1774,7 +1774,7 @@ void func_8002F150(s32 a) {
     }
 }
 
-void func_8002F1CC(s32 n) {
+void SlideSfxPitchUp(s32 n) {
     u8 *q = n * 0x54 + ((u8 *)g_SoundSlot + 0x54);
     s32 i = 0;
     Chan54 *arr = (Chan54 *)((u8 *)g_SoundSlot + 0x54 + 0x2F4);
@@ -1787,9 +1787,9 @@ void func_8002F1CC(s32 n) {
 }
 
 extern s32 FindSfxTrack(s32 arg);
-extern u16 D_8006A9F8[];
+extern u16 g_SfxVariantIds[];
 
-void func_8002F248(u8 *a, s32 b) {
+void PlaySfxVariant(u8 *a, s32 b) {
     s32 id;
     s32 n;
     s32 i;
@@ -1876,7 +1876,7 @@ void func_8002F248(u8 *a, s32 b) {
         break;
     case 7:
         g_SoundRand = g_SoundRand * 0x41C64E6D + 0x3039;
-        id = *(u16 *)((u8 *)D_8006A9F8 + (((u32)g_SoundRand >> 15) & 0x1E));
+        id = *(u16 *)((u8 *)g_SfxVariantIds + (((u32)g_SoundRand >> 15) & 0x1E));
         break;
     default:
         return;
@@ -1939,7 +1939,7 @@ s32 GetStageSfxTableId(void) {
     return g_StageSfxTableId;
 }
 
-s16 func_8002F658(void) {
+s16 GetAreaBankId(void) {
     if (((u8 *)g_SoundSlot)[0x58] != 0) {
         return -1;
     }
@@ -1963,29 +1963,29 @@ void FreeStageBanks(void) {
 void SetLoopSfxLevel(s32 n, s32 v) {
     switch (n & 0xFFFF) {
     case 0:
-        D_800760D0 = v & 0x7F;
+        g_LoopSfxLevel0 = v & 0x7F;
         g_SoundFrameHook = (s32)PS1_FN_ADDR(UpdateLoopSfx);
         g_LoopSfxFlags |= 1;
         break;
     case 1:
-        D_800760D4 = v & 0x7F;
+        g_LoopSfxLevel1 = v & 0x7F;
         g_SoundFrameHook = (s32)PS1_FN_ADDR(UpdateLoopSfx);
         g_LoopSfxFlags |= 2;
         break;
     case 2:
-        D_800760D8 = v & 0x7F;
+        g_LoopSfxLevel2 = v & 0x7F;
         g_SoundFrameHook = (s32)PS1_FN_ADDR(UpdateLoopSfx);
         g_LoopSfxFlags |= 4;
         break;
     case 3:
-        D_800760DC = v & 0x7F;
+        g_LoopSfxLevel3 = v & 0x7F;
         g_SoundFrameHook = (s32)PS1_FN_ADDR(UpdateLoopSfx);
         g_LoopSfxFlags |= 8;
         break;
     }
 }
 
-extern s16 D_8006A96C;
+extern s16 g_LoopSfxTimer;
 
 void UpdateLoopSfx(void) {
     u8 f;
@@ -1997,25 +1997,25 @@ void UpdateLoopSfx(void) {
     m = 0;
     if (g_LoopSfxFlags & 1) {
         f = 1;
-        m = (D_800760D0 & 0xFF);
+        m = (g_LoopSfxLevel0 & 0xFF);
     }
     if (g_LoopSfxFlags & 2) {
         f = 1;
-        x = *(u8 *)&D_800760D4;
+        x = *(u8 *)&g_LoopSfxLevel1;
         if (m < x) {
             m = x & 0xFF;
         }
     }
     if (g_LoopSfxFlags & 4) {
         f = 1;
-        x = *(u8 *)&D_800760D8;
+        x = *(u8 *)&g_LoopSfxLevel2;
         if (m < x) {
             m = x & 0xFF;
         }
     }
     if (g_LoopSfxFlags & 8) {
         f = 1;
-        x = *(u8 *)&D_800760DC;
+        x = *(u8 *)&g_LoopSfxLevel3;
         if (m < x) {
             m = x & 0xFF;
         }
@@ -2023,7 +2023,7 @@ void UpdateLoopSfx(void) {
     t = g_LoopSfxFlags;
     g_LoopSfxFlags = t & 0xF0;
     if (f) {
-        D_8006A96C = 0x10;
+        g_LoopSfxTimer = 0x10;
         if (m != 0) {
             PlaySfx(0xBEB, m | 0x1000);
             g_LoopSfxFlags |= 0x10;
@@ -2044,8 +2044,8 @@ void UpdateLoopSfx(void) {
             g_SoundFrameHook = 0;
             g_LoopSfxFlags &= 0xEF;
         }
-    } else if (D_8006A96C != 0) {
-        if (--D_8006A96C == 0 && (t & 0x10)) {
+    } else if (g_LoopSfxTimer != 0) {
+        if (--g_LoopSfxTimer == 0 && (t & 0x10)) {
             g_SoundLock = 1;
             DoSoundCommand(4, 0xBEB, 0);
             g_SoundLock = g_SfxTickPending;
@@ -2067,11 +2067,11 @@ void UpdateLoopSfx(void) {
 
 void StepMovieFade(void) {
     s16 v;
-    D_800760E8++;
-    if ((s16)D_800760E8 < 0x10) {
-        if (D_800760E4 > D_800760EC) {
-            v = D_800760E4 - D_800760EC;
-            D_800760E4 = v;
+    g_MovieFadeCount++;
+    if ((s16)g_MovieFadeCount < 0x10) {
+        if (g_MovieVolume > g_MovieFadeStep) {
+            v = g_MovieVolume - g_MovieFadeStep;
+            g_MovieVolume = v;
             SsSetSerialVol(0, v, v);
             return;
         }
@@ -2085,9 +2085,9 @@ void ResetBankLoader(void) {
     ClearBankMap();
 }
 
-extern s32 D_800A46C8;
-extern u8 D_80064D49[];
-extern u8 D_80064D4D[];
+extern s32 g_BankUploadAddr;
+extern u8 g_BankTableSlot[];
+extern u8 g_BankTableCloseSlot[];
 extern void StopOrphanSfxVoices(void);
 
 s32 BeginBankUpload(s32 a) {
@@ -2096,13 +2096,13 @@ s32 BeginBankUpload(s32 a) {
         return 0;
     }
     a *= 12;
-    n = D_80064D49[a];
-    D_800A46C8 = (&D_800A463C)[n * 6];
+    n = g_BankTableSlot[a];
+    g_BankUploadAddr = (&g_SoundSlotSpuAddr)[n * 6];
     if (g_SoundSlot[n].unk10 == 0) {
         g_BankSlotMap[*(s16 *)g_SoundSlot[n].pad0].lo = -1;
     }
     StopOrphanSfxVoices();
-    n = D_80064D4D[a];
+    n = g_BankTableCloseSlot[a];
     if (n != 0) {
         if (g_SoundSlot[n].unk2 >= 0) {
             StopBgm();
@@ -2122,7 +2122,7 @@ s32 UploadBankData(s32 n, u8 *dst) {
     if ((g_SpuXferFlags & 1) && SpuIsTransferCompleted(0) == 0) {
         goto fail;
     }
-    p = &D_800A46C8;
+    p = &g_BankUploadAddr;
     if (SpuSetTransferStartAddr(*p) == 0) {
 fail:
         ReleaseSpuTransfer();
@@ -2139,12 +2139,12 @@ s32 OpenSoundBank(s32 a, s32 b) {
         ReleaseSpuTransfer();
         if (SpuIsTransferCompleted(0) != 0) {
             g_SpuXferFlags &= 0xFE;
-            b = func_8002FF0C(a, b);
+            b = OpenSoundBankStep(a, b);
         } else {
             b = 0;
         }
     } else {
-        b = func_8002FF0C(a, b);
+        b = OpenSoundBankStep(a, b);
     }
     if (b != 0) {
         if (a == 0x1A) {
@@ -2159,52 +2159,52 @@ void AbortBankUpload(void) {
     ReleaseSpuTransfer();
 }
 
-extern s16 D_800A46D2;
-extern s32 D_800652F0[];
+extern s16 g_BankLoadVab;
+extern s32 g_MusicVabAddrs[];
 extern s16 SsVabFakeHead(u8 *addr, s16 vabid, u32 sbaddr);
 extern s16 SsVabFakeBody(s16 vabid);
 
-extern s16 D_800A46A0;
-extern s16 D_800A46A2;
-extern u8 D_800A46B0;
-extern s32 D_800A469C;
+extern s16 g_MusicVabBank;
+extern s16 g_MusicVabId;
+extern u8 g_MusicVabEmpty;
+extern s32 g_MusicVabSpuAddr;
 s32 OpenMusicVab(s32 a, u8 *b) {
     StopBgmAll();
-    if (D_800A46A2 >= 0) {
-        SsVabClose(D_800A46A2);
-        D_800A46A2 = -1;
+    if (g_MusicVabId >= 0) {
+        SsVabClose(g_MusicVabId);
+        g_MusicVabId = -1;
     }
-    D_800A46A0 = a | 0x4000;
-    D_800A46B0 = 1;
-    D_800A469C = *(s32 *)((u8 *)D_800652F0 + a * 4);
-    D_800A46A2 = D_800A46D2 = SsVabFakeHead(b, -1, D_800A469C);
-    if (D_800A46A2 == -1) {
-        D_800A46B0 = 1;
+    g_MusicVabBank = a | 0x4000;
+    g_MusicVabEmpty = 1;
+    g_MusicVabSpuAddr = *(s32 *)((u8 *)g_MusicVabAddrs + a * 4);
+    g_MusicVabId = g_BankLoadVab = SsVabFakeHead(b, -1, g_MusicVabSpuAddr);
+    if (g_MusicVabId == -1) {
+        g_MusicVabEmpty = 1;
         return 1;
     }
-    if (SsVabFakeBody(D_800A46A2) == -1) {
-        SsVabClose(D_800A46D2);
-        D_800A46A2 = -1;
-        D_800A46B0 = 1;
+    if (SsVabFakeBody(g_MusicVabId) == -1) {
+        SsVabClose(g_BankLoadVab);
+        g_MusicVabId = -1;
+        g_MusicVabEmpty = 1;
         return 1;
     }
-    D_800A46B0 = 0;
+    g_MusicVabEmpty = 0;
     return 1;
 }
 
-extern s32 D_800A46BC;
-extern s16 D_800A46CE;
-extern s16 D_800A46D0;
+extern s32 g_BankLoadHead;
+extern s16 g_BankLoadSlot;
+extern s16 g_BankLoadId;
 typedef struct { u8 c; u8 pad[11]; } Row12;
-extern Row12 D_80064D4A[];
-extern u8 D_80064D4E[];
+extern Row12 g_BankTableShareTag[];
+extern u8 g_BankTableReverb[];
 typedef struct { u8 pad0[8]; SoundSlot slot[5]; u8 pad80[0x1A]; s16 unk9A; } SoundBlk;
-extern s32 func_80030730(void);
-extern s32 func_80030A14(void);
+extern s32 BuildToneCache(void);
+extern s32 BuildToneCacheNext(void);
 extern s16 SsVabFakeHead(u8 *addr, s16 vabid, u32 sbaddr);
 extern s16 SsVabFakeBody(s16 vabid);
 
-s32 func_8002FF0C(s32 a, s32 b) {
+s32 OpenSoundBankStep(s32 a, s32 b) {
     s32 n;
     s16 r;
     s32 t;
@@ -2213,9 +2213,9 @@ s32 func_8002FF0C(s32 a, s32 b) {
     s32 off;
 
     if (g_BankLoadStep == 0) {
-        n = D_80064D49[a * 12];
-        if (g_SoundSlot[n].unk4 != 0 && g_SoundSlot[n].unk4 != D_80064D4A[a].c) {
-            *(s16 *)(D_800C532A + g_SoundSlot[n].unk8 * 4) = -1;
+        n = g_BankTableSlot[a * 12];
+        if (g_SoundSlot[n].unk4 != 0 && g_SoundSlot[n].unk4 != g_BankTableShareTag[a].c) {
+            *(s16 *)(g_BankSlotMapTag + g_SoundSlot[n].unk8 * 4) = -1;
             g_SoundSlot[n].unk4 = 0;
             g_SoundSlot[n].unk8 = 0;
         }
@@ -2226,14 +2226,14 @@ s32 func_8002FF0C(s32 a, s32 b) {
         *(s16 *)((u8 *)&g_SoundVSyncCount + 0x96) = n;
         off = n * 0x18;
         *(s16 *)((u8 *)g_SoundSlot + off) = a;
-        D_800A46D0 = a;
-        D_800A46BC = b;
+        g_BankLoadId = a;
+        g_BankLoadHead = b;
         *(s32 *)&g_SoundSlot[n].padA[2] = b;
-        c = D_80064D4E[a * 12];
+        c = g_BankTableReverb[a * 12];
         if (c != 0) {
-            D_800A4EF6 = c;
+            g_ReverbLevel = c;
         }
-        ((SoundBlk *)&g_SoundVSyncCount)->slot[n].unk2 = D_800A46D2 = r = SsVabFakeHead((u8 *)b, -1, (&D_800A463C)[n * 6]);
+        ((SoundBlk *)&g_SoundVSyncCount)->slot[n].unk2 = g_BankLoadVab = r = SsVabFakeHead((u8 *)b, -1, (&g_SoundSlotSpuAddr)[n * 6]);
         if (r == -1 || SsVabFakeBody(((SoundBlk *)&g_SoundVSyncCount)->unk9A) == -1) {
             g_SoundSlot[n].unk10 = 1;
             return 1;
@@ -2243,17 +2243,17 @@ s32 func_8002FF0C(s32 a, s32 b) {
     t = 0;
     switch (g_BankLoadStep) {
     case 1:
-        t = func_80030730();
+        t = BuildToneCache();
         break;
     case 2:
-        t = func_80030A14();
+        t = BuildToneCacheNext();
         break;
     }
     if (t != 0) {
-        p = &D_800A46D2;
+        p = &g_BankLoadVab;
         SsVabClose(*p);
         *p = -1;
-        g_SoundSlot[D_800A46CE].unk2 = -1;
+        g_SoundSlot[g_BankLoadSlot].unk2 = -1;
         return 1;
     }
     return 0;
@@ -2265,12 +2265,12 @@ s32 CancelBankUpload(void) {
     return 1;
 }
 
-extern s32 D_800A46C0;
-extern s32 D_800A46C4;
-extern s32 (*D_8006AA14[])(void);
+extern s32 g_BankLoadBody;
+extern s32 g_BankLoadBodyPos;
+extern s32 (*g_LoadBankFromRamSteps[])(void);
 extern s16 SsVabOpenHeadSticky(u8 *addr, s16 vabid, u32 sbaddr);
 
-s32 func_800301C8(s32 a, s32 b, s32 c) {
+s32 LoadBankFromRam(s32 a, s32 b, s32 c) {
     s32 i;
     s32 n;
     s32 t;
@@ -2282,18 +2282,18 @@ s32 func_800301C8(s32 a, s32 b, s32 c) {
     s32 ret;
     if (g_BankLoadStep == 0) {
         i = a * 12;
-        D_800A46C4 = 0;
-        t = D_80064D49[i];
-        D_800A46C0 = c;
-        D_800A46BC = b;
-        D_800A46CE = t;
+        g_BankLoadBodyPos = 0;
+        t = g_BankTableSlot[i];
+        g_BankLoadBody = c;
+        g_BankLoadHead = b;
+        g_BankLoadSlot = t;
         n = t;
         o = n * 24;
         *(s32 *)((u8 *)g_SoundSlot + o + 0xC) = b;
         v = *(s16 *)((u8 *)g_SoundSlot + o + 4);
         if (v != 0) {
-            if (v != D_80064D49[i + 1]) {
-                *(s16 *)(D_800C532A + g_SoundSlot[n].unk8 * 4) = -1;
+            if (v != g_BankTableSlot[i + 1]) {
+                *(s16 *)(g_BankSlotMapTag + g_SoundSlot[n].unk8 * 4) = -1;
                 g_SoundSlot[n].unk4 = 0;
                 g_SoundSlot[n].unk8 = 0;
             }
@@ -2303,11 +2303,11 @@ s32 func_800301C8(s32 a, s32 b, s32 c) {
             StopOrphanSfxVoices();
             SsVabClose(g_SoundSlot[n].unk2);
         }
-        p = &D_800A46D0;
+        p = &g_BankLoadId;
         *(s16 *)g_SoundSlot[n].pad0 = *p = a;
         g_SoundSlot[n].unk10 = 1;
-        r = SsVabOpenHeadSticky((u8 *)b, -1, (&D_800A463C)[n * 6]);
-        D_800A46D2 = r;
+        r = SsVabOpenHeadSticky((u8 *)b, -1, (&g_SoundSlotSpuAddr)[n * 6]);
+        g_BankLoadVab = r;
         q = (u8 *)p - 0x98;
         *(s16 *)(q + n * 24 + 0xA) = r;
         if (r == -1) {
@@ -2326,18 +2326,18 @@ s32 func_800301C8(s32 a, s32 b, s32 c) {
         }
         return 0;
     }
-    ret = PS1_FN(D_8006AA14[g_BankLoadStep])();
+    ret = PS1_FN(g_LoadBankFromRamSteps[g_BankLoadStep])();
     if (ret != 0) {
-        if (D_800A46D2 >= 0) {
-            SsVabClose(D_800A46D2);
-            D_800A46D2 = -1;
-            g_SoundSlot[D_800A46CE].unk2 = -1;
+        if (g_BankLoadVab >= 0) {
+            SsVabClose(g_BankLoadVab);
+            g_BankLoadVab = -1;
+            g_SoundSlot[g_BankLoadSlot].unk2 = -1;
         }
     }
     return ret;
 }
 
-s32 func_80030470(void) {
+s32 LoadBankFromRamStep_1(void) {
     u16 *c;
     if (ClaimSpuTransfer(PS1_FN_ADDR(CancelBankUpload)) != 0) {
         c = (u16 *)&g_BankLoadStep;
@@ -2347,7 +2347,7 @@ s32 func_80030470(void) {
     return 0;
 }
 
-s32 func_800304C8(void) {
+s32 LoadBankFromRamStep_2(void) {
     u16 *c;
     if (g_SpuXferFlags & 1) {
         if (SpuIsTransferCompleted(0) != 0) {
@@ -2360,18 +2360,18 @@ s32 func_800304C8(void) {
     return 0;
 }
 
-extern s16 D_800A46CE;
-extern s32 D_800A46C0;
-extern s32 D_800A46C4;
+extern s16 g_BankLoadSlot;
+extern s32 g_BankLoadBody;
+extern s32 g_BankLoadBodyPos;
 extern s32 SsVabTransBodyPartly(void *addr, s32 size, s32 id);
 
-s32 func_80030538(void) {
-    s32 i = D_800A46CE;
+s32 LoadBankFromRamStep_3(void) {
+    s32 i = g_BankLoadSlot;
     u16 *cnt;
-    s16 r = SsVabTransBodyPartly((u8 *)D_800A46C0 + D_800A46C4, 0x8000, g_SoundSlot[i].unk2);
+    s16 r = SsVabTransBodyPartly((u8 *)g_BankLoadBody + g_BankLoadBodyPos, 0x8000, g_SoundSlot[i].unk2);
     switch (r) {
     case -2:
-        D_800A46C4 += 0x8000;
+        g_BankLoadBodyPos += 0x8000;
         g_BankLoadStep++;
         break;
     case -1:
@@ -2388,16 +2388,16 @@ s32 func_80030538(void) {
 
 extern s16 SsVabTransCompleted(s16 mode);
 
-s32 func_80030634(void) {
+s32 LoadBankFromRamStep_4(void) {
     s32 i;
     u16 *cnt;
     s16 r;
     if (SsVabTransCompleted(0) != 0) {
-        i = D_800A46CE;
-        r = SsVabTransBodyPartly((u8 *)D_800A46C0 + D_800A46C4, 0x8000, g_SoundSlot[i].unk2);
+        i = g_BankLoadSlot;
+        r = SsVabTransBodyPartly((u8 *)g_BankLoadBody + g_BankLoadBodyPos, 0x8000, g_SoundSlot[i].unk2);
         switch (r) {
         case -2:
-            D_800A46C4 += 0x8000;
+            g_BankLoadBodyPos += 0x8000;
             break;
         case -1:
             g_SoundSlot[i].unk10 = 1;
@@ -2430,12 +2430,12 @@ typedef struct {
 } VagAtr;
 extern s16 SsUtGetVagAtr(s16 vabId, s16 prog, s16 tone, VagAtr *atr);
 
-extern u8 D_80064D44[];
-extern s32 D_800760F0;
-extern s32 D_800760F4;
+extern u8 g_BankTable[];
+extern s32 g_ToneCachePos;
+extern s32 g_ToneCacheLeft;
 extern s32 SsUtGetVagAddr(s16 vabId, s16 vag);
 
-s32 func_80030730(void) {
+s32 BuildToneCache(void) {
     VagAtr atr;
     s32 o;
     u8 *r;
@@ -2452,34 +2452,34 @@ s32 func_80030730(void) {
     }
     g_SpuXferFlags &= 0xFC;
     ReleaseSpuTransfer();
-    D_800760F0 = 0;
+    g_ToneCachePos = 0;
     o = *((s16 *)(u8 *)&g_BankLoadStep + 1) * 24;
-    r = D_80064D44 + *((s16 *)(u8 *)&g_BankLoadStep + 2) * 12;
-    D_800760F4 = r[4];
-    if (D_800760F4 == 0) {
+    r = g_BankTable + *((s16 *)(u8 *)&g_BankLoadStep + 2) * 12;
+    g_ToneCacheLeft = r[4];
+    if (g_ToneCacheLeft == 0) {
         *((u8 *)g_SoundSlot + o + 0x10) = 0;
         g_BankLoadStep = 0;
         return 1;
     }
-    n = D_80065504[*((s16 *)(u8 *)&g_BankLoadStep + 1)];
+    n = g_ToneCacheSizes[*((s16 *)(u8 *)&g_BankLoadStep + 1)];
     p = *(u8 **)r;
-    if (n < D_800760F4) {
-        D_800760F4 = n;
+    if (n < g_ToneCacheLeft) {
+        g_ToneCacheLeft = n;
     }
-    q = D_8006A970[*((s16 *)(u8 *)&g_BankLoadStep + 1)];
+    q = g_ToneCaches[*((s16 *)(u8 *)&g_BankLoadStep + 1)];
     cnt = 10;
-    if (D_800760F4 < 11) {
+    if (g_ToneCacheLeft < 11) {
         if (r[6] != 0) {
             *(s16 *)((u8 *)g_SoundSlot + o + 6) = r[7];
             g_SoundSlot[*((s16 *)(u8 *)&g_BankLoadStep + 1)].unk4 = r[6];
             g_SoundSlot[*((s16 *)(u8 *)&g_BankLoadStep + 1)].unk8 = r[8];
-            *(s16 *)(D_800C532A + r[8] * 4) = *((s16 *)(u8 *)&g_BankLoadStep + 1);
+            *(s16 *)(g_BankSlotMapTag + r[8] * 4) = *((s16 *)(u8 *)&g_BankLoadStep + 1);
         }
-        cnt = D_800760F4;
-        D_800760F4 = 0;
+        cnt = g_ToneCacheLeft;
+        g_ToneCacheLeft = 0;
         g_BankSlotMap[*((s16 *)(u8 *)&g_BankLoadStep + 2)].lo = *((s16 *)(u8 *)&g_BankLoadStep + 1);
     } else {
-        D_800760F4 -= 10;
+        g_ToneCacheLeft -= 10;
     }
     for (k = 0; k < cnt; k++, p += 2, q += 12) {
         if (SsUtGetVagAtr(*((s16 *)(u8 *)&g_BankLoadStep + 3), p[0], p[1], &atr) == 0) {
@@ -2493,24 +2493,24 @@ s32 func_80030730(void) {
             }
         }
     }
-    if (D_800760F4 == 0) {
-        g_SoundSlot[D_800A46CE].unk10 = 0;
+    if (g_ToneCacheLeft == 0) {
+        g_SoundSlot[g_BankLoadSlot].unk10 = 0;
         g_BankLoadStep = 0;
         return 1;
     }
     c = (u16 *)&g_BankLoadStep;
-    D_800760F0 += 10;
+    g_ToneCachePos += 10;
     c[0]++;
     return 0;
 }
 
-extern u8 D_80064D44[];
-extern s32 D_800760F0;
-extern s32 D_800760F4;
+extern u8 g_BankTable[];
+extern s32 g_ToneCachePos;
+extern s32 g_ToneCacheLeft;
 typedef struct { s16 v; } S16R;
 extern s32 SsUtGetVagAddr(s16 vabId, s16 vag);
 
-s32 func_80030A14(void) {
+s32 BuildToneCacheNext(void) {
     S16R *slot;
     u8 *e;
     u8 *p;
@@ -2525,29 +2525,29 @@ s32 func_80030A14(void) {
     if (SsVabTransCompleted(0) == 0) {
         return 0;
     }
-    slot = (S16R *)&D_800A46CE;
+    slot = (S16R *)&g_BankLoadSlot;
     k = slot->v;
-    e = D_80064D44 + D_800A46D0 * 12;
-    p = *(u8 **)e + D_800760F0 * 2;
-    q = D_8006A970[k] + D_800760F0 * 12;
+    e = g_BankTable + g_BankLoadId * 12;
+    p = *(u8 **)e + g_ToneCachePos * 2;
+    q = g_ToneCaches[k] + g_ToneCachePos * 12;
     o = k * 24;
-    if (D_800760F4 < 11) {
+    if (g_ToneCacheLeft < 11) {
         if (e[6] != 0) {
             *(s16 *)((u8 *)g_SoundSlot + o + 6) = e[7];
             g_SoundSlot[slot->v].unk4 = e[6];
             *(s16 *)(g_SoundSlot[slot->v].pad6 + 2) = e[8];
-            *(s16 *)(D_800C532A + e[8] * 4) = slot->v;
+            *(s16 *)(g_BankSlotMapTag + e[8] * 4) = slot->v;
         }
-        n = D_800760F4;
-        D_800760F4 = 0;
-        g_BankSlotMap[D_800A46D0].lo = slot->v;
+        n = g_ToneCacheLeft;
+        g_ToneCacheLeft = 0;
+        g_BankSlotMap[g_BankLoadId].lo = slot->v;
     } else {
         n = 10;
-        D_800760F4 -= 10;
+        g_ToneCacheLeft -= 10;
     }
     for (i = 0; i < n; i++, p += 2, q += 12) {
-        if (SsUtGetVagAtr((&D_800A46D0)[1], p[0], p[1], &atr) == 0) {
-            addr = SsUtGetVagAddr((&D_800A46D0)[1], atr.vag);
+        if (SsUtGetVagAtr((&g_BankLoadId)[1], p[0], p[1], &atr) == 0) {
+            addr = SsUtGetVagAddr((&g_BankLoadId)[1], atr.vag);
             if (addr >= 0) {
                 q[10] = 1;
                 *(s16 *)(q + 4) = atr.center << 8;
@@ -2557,12 +2557,12 @@ s32 func_80030A14(void) {
             }
         }
     }
-    if (D_800760F4 == 0) {
-        g_SoundSlot[D_800A46CE].unk10 = 0;
+    if (g_ToneCacheLeft == 0) {
+        g_SoundSlot[g_BankLoadSlot].unk10 = 0;
         g_BankLoadStep = 0;
         return 1;
     }
-    D_800760F0 += 10;
+    g_ToneCachePos += 10;
     return 0;
 }
 
@@ -2596,7 +2596,7 @@ s32 AllocSfxVoice(u16 prio) {
 }
 
 extern s32 g_VoiceBit[];
-extern void func_80031988();
+extern void ReleaseSfxVoiceEnv();
 
 void KeyOffSfxVoice(void *c, s16 n) {
     u8 saved;
@@ -2623,7 +2623,7 @@ void KeyOffSfxVoice(void *c, s16 n) {
             s32 bits = g_VoiceBit[*(u16 *)((u8 *)c + 0xA)];
             ((u8 *)c)[0x50] = 0;
             QueueKey(0, bits);
-            func_80031988(c);
+            ReleaseSfxVoiceEnv(c);
         }
     }
     if (*(void (**)(u8, s32))((u8 *)c + 0x40) != 0) {
@@ -2637,11 +2637,11 @@ void KeyOffSfxVoice(void *c, s16 n) {
 }
 
 typedef struct { u16 v; } U16E;
-extern U16E D_8006AA30[];
-extern const u16 D_8007319E[];
-extern u16 D_8007321E;
+extern U16E g_SfxVolumeCurve[];
+extern const u16 g_SfxPanTable[];
+extern u16 g_SfxPanTableCenter;
 extern void UpdateSfxVoicePitch();
-extern void func_800316F8();
+extern void StartSfxVoiceEnv();
 
 void UpdateSfxVoices(void) {
     s32 i;
@@ -2654,7 +2654,7 @@ void UpdateSfxVoices(void) {
             if (*(s32 *)c != 0) {
                 if (--*(s32 *)c == 0) {
                     QueueKey(1, g_VoiceBit[*(u16 *)(c + 0xA)]);
-                    func_800316F8(c);
+                    StartSfxVoiceEnv(c);
                 }
             } else {
                 if (c[0x4E] >= 2) {
@@ -2729,7 +2729,7 @@ void UpdateSfxVoices(void) {
                         u32 vol;
                         u32 r;
                         u8 *v;
-                        vol = D_8006AA30[c[0x34]].v;
+                        vol = g_SfxVolumeCurve[c[0x34]].v;
                         vol = (vol * *(s16 *)((u8 *)g_SoundChan + 0x812)) >> 7;
                         vol = (vol * *(s16 *)(c + 0x48)) >> 7;
                         if (f) {
@@ -2739,10 +2739,10 @@ void UpdateSfxVoices(void) {
                         *(s32 *)v = g_VoiceBit[*(u16 *)(c + 0xA)];
                         if (p != 0) {
                             if (((u8 *)g_SoundChan)[0x831] != 0) {
-                                *(u16 *)(v + 8) = (vol * (D_8007319E + 1)[0x7F - p]) >> 14;
-                                { const u16 *pl = D_8007319E; *(u16 *)(v + 0xA) = (vol * pl[p]) >> 14; }
+                                *(u16 *)(v + 8) = (vol * (g_SfxPanTable + 1)[0x7F - p]) >> 14;
+                                { const u16 *pl = g_SfxPanTable; *(u16 *)(v + 0xA) = (vol * pl[p]) >> 14; }
                             } else {
-                                r = (vol * D_8007321E) >> 14;
+                                r = (vol * g_SfxPanTableCenter) >> 14;
                                 *(u16 *)(v + 0xA) = r;
                                 *(u16 *)(v + 8) = r;
                             }
@@ -2764,7 +2764,7 @@ void UpdateSfxVoices(void) {
                 UpdateSfxVoicePitch(c);
                 if (*(u16 *)(c + 0x12) != 0) {
                     if (--*(u16 *)(c + 0x12) == 0) {
-                        func_80031988(c);
+                        ReleaseSfxVoiceEnv(c);
                         { s32 bits = g_VoiceBit[*(u16 *)(c + 0xA)]; c[0x50] = 0; QueueKey(0, bits); }
                         if (*(void (**)(u8, s32))(c + 0x40) != 0) {
                             PS1_FN(*(void (**)(u8, s32))(c + 0x40))(c[0x51], *(s32 *)(c + 0x44));
@@ -2782,8 +2782,8 @@ void UpdateSfxVoices(void) {
     }
 }
 
-extern u16 D_8006AB30[];
-extern u16 D_8006AB32[];
+extern u16 g_PitchTable[];
+extern u16 g_PitchTableNext[];
 
 void UpdateSfxVoicePitch(u8 *c) {
     u8 *p;
@@ -2836,7 +2836,7 @@ next:
     }
     p = (u8 *)g_SfxVoiceAttr + c[0x51] * 0x48;
     *(s32 *)p = g_VoiceBit[*(u16 *)(c + 0xA)];
-    l = *(u16 *)(D_8006A970[*(u16 *)(c + 0x10)] + *(u16 *)(c + 0xC) * 12 + 4);
+    l = *(u16 *)(g_ToneCaches[*(u16 *)(c + 0x10)] + *(u16 *)(c + 0xC) * 12 + 4);
     w = (u16)l;
     n = w & 0xFF00;
     k = n + ((s32)(w << 24) >> 23);
@@ -2848,8 +2848,8 @@ next:
         *(u16 *)(p + 0x14) = 0x3FFF;
     } else {
         l = d >> 8;
-        t = D_8006AB30[l] * (0x100 - (d & 0xFF));
-        t += D_8006AB32[l] * (d & 0xFF);
+        t = g_PitchTable[l] * (0x100 - (d & 0xFF));
+        t += g_PitchTableNext[l] * (d & 0xFF);
         t >>= 8;
         *(u16 *)(p + 0x14) = t;
     }
@@ -2862,7 +2862,7 @@ next:
     }
 }
 
-void func_800316F8(u8 *a) {
+void StartSfxVoiceEnv(u8 *a) {
     u16 *p;
     u16 len = 0;
     u16 n = 0;
@@ -2973,7 +2973,7 @@ void func_800316F8(u8 *a) {
     }
 }
 
-void func_80031988(u8 *a) {
+void ReleaseSfxVoiceEnv(u8 *a) {
     u8 *p = *(u8 **)(a + 0x14);
     u16 v;
     u16 s;
@@ -3065,9 +3065,9 @@ void FadeOutFlaggedSfxVoices(void) {
     }
 }
 
-extern u16 D_800A2BB0[];
-extern u16 D_800BA108[];
-extern void func_8003388C();
+extern u16 g_SfxTrackIds[];
+extern u16 g_SfxTrackTags[];
+extern void ScriptSfxTick();
 
 void UpdateSfxTracks(void) {
     u8 *f = &g_SoundLock;
@@ -3075,8 +3075,8 @@ void UpdateSfxTracks(void) {
     s32 i;
     if (*f == 0) {
         for (i = 0; i < 8; i++, c += 0x54) {
-            D_800A2BB0[i] = *(u16 *)(c + 4);
-            D_800BA108[i] = *(u16 *)(c + 6);
+            g_SfxTrackIds[i] = *(u16 *)(c + 4);
+            g_SfxTrackTags[i] = *(u16 *)(c + 6);
             switch (*(u16 *)c & 0x3F) {
             case 0:
                 break;
@@ -3086,7 +3086,7 @@ void UpdateSfxTracks(void) {
                 }
                 break;
             case 5:
-                func_8003388C(c, i);
+                ScriptSfxTick(c, i);
                 break;
             }
         }
@@ -3189,8 +3189,8 @@ void UnsilenceSfx(void) {
     } while (i < 8);
 }
 
-extern u8 *D_80068304[];
-extern void func_80032A74(u8 *c, s32 i, u8 *s, u16 f);
+extern u8 *g_SfxToneTables[];
+extern void SetupSfxVoices(u8 *c, s32 i, u8 *s, u16 f);
 extern s32 FindSfxTrack(s32 id);
 extern void SetSfxTrackVolPan(s32 ch, u16 cmd);
 
@@ -3214,7 +3214,7 @@ s32 PlaySfxSingle(s32 a, u8 *p, u32 f) {
     b3 = p[3];
     hi = (u32)a >> 16;
     if (b1 == 0) {
-        s = D_80068304[b2] + b3 * 0x14;
+        s = g_SfxToneTables[b2] + b3 * 0x14;
     } else {
         if (g_StageSfxTableId != b1) {
             return 0;
@@ -3273,7 +3273,7 @@ s32 PlaySfxSingle(s32 a, u8 *p, u32 f) {
     *(u16 *)(c + 2) = prio;
     *(u16 *)(c + 8) = *(u16 *)(s + 0xC);
     c[0xA] = 5;
-    func_80032A74(c, n, s, f);
+    SetupSfxVoices(c, n, s, f);
 end:
     g_SoundLock = saved;
     return r;
@@ -3294,7 +3294,7 @@ s32 PlaySfxRestart(s32 a, u8 *p, s32 flags0) {
     u8 b1 = p[1];
     s32 b3 = p[3];
     if (b1 == 0) {
-        e = D_80068304[b2] + b3 * 0x14;
+        e = g_SfxToneTables[b2] + b3 * 0x14;
     } else {
         if (g_StageSfxTableId != b1) {
             return 0;
@@ -3340,7 +3340,7 @@ s32 PlaySfxRestart(s32 a, u8 *p, s32 flags0) {
     *(u16 *)(q + 2) = id;
     *(u16 *)(q + 8) = *(u16 *)(e + 0xC);
     q[0xA] = 5;
-    func_80032A74(q, n, e, flags);
+    SetupSfxVoices(q, n, e, flags);
 end:
     g_SoundLock = save;
     return ret;
@@ -3369,7 +3369,7 @@ s32 PlaySfxPoly(s32 a, u8 *p, s32 flags0, s32 lim) {
     s32 b3 = p[3];
     hi = (u32)a >> 16;
     if (b1 == 0) {
-        e = D_80068304[b2] + b3 * 0x14;
+        e = g_SfxToneTables[b2] + b3 * 0x14;
     } else {
         if (g_StageSfxTableId != b1) {
             return 0;
@@ -3442,7 +3442,7 @@ s32 PlaySfxPoly(s32 a, u8 *p, s32 flags0, s32 lim) {
     *(u16 *)(r + 2) = id;
     *(u16 *)(r + 8) = *(u16 *)(e + 0xC);
     r[0xA] = 5;
-    func_80032A74(r, n, e, flags);
+    SetupSfxVoices(r, n, e, flags);
 end:
     g_SoundLock = save;
     return ret;
@@ -3470,7 +3470,7 @@ s32 PlaySfxPerOwner(s32 a, u8 *p, s32 flags) {
     u8 b1 = p[1];
     s32 b3 = p[3];
     if (b1 == 0) {
-        e = D_80068304[b2] + b3 * 0x14;
+        e = g_SfxToneTables[b2] + b3 * 0x14;
     } else {
         if (g_StageSfxTableId != b1) {
             return 0;
@@ -3550,16 +3550,16 @@ s32 PlaySfxPerOwner(s32 a, u8 *p, s32 flags) {
     *(u16 *)(c + 2) = id;
     *(u16 *)(c + 8) = *(u16 *)(e + 0xC);
     c[0xA] = 5;
-    func_80032A74(c, n, e, flags);
+    SetupSfxVoices(c, n, e, flags);
 end:
     g_SoundLock = save;
     return ret;
 }
 
-extern u8 D_8006AED8[];
-void func_80033324(s32 k, s32 i);
+extern u8 g_SfxPanOffsets[];
+void OnSfxVoiceDone(s32 k, s32 i);
 
-void func_80032A74(u8 *c, s32 i, u8 *s, u16 f) {
+void SetupSfxVoices(u8 *c, s32 i, u8 *s, u16 f) {
     VagAtr atr;
     u16 prio;
     s32 k;
@@ -3597,7 +3597,7 @@ void func_80032A74(u8 *c, s32 i, u8 *s, u16 f) {
         t = s[8];
         ok = 0;
         if (!(t & 0x80)) {
-            e = D_80064D44 + t * 12;
+            e = g_BankTable + t * 12;
             tone = s[9];
             if (e[6] != 0) {
                 ok = tone < e[7];
@@ -3629,7 +3629,7 @@ void func_80032A74(u8 *c, s32 i, u8 *s, u16 f) {
         n--;
         v = (u8 *)(n * 0x48 + vb);
         if (!(t & 0x80)) {
-            r = D_8006A970[slot] + s[9] * 12;
+            r = g_ToneCaches[slot] + s[9] * 12;
             *(s32 *)(v + 0x1C) = *(s32 *)r;
             *(u16 *)(v + 0x18) = *(u16 *)(r + 4);
             *(u16 *)(v + 0x3A) = *(u16 *)(r + 6);
@@ -3670,7 +3670,7 @@ void func_80032A74(u8 *c, s32 i, u8 *s, u16 f) {
         ch[0x4F] = 0;
         ch[0x4E] = 0x85;
         vol = s[6];
-        if (D_800A4F1E != 0) {
+        if (g_BgmBlocked != 0) {
             vol = vol * 0x70;
             vol >>= 7;
         }
@@ -3687,11 +3687,11 @@ void func_80032A74(u8 *c, s32 i, u8 *s, u16 f) {
         } else {
             *(s32 *)(ch + 0x24) = *(u16 *)(s + 4);
         }
-        *(s32 *)(ch + 0x40) = (s32)PS1_FN_ADDR(func_80033324);
+        *(s32 *)(ch + 0x40) = (s32)PS1_FN_ADDR(OnSfxVoiceDone);
         *(s32 *)(ch + 0x44) = i;
         if ((f & 0x2000) && pan != 0) {
             if ((f & 0x3000) == 0x3000) {
-                ch[0x53] = D_8006AED8[(f & 0xF00) >> 8];
+                ch[0x53] = g_SfxPanOffsets[(f & 0xF00) >> 8];
             } else {
                 ch[0x53] = f & 0x7F;
             }
@@ -3699,7 +3699,7 @@ void func_80032A74(u8 *c, s32 i, u8 *s, u16 f) {
             ch[0x53] = 0;
         }
         if (*(u16 *)(s + 2) == 0) {
-            func_800316F8(ch);
+            StartSfxVoiceEnv(ch);
         }
         x = *(u16 *)(v + 0x18);
         d = *(s32 *)(ch + 0x24);
@@ -3710,14 +3710,14 @@ void func_80032A74(u8 *c, s32 i, u8 *s, u16 f) {
             *(u16 *)(v + 0x14) = 0x3FFF;
         } else {
             k = d >> 8;
-            ta = D_8006AB30[k];
-            tb = D_8006AB30[k + 1];
+            ta = g_PitchTable[k];
+            tb = g_PitchTable[k + 1];
             w = ta * (0x100 - (d & 0xFF));
             w += tb * (d & 0xFF);
             w >>= 8;
             *(u16 *)(v + 0x14) = w;
         }
-        vol = D_8006AA30[ch[0x34]].v;
+        vol = g_SfxVolumeCurve[ch[0x34]].v;
         vol = (vol * g_SfxVolume) >> 7;
         vol = (vol * *(s16 *)(ch + 0x48)) >> 7;
         if (pan != 0) {
@@ -3733,10 +3733,10 @@ void func_80032A74(u8 *c, s32 i, u8 *s, u16 f) {
                 }
             }
             if (g_SoundStereo != 0) {
-                *(u16 *)(v + 0xA) = (vol * D_8007319E[pan]) >> 14;
-                *(u16 *)(v + 8) = (vol * (D_8007319E + 1)[0x7F - pan]) >> 14;
+                *(u16 *)(v + 0xA) = (vol * g_SfxPanTable[pan]) >> 14;
+                *(u16 *)(v + 8) = (vol * (g_SfxPanTable + 1)[0x7F - pan]) >> 14;
             } else {
-                r2 = (vol * D_8007321E) >> 14;
+                r2 = (vol * g_SfxPanTableCenter) >> 14;
                 *(u16 *)(v + 0xA) = r2;
                 *(u16 *)(v + 8) = r2;
             }
@@ -3749,7 +3749,7 @@ void func_80032A74(u8 *c, s32 i, u8 *s, u16 f) {
         *(s16 *)(v + 0xC) = 0;
         *(s16 *)(v + 0xE) = 0;
         *(s32 *)(v + 4) = 0x6009F;
-        if (D_800A4EF6 > s[10]) {
+        if (g_ReverbLevel > s[10]) {
             QueueReverb(1, *(s32 *)v);
         } else {
             QueueReverb(0, *(s32 *)v);
@@ -3842,7 +3842,7 @@ void StopSfxTrack(u16 a) {
     }
 }
 
-void func_80033324(s32 k, s32 i) {
+void OnSfxVoiceDone(s32 k, s32 i) {
     u8 *c = (u8 *)&g_SoundChan[i];
     if ((*(u16 *)c & 0x3F) == 1) {
         (c + k)[0xE] = 0;
@@ -3946,11 +3946,11 @@ void SetSfxTrackVolPan(s32 ch, u16 cmd) {
 }
 
 typedef struct { s32 v; } S32R;
-extern U16E D_8006AA30[];
-extern const u16 D_8007319E[];
-extern u16 D_8007321E;
+extern U16E g_SfxVolumeCurve[];
+extern const u16 g_SfxPanTable[];
+extern u16 g_SfxPanTableCenter;
 
-void func_800336A8(u8 *s) {
+void UpdateScriptSfxVolume(u8 *s) {
     s32 i;
     for (i = 0; i < 8; i++) {
         if ((s + i)[0x3A] != 0) {
@@ -3963,7 +3963,7 @@ void func_800336A8(u8 *s) {
             s32 k;
             *(s32 *)v = ((S32R *)g_VoiceBit)[*(u16 *)(c + 0xA)].v;
             vol = c[0x34];
-            vol = D_8006AA30[vol].v;
+            vol = g_SfxVolumeCurve[vol].v;
             vol *= *(s16 *)((u8 *)g_SoundChan + 0x812);
             vol >>= 7;
             if (s[0x16] != 0) {
@@ -3990,10 +3990,10 @@ void func_800336A8(u8 *s) {
                 }
                 c[0x52] = p;
                 if (g_SoundStereo != 0) {
-                    *(u16 *)(v + 0xA) = (vol * D_8007319E[p]) >> 14;
-                    *(u16 *)(v + 8) = (vol * (D_8007319E + 1)[0x7F - p]) >> 14;
+                    *(u16 *)(v + 0xA) = (vol * g_SfxPanTable[p]) >> 14;
+                    *(u16 *)(v + 8) = (vol * (g_SfxPanTable + 1)[0x7F - p]) >> 14;
                 } else {
-                    r = (vol * D_8007321E) >> 14;
+                    r = (vol * g_SfxPanTableCenter) >> 14;
                     *(u16 *)(v + 0xA) = r;
                     *(u16 *)(v + 8) = r;
                 }
@@ -4013,9 +4013,9 @@ void func_800336A8(u8 *s) {
     }
 }
 
-void func_800342E8(s32 a, s32 b);
+void OnScriptSfxVoiceDone(s32 a, s32 b);
 
-void func_8003388C(u8 *a, s32 idx) {
+void ScriptSfxTick(u8 *a, s32 idx) {
     struct {
         u16 h0;
         u16 h2;
@@ -4094,19 +4094,19 @@ void func_8003388C(u8 *a, s32 idx) {
     if (s[0x16] != 0) {
         if (*(u16 *)(s + 0x18) > *(u16 *)(s + 0x1A)) {
             *(u16 *)(s + 0x18) -= *(u16 *)(s + 0x1A);
-            func_800336A8(s);
+            UpdateScriptSfxVolume(s);
             done = 1;
         } else {
             StopScriptSfx(s, 1);
             return;
         }
     } else if (flag) {
-        func_800336A8(s);
+        UpdateScriptSfxVolume(s);
         done = 1;
     }
     if (s[0x39] != s[0x38]) {
         if (!done) {
-            func_800336A8(s);
+            UpdateScriptSfxVolume(s);
         }
         s[0x39] = s[0x38];
     }
@@ -4253,7 +4253,7 @@ void func_8003388C(u8 *a, s32 idx) {
                 c = (u8 *)&g_SoundChan[8] + n * 0x54;
                 v = (u8 *)&g_SoundChan[16] + n * 0x48;
                 if (!(prog & 0x80)) {
-                    t = D_8006A970[bank] + p[0xB] * 12;
+                    t = g_ToneCaches[bank] + p[0xB] * 12;
                     *(s32 *)(v + 0x1C) = *(s32 *)t;
                     *(u16 *)(v + 0x18) = *(u16 *)(t + 4);
                     *(u16 *)(v + 0x3A) = *(u16 *)(t + 6);
@@ -4300,7 +4300,7 @@ void func_8003388C(u8 *a, s32 idx) {
                     }
                 }
                 *(s32 *)(c + 0x24) = *(u16 *)(p + 6) + *(s16 *)(s + 0x52);
-                *(s32 *)(c + 0x40) = (s32)PS1_FN_ADDR(func_800342E8);
+                *(s32 *)(c + 0x40) = (s32)PS1_FN_ADDR(OnScriptSfxVoiceDone);
                 *(s32 *)(c + 0x44) = idx;
                 c[0x4E] = 0x85;
                 c[0x53] = 0;
@@ -4309,7 +4309,7 @@ void func_8003388C(u8 *a, s32 idx) {
                 c[0x4F] = 0;
                 *(s16 *)(c + 0x48) = 0;
                 (a + n)[0x3A] = 1;
-                func_800316F8(c);
+                StartSfxVoiceEnv(c);
                 *(s32 *)v = g_VoiceBit[*(u16 *)(c + 0xA)];
                 x = *(u16 *)(v + 0x18);
                 k = (x & 0xFF00) + ((s32)(x << 24) >> 23);
@@ -4320,8 +4320,8 @@ void func_8003388C(u8 *a, s32 idx) {
                     *(u16 *)(v + 0x14) = 0x3FFF;
                 } else {
                     i = d >> 8;
-                    m = D_8006AB30[i] * (0x100 - (d & 0xFF));
-                    m += D_8006AB30[i + 1] * (d & 0xFF);
+                    m = g_PitchTable[i] * (0x100 - (d & 0xFF));
+                    m += g_PitchTable[i + 1] * (d & 0xFF);
                     m >>= 8;
                     *(u16 *)(v + 0x14) = m;
                 }
@@ -4331,12 +4331,12 @@ void func_8003388C(u8 *a, s32 idx) {
                 } else {
                     vol = 0;
                 }
-                if (D_800A4F1E != 0) {
+                if (g_BgmBlocked != 0) {
                     vol *= 0x70;
                     vol >>= 7;
                 }
                 c[0x34] = vol;
-                vol = D_8006AA30[vol].v;
+                vol = g_SfxVolumeCurve[vol].v;
                 vol *= g_SfxVolume;
                 vol >>= 7;
                 if (s[0x16] != 0) {
@@ -4350,10 +4350,10 @@ void func_8003388C(u8 *a, s32 idx) {
                 }
                 if (b != 0) {
                     if (g_SoundStereo != 0) {
-                        *(u16 *)(v + 0xA) = (vol * D_8007319E[b]) >> 14;
-                        *(u16 *)(v + 8) = (vol * (D_8007319E + 1)[0x7F - b]) >> 14;
+                        *(u16 *)(v + 0xA) = (vol * g_SfxPanTable[b]) >> 14;
+                        *(u16 *)(v + 8) = (vol * (g_SfxPanTable + 1)[0x7F - b]) >> 14;
                     } else {
-                        r = (vol * D_8007321E) >> 14;
+                        r = (vol * g_SfxPanTableCenter) >> 14;
                         *(u16 *)(v + 0xA) = r;
                         *(u16 *)(v + 8) = r;
                     }
@@ -4365,7 +4365,7 @@ void func_8003388C(u8 *a, s32 idx) {
                 *(s16 *)(v + 0xC) = 0;
                 *(s16 *)(v + 0xE) = 0;
                 *(s32 *)(v + 4) = 0x6009F;
-                if (D_800A4EF6 > p[0xC]) {
+                if (g_ReverbLevel > p[0xC]) {
                     QueueReverb(1, *(s32 *)v);
                 } else {
                     QueueReverb(0, *(s32 *)v);
@@ -4397,14 +4397,14 @@ next:
     *(u8 **)(s + 0xC) = p;
 }
 
-void func_800342E8(s32 a, s32 b) {
+void OnScriptSfxVoiceDone(s32 a, s32 b) {
     u8 *p = &((u8 *)g_SoundChan)[b * 0x54];
     p += a;
     p[0x3A] = 0;
 }
 
-extern u8 D_80068A54[];
-extern u8 D_8006AED8[];
+extern u8 g_ScriptSfxDefs[];
+extern u8 g_SfxPanOffsets[];
 s32 FindScriptSfx(u32 key);
 
 s32 PlayScriptSfx(s32 a, u8 *p, s32 f0) {
@@ -4424,7 +4424,7 @@ s32 PlayScriptSfx(s32 a, u8 *p, s32 f0) {
     s32 b1 = p[1];
 
     if (b1 == 0) {
-        e = D_80068A54 + p[3] * 12;
+        e = g_ScriptSfxDefs + p[3] * 12;
     } else {
         if (g_StageSfxTable == 0) {
             return 0;
@@ -4444,7 +4444,7 @@ s32 PlayScriptSfx(s32 a, u8 *p, s32 f0) {
             *(s16 *)(c + 0x1E) = 0x100;
             *(s16 *)(c + 0x20) = (s32)((f & 0x7F) * 0x3FFF) >> 7;
             if (f & 0x2000) {
-                c[0x38] = D_8006AED8[(f >> 8) & 0xF];
+                c[0x38] = g_SfxPanOffsets[(f >> 8) & 0xF];
             } else {
                 c[0x38] = 0;
                 c[0x39] = 0;
@@ -4504,7 +4504,7 @@ s32 PlayScriptSfx(s32 a, u8 *p, s32 f0) {
             *pv = ((f & 0x7F) * 0x3FFF) >> 7;
             *(s16 *)(s + 0x20) = ((f & 0x7F) * 0x3FFF) >> 7;
             if (f & 0x2000) {
-                c[0x39] = c[0x38] = D_8006AED8[(f >> 8) & 0xF];
+                c[0x39] = c[0x38] = g_SfxPanOffsets[(f >> 8) & 0xF];
             }
         } else {
             *pv = 0x3FFF;
@@ -4557,7 +4557,7 @@ void StopScriptSfxById(s32 a) {
     }
 }
 
-void func_800347C8(s32 key) {
+void ReleaseScriptSfx(s32 key) {
     u8 *c = (u8 *)g_SoundChan;
     s32 i = 0;
     do {
@@ -4677,7 +4677,7 @@ void UnsilenceScriptSfx(u8 *p) {
     *q = old;
 }
 
-s32 func_80034B3C(void) {
+s32 PeekCdAudioState(void) {
     s32 r = 0;
     if (g_CdAudioHead != g_CdAudioTail) {
         if (g_CdAudioStatus & 0x80) {
@@ -4719,28 +4719,28 @@ s32 GetCdAudioState(void) {
 
 void InitCdAudio(void) {
     s32 k = 4;
-    s32 *p = &D_80078F20;
+    s32 *p = &g_CdAudioReqIds4;
     g_CdAudioHead = 0;
     g_CdAudioTail = 0;
     g_SpuXferFlags = 0;
-    D_800A63E4 = 0;
-    D_8006AEF0 = 0;
-    D_80076110 = 0;
+    g_CdTrackWatch = 0;
+    g_SavedCdReadyCb = 0;
+    g_CdReadyCbSet = 0;
     g_BgmLoadStep = 0;
-    D_800A6544 = 0;
+    g_BgmCancelWait = 0;
     g_CdAudioReqCount = 0;
-    D_800A63E8 = 0;
-    D_8007610C = 0;
-    D_8006AEF5 = 0;
+    g_CdTrack = 0;
+    g_CdTrackReports = 0;
+    g_CdAudioLock = 0;
     g_CdAudioStatus = 0;
-    D_80076114 = 0;
+    g_CdAudioResult = 0;
     g_CdAudioError = 0;
     do {
         *p = 0;
         k--;
         p--;
     } while (k >= 0);
-    D_800A5BC8 = CdGetToc(D_800C7D30);
+    g_CdTrackCount = CdGetToc(g_CdToc);
     g_PausedCdTrack = 0;
 }
 
@@ -4752,14 +4752,14 @@ s32 PushCdAudioRequest(Req *src) {
     Req *q;
     next = g_CdAudioTail;
     next++;
-    old = D_8006AEF5;
+    old = g_CdAudioLock;
     tail = g_CdAudioHead;
-    D_8006AEF5 = 1;
+    g_CdAudioLock = 1;
     if (next >= 4) {
         next = 0;
     }
     if (next == tail) {
-        D_8006AEF5 = old;
+        g_CdAudioLock = old;
         return 0;
     }
     {
@@ -4780,7 +4780,7 @@ s32 PushCdAudioRequest(Req *src) {
         q->b7 = 1;
         idx = g_CdAudioTail;
         g_CdAudioTail = next;
-        D_8006AEF5 = old;
+        g_CdAudioLock = old;
         q->w[9] = idx;
         return idx + 1;
     }
@@ -4796,8 +4796,8 @@ void CancelCdAudioRequest(s16 n) {
     if (n != 0) {
         cur = (s16)(n - 1);
         q = &g_CdAudioRing[cur];
-        old = D_8006AEF5;
-        D_8006AEF5 = 1;
+        old = g_CdAudioLock;
+        g_CdAudioLock = 1;
         if (q->b0 != 0) {
             q->b0 = 0;
             q->b1 = 1;
@@ -4838,7 +4838,7 @@ void CancelCdAudioRequest(s16 n) {
                 g_CdAudioRing[cur].b0 = 0;
             }
         }
-        D_8006AEF5 = old;
+        g_CdAudioLock = old;
     }
 }
 
@@ -4847,19 +4847,19 @@ void RunCdAudioRequests(void) {
     void (*f)();
     void (*g)(Req *);
     u8 b;
-    if (*(u8 *)&D_8006AEF5 != 0) {
+    if (*(u8 *)&g_CdAudioLock != 0) {
         return;
     }
     if (g_CdAudioTail != g_CdAudioHead) {
         q = &g_CdAudioRing[g_CdAudioHead];
         if (q->b0 != 0) {
-            D_80076114 = q->b4;
+            g_CdAudioResult = q->b4;
             if (PS1_FN((s32 (*)(Req *))q->w[0])(q) == 0) {
                 return;
             }
             b = q->b4;
             f = (void (*)())q->w[5];
-            D_80076114 = b;
+            g_CdAudioResult = b;
             if (f != NULL) {
                 PS1_FN(f)(g_CdAudioRing[g_CdAudioHead].w[6], b);
             }
@@ -4871,7 +4871,7 @@ void RunCdAudioRequests(void) {
             if (g_CdAudioHead != g_CdAudioTail) {
                 return;
             }
-            D_80076114 = 0;
+            g_CdAudioResult = 0;
             return;
         }
         if (q->b1 != 0 && q->b7 == 0) {
@@ -4888,48 +4888,48 @@ void RunCdAudioRequests(void) {
             g_CdAudioHead = 0;
         }
         if (g_CdAudioHead == g_CdAudioTail) {
-            D_80076114 = 0;
+            g_CdAudioResult = 0;
             return;
         }
-        D_80076114 = 1;
+        g_CdAudioResult = 1;
         return;
     }
     g_CdAudioStatus = 0;
 }
 
 s32 SetSpuXferAddr(s32 a) {
-    D_80076218 = a;
+    g_SpuXferAddr = a;
     return a & -((u32)(a - 0x1010) <= 0x7EFF0);
 }
 
 u32 TransferSpu(s32 dst, s32 n) {
     s32 r;
-    SpuSetTransferStartAddr(D_80076218);
+    SpuSetTransferStartAddr(g_SpuXferAddr);
     r = SpuRead(dst, n);
-    D_80076218 += n;
+    g_SpuXferAddr += n;
     return r;
 }
 
 typedef struct { u8 *tbl; u8 flag; s32 ofs[16]; } SndBank;
-extern SndBank D_8006A69C[];
+extern SndBank g_XaTable[];
 
-extern s16 D_800760F8;
-extern s32 D_80076100;
-extern u8 D_800760FC;
-extern u8 D_800760FD;
-extern s16 D_80076208;
-extern u8 D_80076210;
+extern s16 g_XaRetries;
+extern s32 g_XaSavedCdMode;
+extern u8 g_XaFilter;
+extern u8 g_XaFilterChan;
+extern s16 g_XaSeekLead;
+extern u8 g_XaPollCount;
 extern int CdMode(void);
 extern int CdStatus(void);
 
 static inline u8 *func_80035270_ent(s32 bank, s32 row, s32 col) {
-    u8 *t = D_8006A69C[bank].tbl;
+    u8 *t = g_XaTable[bank].tbl;
     t += row * 64;
     t += col * 4;
     return t;
 }
 
-s32 func_80035270(Req *q) {
+s32 PlayXaStep(Req *q) {
     u8 res[8];
     u8 param[8];
     CdlLOC loc;
@@ -4954,7 +4954,7 @@ s32 func_80035270(Req *q) {
     bank = (q->w[2] >> 9) & 0x1F;
     if (row & 1) {
         col = c + 4;
-        if (D_8006A69C[bank].flag == 0) {
+        if (g_XaTable[bank].flag == 0) {
             col = c + 8;
         }
     }
@@ -4986,38 +4986,38 @@ s32 func_80035270(Req *q) {
             }
         }
         q->w[3] = 15;
-        D_800760F8 = 0;
-        D_80076100 = CdMode();
+        g_XaRetries = 0;
+        g_XaSavedCdMode = CdMode();
     }
     switch (q->b3) {
     case 17:
-        p = &D_800760FC;
+        p = &g_XaFilter;
         *p = 1;
-        D_800760FD = col;
+        g_XaFilterChan = col;
         if (CdControlB(0xD, p, res) == 0) {
-            D_800760F8++;
+            g_XaRetries++;
             goto timeout;
         }
         q->b3 = 18;
         SsSetSerialVol(0, 0, 0);
-        D_800760F8 = 0;
+        g_XaRetries = 0;
     case 18:
         param[0] = 0xC8;
         if (CdControlB(CdlSetmode, param, res) == 0) {
-            D_800760F8++;
+            g_XaRetries++;
             goto timeout;
         }
         if ((q->w[2] == 0x4486 || q->w[2] == 0x4364) && g_SoundSlot[3].unk10 == 0 &&
             *(s16 *)g_SoundSlot[3].pad0 == 0x2B) {
             goto attr;
         }
-        r = (s32)D_8006A69C[bank].tbl;
+        r = (s32)g_XaTable[bank].tbl;
         t = (u8 *)(row * 64 + r) + col * 4;
         e = t[1];
         if (e & 0x20) {
             if (e & 0x40) {
             attr:
-                if (D_800A4EF6 >= 2) {
+                if (g_ReverbLevel >= 2) {
                     SsSetSerialAttr(0, 1, 1);
                 } else {
                     SsSetSerialAttr(0, 1, 0);
@@ -5028,8 +5028,8 @@ s32 func_80035270(Req *q) {
         } else {
             SsSetSerialAttr(0, 1, 0);
         }
-        D_800760F8 = 0;
-        if (D_80076100 & CdlModeSpeed) {
+        g_XaRetries = 0;
+        if (g_XaSavedCdMode & CdlModeSpeed) {
             q->b3 = 1;
             goto seek;
         }
@@ -5038,25 +5038,25 @@ s32 func_80035270(Req *q) {
         if (q->w[3] != 0) {
             q->w[3]--;
         }
-        if (++D_800760F8 < 10) {
+        if (++g_XaRetries < 10) {
             return 0;
         }
         q->b3 = 1;
-        D_800760F8 = 0;
+        g_XaRetries = 0;
     case 1:
     seek:
         if (q->w[3] != 0) {
             q->w[3]--;
         }
         CdIntToPos(q->w[1], &loc);
-        D_800760F8++;
+        g_XaRetries++;
         if (CdControlB(2, (u8 *)&loc, NULL) == 0) {
             goto timeout;
         }
         if (CdControl(CdlSeekL, (u8 *)&loc, NULL) == 0) {
             goto timeout;
         }
-        D_800760F8 = 0;
+        g_XaRetries = 0;
         q->b3 = 2;
     case 2:
         if (q->w[3] != 0) {
@@ -5064,7 +5064,7 @@ s32 func_80035270(Req *q) {
         }
         i = CdSync(1, res);
         if (i == 0) {
-            D_800760F8++;
+            g_XaRetries++;
             goto timeout;
         }
         if (i == CdlDiskError) {
@@ -5075,27 +5075,27 @@ s32 func_80035270(Req *q) {
             q->b3 = 1;
             return 0;
         }
-        D_80076208 = q->w[3];
+        g_XaSeekLead = q->w[3];
         q->b3 = 3;
     case 3:
         if (q->w[3] != 0) {
             q->w[3]--;
             break;
         }
-        D_800760F8 = 0;
+        g_XaRetries = 0;
         q->b3 = 4;
     case 4:
         CdIntToPos(q->w[1], &loc);
         if (CdControl(0x1B, (u8 *)&loc, NULL) == 0) {
-            D_800760F8++;
+            g_XaRetries++;
             goto timeout;
         }
         t = func_80035270_ent(bank, row, col);
-        D_80076210 = 0;
-        D_800760F8 = 0;
+        g_XaPollCount = 0;
+        g_XaRetries = 0;
         v = (t[0] * g_SfxVolume >> 7) & 0x7F;
         SsSetSerialVol(0, v, v);
-        D_8006AEEC = v;
+        g_CdAudioVolume = v;
         q->b3 = 5;
     case 5:
         r = CdSync(1, res);
@@ -5108,7 +5108,7 @@ s32 func_80035270(Req *q) {
                 q->b3 = 4;
                 return 0;
             }
-            D_800760F8++;
+            g_XaRetries++;
             goto timeout;
         }
         q->b3 = 6;
@@ -5128,7 +5128,7 @@ s32 func_80035270(Req *q) {
         }
         q->b3 = 7;
     case 7:
-        if ((D_80076210++ & 3) == 0) {
+        if ((g_XaPollCount++ & 3) == 0) {
             CdControl(CdlNop, NULL, NULL);
             if ((g_CdAudioStatus = CdStatus()) & 0x10) {
                 goto flush;
@@ -5161,7 +5161,7 @@ s32 func_80035270(Req *q) {
     }
     return 0;
 timeout:
-    if (D_800760F8 < 301) {
+    if (g_XaRetries < 301) {
         return 0;
     }
 flush:
@@ -5170,7 +5170,7 @@ flush:
     return 1;
 }
 
-extern s16 D_80076104;
+extern s16 g_XaStopRetries;
 
 void StopXaStep(u8 *s) {
     u8 res[8];
@@ -5191,7 +5191,7 @@ void StopXaStep(u8 *s) {
         return;
     case 6:
     case 7:
-        t = (D_8006AEEC * g_SfxVolume) >> 7;
+        t = (g_CdAudioVolume * g_SfxVolume) >> 7;
         SsSetSerialVol(0, (u32)((t & 0xFF) * 3) >> 2, (u32)((t & 0xFF) * 3) >> 2);
         s[2] = 1;
         g_CdAudioStatus = 0;
@@ -5205,16 +5205,16 @@ void StopXaStep(u8 *s) {
         if (CdControl(CdlPause, NULL, NULL) == 0) {
             s[2] = 1;
             s[3] = 16;
-            D_80076104 = 0;
+            g_XaStopRetries = 0;
             return;
         }
         g_CdAudioStatus = 0;
-        D_80076104 = 0;
+        g_XaStopRetries = 0;
         s[3] = 9;
     case 9:
         r = CdSync(1, res);
         if (r == 0) {
-            if (++D_80076104 > 300) {
+            if (++g_XaStopRetries > 300) {
                 CdFlush();
                 g_CdAudioError = 1;
                 s[2] = 0;
@@ -5228,25 +5228,25 @@ void StopXaStep(u8 *s) {
         }
         break;
     case 11:
-        SsSetSerialVol(0, D_8006AEEC >> 1, D_8006AEEC >> 1);
+        SsSetSerialVol(0, g_CdAudioVolume >> 1, g_CdAudioVolume >> 1);
         s[3] = 12;
         return;
     case 12:
-        SsSetSerialVol(0, D_8006AEEC >> 2, D_8006AEEC >> 2);
+        SsSetSerialVol(0, g_CdAudioVolume >> 2, g_CdAudioVolume >> 2);
         s[3] = 13;
         return;
     case 13:
         SsSetSerialVol(0, 0, 0);
         if (CdControl(CdlPause, NULL, NULL) == 0) {
             s[3] = 16;
-            D_80076104 = 0;
+            g_XaStopRetries = 0;
             return;
         }
         s[3] = 9;
         return;
     case 16:
         if (CdControl(CdlPause, NULL, NULL) == 0) {
-            if (++D_80076104 > 300) {
+            if (++g_XaStopRetries > 300) {
                 CdFlush();
                 g_CdAudioError = 1;
                 s[2] = 0;
@@ -5262,7 +5262,7 @@ void StopXaStep(u8 *s) {
     s[2] = 0;
 }
 
-extern s32 D_80076108;
+extern s32 g_CdTrackRetries;
 extern int CdMode(void);
 extern int CdStatus(void);
 extern int CdControlF(u8 com, u8 *param);
@@ -5282,22 +5282,22 @@ s32 CdTrackStep(u8 *s) {
         g_CdAudioStatus = 0;
         s[7] = 0;
         s[3] = 0;
-        if (D_800A5BC8 < n) {
+        if (g_CdTrackCount < n) {
             return 1;
         }
         if (n != 0) {
             if (!(CdMode() & 0x80)) {
                 s[3] = 1;
             }
-            D_80076108 = 0;
+            g_CdTrackRetries = 0;
             prm[0] = 5;
             CdControl(CdlSetmode, prm, 0);
-            D_800A63E8 = *(s32 *)(s + 0xC);
+            g_CdTrack = *(s32 *)(s + 0xC);
         } else {
             if (g_PausedCdTrack == 0) {
                 return 1;
             }
-            D_800A63E8 = g_PausedCdTrack;
+            g_CdTrack = g_PausedCdTrack;
             CdControlF(3, 0);
             g_PausedCdTrack = 0;
             s[3] = 2;
@@ -5305,22 +5305,22 @@ s32 CdTrackStep(u8 *s) {
     }
     switch (s[3]) {
     case 0:
-        if (++D_80076108 < 3) {
+        if (++g_CdTrackRetries < 3) {
             return 0;
         }
         s[3]++;
     case 1:
-        D_80076108 = 0;
+        g_CdTrackRetries = 0;
         v = (u32)(g_MusicVolume * 0x61) >> 7;
-        D_8006AEEC = v;
+        g_CdAudioVolume = v;
         SsSetSerialVol(0, v, v);
         SsSetSerialAttr(0, 1, 0);
-        CdControlF(3, D_800C7D30 + *(s32 *)(s + 0xC) * 4);
+        CdControlF(3, g_CdToc + *(s32 *)(s + 0xC) * 4);
         SetCdReadyCb(PS1_FN_ADDR(OnCdTrackReady));
         s[3]++;
     case 2:
         if (CdStatus() & 0x40) {
-            if (D_80076108++ >= 0x12D) {
+            if (g_CdTrackRetries++ >= 0x12D) {
                 g_CdAudioError = 1;
                 return 1;
             }
@@ -5348,13 +5348,13 @@ s32 CdTrackStep(u8 *s) {
             }
             return 0;
         }
-        D_800A63E4 = 0xC;
-        D_8007610C = 0;
+        g_CdTrackWatch = 0xC;
+        g_CdTrackReports = 0;
         g_CdAudioStatus |= 0x80;
         s[3]++;
         break;
     case 4:
-        if (D_800A63E4 == 0xD) {
+        if (g_CdTrackWatch == 0xD) {
             RestoreCdReadyCb();
             SsSetSerialVol(0, 0, 0);
             CdControlF(CdlPause, 0);
@@ -5363,7 +5363,7 @@ s32 CdTrackStep(u8 *s) {
             s[3]++;
             return 0;
         }
-        if (D_8007610C == 0) {
+        if (g_CdTrackReports == 0) {
             return 0;
         }
         r = CdStatus();
@@ -5440,32 +5440,32 @@ void StopCdTrackStep(u8 *s) {
 }
 
 void OnCdTrackReady(u8 a, u8 *b) {
-    if (D_800A63E4 == 0xC && a == 1) {
-        if (D_8007610C < 10) {
-            D_8007610C++;
+    if (g_CdTrackWatch == 0xC && a == 1) {
+        if (g_CdTrackReports < 10) {
+            g_CdTrackReports++;
         } else if (!(b[4] & 0x80)) {
             s32 v = (b[1] >> 4) * 10 + (b[1] & 0xF);
-            if (v != D_800A63E8) {
-                D_800A63E4 = 0xD;
+            if (v != g_CdTrack) {
+                g_CdTrackWatch = 0xD;
             }
         }
     }
 }
 
 void SetCdReadyCb(void) {
-    if (D_80076110 == 0) {
-        D_8006AEF0 = CdReadyCallback();
+    if (g_CdReadyCbSet == 0) {
+        g_SavedCdReadyCb = CdReadyCallback();
     } else {
         CdReadyCallback();
     }
-    D_80076110 = 1;
+    g_CdReadyCbSet = 1;
 }
 
 void RestoreCdReadyCb(void) {
-    if (D_80076110 != 0) {
-        CdReadyCallback(D_8006AEF0);
-        D_8006AEF0 = 0;
-        D_80076110 = 0;
+    if (g_CdReadyCbSet != 0) {
+        CdReadyCallback(g_SavedCdReadyCb);
+        g_SavedCdReadyCb = 0;
+        g_CdReadyCbSet = 0;
     }
 }
 
@@ -5500,21 +5500,21 @@ s32 CancelBgmLoad(void) {
             CdFlush();
             break;
         case 12:
-            if (D_80076110 != 0) {
-                CdReadyCallback(D_8006AEF0);
-                D_8006AEF0 = 0;
-                D_80076110 = 0;
+            if (g_CdReadyCbSet != 0) {
+                CdReadyCallback(g_SavedCdReadyCb);
+                g_SavedCdReadyCb = 0;
+                g_CdReadyCbSet = 0;
             }
         case 13:
         case 14:
             CdControl(CdlPause, NULL, NULL);
             g_BgmLoadStep = 0;
-            D_800A6544 = 60;
+            g_BgmCancelWait = 60;
             break;
         }
     }
-    if (D_800A6544 != 0) {
-        if (--D_800A6544 != 0) {
+    if (g_BgmCancelWait != 0) {
+        if (--g_BgmCancelWait != 0) {
             r = CdSync(1, res);
             if (r != CdlDiskError && r != CdlComplete) {
                 return 0;
@@ -5522,7 +5522,7 @@ s32 CancelBgmLoad(void) {
         }
     }
     g_BgmLoadStep = 0;
-    D_800A6544 = 0;
+    g_BgmCancelWait = 0;
     if (g_SoundSlot[4].unk2 >= 0) {
         SsVabClose(g_SoundSlot[4].unk2);
         g_SoundSlot[4].unk2 = -1;
@@ -5531,17 +5531,17 @@ s32 CancelBgmLoad(void) {
     return 1;
 }
 
-extern s32 D_800A4F28[];
-extern s32 D_800A4F2C[];
-extern s32 D_800A4F30[];
-extern s32 D_800A4F34[];
-extern u8 D_800A4F38[];
+extern s32 g_BgmLoadTimer[];
+extern s32 g_BgmLoadDelay[];
+extern s32 g_BgmLoadRetries[];
+extern s32 g_BgmLoadLastPos[];
+extern u8 g_BgmLoadBadFile[];
 extern void QueueMusicStream(s32 a);
 extern void OnStreamSector();
 void SetStreamSector(s32 a);
 u8 *GetStreamResults(s32 *count);
 s32 GetStreamPos(s32 *out);
-s32 func_8003750C(void);
+s32 PrepareStreamSlots(void);
 s32 FinishStream(void);
 
 s32 LoadBgmStep(s32 a, CdlLOC *loc, s32 c) {
@@ -5550,16 +5550,16 @@ s32 LoadBgmStep(s32 a, CdlLOC *loc, s32 c) {
     s32 w;
     s32 r;
     s32 k = a - 0x100;
-    s32 id = D_80068B60[k * 8];
+    s32 id = g_BgmTableFile[k * 8];
     u8 *p;
     u16 *f;
 
-    D_800A4F28[0]++;
+    g_BgmLoadTimer[0]++;
     switch (g_BgmLoadStep) {
     case 0:
-        D_800A4F30[0] = c;
-        D_800A4F38[0] = 0;
-        D_800A6544 = 0;
+        g_BgmLoadRetries[0] = c;
+        g_BgmLoadBadFile[0] = 0;
+        g_BgmCancelWait = 0;
         StopBgm();
         f = &g_BgmFlags;
         *f &= 0xFFDF;
@@ -5576,9 +5576,9 @@ s32 LoadBgmStep(s32 a, CdlLOC *loc, s32 c) {
             break;
         }
         if (CdMode() & CdlModeSpeed) {
-            D_800A4F2C[0] = 0;
+            g_BgmLoadDelay[0] = 0;
         } else {
-            D_800A4F2C[0] = 3;
+            g_BgmLoadDelay[0] = 3;
         }
         g_BgmLoadStep++;
     case 3:
@@ -5591,7 +5591,7 @@ s32 LoadBgmStep(s32 a, CdlLOC *loc, s32 c) {
             g_BgmLoadStep = 0;
             return 2;
         }
-        D_800A4F28[0] = 0;
+        g_BgmLoadTimer[0] = 0;
         g_BgmLoadStep++;
     case 4:
         r = CdSync(1, res);
@@ -5600,15 +5600,15 @@ s32 LoadBgmStep(s32 a, CdlLOC *loc, s32 c) {
             break;
         }
         if (r != CdlComplete) {
-            if (D_800A4F28[0] > 60) {
+            if (g_BgmLoadTimer[0] > 60) {
                 g_BgmLoadStep = 3;
             }
             break;
         }
         g_BgmLoadStep++;
     case 5:
-        if (D_800A4F2C[0] != 0) {
-            D_800A4F2C[0]--;
+        if (g_BgmLoadDelay[0] != 0) {
+            g_BgmLoadDelay[0]--;
             break;
         }
         g_BgmLoadStep++;
@@ -5618,7 +5618,7 @@ s32 LoadBgmStep(s32 a, CdlLOC *loc, s32 c) {
         }
         g_BgmLoadStep = 7;
     case 7:
-        if (func_8003750C() == 0) {
+        if (PrepareStreamSlots() == 0) {
             break;
         }
         g_BgmLoadStep++;
@@ -5629,7 +5629,7 @@ s32 LoadBgmStep(s32 a, CdlLOC *loc, s32 c) {
         }
         g_BgmLoadStep++;
     case 9:
-        D_800A4F28[0] = 0;
+        g_BgmLoadTimer[0] = 0;
         if (CdControl(CdlSeekL, (u8 *)loc, res) == 0) {
             break;
         }
@@ -5647,7 +5647,7 @@ s32 LoadBgmStep(s32 a, CdlLOC *loc, s32 c) {
             return 2;
         }
         if (r != CdlComplete) {
-            if (D_800A4F28[0] > 300) {
+            if (g_BgmLoadTimer[0] > 300) {
                 CdFlush();
                 g_BgmLoadStep = 9;
                 return 2;
@@ -5656,7 +5656,7 @@ s32 LoadBgmStep(s32 a, CdlLOC *loc, s32 c) {
         }
         g_BgmLoadStep++;
     case 11:
-        D_800A4F28[0] = 0;
+        g_BgmLoadTimer[0] = 0;
         if (CdControl(CdlReadN, (u8 *)loc, res) == 0) {
             if (!(res[0] & CdlStatShellOpen)) {
                 break;
@@ -5666,34 +5666,34 @@ s32 LoadBgmStep(s32 a, CdlLOC *loc, s32 c) {
             g_BgmLoadStep = 0;
             return 2;
         }
-        if (D_80076110 == 0) {
-            D_8006AEF0 = CdReadyCallback(PS1_FN_ADDR(OnStreamSector));
+        if (g_CdReadyCbSet == 0) {
+            g_SavedCdReadyCb = CdReadyCallback(PS1_FN_ADDR(OnStreamSector));
         } else {
             CdReadyCallback(PS1_FN_ADDR(OnStreamSector));
         }
-        D_80076110 = 1;
+        g_CdReadyCbSet = 1;
         g_BgmLoadStep++;
         return 0;
     case 12:
         if (GetStreamPos(&w) == 0) {
-            if (w != D_800A4F34[0]) {
-                D_800A4F34[0] = w;
-                D_800A4F28[0] = 0;
+            if (w != g_BgmLoadLastPos[0]) {
+                g_BgmLoadLastPos[0] = w;
+                g_BgmLoadTimer[0] = 0;
             }
-            if (D_800A4F28[0] > 300) {
-                if (D_80076110 != 0) {
-                    CdReadyCallback(D_8006AEF0);
-                    D_8006AEF0 = 0;
-                    D_80076110 = 0;
+            if (g_BgmLoadTimer[0] > 300) {
+                if (g_CdReadyCbSet != 0) {
+                    CdReadyCallback(g_SavedCdReadyCb);
+                    g_SavedCdReadyCb = 0;
+                    g_CdReadyCbSet = 0;
                 }
                 g_BgmLoadStep++;
             }
             break;
         }
-        if (D_80076110 != 0) {
-            CdReadyCallback(D_8006AEF0);
-            D_8006AEF0 = 0;
-            D_80076110 = 0;
+        if (g_CdReadyCbSet != 0) {
+            CdReadyCallback(g_SavedCdReadyCb);
+            g_SavedCdReadyCb = 0;
+            g_CdReadyCbSet = 0;
         }
         g_BgmLoadStep++;
     case 13:
@@ -5712,13 +5712,13 @@ s32 LoadBgmStep(s32 a, CdlLOC *loc, s32 c) {
         if (*p == 1) {
             g_BgmLoadStep++;
         } else if (*p == 2) {
-            D_800A4F38[0] = 1;
+            g_BgmLoadBadFile[0] = 1;
             g_BgmLoadStep = 0x11;
             break;
         } else {
-            if (D_800A4F30[0] == 0) {
+            if (g_BgmLoadRetries[0] == 0) {
                 g_BgmLoadStep = 1;
-            } else if (--D_800A4F30[0] == 0) {
+            } else if (--g_BgmLoadRetries[0] == 0) {
                 g_BgmLoadStep = 0x11;
             } else {
                 g_BgmLoadStep = 1;
@@ -5741,8 +5741,8 @@ s32 LoadBgmStep(s32 a, CdlLOC *loc, s32 c) {
             break;
         }
         g_BgmLoadStep = 0;
-        if (D_800A4F38[0] != 0) {
-            D_800A4F38[0] = 0;
+        if (g_BgmLoadBadFile[0] != 0) {
+            g_BgmLoadBadFile[0] = 0;
             return 2;
         }
         return 1;
@@ -5755,7 +5755,7 @@ s32 LoadBgmStep(s32 a, CdlLOC *loc, s32 c) {
     return 0;
 }
 
-extern s32 func_80035270();
+extern s32 PlayXaStep();
 extern void StopXaStep();
 void OnXaDone(void);
 void MoveCdAudioId(s32 from, s32 to);
@@ -5779,12 +5779,12 @@ void PlayXa(void *file, s16 b) {
         bank = (b >> 9) & 0x1F;
         if (row & 1) {
             col = c + 4;
-            if (D_8006A69C[bank].flag == 0) {
+            if (g_XaTable[bank].flag == 0) {
                 col = c + 8;
             }
         }
         row = row >> 1;
-        t = D_8006A69C[bank].tbl + row * 64 + col * 4;
+        t = g_XaTable[bank].tbl + row * 64 + col * 4;
         e = t[1];
         if (!(e & 0xF0)) {
             return;
@@ -5804,10 +5804,10 @@ void PlayXa(void *file, s16 b) {
                 g_CdAudioReqCount = 0;
             }
         }
-        req.w[0] = (s32)PS1_FN_ADDR(func_80035270);
+        req.w[0] = (s32)PS1_FN_ADDR(PlayXaStep);
         g_CdFadeOut = 0;
         if (row != 0) {
-            req.w[1] = CdPosToInt(file) + D_8006A69C[bank].ofs[row];
+            req.w[1] = CdPosToInt(file) + g_XaTable[bank].ofs[row];
         } else {
             req.w[1] = CdPosToInt(file);
         }
@@ -5892,7 +5892,7 @@ void PauseCdAudio(void) {
     s32 i;
     s32 pad[2];
     if (g_CdAudioReqCount != 0) {
-        g_PausedCdTrack = D_800A63E8;
+        g_PausedCdTrack = g_CdTrack;
         i = 0;
         if (g_CdAudioReqCount > 0) {
             do {
@@ -5921,7 +5921,7 @@ void MoveCdAudioId(s32 from, s32 to) {
 void ClearBgmLoadQueue(void) {
     s32 i = 0x40;
     do {
-        D_80076251[i] = 0;
+        g_StreamQueueSlotUsed[i] = 0;
         i -= 0x10;
     } while (i >= 0);
 }
@@ -5935,11 +5935,11 @@ typedef struct {
     s16 x240; u8 x242; u8 x243; SndSlot slot[5];
 } SndCtl;
 extern SndCtl g_StreamQueue;
-extern s32 D_80076228;
-extern s32 D_80076238;
-extern s16 D_80076240;
-extern s32 D_80076294;
-extern s32 D_8007629C;
+extern s32 g_StreamDest;
+extern s32 g_StreamQueueSpuAddr;
+extern s16 g_StreamQueueSectors;
+extern s32 g_StreamQueueCur;
+extern s32 g_StreamPrepareStep;
 
 void QueueBankStream(s32 id, s32 a) {
     s32 i;
@@ -5954,23 +5954,23 @@ void QueueBankStream(s32 id, s32 a) {
         g_StreamQueue.slot[i].a = a;
         g_StreamQueue.slot[i].z = 0;
         g_StreamQueue.slot[i].id = id;
-        k = D_80064D49[id * 12];
+        k = g_BankTableSlot[id * 12];
         g_StreamQueue.slot[i].k = k;
         g_StreamQueue.slot[i].c = D_800A4620.e[k].f4;
         if (i == 0) {
             g_StreamQueue.x22C = a;
-            D_80076228 = a;
-            D_80076240 = 0;
+            g_StreamDest = a;
+            g_StreamQueueSectors = 0;
             g_StreamPhase = 2;
-            *(u8 *)&D_80076242 = 0;
-            D_80076294 = 0;
-            D_80076238 = D_800A4620.e[k].f4;
+            *(u8 *)&g_StreamQueueXferBusy = 0;
+            g_StreamQueueCur = 0;
+            g_StreamQueueSpuAddr = D_800A4620.e[k].f4;
         }
     }
-    D_8007629C = 0;
+    g_StreamPrepareStep = 0;
 }
 
-extern u8 D_800BA320[];
+extern u8 g_BgmStreamBuf[];
 
 void QueueMusicStream(s32 a) {
     s32 i;
@@ -5981,17 +5981,17 @@ void QueueMusicStream(s32 a) {
     }
     if (i < 5) {
         do { /* MATCH-TRICK: loop notes keep the li of one between the la and the bank store (sched1 would sink it to the used store) */
-            g_StreamQueue.slot[i].a = (s32)D_800BA320;
+            g_StreamQueue.slot[i].a = (s32)g_BgmStreamBuf;
             one = 1;
         } while (0);
         g_StreamQueue.slot[i].id = a | 0x2000;
         g_StreamQueue.slot[i].z = 0;
         g_StreamQueue.slot[i].used = one;
         g_StreamQueue.slot[i].k = 4;
-        g_StreamQueue.slot[i].c = g_SoundSlot[3].spuAddr = D_800652F0[D_80065438[a].v];
+        g_StreamQueue.slot[i].c = g_SoundSlot[3].spuAddr = g_MusicVabAddrs[g_BgmFileVab[a].v];
         s = 4;
         if (g_SoundSlot[4].unk10 == 0) {
-            if (*(s16 *)g_SoundSlot[4].pad0 == (D_80065438[a].v | 0x4000)) {
+            if (*(s16 *)g_SoundSlot[4].pad0 == (g_BgmFileVab[a].v | 0x4000)) {
                 g_StreamQueue.slot[i].id |= 0x1000;
             } else {
                 g_SoundSlot[4].unk10 = 1;
@@ -6007,118 +6007,118 @@ void QueueMusicStream(s32 a) {
             }
         }
         if (i == 0) {
-            g_StreamQueue.x22C = (s32)D_800BA320;
-            D_80076238 = *(s32 *)((u8 *)&D_800A463C + s * 0x18);
-            D_80076228 = (s32)D_800BA320;
-            D_80076240 = 0;
+            g_StreamQueue.x22C = (s32)g_BgmStreamBuf;
+            g_StreamQueueSpuAddr = *(s32 *)((u8 *)&g_SoundSlotSpuAddr + s * 0x18);
+            g_StreamDest = (s32)g_BgmStreamBuf;
+            g_StreamQueueSectors = 0;
             g_StreamPhase = 1;
-            D_80076242.flag = 0;
-            D_80076294 = 0;
+            g_StreamQueueXferBusy.flag = 0;
+            g_StreamQueueCur = 0;
         }
     }
-    D_8007629C = 0;
+    g_StreamPrepareStep = 0;
 }
 
 void ClearBgmLoadQueue2(void) {
     s32 i;
     for (i = 0x40; i >= 0; i -= 0x10) {
-        D_80076251[i] = 0;
+        g_StreamQueueSlotUsed[i] = 0;
     }
 }
 
 void SetStreamSector(s32 a) {
-    D_8007623C = a;
+    g_StreamQueueSector = a;
 }
 
-extern u8 D_80076220[];
-extern u8 D_80076250[];
+extern u8 g_StreamResults[];
+extern u8 g_StreamQueueSlotResult[];
 
 u8 *GetStreamResults(s32 *count) {
     s32 n = 0;
-    u8 *p = D_80076220;
+    u8 *p = g_StreamResults;
     s32 i = 0;
     do {
         *p++ = 0;
-        if (D_80076251[i] != 0) {
-            D_80076220[n] = D_80076250[i];
+        if (g_StreamQueueSlotUsed[i] != 0) {
+            g_StreamResults[n] = g_StreamQueueSlotResult[i];
             n++;
         }
         i += 0x10;
     } while (i < 0x50);
     *count = n;
-    return D_80076220;
+    return g_StreamResults;
 }
 
-extern U16R D_80065438[];
-extern s32 D_80076298[];
-extern u8 D_80076250[];
-extern s32 D_80076248[];
-extern u16 D_800A4E88;
-extern u8 D_800BA320[];
+extern U16R g_BgmFileVab[];
+extern s32 g_StreamBadMagic[];
+extern u8 g_StreamQueueSlotResult[];
+extern s32 g_StreamQueueSlotId[];
+extern u16 g_BgmFileIndex;
+extern u8 g_BgmStreamBuf[];
 extern s32 OpenMusicVab(s32 a, u8 *b);
 
 void OpenStreamedMusic(void) {
-    register u8 *st = (u8 *)&D_800A4E88;
-    register u8 *bank = D_800BA320;
-    s32 *p = D_80076248;
+    register u8 *st = (u8 *)&g_BgmFileIndex;
+    register u8 *bank = g_BgmStreamBuf;
+    s32 *p = g_StreamQueueSlotId;
     s32 off = 0;
     do {
-        if (D_80076251[off] != 0 && D_80076250[off] != 0) {
+        if (g_StreamQueueSlotUsed[off] != 0 && g_StreamQueueSlotResult[off] != 0) {
             s32 a = *p;
             if (a & 0x3000) {
                 *(u16 *)(st + 6) |= 0x20;
                 *(u16 *)st = a & 0xFFF;
-                func_8002D7FC((s32)bank);
+                SetBgmFile((s32)bank);
                 if (!(*p & 0x1000)) {
-                    OpenMusicVab(D_80065438[*(s16 *)st].v, bank + 0x7000);
+                    OpenMusicVab(g_BgmFileVab[*(s16 *)st].v, bank + 0x7000);
                 }
             }
         }
         p += 4;
         off += 0x10;
-    } while ((s32)p < (s32)D_80076298);
+    } while ((s32)p < (s32)g_StreamBadMagic);
 }
 
 s32 GetStreamPos(s32 *out) {
     if (g_StreamPhase != 4 && g_StreamPhase != 0 && g_StreamPhase != 5) {
-        *out = D_8007623C;
+        *out = g_StreamQueueSector;
         return 0;
     }
     return 1;
 }
 
-extern u8 D_80076252[];
-extern Row12 D_80064D4A[];
+extern u8 g_StreamQueueSoundSlot[];
+extern Row12 g_BankTableShareTag[];
 
-s32 func_8003750C(void) {
+s32 PrepareStreamSlots(void) {
     s32 i;
     s32 off;
     s32 a;
     s32 k;
 
-    switch (D_8007629C) {
+    switch (g_StreamPrepareStep) {
     case 0:
         if (g_SpuXferFlags & 2) {
             return 0;
         }
         g_SpuXferFlags |= 2;
-        D_8007629C = 1;
+        g_StreamPrepareStep = 1;
     case 1:
         if (g_SpuXferFlags & 1) {
             if (SpuIsTransferCompleted(0) == 0) {
                 return 0;
             }
         }
-        D_8007629C++;
+        g_StreamPrepareStep++;
     case 2:
         for (i = 0; i < 5; i++) {
             off = i * 16;
-            if (D_80076251[off] != 0) {
-                a = *(s32 *)((u8 *)D_80076248 + off);
-                k = D_80076252[off];
+            if (g_StreamQueueSlotUsed[off] != 0) {
+                a = *(s32 *)((u8 *)g_StreamQueueSlotId + off);
+                k = g_StreamQueueSoundSlot[off];
                 if (!(a & 0x6000)) {
-                    if (g_SoundSlot[k].unk4 != 0 && g_SoundSlot[k].unk4 != D_80064D4A[a].c) {
-                        *(s16 *)(D_800C532A + g_SoundSlot[k].unk8 * 4) = -1;
+                    if (g_SoundSlot[k].unk4 != 0 && g_SoundSlot[k].unk4 != g_BankTableShareTag[a].c) {
+                        *(s16 *)(g_BankSlotMapTag + g_SoundSlot[k].unk8 * 4) = -1;
                         g_SoundSlot[k].unk4 = 0;
                         g_SoundSlot[k].unk8 = 0;
                     }
@@ -6134,15 +6134,15 @@ s32 func_8003750C(void) {
                 }
             }
         }
-        D_8007629C = 0;
-        *(u8 *)D_80076298 = 0;
+        g_StreamPrepareStep = 0;
+        *(u8 *)g_StreamBadMagic = 0;
         return 1;
     }
     return 0;
 }
 
 s32 FinishStream(void) {
-    register Flag8 *f = &D_80076242;
+    register Flag8 *f = &g_StreamQueueXferBusy;
     if (f->flag != 0) {
         if (SpuIsTransferCompleted(0) == 0) {
             return 0;
@@ -6157,7 +6157,7 @@ s32 FinishStream(void) {
     return 1;
 }
 
-extern u8 D_800762A0[];
+extern u8 g_StreamSectorHeader[];
 
 void OnStreamSector(s32 a0) {
     u8 m = a0;
@@ -6165,39 +6165,39 @@ void OnStreamSector(s32 a0) {
     s32 *c;
     u8 *st;
 
-    if (m == 1 && CdGetSector(D_800762A0, 3) != 0) {
-        pos = CdPosToInt((CdlLOC *)D_800762A0);
-        c = &D_8007623C;
+    if (m == 1 && CdGetSector(g_StreamSectorHeader, 3) != 0) {
+        pos = CdPosToInt((CdlLOC *)g_StreamSectorHeader);
+        c = &g_StreamQueueSector;
         if (pos == *c) {
             *c = pos + 1;
             switch (g_StreamPhase) {
             case 1:
-                if (CdGetSector((void *)D_80076228, 0x200) == 0) {
+                if (CdGetSector((void *)g_StreamDest, 0x200) == 0) {
                     goto fail;
                 }
-                if (D_80076240 == 0 && *(s32 *)D_80076228 != 0x7671732E) {
-                    *(u8 *)D_80076298 = 1;
-                    g_StreamQueue.slot[D_80076294].z = 2;
+                if (g_StreamQueueSectors == 0 && *(s32 *)g_StreamDest != 0x7671732E) {
+                    *(u8 *)g_StreamBadMagic = 1;
+                    g_StreamQueue.slot[g_StreamQueueCur].z = 2;
                     goto fail;
                 }
-                D_80076228 += 0x800;
+                g_StreamDest += 0x800;
                 g_StreamQueue.x240++;
                 if (g_StreamQueue.x240 == 14) {
-                    if (g_StreamQueue.slot[D_80076294].id & 0x1000) {
-                        g_StreamQueue.slot[D_80076294].z = 1;
-                        D_80076294++;
-                        if (D_80076294 < 5 && g_StreamQueue.slot[D_80076294].used != 0) {
-                            if (g_StreamQueue.slot[D_80076294].id & 0x2000) {
+                    if (g_StreamQueue.slot[g_StreamQueueCur].id & 0x1000) {
+                        g_StreamQueue.slot[g_StreamQueueCur].z = 1;
+                        g_StreamQueueCur++;
+                        if (g_StreamQueueCur < 5 && g_StreamQueue.slot[g_StreamQueueCur].used != 0) {
+                            if (g_StreamQueue.slot[g_StreamQueueCur].id & 0x2000) {
                                 g_StreamPhase = 1;
-                                *(u8 *)D_80076298 = 0;
-                                D_80076240 = 0;
+                                *(u8 *)g_StreamBadMagic = 0;
+                                g_StreamQueueSectors = 0;
                             } else {
                                 g_StreamPhase = 2;
-                                *(u8 *)D_80076298 = 0;
-                                D_80076240 = 0;
+                                *(u8 *)g_StreamBadMagic = 0;
+                                g_StreamQueueSectors = 0;
                             }
-                            D_80076228 = g_StreamQueue.slot[D_80076294].a;
-                            D_80076238 = g_StreamQueue.slot[D_80076294].c;
+                            g_StreamDest = g_StreamQueue.slot[g_StreamQueueCur].a;
+                            g_StreamQueueSpuAddr = g_StreamQueue.slot[g_StreamQueueCur].c;
                         } else {
                             g_StreamPhase = 4;
                             g_SpuXferFlags &= 0xFD;
@@ -6209,57 +6209,57 @@ void OnStreamSector(s32 a0) {
                 }
                 return;
             case 2:
-                if (CdGetSector((void *)D_80076228, 0x200) == 0) {
+                if (CdGetSector((void *)g_StreamDest, 0x200) == 0) {
                     goto fail;
                 }
-                D_80076228 += 0x800;
-                D_80076240++;
-                if (D_80076240 == 7) {
+                g_StreamDest += 0x800;
+                g_StreamQueueSectors++;
+                if (g_StreamQueueSectors == 7) {
                     g_StreamPhase = 3;
-                    D_80076240 = 0;
-                    if (D_80076242.flag != 0 && SpuIsTransferCompleted(0) != 0) {
+                    g_StreamQueueSectors = 0;
+                    if (g_StreamQueueXferBusy.flag != 0 && SpuIsTransferCompleted(0) != 0) {
                         g_StreamQueue.x242 = 0;
                     }
                 }
                 return;
             case 3:
-                if (CdGetSector((void *)D_80076228, 0x200) == 0) {
+                if (CdGetSector((void *)g_StreamDest, 0x200) == 0) {
                     goto fail;
                 }
-                D_80076240++;
-                if (D_80076242.flag != 0 && SpuIsTransferCompleted(0) == 0) {
+                g_StreamQueueSectors++;
+                if (g_StreamQueueXferBusy.flag != 0 && SpuIsTransferCompleted(0) == 0) {
                     goto fail;
                 }
-                if (SpuSetTransferStartAddr(D_80076238) == 0) {
+                if (SpuSetTransferStartAddr(g_StreamQueueSpuAddr) == 0) {
                     goto fail;
                 }
-                if (D_80076240 == ((s16 *)D_80076228)[-2]) {
-                    SpuRead(D_80076228, ((s16 *)D_80076228)[-1]);
+                if (g_StreamQueueSectors == ((s16 *)g_StreamDest)[-2]) {
+                    SpuRead(g_StreamDest, ((s16 *)g_StreamDest)[-1]);
                     g_StreamQueue.x242 = 1;
                     g_SpuXferFlags |= 1;
-                    g_StreamQueue.slot[D_80076294].z = 1;
-                    D_80076294++;
-                    if (D_80076294 < 5 && g_StreamQueue.slot[D_80076294].used != 0) {
-                        if (g_StreamQueue.slot[D_80076294].id & 0x2000) {
+                    g_StreamQueue.slot[g_StreamQueueCur].z = 1;
+                    g_StreamQueueCur++;
+                    if (g_StreamQueueCur < 5 && g_StreamQueue.slot[g_StreamQueueCur].used != 0) {
+                        if (g_StreamQueue.slot[g_StreamQueueCur].id & 0x2000) {
                             g_StreamPhase = 1;
-                            *(u8 *)D_80076298 = 0;
-                            D_80076240 = 0;
+                            *(u8 *)g_StreamBadMagic = 0;
+                            g_StreamQueueSectors = 0;
                         } else {
                             g_StreamPhase = 2;
-                            *(u8 *)D_80076298 = 0;
-                            D_80076240 = 0;
+                            *(u8 *)g_StreamBadMagic = 0;
+                            g_StreamQueueSectors = 0;
                         }
-                        D_80076228 = g_StreamQueue.slot[D_80076294].a;
-                        D_80076238 = g_StreamQueue.slot[D_80076294].c;
+                        g_StreamDest = g_StreamQueue.slot[g_StreamQueueCur].a;
+                        g_StreamQueueSpuAddr = g_StreamQueue.slot[g_StreamQueueCur].c;
                     } else {
                         g_StreamPhase = 4;
                         g_SpuXferFlags &= 0xFD;
                     }
                 } else {
-                    SpuRead(D_80076228, 0x800);
+                    SpuRead(g_StreamDest, 0x800);
                     g_StreamQueue.x242 = 1;
                     g_SpuXferFlags |= 1;
-                    D_80076238 += 0x800;
+                    g_StreamQueueSpuAddr += 0x800;
                 }
                 return;
             default:
@@ -6307,46 +6307,46 @@ void ReleaseSpuTransfer(void) {
 
 extern u8 g_VoiceKeyStatus;
 extern s32 g_VoiceBit[];
-extern u8 D_800C6E2B[];
-extern u8 D_800C6E2C[];
-extern u8 D_800C6E2D[];
-extern u8 D_800C6DEC[];
-extern u8 D_800C6DEE[];
-extern u8 D_800C6DE4[];
-extern u8 D_800C6DE0[];
-extern u8 D_800B9EC8[];
+extern u8 g_SeqVoiceBusy[];
+extern u8 g_SeqVoiceHeld[];
+extern u8 g_SeqVoiceDirty[];
+extern u8 g_SeqVoiceVolModeL[];
+extern u8 g_SeqVoiceVolModeR[];
+extern u8 g_SeqVoiceAttrMask[];
+extern u8 g_SeqVoiceAttr[];
+extern u8 g_SeqPlayerIndex[];
 extern u8 D_80079A68[];
 extern void func_8003D424(void *p);
 
-void func_80037D98(void) {
+void InitSequencer(void) {
     s32 i;
     s32 off;
     s32 *src;
-    D_800762B0 = &g_VoiceKeyStatus;
+    g_SeqKeyStatus = &g_VoiceKeyStatus;
     for (i = 0, src = g_VoiceBit, off = 0; i < 16; i++, off += 0x60) {
         s32 v = *src++;
-        D_800C6E2A[off] = 0;
-        D_800C6E2B[off] = 0;
-        D_800C6E2C[off] = 0;
-        D_800C6E2D[off] = 0;
-        *(s16 *)(D_800C6DEC + off) = 0;
-        *(s16 *)(D_800C6DEE + off) = 0;
-        *(s32 *)(D_800C6DE4 + off) = 0;
-        D_800C6E2E[off] = 0;
-        *(s32 *)(D_800C6DE0 + off) = v;
+        g_SeqVoiceOn[off] = 0;
+        g_SeqVoiceBusy[off] = 0;
+        g_SeqVoiceHeld[off] = 0;
+        g_SeqVoiceDirty[off] = 0;
+        *(s16 *)(g_SeqVoiceVolModeL + off) = 0;
+        *(s16 *)(g_SeqVoiceVolModeR + off) = 0;
+        *(s32 *)(g_SeqVoiceAttrMask + off) = 0;
+        g_SeqVoiceFixRelease[off] = 0;
+        *(s32 *)(g_SeqVoiceAttr + off) = v;
     }
     for (i = 0, off = 0; i < 2; off += 0x1FC, i++) {
-        D_800B9ED3[off] = 0;
-        D_800B9ED2[off] = 0;
-        *(s16 *)(D_800B9EC8 + off) = i;
+        g_SeqPlayerOpen[off] = 0;
+        g_SeqPlayerPlaying[off] = 0;
+        *(s16 *)(g_SeqPlayerIndex + off) = i;
     }
     func_8003D424(D_80079A68);
 }
 
-void func_80037EA0(void) {
+void FixBgmVoiceRelease(void) {
     s32 i;
     for (i = 0; i < 16; i++) {
-        u8 *q = D_800C6E2E + i * 0x60;
+        u8 *q = g_SeqVoiceFixRelease + i * 0x60;
         if (q[-4] != 0 && q[-1] == 0 && q[0] != 0) {
             SpuSetVoiceRR(i, 8);
             *(u32 *)(q - 0x4A) &= 0xFFF9FFFF;
@@ -6355,7 +6355,7 @@ void func_80037EA0(void) {
     }
 }
 
-void func_80037F3C(void) {
+void FlushBgmVoiceAttrs(void) {
     u8 *c = (u8 *)g_SeqVoice;
     s32 i = 0;
     do {
@@ -6376,11 +6376,11 @@ void UpdateBgm(void) {
     s32 i;
     u8 *c;
 
-    if (D_800A4F1D == 0) {
+    if (g_SeqLock == 0) {
         RunSequencers();
     }
     for (i = 0; i < 16; i++) {
-        u8 *q = D_800C6E2E + i * 0x60;
+        u8 *q = g_SeqVoiceFixRelease + i * 0x60;
         if (q[-4] != 0 && q[-1] == 0 && q[0] != 0) {
             SpuSetVoiceRR(i, 8);
             q[0] = 0;
@@ -6430,12 +6430,12 @@ void SetSeqFade(s32 i, s16 a, s16 b, s16 c) {
     }
 }
 
-s32 func_800381E4(s32 a, s32 b) {
-    return D_800B9CF0[(((s32)(b << 16) >> 13) + (((a << 7) - a) << 2))];
+s32 IsSeqFading(s32 a, s32 b) {
+    return g_SeqPlayerFadeOn[(((s32)(b << 16) >> 13) + (((a << 7) - a) << 2))];
 }
 
-extern u8 *D_800A6428;
-extern u8 D_800C1320[];
+extern u8 *g_SeqMuteFlags;
+extern u8 g_BgmStreamBufVab[];
 
 extern s32 SeqReadHeader();
 
@@ -6448,13 +6448,13 @@ s32 OpenSeq(s32 a, s16 b, s32 c) {
     for (s = g_SeqPlayer, i = 0; i < 2; i++, s += 0x1FC) {
         f = s + 0x1FA;
         if (f[1] == 0) {
-            D_800A6428 = s + 0x1BA;
+            g_SeqMuteFlags = s + 0x1BA;
             *(s32 *)s = a;
             *(s16 *)(f - 0xE) = b;
             *(s32 *)(f - 0x12) = c;
-            *(u8 **)(f - 0x22) = D_800C1320;
-            *(u8 **)(f - 0x1E) = D_800C1320 + 0x20;
-            *(u8 **)(f - 0x1A) = D_800C1320 + 0x820;
+            *(u8 **)(f - 0x22) = g_BgmStreamBufVab;
+            *(u8 **)(f - 0x1E) = g_BgmStreamBufVab + 0x20;
+            *(u8 **)(f - 0x1A) = g_BgmStreamBufVab + 0x820;
             if (SeqReadHeader(s) != 0) {
                 return -1;
             }
@@ -6476,17 +6476,17 @@ s32 OpenSeq(s32 a, s16 b, s32 c) {
 
 void PlaySeq(s32 i) {
     s32 o = i * 0x1FC;
-    D_800B9ED2[o] = 1;
+    g_SeqPlayerPlaying[o] = 1;
     UpdateSeqVolume(g_SeqPlayer + o);
 }
 
 void SetSeqVolume(s32 i, s16 v) {
-    *(s16 *)((u8 *)&D_800B9ECA + i * 0x1FC) = v;
+    *(s16 *)((u8 *)&g_SeqPlayerSongVolume + i * 0x1FC) = v;
 }
 
 u8 IsSeqPlaying(s32 i) {
     s32 o = i * 0x1FC;
-    return D_800B9ED3[o] != 0 ? D_800B9ED2[o] : 0;
+    return g_SeqPlayerOpen[o] != 0 ? g_SeqPlayerPlaying[o] : 0;
 }
 
 void FreeSeqVoice(s16 n);
@@ -6498,10 +6498,10 @@ void PauseSeq(s32 n) {
     u8 *s;
     u8 *q;
 
-    D_800A4F1D = 1;
+    g_SeqLock = 1;
     p[0x1FA] = 0;
     for (i = 0; i < 16; i++, r += 0x1A) {
-        for (s = r + 9, j = 0, q = D_800C6E2D; j < 16; j++, q += 0x60) {
+        for (s = r + 9, j = 0, q = g_SeqVoiceDirty; j < 16; j++, q += 0x60) {
             if (*s++ != 0) {
                 q[1] = 1;
                 q[0] = 0;
@@ -6510,7 +6510,7 @@ void PauseSeq(s32 n) {
             }
         }
     }
-    D_800A4F1D = 0;
+    g_SeqLock = 0;
 }
 
 void FreeSeqVoice(s16 n);
@@ -6521,12 +6521,12 @@ void StopSeq(s32 i) {
     u8 *p;
     u8 *q;
     s32 j, k;
-    D_800A4F1D = 1;
+    g_SeqLock = 1;
     s[0x1FA] = 0;
     r = s + 0x1A;
     for (k = 0; k < 16; k++) {
         p = r + 9;
-        for (j = 0, q = D_800C6E2D; j < 16; j++, q += 0x60) {
+        for (j = 0, q = g_SeqVoiceDirty; j < 16; j++, q += 0x60) {
             if (*p++ != 0) {
                 q[1] = 1;
                 q[0] = 0;
@@ -6536,14 +6536,14 @@ void StopSeq(s32 i) {
         }
         r += 0x1A;
     }
-    D_800A4F1D = 0;
+    g_SeqLock = 0;
     *(s32 *)s = *(s32 *)(s + 4);
 }
 
 void CloseSeq(s32 id) {
     s32 i;
     for (i = 0; i < 0x10; i++) {
-        u8 *e = D_800C6E2A + i * 0x60;
+        u8 *e = g_SeqVoiceOn + i * 0x60;
         if (e[2] != 0) {
             u8 *o = *(u8 **)(e - 0xA);
             if (*(s16 *)(o + 0x1F0) == id) {
@@ -6552,18 +6552,18 @@ void CloseSeq(s32 id) {
             }
         }
     }
-    D_800B9ED2[id * 0x1FC] = 0;
-    D_800B9ED3[id * 0x1FC] = 0;
+    g_SeqPlayerPlaying[id * 0x1FC] = 0;
+    g_SeqPlayerOpen[id * 0x1FC] = 0;
 }
 
 void MuteSeqChannel(s32 a, s32 b) {
-    u8 *p = &D_800B9E92[a * 0x1FC];
+    u8 *p = &g_SeqPlayerMute[a * 0x1FC];
     p += b;
     *p |= 1;
 }
 
 void UnmuteSeqChannel(s32 i, s32 j) {
-    u8 *p = D_800B9E92 + i * 0x1FC;
+    u8 *p = g_SeqPlayerMute + i * 0x1FC;
     p[j] &= 0xFE;
 }
 
@@ -6679,7 +6679,7 @@ void UpdateSeqVolume(u8 *p) {
 }
 
 void FreeEndedSeqVoices(void) {
-    u8 *st = D_800762B0;
+    u8 *st = g_SeqKeyStatus;
     u8 *fl = &g_SeqVoiceKeyed;
     s32 i = 0;
     Ch60 *p = g_SeqVoice;
@@ -6702,7 +6702,7 @@ void FreeEndedSeqVoices(void) {
 }
 
 s32 FindReleasedSeqVoice(void) {
-    u8 *a = D_800762B0;
+    u8 *a = g_SeqKeyStatus;
     u8 *b = &g_SeqVoiceKeyed;
     s32 i = 0;
     do {
@@ -6729,7 +6729,7 @@ void RunSequencers(void) {
         }
     }
     {
-        u8 *st = D_800762B0;
+        u8 *st = g_SeqKeyStatus;
         u8 *fl = &g_SeqVoiceKeyed;
         s32 k = 0;
         Ch60 *c = g_SeqVoice;
@@ -6835,7 +6835,7 @@ void RunSequencers(void) {
                 }
                 *(s16 *)(p + 0x10) = v;
             }
-            if (t2 != 0 || D_800A4F16 != 0) {
+            if (t2 != 0 || g_MusicVolumeDirty != 0) {
                 Ch60 *c = g_SeqVoice;
                 for (j = 0; j < 16; j++, c++) {
                     if (c->on == 1) {
@@ -6858,7 +6858,7 @@ void RunSequencers(void) {
                     }
                 }
             }
-        } else if (D_800A4F16 != 0) {
+        } else if (g_MusicVolumeDirty != 0) {
             s32 k;
             Ch60 *c;
             {
@@ -6887,7 +6887,7 @@ void RunSequencers(void) {
         }
     next:;
     }
-    D_800A4F16 = 0;
+    g_MusicVolumeDirty = 0;
 }
 
 s32 SeqReadVarLen(u8 **pp) {
@@ -6988,9 +6988,9 @@ void FreeSeqVoice(s16 n) {
     }
 }
 
-extern u8 D_800C6DD4[];
+extern u8 g_SeqVoiceNote[];
 
-void func_800391D4(E1A *list, s32 id0, s32 idx0) {
+void SeqNoteOffList(E1A *list, s32 id0, s32 idx0) {
     s16 idx = idx0;
     s16 id = id0;
     s32 i;
@@ -6998,7 +6998,7 @@ void func_800391D4(E1A *list, s32 id0, s32 idx0) {
     for (i = 0; i < 16; i++) {
         s32 off = i * 0x60;
         u8 *q = (u8 *)&list[idx] + i;
-        if (q[0x23] != 0 && *(s16 *)(D_800C6DD4 + off) == id) {
+        if (q[0x23] != 0 && *(s16 *)(g_SeqVoiceNote + off) == id) {
             s16 n = i;
             Ch60 *p = &g_SeqVoice[n];
             if (p->on != 0) {
@@ -7008,7 +7008,7 @@ void func_800391D4(E1A *list, s32 id0, s32 idx0) {
             bits = g_VoiceBit[i];
             g_KeyOnBits &= ~bits;
             g_KeyOffBits |= bits;
-            D_800762B0[i] = 2;
+            g_SeqKeyStatus[i] = 2;
             (&g_SeqVoiceKeyed)[i] = 0;
         }
     }
@@ -7017,10 +7017,10 @@ void func_800391D4(E1A *list, s32 id0, s32 idx0) {
 void SeqNop(void) {
 }
 
-extern u16 D_8006ABD8[];
-extern u16 D_8006ACD8[];
-extern s16 D_8006AF08[];
-extern u8 D_800C6DDD[];
+extern u16 g_PitchFineTable[];
+extern u16 g_SeqVolumeCurve[];
+extern s16 g_SeqPanTable[];
+extern u8 g_SeqVoicePriority[];
 
 static inline void stop_i(s16 n) {
     Ch60 *h = &g_SeqVoice[n];
@@ -7037,11 +7037,11 @@ static inline void off_i(u8 *p, s32 id0, s32 idx0) {
     s16 id = id0;
     s32 off = 0;
 loop:
-    if ((row + i)[0x23] != 0 && *(s16 *)(D_800C6DD4 + off) == id) {
+    if ((row + i)[0x23] != 0 && *(s16 *)(g_SeqVoiceNote + off) == id) {
         stop_i(i);
         g_KeyOnBits &= ~g_VoiceBit[i];
         g_KeyOffBits |= g_VoiceBit[i];
-        D_800762B0[i] = 2;
+        g_SeqKeyStatus[i] = 2;
         (&g_SeqVoiceKeyed)[i] = 0;
     }
     i++;
@@ -7098,13 +7098,13 @@ void SeqNoteOn(u8 *a, s32 n0) {
             cand = 0;
             found = 0;
             slot = -1;
-            for (j = 0, q = D_800C6DDD; j < 16; j++, q += 0x60) {
+            for (j = 0, q = g_SeqVoicePriority; j < 16; j++, q += 0x60) {
                 if (q[0x4E] != 0) {
                     v = q[0];
                     if (v < (u8)min) {
                         cand = j + 1;
                         min = v;
-                    } else if (v == (u8)min && (&g_SeqVoiceKeyed)[j] == 0 && D_800762B0[j] == 2) {
+                    } else if (v == (u8)min && (&g_SeqVoiceKeyed)[j] == 0 && g_SeqKeyStatus[j] == 2) {
                         cand = j + 1;
                     }
                 } else {
@@ -7117,7 +7117,7 @@ void SeqNoteOn(u8 *a, s32 n0) {
                 if (r[0] >= min) {
                     slot = cand - 1;
                 } else {
-                    u8 *s1 = D_800762B0;
+                    u8 *s1 = g_SeqKeyStatus;
                     u8 *s2 = &g_SeqVoiceKeyed;
                     s32 res;
                     for (k = 0; k < 16; k++, s1++, s2++) {
@@ -7160,7 +7160,7 @@ void SeqNoteOn(u8 *a, s32 n0) {
             vol >>= 7;
             vol *= z[1];
             vol >>= 7;
-            vol = D_8006ACD8[vol];
+            vol = g_SeqVolumeCurve[vol];
             vol *= *(s16 *)(a + 0x1F2);
             vol >>= 7;
             if (g_SoundStereo != 0) {
@@ -7174,11 +7174,11 @@ void SeqNoteOn(u8 *a, s32 n0) {
                     pan = 0x7F;
                 }
                 if (pan > 0) {
-                    l = (s16)((vol * D_8006AF08[0x80 - pan]) >> 14);
+                    l = (s16)((vol * g_SeqPanTable[0x80 - pan]) >> 14);
                 } else {
                     l = (s16)vol;
                 }
-                rr = (s16)((vol * D_8006AF08[pan]) >> 14);
+                rr = (s16)((vol * g_SeqPanTable[pan]) >> 14);
             } else {
                 rr = (vol * 0x2D41) >> 14;
                 l = rr;
@@ -7203,8 +7203,8 @@ void SeqNoteOn(u8 *a, s32 n0) {
             if (pv > 0x5300) {
                 *(s16 *)(d + 0x14) = 0x3FFF;
             } else {
-                m = D_8006AB30[pv >> 8];
-                m *= D_8006ABD8[(pv & 0xFF) >> 1];
+                m = g_PitchTable[pv >> 8];
+                m *= g_PitchFineTable[(pv & 0xFF) >> 1];
                 *(s16 *)(d + 0x14) = m >> 15;
             }
             c[0x5D] = 1;
@@ -7251,7 +7251,7 @@ void SeqNoteOff(u8 *p, s32 k0) {
     *(u8 **)p = s + 1;
     c = *s;
 loop:
-    if ((row + i)[0x23] != 0 && *(s16 *)(D_800C6DD4 + off) == c) {
+    if ((row + i)[0x23] != 0 && *(s16 *)(g_SeqVoiceNote + off) == c) {
         s16 n = i;
         Ch60 *q = &g_SeqVoice[n];
         if (q->on != 0) {
@@ -7260,7 +7260,7 @@ loop:
         }
         g_KeyOnBits &= ~g_VoiceBit[i];
         g_KeyOffBits |= g_VoiceBit[i];
-        D_800762B0[i] = 2;
+        g_SeqKeyStatus[i] = 2;
         (&g_SeqVoiceKeyed)[i] = 0;
     }
     i++;
@@ -7272,7 +7272,7 @@ void SeqPolyPressure(u8 *a) {
     *(s32 *)a = (*(s32 *)a + 0x2);
 }
 
-extern s32 D_8006B008[];
+extern s32 g_ReverbModeTable[];
 extern u8 D_800795B8[];
 
 void SeqDataEntry(u8 *a, s16 n, s16 c) {
@@ -7286,21 +7286,21 @@ void SeqDataEntry(u8 *a, s16 n, s16 c) {
     }
     switch (p[8]) {
     case 0x10:
-        if (*(s32 *)D_80079A68 != D_8006B008[c]) {
-            m = D_8006B008[c];
-            r = &D_800A4ECC;
+        if (*(s32 *)D_80079A68 != g_ReverbModeTable[c]) {
+            m = g_ReverbModeTable[c];
+            r = &g_ReverbAttr;
             *(s32 *)(D_800795B8 + 0x4B0) = m;
             *r = 1;
-            D_800A4ED0 = m;
+            g_ReverbAttrMode = m;
             SpuSetReverbModeParam(r);
         }
         break;
     case 0x11:
-        r = &D_800A4ECC;
+        r = &g_ReverbAttr;
         *r = 6;
-        v = *(u16 *)(D_8006ADD8 + c * 2);
-        D_800A4ED4 = v;
-        D_800A4ED6 = v;
+        v = *(u16 *)(g_ReverbDepthTable + c * 2);
+        g_ReverbAttrDepthL = v;
+        g_ReverbAttrDepthR = v;
         SpuSetReverbModeParam(r);
         break;
     case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17:
@@ -7366,7 +7366,7 @@ void SeqNrpnMsb(u8 *p, s32 ch0, s32 cmd0) {
     }
 }
 
-void func_80039F14(s32 a, s32 b, s32 c) {
+void SeqNrpnLsb(s32 a, s32 b, s32 c) {
     *(s8 *)((u8 *)(a + ((((((s16)(b) << 1) + (s16)(b)) << 2) + (s16)(b)) << 1)) + 0x20) = c;
     *(s8 *)((u8 *)(a + ((((((s16)(b) << 1) + (s16)(b)) << 2) + (s16)(b)) << 1)) + 0x22) = (c + 0x1);
     *(s8 *)((u8 *)(a + ((((((s16)(b) << 1) + (s16)(b)) << 2) + (s16)(b)) << 1)) + 0x21) = (*(u8 *)((u8 *)(a + ((((((s16)(b) << 1) + (s16)(b)) << 2) + (s16)(b)) << 1)) + 0x21) | 0x2);
@@ -7413,8 +7413,8 @@ void SeqChannelPressure(u8 *a) {
     *(s32 *)a = (*(s32 *)a + 0x1);
 }
 
-extern u16 D_8006AB30[];
-extern u16 D_8006ABD8[];
+extern u16 g_PitchTable[];
+extern u16 g_PitchFineTable[];
 
 void SeqPitchBend(u8 **p, s32 n0) {
     s16 n = n0;
@@ -7448,8 +7448,8 @@ void SeqPitchBend(u8 **p, s32 n0) {
             if (v > 0x5300) {
                 *(s16 *)(c + 0x24) = 0x3FFF;
             } else {
-                m = D_8006AB30[v >> 8];
-                m *= D_8006ABD8[(v & 0xFF) >> 1];
+                m = g_PitchTable[v >> 8];
+                m *= g_PitchFineTable[(v & 0xFF) >> 1];
                 *(s16 *)(c + 0x24) = m >> 15;
             }
             *(s32 *)(d + 4) |= 0x10;

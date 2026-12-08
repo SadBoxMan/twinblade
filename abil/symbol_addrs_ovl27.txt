@@ -24,7 +24,6 @@ Fence_ProjBuildMatrix = 0x800CB3A4; // type:func
 Fence_GlowTrackProj = 0x800CB6D4; // type:func
 Fence_GlowShrink = 0x800CB720; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
-func_8001CD50 = 0x8001CD50; // type:func
 D_80078EC1 = 0x80078EC1;
 D_80114EB0 = 0x80114EB0;
 D_80126B18 = 0x80126B18;

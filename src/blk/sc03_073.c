@@ -99,13 +99,13 @@ typedef struct { char *field_0; s32 field_4; } struct_8_19;
 typedef struct { u32 field_0, field_4, field_8, field_C; u32 *field_10; } struct_14_12;
 extern u8 D_sc03_073_801EFEEC;
 extern void StartFade();
-extern void func_80175414();
+extern void HudShow();
 extern s32 D_80126B10;
 
 s32 func_sc03_073_801EF47C(u8 *arg0) {
     D_80126B10 = (s32) &D_sc03_073_801EFEEC;
     StartFade(0);
-    func_80175414();
+    HudShow();
     AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
     return 0;
 }
@@ -197,11 +197,11 @@ void func_sc03_073_801EF66C(u8 *arg0) {
 }
 
 extern void NextPhase();
-extern void func_80175414();
+extern void HudShow();
 
 void func_sc03_073_801EF6A8(s32 arg0) {
     NextPhase(arg0);
-    func_80175414();
+    HudShow();
 }
 
 extern u8 D_sc03_073_801EF46C;
@@ -375,9 +375,9 @@ extern s32 D_sc03_073_801EFFC8[];
 extern s32 D_sc03_073_801EFFE4[];
 extern s32 GetProgress();
 extern s32 GetProgressBand();
-extern s32 func_80187890();
+extern s32 ProgressBucket_2();
 extern s32 GetLateProgressBand();
-extern void func_80187960();
+extern void AdvanceProgress3A2To3AC();
 
 void func_sc03_073_801EFBF4(u8 *o) {
     s32 t = GetProgress();
@@ -385,10 +385,10 @@ void func_sc03_073_801EFBF4(u8 *o) {
     if (t < 200) {
         AF(o, s32, 0xE4) = D_sc03_073_801EFFB4[GetProgressBand()];
     } else if (t < 900) {
-        AF(o, s32, 0xE4) = D_sc03_073_801EFFC8[func_80187890()];
+        AF(o, s32, 0xE4) = D_sc03_073_801EFFC8[ProgressBucket_2()];
     } else {
         AF(o, s32, 0xE4) = D_sc03_073_801EFFE4[GetLateProgressBand()];
-        func_80187960();
+        AdvanceProgress3A2To3AC();
     }
 }
 
@@ -396,7 +396,7 @@ extern u8 D_sc03_073_801EFF94;
 extern u8 D_sc03_073_801EFFF8;
 extern u8 D_sc03_073_801F0010;
 extern s32 UpdateScript();
-extern void func_80188F20();
+extern void OpenStageMenu();
 extern void RunScript();
 extern void MapChangeAction();
 
@@ -406,7 +406,7 @@ void func_sc03_073_801EFC94(u8 *o) {
         switch (UpdateScript(o)) {
         case 1:
             AF(o, u16, 0x34) = 2;
-            func_80188F20(3);
+            OpenStageMenu(3);
             break;
         case 2:
             RunScript(o, &D_sc03_073_801EFFF8);

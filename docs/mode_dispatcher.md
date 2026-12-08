@@ -82,8 +82,8 @@ ModeGoTrialEnd and ovl3b's SetMode(12) never run on this disc; see the r536 sect
 5 / 6 frame loops (func_800CEFD0 / func_800CF104) -> 7; 7-10 the stage engine's entries 0x80128158 / 78 / 98 / B8 (7 =
 the stage start, 9 steps D_8018D7A4 ending with NextGameState and stateFlag = 1; 9 = play, the "state 9 in the field"
 of the old reading); 11 and 13 load MAIN.CD entry 12 (the stage engine image) to slot 1; 12 and 14 stage hook screens
-(func_80128A28: Continue / load game; func_80128AF4, chosen by func_8002AF08: probably the save screen, low
-confidence); 15 next; 16 frame loop -> 7; 17 stage func_801282EC -> mode 13 (trial end); 18 a frame loop waiting for
+(func_80128A28: Continue / load game; func_80128AF4, chosen by func_8002AF08: ~~probably the save screen, low
+confidence~~ the save screen, r1077: H, docs/save_screens.md 2.7); 15 next; 16 frame loop -> 7; 17 stage func_801282EC -> mode 13 (trial end); 18 a frame loop waiting for
 stateFlag -> 8; 19 func_800CF990 loads an archive entry by D_800D3408, fades, counts stateStepTimer to 0x5B -> 6. After a
 map change func_800D1BF8 picks 13, 19, 18, then 5 / 16 by the area kind (func_800D1DB0: 1 / 2; r536: it never returns 0,
 so the switch's kind-0 arm to state 6 is dead).
@@ -161,7 +161,7 @@ Proposed names: none (the matched names stand). Nothing here changes the state t
 
 ## What this gives
 * A mode change is only RAM writes: `Work.mode = n` and the seven halfwords zeroed. A DuckStation cheat can do that (a manual, one-time cheat; a continuously applied one would lock the mode).
-* **Experiment not run yet:** write mode 7 in the field to load the debug overlay and see whether its SCENE / JUMP_ACT menu works in this build (strings in `main_11`: "(DISELECT)", "PLAYER DMG", "GET IN SEL", "PLAYER HP HERANAI", "SCENE", "JUMP_ACT_1..5", "LAST_SCENE").
+* ~~**Experiment not run yet:**~~ (r1077: run on 2026-10-11, it works; next sections) write mode 7 in the field to load the debug overlay and see whether its SCENE / JUMP_ACT menu works in this build (strings in `main_11`: "(DISELECT)", "PLAYER DMG", "GET IN SEL", "PLAYER HP HERANAI", "SCENE", "JUMP_ACT_1..5", "LAST_SCENE").
   It may crash or hang (the field is left without its normal teardown); take a save state first.
 * Other debug commands (spawn an enemy, a model, an NPC, give an ability) would need the spawn functions and their arguments; a cheat can only write memory, so they need either the debug overlay or a small injected routine (a few instructions written into free RAM
   and called from a hooked pointer). Possible later; the animation controller, `SetScript` and the NPC records are the first pieces of that map.

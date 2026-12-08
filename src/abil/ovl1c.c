@@ -96,7 +96,7 @@ s32 Antidote_MotionStart(s32 arg0, s32 arg1) {
     return func_80146CA0(arg0);
 }
 
-extern u16 D_800B99DA;
+extern u16 g_WorkStageTick;
 extern u8 D_ovl1c_800CBD68[];
 extern u8 D_ovl1c_800CBD69;
 extern u8 D_ovl1c_800CBD6A;
@@ -107,7 +107,7 @@ extern u8 D_ovl1c_800CBD6D;
 extern u8 D_ovl1c_800CBD6E;
 extern u8 D_ovl1c_800CBD6F;
 extern s32 func_80146578();
-extern void func_8001CD9C();
+extern void InitSpriteKind6();
 
 extern void func_80146A6C();
 
@@ -133,7 +133,7 @@ extern u8 D_ovl1c_800CBDB4;
 extern u8 D_ovl1c_800CBDB5;
 extern u8 D_ovl1c_800CBDB6;
 extern s32 func_801465C0();
-extern void func_8001CD50();
+extern void InitSpriteKind5();
 
 extern void DrawPrimG4Mtx();
 extern void MulMatrix2();
@@ -189,7 +189,7 @@ void Antidote_RingCreate(u8 *arg0) {
         o = (u8 *) func_80146578();
         AF(arg0, u8 *, 0x20) = o;
         if (o != 0) {
-            func_8001CD9C(o, D_ovl1c_800CBD68);
+            InitSpriteKind6(o, D_ovl1c_800CBD68);
             SetShapeCircle(D_ovl1c_800CBD68, 0x20);
             AF(o, s16, 0x1A) = 0;
             AF(o, s16, 0x18) = 0;
@@ -272,7 +272,7 @@ void Antidote_RingFlicker() {
     u8 var_v1;
 
     var_v1 = 0xCF;
-    if (D_800B99DA & 1) {
+    if (g_WorkStageTick & 1) {
         var_v0 = 0xFF;
     } else {
         var_v1 = 0xBF;
@@ -346,7 +346,7 @@ void Antidote_SparkleInit(u8 *arg0) {
             D_ovl1c_800CBDB5 = 0;
             D_ovl1c_800CBDB4 = 0;
             SetShapeCircle(D_ovl1c_800CBDB0, 0x40);
-            func_8001CD50(o, D_ovl1c_800CBDB0);
+            InitSpriteKind5(o, D_ovl1c_800CBDB0);
             AF(o, u8 *, 0x34) = arg0 + 0x38;
             AF(o, s16, 0x1A) = 0;
             AF(o, s16, 0x18) = 0;

@@ -28,7 +28,7 @@ extern void ScrollWater_BarrierShotTravelMatrix();
 extern void ScrollWater_BarrierFollow();
 extern s32 ScrollWater_BarrierCheckBroken();
 extern void ScrollWater_BarrierSetScale();
-extern void func_8001C810();
+extern void InitModelKind5();
 extern s32 func_8014659C();
 extern void ScrollWater_BarrierFree();
 extern s32 D_ovl32_800CEBEC;
@@ -38,7 +38,7 @@ extern void RotateMatrixX();
 extern void SetIdentityRot();
 extern s32 MulMatrix();
 extern s32 RotMatrixY();
-extern void func_80020F34();
+extern void ScaleMatrixFast();
 extern s32 rand();
 
 extern s32 func_8014C088();
@@ -93,7 +93,7 @@ extern void func_8012F14C();
 extern void func_80163194();
 extern void func_80162FC0();
 extern void func_80147324();
-extern u16 D_800B99DA;
+extern u16 g_WorkStageTick;
 extern s16 D_800B9A08;
 extern void ScrollWater_BarrierShotSpawnRing();
 extern void ScrollWater_BarrierShotScaleGrow();
@@ -134,7 +134,7 @@ void ScrollWater_BarrierInit(u8 *arg0) {
     temp_v0 = func_8014659C();
     AF(arg0, void *, 0x20) = temp_v0;
     if (temp_v0 != NULL) {
-        func_8001C810(temp_v0, &D_ovl32_800CEBEC);
+        InitModelKind5(temp_v0, &D_ovl32_800CEBEC);
         AF(temp_v0, s32, 4) = (s32) (AF(temp_v0, s32, 4) | 0x40010000);
         ScrollWater_BarrierSetScale(temp_v0, 0);
         ScrollWater_BarrierFollow(arg0);
@@ -209,7 +209,7 @@ void ScrollWater_BarrierFollow(u8 *arg0) {
     SetIdentityRot(temp_s0);
     RotMatrixY(AF(temp_s1, s16, 0x12), temp_s0);
     MulMatrix(temp_s0, AF(temp_s2, void *, 0x20) + 0x34);
-    func_80020F34(temp_s0, temp_s1 + 0x18);
+    ScaleMatrixFast(temp_s0, temp_s1 + 0x18);
     AF(temp_s1, u16, 0x2C) = (u16) (AF(temp_s1, u16, 0x2C) | 1);
 }
 
@@ -279,7 +279,7 @@ void ScrollWater_ShotEmitterFire(u8 *arg0) {
         AF(arg0, u16, 0x60) = 0;
     }
     r = 0;
-    if (!(D_800B99DA & 3)) {
+    if (!(g_WorkStageTick & 3)) {
         for (i = 0; i < 3; i++) {
             r |= func_80146608(9, a, 0, -0x1E, 0, AF(arg0, s32, 0x50)++, 0, 0xC, 1);
         }
@@ -335,7 +335,7 @@ void ScrollWater_BarrierShotFly(u8 *arg0, s32 arg1) {
 
     temp_s2 = AF(arg0, void *, 0x20);
     if (func_80146E98((s32) arg0, arg1) == 0) {
-        if (!(D_800B99DA & 3)) {
+        if (!(g_WorkStageTick & 3)) {
             ScrollWater_BarrierShotSpawnRing((s32) arg0);
         }
         func_80146A6C(0x26, (s32) arg0, (s32) AF(arg0, s16, 6), (s32) AF(arg0, s16, 0xA), /* extra? */ (s32) AF(arg0, s16, 0xE), /* extra? */ (s32) AF(temp_s2, s16, 0x12), /* extra? */ 0);

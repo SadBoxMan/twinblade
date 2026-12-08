@@ -2,6 +2,7 @@
 #include "gte.h"
 #include "psyq.h"
 #include "game.h"
+#include "actor_kinds.h"
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
 void UnusedBE9C(void) {
@@ -81,12 +82,12 @@ extern s32 FindActorByKind();
 extern void StartEvent();
 extern u8 D_sc03_116_80186588;
 extern s32 D_sc03_116_80197CC4;
-extern void func_8013B6A0();
-extern s32 func_8013B7AC();
+extern void SetMeshLightRadius();
+extern s32 ClearMeshLight();
 
 extern u8 D_sc03_116_801865A8;
 
-extern void func_8001CD50();
+extern void InitSpriteKind5();
 extern void SetShapeCircle();
 extern void BarrierGlowResetBright();
 extern s32 BarrierGlowResetScale();
@@ -97,7 +98,7 @@ extern u8 D_sc03_116_80194EE0;
 extern s32 GetFlag();
 extern s32 AllocActorModel();
 extern void RejectSpawn();
-extern void func_8001C810();
+extern void InitModelKind5();
 
 typedef struct { s16 vx, vy, vz, pad; } SV;
 typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
@@ -195,7 +196,7 @@ extern s32 HitBoxEdgesHitPlayer();
 extern s16 g_PlayerHitKind;
 extern u16 g_Actors;
 
-extern u16 D_800B99DA;
+extern u16 g_WorkStageTick;
 extern s32 ReadGeomScreen();
 extern void GsGetLs();
 extern void GsSetLsMatrix();
@@ -216,7 +217,7 @@ void DrawBarrierFanFx(StageActor *a0, s16 *r, void *rot, s32 flag, s32 col);
 extern void SpawnKind1CAt();
 extern void FreeActor();
 s32 SwellingClearSeqPoint(s32 arg0);
-extern void func_8001CA1C();
+extern void InitModelKind3();
 extern u8 D_sc03_116_80186364;
 extern u8 D_sc03_116_80186424;
 extern u8 D_sc03_116_801864AC;
@@ -227,7 +228,7 @@ extern void HideModel();
 extern s32 IsEventDone();
 extern void EndEvent();
 
-extern u8 D_800AF630;
+extern u8 g_Work;
 extern u8 *g_PrimNext;
 extern u32 g_WorldOtTable[2][0x1000];
 extern s32 D_sc03_116_80197C28;
@@ -297,7 +298,7 @@ void DrawRoomMeshKLitFaces(u8 *obj, s32 far) {
     s16 X0, Y0, Z0, X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3;
     s16 R0, M0, R1, M1, R2, M2, R3, M3;
 
-    w = &D_800AF630;
+    w = &g_Work;
     R0 = R1 = R2 = M0 = M1 = M2 = 0;
     if (D_sc03_116_80197C28 != 0) {
         X0 = D_sc03_116_80197C2C;
@@ -1017,26 +1018,26 @@ void RoomCameraMode_0(Camera *arg0) {
     EaseCameraAroundPoint((s32) arg0, (s32) &v);
 }
 
-void EaseCameraAroundPoint(Camera *arg0, u8 *arg1) {
+void EaseCameraAroundPoint(Camera *arg0, Vec3s *arg1) {
     FeMtx m;
     FeSv v;
     FeSv o;
 
-    arg0->proj = (s16) EaseValue(AF(arg0, s16, 8), AF(arg0, s16, 0xC), 4);
-    arg0->dist = (s16) EaseValue(AF(arg0, s16, 0x10), AF(arg0, s16, 0x14), 4);
+    arg0->proj = (s16) EaseValue((s16)arg0->proj, (s16)arg0->projTo, 4);
+    arg0->dist = (s16) EaseValue((s16)arg0->dist, (s16)arg0->distTo, 4);
     arg0->angle.vx = EaseAngle(arg0->angle.vx, arg0->angleTo.vx, 4);
     arg0->angle.vy = EaseAngle(arg0->angle.vy, arg0->angleTo.vy, 4);
     arg0->angle.vz = EaseAngle(arg0->angle.vz, arg0->angleTo.vz, 4);
     arg0->ofs.x = EaseValue(arg0->ofs.x, arg0->ofsTo.x, 0x10);
     arg0->ofs.y = EaseValue(arg0->ofs.y, arg0->ofsTo.y, 0x10);
     arg0->ofs.z = EaseValue(arg0->ofs.z, arg0->ofsTo.z, 0x10);
-    arg0->base.vrx = arg0->ofs.x + AF(arg1, s16, 0);
-    arg0->base.vry = arg0->ofs.y + AF(arg1, s16, 2);
-    arg0->base.vrz = arg0->ofs.z + AF(arg1, s16, 4);
+    arg0->base.vrx = arg0->ofs.x + arg1->x;
+    arg0->base.vry = arg0->ofs.y + arg1->y;
+    arg0->base.vrz = arg0->ofs.z + arg1->z;
     RotMatrixZYX((u8 *)arg0 + 0x18, &m);
-    m.t[0] = arg0->ofs.x + AF(arg1, s16, 0);
-    m.t[1] = arg0->ofs.y + AF(arg1, s16, 2);
-    m.t[2] = arg0->ofs.z + AF(arg1, s16, 4);
+    m.t[0] = arg0->ofs.x + arg1->x;
+    m.t[1] = arg0->ofs.y + arg1->y;
+    m.t[2] = arg0->ofs.z + arg1->z;
     v.x = 0;
     v.y = 0;
     v.z = arg0->dist;
@@ -1118,7 +1119,7 @@ void RuinsBarrierOpenFxFlash(StageActor *o) {
         NextState(o);
     }
     col = 0x4020F0;
-    if (D_800B99DA & 1) {
+    if (g_WorkStageTick & 1) {
         col = 0x4020FF;
     }
     r[0] = 0;
@@ -1235,7 +1236,7 @@ void BarrierGlowStart(StageActor *arg0) {
 
     temp_s2 = arg0->model;
     temp_s0 = (arg0->param << 6) + &D_sc03_116_80197B60;
-    func_8001CD50(temp_s2, (s32) temp_s0);
+    InitSpriteKind5(temp_s2, (s32) temp_s0);
     SetShapeCircle((s32) temp_s0, 0x80);
     BarrierGlowResetBright((s32) arg0, (s32) temp_s0);
     temp_s2->flags = 0xC040;
@@ -1283,7 +1284,7 @@ void BarrierGlowStartPulse(StageActor *arg0) {
     temp_s2 = arg0->model;
     temp_s0 = (arg0->param << 6) + &D_sc03_116_80197B60;
     arg0->pos[2].h.i = (u16) ((u16)arg0->pos[2].h.i + 0x40);
-    func_8001CD50(temp_s2, (s32) temp_s0);
+    InitSpriteKind5(temp_s2, (s32) temp_s0);
     SetShapeCircle((s32) temp_s0, 0x80);
     BarrierGlowResetBright((s32) arg0, (s32) temp_s0);
     AF(temp_s0, s32, 0) = 0xF0;
@@ -1313,7 +1314,7 @@ void BarrierGlowStepBright(StageActor *o, s32 *out) {
     s32 v;
 
     v = o->unkFC;
-    if (D_800B99DA & 1) {
+    if (g_WorkStageTick & 1) {
         v -= 4;
     }
     if (v < 0) {
@@ -1394,7 +1395,7 @@ void SwellingInit(StageActor *o) {
         return;
     }
     o->model = t;
-    func_8001CA1C(t, &D_sc03_116_80186364);
+    InitModelKind3(t, &D_sc03_116_80186364);
     t->scale.vx = t->scale.vy = t->scale.vz = 0x4000;
     t->unk04 |= 0x50000000;
     t->flags |= 0x10;
@@ -1430,7 +1431,7 @@ void SwellingVanish(StageActor *o) {
 
 s32 SwellingTakeHit(StageActor *o) {
     u8 unused[8];
-    u8 *q;
+    Prop *q;
     if (o->state == 2) {
         return 0;
     }
@@ -1464,11 +1465,11 @@ s32 SwellingTakeHit(StageActor *o) {
     PlaySoundId(0xA26, 0);
     q = (u8 *)SpawnPropFrom(o, 0x22);
     if (q != 0) {
-        AF(q, u16, 0x34) = (u16)o->model->scale.vx | 2;
-        AF(q, s32, 0x14) = -0x80000 - ((rand() % 3) << 16);
-        AF(q, u16, 6) = (u16)o->hitPos[0];
-        AF(q, u16, 0xA) = (u16)o->hitPos[1];
-        AF(q, u16, 0xE) = (u16)o->hitPos[2];
+        q->unk34.h.frac = (u16)o->model->scale.vx | 2;
+        q->vel[1].w = -0x80000 - ((rand() % 3) << 16);
+        q->pos[0].h.i = (u16)o->hitPos[0];
+        q->pos[1].h.i = (u16)o->hitPos[1];
+        q->pos[2].h.i = (u16)o->hitPos[2];
     }
     return 1;
 }
@@ -1513,11 +1514,11 @@ s32 SwellingLoopSound(StageActor *o) {
     return 1;
 }
 
-void BarrierHandler(StageActor *arg0) {
+void BarrierHandler(BarrierActor *arg0) {
     D_sc03_116_80186578[arg0->state]();
 }
 
-void BarrierInit(StageActor *arg0) {
+void BarrierInit(BarrierActor *arg0) {
     ModelObj *temp_v0;
     ModelObj *temp_v1;
     ModelObj *temp_v1_2;
@@ -1526,7 +1527,7 @@ void BarrierInit(StageActor *arg0) {
         RejectSpawn((s32) arg0);
         return;
     }
-    func_8001C810(temp_v0, (s32) &D_sc03_116_80194EE0);
+    InitModelKind5(temp_v0, (s32) &D_sc03_116_80194EE0);
     temp_v1 = arg0->model;
     temp_v1->unk04 = (s32) ((s32)temp_v1->unk04 | 0x8000);
     arg0->hitData = (s32) ((s32) &D_sc03_116_801864E0 | 0x40000000);
@@ -1535,16 +1536,16 @@ void BarrierInit(StageActor *arg0) {
     D_sc03_116_801864D4 = 0;
     AF(AF(arg0, s32, 0x20), s16 *, 0x20) = D_sc03_116_801864C8;
     temp_v1_2 = arg0->model;
-    AF(arg0, s16, 0xE4) = 0x80;
-    AF(arg0, s16, 0xE2) = 0x80;
-    AF(arg0, s16, 0xE0) = 0x80;
-    AF(arg0, s16, 0xE6) = -2;
+    arg0->unkE4 = 0x80;
+    arg0->unkE2 = 0x80;
+    arg0->unkE0 = 0x80;
+    arg0->unkE6 = -2;
     temp_v1_2->flags = (u16) (temp_v1_2->flags | 0x80);
     arg0->model->unk80 = (void *) ((u8 *)arg0 + 0xE0);
     arg0->state = (u16) (arg0->state + 1);
 }
 
-void BarrierWaitCleared(StageActor *arg0) {
+void BarrierWaitCleared(BarrierActor *arg0) {
     void *temp_v1;
 
     if ((arg0->workFE == 0) && (FindActorByKindArg(0x1C0, 2) == 0)) {
@@ -1561,7 +1562,7 @@ void BarrierWaitCleared(StageActor *arg0) {
     }
 }
 
-void BarrierEventCues(StageActor *o) {
+void BarrierEventCues(BarrierActor *o) {
     u8 *a;
 
     switch (o->stateCount) {
@@ -1597,11 +1598,11 @@ void BarrierEventCues(StageActor *o) {
 void BarrierOpened(void) {
 }
 
-void BarrierEventStartGlow(StageActor *arg0) {
+void BarrierEventStartGlow(BarrierActor *arg0) {
     BarrierGlowStartHook(arg0);
 }
 
-void BarrierEventGlowFading(StageActor *arg0) {
+void BarrierEventGlowFading(BarrierActor *arg0) {
     BarrierGlowIsFading(arg0);
 }
 
@@ -1614,20 +1615,20 @@ s32 PickModeId(void) {
 
 void RoomSetSeqPoints(void) {
     if (D_sc03_116_80197CC4 == 0) {
-        func_8013B6A0(0, (s32) &D_sc03_116_80186588, 0x2E0);
-        func_8013B6A0(1, (s32) (&D_sc03_116_80186588 + 8), 0x2E0);
-        func_8013B6A0(2, (s32) (&D_sc03_116_80186588 + 0x10), 0x2E0);
-        func_8013B6A0(3, (s32) (&D_sc03_116_80186588 + 0x18), 0x2E0);
+        SetMeshLightRadius(0, (s32) &D_sc03_116_80186588, 0x2E0);
+        SetMeshLightRadius(1, (s32) (&D_sc03_116_80186588 + 8), 0x2E0);
+        SetMeshLightRadius(2, (s32) (&D_sc03_116_80186588 + 0x10), 0x2E0);
+        SetMeshLightRadius(3, (s32) (&D_sc03_116_80186588 + 0x18), 0x2E0);
         D_sc03_116_80197CC4 += 1;
     }
 }
 
 s32 SwellingClearSeqPoint(s32 arg0) {
-    return func_8013B7AC();
+    return ClearMeshLight();
 }
 
 void BarrierLightSpot(void) {
-    func_8013B6A0(0, (s32) &D_sc03_116_801865A8, 0x3C0);
+    SetMeshLightRadius(0, (s32) &D_sc03_116_801865A8, 0x3C0);
 }
 
 void RoomLightsMain(StageActor *arg0) {

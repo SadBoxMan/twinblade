@@ -1,6 +1,7 @@
 #include "common.h"
 #include "gte.h"
 #include "game.h"
+#include "actor_kinds.h"
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
 void UnusedBE9C(void) {
@@ -57,7 +58,7 @@ extern s32 ActorTouchesPlayer();
 extern s32 GroundDistSqToPlayer();
 extern void StopWithHalfGravity();
 extern void ShowModel();
-extern s32 func_80143994();
+extern s32 SpawnShadowSized();
 extern u8 D_sc03_108_8019E6AC;
 extern void BinchoEaterTurnToHit();
 extern u8 D_sc03_108_80180FCC;
@@ -96,7 +97,7 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
 typedef struct { u32 x; u32 y; u32 z; u32 n; u32 *poly; } ChunkDCM;
 typedef struct { s32 zbox; s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteDCM;
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
 void DrawRoomMeshC(u8 *obj) {
@@ -131,7 +132,7 @@ void DrawRoomMeshC(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -486,7 +487,7 @@ extern u8 D_sc03_108_8019E6BC;
 extern u8 D_sc03_108_8019E70C;
 extern s32 SetupActor();
 extern s32 AllocActorSprite();
-extern void func_8001CD9C();
+extern void InitSpriteKind6();
 extern void HideModel();
 extern void ProjectPoint();
 
@@ -498,7 +499,7 @@ extern void PlaySoundFor();
 typedef struct { u8 a, b; } B2;
 extern s32 SpawnActorArg();
 extern u8 D_sc03_108_801847B0;
-extern void func_8001C810();
+extern void InitModelKind5();
 extern void SetModelParent();
 extern u8 D_sc03_108_8019C94C;
 extern u8 D_sc03_108_8019D3AC;
@@ -529,7 +530,7 @@ extern SV8 D_sc03_108_801A04F0;
 extern s16 D_sc03_108_801847B8;
 extern void WorldToLocal16();
 extern void LocalToWorld16();
-extern s32 func_80132784();
+extern s32 AttachToModelPart();
 extern u8 g_Actors;
 extern void InitModel();
 extern u8 D_sc03_108_8019DE28;
@@ -569,23 +570,23 @@ void RoomCameraMode_0(Camera *o) {
     EaseCameraAroundPointYaw(o, r, &v);
 }
 
-void EaseCameraAroundPointYaw(Camera *arg0, s32 arg1, s32 arg2) {
+void EaseCameraAroundPointYaw(Camera *arg0, s32 arg1, Vec3s *arg2) {
     WMtx m;
     SV a;
     u16 o[4];
     SV r;
 
-    arg0->proj = (s16) EaseValue(AF(arg0, s16, 8), AF(arg0, s16, 0xC), 4);
-    arg0->dist = (s16) EaseValue(AF(arg0, s16, 0x10), AF(arg0, s16, 0x14), 4);
+    arg0->proj = (s16) EaseValue((s16)arg0->proj, (s16)arg0->projTo, 4);
+    arg0->dist = (s16) EaseValue((s16)arg0->dist, (s16)arg0->distTo, 4);
     arg0->angle.vx = EaseAngle(arg0->angle.vx, arg0->angleTo.vx, 4);
     arg0->angle.vy = EaseAngle(arg0->angle.vy, arg0->angleTo.vy, 4);
     arg0->angle.vz = EaseAngle(arg0->angle.vz, arg0->angleTo.vz, 4);
     arg0->ofs.x = EaseValue(arg0->ofs.x, arg0->ofsTo.x, 0x10);
     arg0->ofs.y = EaseValue(arg0->ofs.y, arg0->ofsTo.y, 0x10);
     arg0->ofs.z = EaseValue(arg0->ofs.z, arg0->ofsTo.z, 0x10);
-    arg0->base.vrx = arg0->ofs.x + AF(arg2, s16, 0);
-    arg0->base.vry = arg0->ofs.y + AF(arg2, s16, 2);
-    arg0->base.vrz = arg0->ofs.z + AF(arg2, s16, 4);
+    arg0->base.vrx = arg0->ofs.x + arg2->x;
+    arg0->base.vry = arg0->ofs.y + arg2->y;
+    arg0->base.vrz = arg0->ofs.z + arg2->z;
     r.vx = arg0->angle.vx;
     r.vy = arg0->angle.vy + arg1;
     r.vz = arg0->angle.vz;
@@ -594,9 +595,9 @@ void EaseCameraAroundPointYaw(Camera *arg0, s32 arg1, s32 arg2) {
     a.vy = 0;
     a.vz = arg0->dist;
     ApplyMatrixSV(&m, &a, o);
-    arg0->base.vpx = ((s16) o[0] >> 3) + arg0->ofs.x + AF(arg2, s16, 0);
-    arg0->base.vpy = ((s16) o[1] >> 3) + arg0->ofs.y + AF(arg2, s16, 2);
-    arg0->base.vpz = ((s16) o[2] >> 3) + arg0->ofs.z + AF(arg2, s16, 4);
+    arg0->base.vpx = ((s16) o[0] >> 3) + arg0->ofs.x + arg2->x;
+    arg0->base.vpy = ((s16) o[1] >> 3) + arg0->ofs.y + arg2->y;
+    arg0->base.vpz = ((s16) o[2] >> 3) + arg0->ofs.z + arg2->z;
 }
 
 s32 CameraZoneYaw(E14 *e, s32 arg1, s16 *w) {
@@ -642,12 +643,12 @@ extern u16 D_80126B66;
 extern void HeadingPitchTo();
 extern void StopMotion();
 extern void FreeShadow();
-extern u16 D_800B99DA;
+extern u16 g_WorkStageTick;
 extern u8 D_sc03_108_8019E682;
 extern s8 D_sc03_108_8019E6BD;
 extern s8 D_sc03_108_8019E6BE;
 typedef struct { s16 h; u8 a, b, c; u8 pad[11]; } Col16;
-extern u8 D_800AF630;
+extern u8 g_Work;
 extern u8 D_sc03_108_8019E6FC;
 extern void TakeDamage();
 extern u8 D_sc03_108_8019E7D4;
@@ -810,7 +811,7 @@ void SpawnRotorHangers(StageActor *o) {
     }
 }
 
-void RotorHangerInit(StageActor *o) {
+void RotorHangerInit(RotorHangerActor *o) {
     ModelObj *r;
     s16 k;
 
@@ -824,12 +825,12 @@ void RotorHangerInit(StageActor *o) {
     o->workFE = k;
     switch (k) {
     case 0:
-        func_8001C810(o->model, &D_sc03_108_8019C94C);
+        InitModelKind5(o->model, &D_sc03_108_8019C94C);
         o->model->unk04 |= 0x8040;
         SpawnActorArg(0x199, 2, o);
         break;
     case 1:
-        func_8001C810(o->model, &D_sc03_108_8019D3AC);
+        InitModelKind5(o->model, &D_sc03_108_8019D3AC);
         o->model->unk04 |= 0x8040;
         SpawnActorArg(0x199, 3, o);
         break;
@@ -850,11 +851,11 @@ void RotorHangerInit(StageActor *o) {
     NextState(o);
 }
 
-void RotorHangerUpdate(StageActor *arg0) {
+void RotorHangerUpdate(RotorHangerActor *arg0) {
     D_sc03_108_801847C0[arg0->state]();
 }
 
-void RotorHangerFollow(StageActor *o) {
+void RotorHangerFollow(RotorHangerActor *o) {
     u8 unused[16];
     SV8 v;
     V4 a;
@@ -884,11 +885,11 @@ void RotorHangerFollow(StageActor *o) {
             a.y = D_80126B60;
             a.z = D_80126B64;
             WorldToLocal16((u8 *)o->model + 0x34, &a, &b);
-            if (AF(o, u8, 0x102) == 0) {
+            if (o->unk102 == 0) {
                 o->parent->workE0 += b.x >> 2;
             }
         }
-        func_80132784(o, o->parent, 0);
+        AttachToModelPart(o, o->parent, 0);
         if (o->unk74 != 0) {
             b.y = (D_sc03_108_801847B8 - 1) << 16;
             LocalToWorld16((u8 *)o->model + 0x34, &b, &r);
@@ -899,11 +900,11 @@ void RotorHangerFollow(StageActor *o) {
     }
 }
 
-void RotorHangerSwing(StageActor *o) {
+void RotorHangerSwing(RotorHangerActor *o) {
     s16 v;
     s32 t;
 
-    v = AF(o, s16, 0xDE);
+    v = o->message.h.hi;
     if (v < -2) {
         o->workE0 += 0x20000;
     } else if (v > 2) {
@@ -922,11 +923,11 @@ void RotorHangerSwing(StageActor *o) {
             o->workE0 = 0;
         }
     }
-    o->message += o->workE0;
-    o->model->rot.vz = AF(o, u16, 0xDE);
+    o->message.w += o->workE0;
+    o->model->rot.vz = (u16)o->message.h.hi;
 }
 
-s32 DeckEdgeHitsPlayer(StageActor *o, u8 *b) {
+s32 DeckEdgeHitsPlayer(RotorHangerActor *o, u8 *b) {
     SV8 p;
     SV8 q;
     s16 m;
@@ -965,7 +966,7 @@ void RotorHubInit(StageActor *o) {
         RejectSpawn(o);
         return;
     }
-    func_8001C810(r, &D_sc03_108_8019C5FC);
+    InitModelKind5(r, &D_sc03_108_8019C5FC);
     o->model->unk04 |= 0x8040;
     o->model->colour = 0x1800180;
     p = (u8 *)AllocActorModel();
@@ -979,7 +980,7 @@ void RotorHubInit(StageActor *o) {
     NextState(o);
 }
 
-void RotorHangerStep(StageActor *o) {
+void RotorHangerStep(RotorHangerActor *o) {
     s16 d;
 
     if ((u16)o->workFE < 2) {
@@ -1005,7 +1006,7 @@ void RotorHangerStep(StageActor *o) {
             g_PlayerHitKind = 0x4007;
             g_PlayerHitDamage = 0x20;
         }
-        AF(o, u8, 0x102) = o->unk74;
+        o->unk102 = o->unk74;
     }
 }
 
@@ -1161,7 +1162,7 @@ void BounceFallerFall(StageActor *o) {
     s32 flag;
     s32 r;
     u16 s;
-    u8 *q;
+    Prop *q;
     s16 x;
     s16 pan;
     s16 vol;
@@ -1195,9 +1196,9 @@ void BounceFallerFall(StageActor *o) {
         if (s != 0) {
             q = SpawnPropFrom(o, 0x22);
             if (q != 0) {
-                t = AF(q, u16, 0xA) + D_sc03_108_8018481A[o->work102].x;
-                AF(q, s16, 0x34) = s + 1;
-                AF(q, s16, 0xA) = t;
+                t = (u16)q->pos[1].h.i + D_sc03_108_8018481A[o->work102].x;
+                q->unk34.h.frac = s + 1;
+                q->pos[1].h.i = t;
             }
         }
         s = ((u16)o->param & 0x80) ? 0x6DC : 0;
@@ -1378,7 +1379,7 @@ s32 StageCos(s32 a) {
     }
 }
 
-void BinchoEaterMain(StageActor *arg0) {
+void BinchoEaterMain(BinchoEaterActor *arg0) {
     D_sc03_108_8019E7AC[arg0->state]();
     BinchoEaterSyncSprite((s32) arg0);
     if (!((u16)arg0->param & 1) && (arg0->kind != 0) && (IsActorFar((s32) arg0) == 1)) {
@@ -1386,7 +1387,7 @@ void BinchoEaterMain(StageActor *arg0) {
     }
 }
 
-void BinchoEaterInit(StageActor *arg0) {
+void BinchoEaterInit(BinchoEaterActor *arg0) {
     SpriteRec *temp_v0;
     StageActor *q;
     u16 temp_v1_2;
@@ -1400,7 +1401,7 @@ void BinchoEaterInit(StageActor *arg0) {
         temp_v0 = AllocActorSprite();
         if (temp_v0 != 0) {
             arg0->ext1 = temp_v0;
-            func_8001CD9C(temp_v0, (s32) &D_sc03_108_8019E6BC);
+            InitSpriteKind6(temp_v0, (s32) &D_sc03_108_8019E6BC);
             temp_v0->unk18[0] = 0x555;
             temp_v0->unk18[1] = 0x555;
             temp_v0->unk04 = (s32) ((s32)temp_v0->unk04 | 0x50000000);
@@ -1426,11 +1427,11 @@ void BinchoEaterInit(StageActor *arg0) {
             arg0->state = 1;
             arg0->reactOpts = (s32) ((s32)arg0->reactOpts | 2);
         }
-        arg0->ext0 = func_80143994(arg0, 0x1000);
+        arg0->ext0 = SpawnShadowSized(arg0, 0x1000);
     }
 }
 
-void BinchoEaterStartWander(StageActor *arg0, s32 arg1, s32 arg2) {
+void BinchoEaterStartWander(BinchoEaterActor *arg0, s32 arg1, s32 arg2) {
     StopWithGravity(arg0, arg1, arg2);
     SetForwardVelocity(arg0, -0x28000);
     arg0->state = 2;
@@ -1438,7 +1439,7 @@ void BinchoEaterStartWander(StageActor *arg0, s32 arg1, s32 arg2) {
     arg0->workE4 = 0x20;
 }
 
-void BinchoEaterWander(StageActor *arg0) {
+void BinchoEaterWander(BinchoEaterActor *arg0) {
     s32 s;
     s32 v;
     s32 d;
@@ -1539,7 +1540,7 @@ void BinchoEaterWander(StageActor *arg0) {
     arg0->workE4++;
 }
 
-void BinchoEaterApproach(StageActor *p) {
+void BinchoEaterApproach(BinchoEaterActor *p) {
     s32 d;
     s32 s;
 
@@ -1566,7 +1567,7 @@ void BinchoEaterApproach(StageActor *p) {
     p->workE4++;
 }
 
-void BinchoEaterAimLeap(StageActor *arg0) {
+void BinchoEaterAimLeap(BinchoEaterActor *arg0) {
     V4 p;
     s32 v;
     s32 w;
@@ -1587,7 +1588,7 @@ void BinchoEaterAimLeap(StageActor *arg0) {
     arg0->workFE = D_80126B62 - 0x60;
 }
 
-void BinchoEaterLeap(StageActor *arg0) {
+void BinchoEaterLeap(BinchoEaterActor *arg0) {
     s32 t;
 
     if (arg0->pos[1].h.i >= 0x10) {
@@ -1688,14 +1689,14 @@ count:
     }
 }
 
-void BinchoEaterStartDrip(StageActor *arg0) {
+void BinchoEaterStartDrip(BinchoEaterActor *arg0) {
     arg0->accel[1] = 0x4000;
     arg0->state = 7;
     arg0->timer = 0x50;
     arg0->model->rot.vz = rand() % 4096;
 }
 
-void BinchoEaterDripMove(StageActor *arg0) {
+void BinchoEaterDripMove(BinchoEaterActor *arg0) {
     s16 temp_v1;
     s32 temp_v0;
     ModelObj *temp_s0;
@@ -1718,16 +1719,16 @@ void BinchoEaterDripMove(StageActor *arg0) {
     arg0->workE4 = (s32) (arg0->workE4 + 1);
 }
 
-void BinchoEaterAmbushWait(StageActor *arg0) {
+void BinchoEaterAmbushWait(BinchoEaterActor *arg0) {
     if (GroundDistSqToPlayer() <= 0x40000) {
         arg0->state = 9;
         StopWithHalfGravity((s32) arg0);
         ShowModel((s32) arg0);
-        arg0->ext0 = func_80143994((s32) arg0, 0x1000);
+        arg0->ext0 = SpawnShadowSized((s32) arg0, 0x1000);
     }
 }
 
-void BinchoEaterDrop(StageActor *p) {
+void BinchoEaterDrop(BinchoEaterActor *p) {
     SV4 in;
     s16 out[2];
     ModelObj *o;
@@ -1761,7 +1762,7 @@ void BinchoEaterDrop(StageActor *p) {
     p->workE4++;
 }
 
-void BinchoEaterHit(StageActor *arg0) {
+void BinchoEaterHit(BinchoEaterActor *arg0) {
     u8 *p;
     BinchoEaterTurnToHit(arg0);
     switch (arg0->hitCode) {
@@ -1796,7 +1797,7 @@ void BinchoEaterHit(StageActor *arg0) {
     BinchoEaterSyncSprite(arg0);
 }
 
-void BinchoEaterRecoil(StageActor *arg0) {
+void BinchoEaterRecoil(BinchoEaterActor *arg0) {
     s32 t;
 
     if (arg0->pos[1].h.i >= 0x10) {
@@ -1890,19 +1891,19 @@ kill:
     }
 }
 
-void BinchoEaterGrabbedStart(StageActor *arg0) {
+void BinchoEaterGrabbedStart(BinchoEaterActor *arg0) {
     BinchoEaterTurnToHit();
     BinchoEaterSyncSprite(arg0);
     SetScript(arg0, (s32) &D_sc03_108_8019E6AC);
     PlaySoundId(0xA74, 0);
 }
 
-void BinchoEaterLift(StageActor *arg0) {
+void BinchoEaterLift(BinchoEaterActor *arg0) {
     BinchoEaterTurnToHit();
     BinchoEaterSyncSprite(arg0);
 }
 
-void BinchoEaterThrownStart(StageActor *arg0) {
+void BinchoEaterThrownStart(BinchoEaterActor *arg0) {
     arg0->reactMode = 0;
     arg0->reactBits = 0;
     BinchoEaterTurnToHit();
@@ -1915,7 +1916,7 @@ void BinchoEaterThrownStart(StageActor *arg0) {
     BinchoEaterSyncSprite((s32) arg0);
 }
 
-void BinchoEaterThrownFly(StageActor *arg0) {
+void BinchoEaterThrownFly(BinchoEaterActor *arg0) {
     s32 ret;
     s32 saved;
     u8 unused[8];
@@ -2042,20 +2043,20 @@ void BinchoEaterTurnToHit(u8 *o) {
     StopWithGravity(o);
 }
 
-void BinchoEaterRecover(StageActor *arg0) {
+void BinchoEaterRecover(BinchoEaterActor *arg0) {
     arg0->state = 1;
     arg0->hitState = (u16) arg0->init->hitState;
     SetScript((s32) arg0, (s32) &D_sc03_108_80180FCC);
     SnapToGround((s32) arg0);
 }
 
-void BinchoEaterDefeatStart(StageActor *arg0) {
+void BinchoEaterDefeatStart(BinchoEaterActor *arg0) {
     arg0->timer = 0x1E;
     arg0->hitState = 0;
     arg0->model->rot.vx = 0;
 }
 
-void BinchoEaterDefeat(StageActor *arg0) {
+void BinchoEaterDefeat(BinchoEaterActor *arg0) {
     ToggleModel();
     if (TickTimer(arg0) != 0) {
         BinchoEaterDropPickups(arg0);
@@ -2064,13 +2065,13 @@ void BinchoEaterDefeat(StageActor *arg0) {
     }
 }
 
-void BinchoEaterAbsorbGet(StageActor *arg0) {
+void BinchoEaterAbsorbGet(BinchoEaterActor *arg0) {
     BinchoEaterDropPickups(arg0);
     GainStat0FromActor(arg0);
     BinchoEaterFellOff(arg0);
 }
 
-void BinchoEaterFellOff(StageActor *arg0) {
+void BinchoEaterFellOff(BinchoEaterActor *arg0) {
     u16 fl = (u16)arg0->param;
 
     if (fl & 2) {
@@ -2095,39 +2096,39 @@ void BinchoEaterFellOff(StageActor *arg0) {
     BinchoEaterDespawn((s32) arg0);
 }
 
-s32 BinchoEaterDespawn(StageActor *arg0) {
+s32 BinchoEaterDespawn(BinchoEaterActor *arg0) {
     ZeroFill(arg0->ext1, 0x38);
     return DespawnActor(arg0);
 }
 
-void BinchoEaterSyncSprite(StageActor *arg0) {
+void BinchoEaterSyncSprite(BinchoEaterActor *arg0) {
     SV8 v;
     SV8 unused;
     u8 *w;
-    u8 *e;
-    u8 *p;
+    SpriteRec *e;
+    SpriteRec *p;
     s32 t;
     u32 m;
 
-    w = (u8 *)&D_800AF630;
-    p = (u8 *)arg0->ext1;
+    w = (u8 *)&g_Work;
+    p = arg0->ext1;
     if (p != NULL) {
         e = p;
         FaceHelper(arg0, &D_sc03_108_8019E6FC, &v);
         AF(e, SV8, 8) = v;
         m = 0x80000000;
         if ((s32)arg0->model->unk04 < 0) {
-            AF(e, s32, 4) |= m;
+            e->unk04 |= m;
         } else {
-            AF(e, s32, 4) &= ~m;
+            e->unk04 &= ~m;
         }
         t = (rsin((AF(w, u16, 0xA3AA) * 56) & 0x7F8) >> 4) + 0x455;
-        AF(e, s16, 0x1A) = t;
-        AF(e, s16, 0x18) = t;
+        e->unk18[1] = t;
+        e->unk18[0] = t;
     }
 }
 
-void BinchoEaterDropPickups(StageActor *arg0) {
+void BinchoEaterDropPickups(BinchoEaterActor *arg0) {
     typedef struct { s32 v; } W;
     SpawnDef d;
     W w;
@@ -2155,7 +2156,7 @@ void PulseColors183(StageActor *arg0) {
     s32 i;
     Col16 *q;
 
-    s = rsin((D_800B99DA * 56) & 0x7F8);
+    s = rsin((g_WorkStageTick * 56) & 0x7F8);
     t = (s * 100) >> 12;
     a = t + 100;
     b = t - 126;

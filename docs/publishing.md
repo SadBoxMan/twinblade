@@ -99,4 +99,4 @@ fast-forward that waits for LuciDin's yes.
   README is replaced) or a rebuild with `--build-phase1 --onto <that commit>` after `git fetch truth main` (GitHub's
   commit stays as the root; an ordinary push). LuciDin chooses; the push waits for his yes.
 - Verification and report: docs/phase1_freeze.md. Local read-only browsing copy: the locked worktree
-  `C:\Users\lukea\Claude\Projects\Twinblade Phase1` (phase1-final, no junctions).
+  `Twinblade Phase1`, beside this project's folder (phase1-final, no junctions).

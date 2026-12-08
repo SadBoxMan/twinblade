@@ -34,7 +34,7 @@ extern void func_80146E98();
 extern s8 D_ovl28_800CCAD0;
 extern ACol D_ovl28_800CCAD4;
 extern s32 func_80146578();
-extern void func_8001CD9C();
+extern void InitSpriteKind6();
 extern void SetShapeCircle();
 
 extern u8 D_ovl28_800CCA3C;
@@ -45,11 +45,11 @@ extern void PosToSVec();
 extern void func_8012EFB8();
 extern void SetIdentityRot();
 extern void RotateMatrixZ();
-extern void func_80020F34();
+extern void ScaleMatrixFast();
 extern void func_8012F14C();
 extern s32 DrawPrimG4Screen();
 
-extern u16 D_800B99DA;
+extern u16 g_WorkStageTick;
 extern s16 D_ovl28_800CC9E8;
 extern s16 D_ovl28_800CC9EA;
 extern s16 D_ovl28_800CC9F0;
@@ -62,9 +62,9 @@ extern void Steel_SortPackets();
 
 void Steel_DrawModel(s32 *arg0, s32 arg1, s32 arg2) {
     s32 t;      /* (r149) the package's code starts at 0x800CAE80 (abil/ovl28.yaml, stream T): the first two
-                   instructions read D_800B99DA; r137 had them at the end of jtbl_ovl28_800CAE0C and an uninitialised v0 */
+                   instructions read g_WorkStageTick; r137 had them at the end of jtbl_ovl28_800CAE0C and an uninitialised v0 */
 
-    if (!(D_800B99DA & 1)) {
+    if (!(g_WorkStageTick & 1)) {
         if (D_ovl28_800CC9EC == 0) {
             D_ovl28_800CC9E8++;
             if (++D_ovl28_800CC9EA >= 0x200) {
@@ -77,7 +77,7 @@ void Steel_DrawModel(s32 *arg0, s32 arg1, s32 arg2) {
                 D_ovl28_800CC9EC ^= 1;
             }
         }
-        if (!(D_800B99DA & 1)) {
+        if (!(g_WorkStageTick & 1)) {
             if (D_ovl28_800CC9F4 == 0) {
                 D_ovl28_800CC9F0++;
                 if (++D_ovl28_800CC9F2 >= 0x200) {
@@ -328,7 +328,7 @@ u8 *Steel_SortG4(u8 *f, u8 *vert, u8 *norm, u8 *prim, s32 n, s32 arg5, s32 arg6)
     return p;
 }
 
-extern u8 D_80063880;
+extern u8 g_ColorFT4;
 extern s32 D_ovl28_800CCA04;
 
 u8 *Steel_SortFT4(u8 *f, u8 *vert, u8 *norm, u8 *prim, s32 n, s32 arg5, s32 arg6) {
@@ -337,7 +337,7 @@ u8 *Steel_SortFT4(u8 *f, u8 *vert, u8 *norm, u8 *prim, s32 n, s32 arg5, s32 arg6
     u8 *p;
 
     p = prim + g_BufferIndex * 0x28;
-    gte_ldrgb(&D_80063880);
+    gte_ldrgb(&g_ColorFT4);
     for (; n != 0; n--, f += 0x20, p += 0x50) {
         gte_ldv3(vert + AF(f, u16, 0x16) * 8, vert + AF(f, u16, 0x18) * 8, vert + AF(f, u16, 0x1A) * 8);
         gte_rtpt();
@@ -372,7 +372,7 @@ u8 *Steel_SortFT4(u8 *f, u8 *vert, u8 *norm, u8 *prim, s32 n, s32 arg5, s32 arg6
     return p;
 }
 
-extern u8 D_80063884;
+extern u8 g_ColorGT3;
 extern s32 D_ovl28_800CCA10;
 
 u8 *Steel_SortGT3(u8 *f, u8 *vert, u8 *norm, u8 *prim, s32 n, s32 arg5, s32 arg6) {
@@ -382,7 +382,7 @@ u8 *Steel_SortGT3(u8 *f, u8 *vert, u8 *norm, u8 *prim, s32 n, s32 arg5, s32 arg6
     u8 *q;
 
     p = prim + g_BufferIndex * 0x28;
-    gte_ldrgb(&D_80063884);
+    gte_ldrgb(&g_ColorGT3);
     for (; n != 0; n--, f += 0x1C, p += 0x50) {
         gte_ldv3(vert + AF(f, u16, 0x12) * 8, vert + AF(f, u16, 0x16) * 8, vert + AF(f, u16, 0x1A) * 8);
         gte_rtpt();
@@ -411,7 +411,7 @@ u8 *Steel_SortGT3(u8 *f, u8 *vert, u8 *norm, u8 *prim, s32 n, s32 arg5, s32 arg6
     return p;
 }
 
-extern u8 D_80063888;
+extern u8 g_ColorGT4;
 extern s32 D_ovl28_800CCA14;
 
 u8 *Steel_SortGT4(u8 *f, u8 *vert, u8 *norm, u8 *prim, s32 n, s32 arg5, s32 arg6) {
@@ -421,7 +421,7 @@ u8 *Steel_SortGT4(u8 *f, u8 *vert, u8 *norm, u8 *prim, s32 n, s32 arg5, s32 arg6
     u8 *q;
 
     p = prim + g_BufferIndex * 0x34;
-    gte_ldrgb(&D_80063888);
+    gte_ldrgb(&g_ColorGT4);
     for (; n != 0; n--, f += 0x24, p += 0x68) {
         gte_ldv3(vert + AF(f, u16, 0x16) * 8, vert + AF(f, u16, 0x1A) * 8, vert + AF(f, u16, 0x1E) * 8);
         gte_rtpt();
@@ -526,7 +526,7 @@ void Steel_FlashInit(u8 *arg0) {
     o = (u8 *) func_80146578();
     AF(arg0, u8 *, 0x20) = o;
     if (o != 0) {
-        func_8001CD9C(o, &D_ovl28_800CCAD0);
+        InitSpriteKind6(o, &D_ovl28_800CCAD0);
         SetShapeCircle(&D_ovl28_800CCAD0, 0xC0);
         AF(o, s16, 0x2C) = 1;
         AF(o, s16, 0x1A) = 0;
@@ -681,7 +681,7 @@ s32 Steel_DrawRay(u8 *arg0, ACol *arg1, ACol *arg2, s16 *arg3, u8 *arg4) {
     r.vx = arg3[0];
     r.vy = arg3[1];
     r.vz = arg3[2];
-    func_80020F34(&m, &r);
+    ScaleMatrixFast(&m, &r);
     m.t[0] = v.vx;
     m.t[1] = v.vy;
     m.t[2] = v.vz;
@@ -711,7 +711,7 @@ extern s8 D_ovl28_800CCAD2;
 s32 Steel_RingFlicker() {
     s32 v;
 
-    v = D_800B99DA & 1;
+    v = g_WorkStageTick & 1;
     if (v) {
         v = 0xFF;
     } else {

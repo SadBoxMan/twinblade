@@ -99,13 +99,13 @@ typedef struct { char *field_0; s32 field_4; } struct_8_19;
 typedef struct { u32 field_0, field_4, field_8, field_C; u32 *field_10; } struct_14_12;
 extern u8 D_sc03_136_801E3230;
 extern void StartFade();
-extern void func_80175414();
+extern void HudShow();
 extern s32 D_80126B10;
 
 s32 func_sc03_136_801E2610(u8 *arg0) {
     D_80126B10 = (s32) &D_sc03_136_801E3230;
     StartFade(0);
-    func_80175414();
+    HudShow();
     AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
     return 0;
 }
@@ -199,11 +199,11 @@ void func_sc03_136_801E2810(u8 *arg0) {
 }
 
 extern void NextPhase();
-extern void func_80175414();
+extern void HudShow();
 
 void func_sc03_136_801E284C(s32 arg0) {
     NextPhase(arg0);
-    func_80175414();
+    HudShow();
 }
 
 extern u8 D_sc03_136_801E25EC;
@@ -342,8 +342,8 @@ s32 func_sc03_136_801E2CC8(void) {
 }
 
 extern s32 UpdateScript();
-extern void func_sc03_124_80185B88();
-extern s32 func_sc03_124_80185B78();
+extern void OpenStageMenu();
+extern s32 GetStageMenuChoice();
 extern void RunScript();
 extern void MapChangeAction();
 extern u8 D_sc03_136_801E336C;
@@ -359,7 +359,7 @@ void func_sc03_136_801E2CD0(u8 *o) {
         switch (UpdateScript(o)) {
         case 1:
             AF(o, u16, 0x34) = 2;
-            func_sc03_124_80185B88(2);
+            OpenStageMenu(2);
             break;
         case 2:
             RunScript(o, &D_sc03_136_801E336C);
@@ -374,7 +374,7 @@ void func_sc03_136_801E2CD0(u8 *o) {
     case 1:
         break;
     case 2:
-        r = func_sc03_124_80185B78();
+        r = GetStageMenuChoice();
         if (r != 0) {
             RunScript(o, D_sc03_136_801E3580[r]);
             AF(o, u16, 0x34) = 4;
@@ -392,7 +392,7 @@ void func_sc03_136_801E2CD0(u8 *o) {
     case 4:
         if (UpdateScript(o) != 0) {
             AF(o, u16, 0x34) = 2;
-            func_sc03_124_80185B88(2);
+            OpenStageMenu(2);
         }
         break;
     }
@@ -473,10 +473,10 @@ void func_sc03_136_801E2FB4(void) {
     SetProgress(0x181);
 }
 
-extern s32 func_sc03_124_8018A788();
+extern s32 AppraiseNextItem();
 
 void func_sc03_136_801E2FD4(s32 arg0) {
-    func_sc03_124_8018A788(arg0);
+    AppraiseNextItem(arg0);
 }
 
 extern s16 D_sc03_124_801E2498;
@@ -517,7 +517,7 @@ void func_sc03_136_801E3098(void) {
 extern u8 D_sc03_136_801E34A8;
 
 void func_sc03_136_801E30C8(void) {
-    func_sc03_124_8018A788();
+    AppraiseNextItem();
     if (D_sc03_124_801E2498 == 0) {
         AF(D_sc03_124_801E256C, void *, 4) = &D_sc03_136_801E3488;
     } else {

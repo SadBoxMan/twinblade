@@ -59,7 +59,7 @@ extern void func_80165958();
 extern void func_80146E90();
 extern u8 D_ovl2a_800CBFA0;
 extern s32 func_8014659C();
-extern void func_8001CA1C();
+extern void InitModelKind3();
 extern void func_80146DE8();
 extern s32 Clone_Lifetime;
 extern s32 D_ovl2a_800CC130;
@@ -104,7 +104,7 @@ void Clone_DecoyInit(u8 *arg0) {
     temp_v0 = func_8014659C();
     AF(arg0, s32, 0x20) = temp_v0;
     if (temp_v0 != 0) {
-        func_8001CA1C(temp_v0, (s32) ((AF(arg0, s32, 0x50) * 0xC) + &D_ovl2a_800CBFA0));
+        InitModelKind3(temp_v0, (s32) ((AF(arg0, s32, 0x50) * 0xC) + &D_ovl2a_800CBFA0));
         AF(temp_v0, s32, 4) = (s32) (AF(temp_v0, s32, 4) | 0x08000000);
         func_80149374(temp_s2, (s32) (arg0 + 4));
         AF(arg0, u16, 0x60) = (u16) AF(arg0, u16, 0xA);
@@ -190,7 +190,7 @@ extern s32 func_8014C308();
 extern s32 func_8014C278();
 extern s32 func_8014C3D0();
 
-extern u16 D_800B99DA;
+extern u16 g_WorkStageTick;
 extern s32 EaseAngleFrac();
 extern s32 func_80148800();
 
@@ -206,10 +206,10 @@ void Clone_DecoyIdle(u8 *arg0) {
     Clone_Lifetime = n;
     switch (c) {
     case 0:
-        x = rsin((D_800B99DA & 0x3F) << 6) / 64;
+        x = rsin((g_WorkStageTick & 0x3F) << 6) / 64;
         goto store;
     case 1:
-        x = rsin((D_800B99DA & 0x1F) << 7) / 32;
+        x = rsin((g_WorkStageTick & 0x1F) << 7) / 32;
     store:
         AF(arg0, s16, 0x60) = x;
         break;
@@ -298,7 +298,7 @@ void Clone_ObjInit_23(u8 *arg0) {
     temp_v0 = func_8014659C();
     AF(arg0, s32, 0x20) = temp_v0;
     if (temp_v0 != 0) {
-        func_8001CA1C(temp_v0, (s32) ((AF(arg0, s32, 0x50) * 0xC) + &D_ovl2a_800CBFA0));
+        InitModelKind3(temp_v0, (s32) ((AF(arg0, s32, 0x50) * 0xC) + &D_ovl2a_800CBFA0));
         temp_s0 = ((rand() & 0x3F) - 0x20) << 0xF;
         temp_s1 = ((rand() & 0x3F) - 0x20) << 0xF;
         func_80146DE8((s32) arg0, temp_s0, -(((rand() & 0x1F) + 0x10) << 0xF), temp_s1);

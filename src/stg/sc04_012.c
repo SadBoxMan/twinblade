@@ -2,6 +2,7 @@
 #include "gte.h"
 #include "psyq.h"
 #include "game.h"
+#include "actor_kinds.h"
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
 void UnusedBE9C(void) {
@@ -85,7 +86,7 @@ typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MtxDCM;
 typedef struct { u32 x; u32 y; u32 z; u32 n; u32 *poly; } ChunkDCM;
 typedef struct { s32 zbox; s32 flag; s32 z; s32 sz0; s32 sz1; s32 sz2; s32 sz3; } GteDCM;
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02;
+extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
 void DrawRoomMeshC(u8 *obj) {
@@ -120,7 +121,7 @@ void DrawRoomMeshC(u8 *obj) {
     GsGetLs(obj + 0x10, &ls);
     GsSetLsMatrix(&ls);
     pk = g_PrimNext;
-    ot = g_WorldOtTable[D_800B9A02];
+    ot = g_WorldOtTable[g_WorkFrame];
     c = AF(obj, ChunkDCM *, 0xC);
     hdr = AF(obj, u8 *, 8);
     n = AF(hdr, s32, 8);
@@ -426,7 +427,7 @@ void StartRoomEntryAction(void) {
     StartPlayerActionScript((s32) &D_sc04_012_80182090, 0x01000000);
 }
 
-void func_sc04_012_8017D094(void) {
+void StartRoomExitAction(void) {
     StartPlayerActionScript((s32) &D_sc04_012_8018209C, 0x01000000);
 }
 
@@ -449,7 +450,7 @@ void RoomCameraUpdate(Camera *arg0) {
 }
 
 extern u8 D_sc04_012_80191CC0;
-extern void func_8001CD9C();
+extern void InitSpriteKind6();
 extern void SetShapeCircle();
 extern void FieldParticleScatter();
 extern void *D_sc04_012_801930CC;
@@ -593,26 +594,26 @@ void RoomCameraMode_0(Camera *o) {
     EaseCameraAroundPoint(o, &v);
 }
 
-void EaseCameraAroundPoint(Camera *arg0, u8 *arg1) {
+void EaseCameraAroundPoint(Camera *arg0, Vec3s *arg1) {
     FeMtx m;
     FeSv v;
     FeSv o;
 
-    arg0->proj = (s16) EaseValue(AF(arg0, s16, 8), AF(arg0, s16, 0xC), 4);
-    arg0->dist = (s16) EaseValue(AF(arg0, s16, 0x10), AF(arg0, s16, 0x14), 4);
+    arg0->proj = (s16) EaseValue((s16)arg0->proj, (s16)arg0->projTo, 4);
+    arg0->dist = (s16) EaseValue((s16)arg0->dist, (s16)arg0->distTo, 4);
     arg0->angle.vx = EaseAngle(arg0->angle.vx, arg0->angleTo.vx, 4);
     arg0->angle.vy = EaseAngle(arg0->angle.vy, arg0->angleTo.vy, 4);
     arg0->angle.vz = EaseAngle(arg0->angle.vz, arg0->angleTo.vz, 4);
     arg0->ofs.x = EaseValue(arg0->ofs.x, arg0->ofsTo.x, 0x10);
     arg0->ofs.y = EaseValue(arg0->ofs.y, arg0->ofsTo.y, 0x10);
     arg0->ofs.z = EaseValue(arg0->ofs.z, arg0->ofsTo.z, 0x10);
-    arg0->base.vrx = arg0->ofs.x + AF(arg1, s16, 0);
-    arg0->base.vry = arg0->ofs.y + AF(arg1, s16, 2);
-    arg0->base.vrz = arg0->ofs.z + AF(arg1, s16, 4);
+    arg0->base.vrx = arg0->ofs.x + arg1->x;
+    arg0->base.vry = arg0->ofs.y + arg1->y;
+    arg0->base.vrz = arg0->ofs.z + arg1->z;
     RotMatrixZYX((u8 *)arg0 + 0x18, &m);
-    m.t[0] = arg0->ofs.x + AF(arg1, s16, 0);
-    m.t[1] = arg0->ofs.y + AF(arg1, s16, 2);
-    m.t[2] = arg0->ofs.z + AF(arg1, s16, 4);
+    m.t[0] = arg0->ofs.x + arg1->x;
+    m.t[1] = arg0->ofs.y + arg1->y;
+    m.t[2] = arg0->ofs.z + arg1->z;
     v.x = 0;
     v.y = 0;
     v.z = arg0->dist;
@@ -783,7 +784,7 @@ void ParticleFieldSetup(StageActor *o) {
     typedef struct { u8 p0[0x70]; s16 f70; u8 p1[0xDC - 0x72]; s32 fDC; u8 p2[0xFC - 0xE0]; s16 fFC; } ObjS;
     SV8 v;
     s32 i;
-    u8 *e;
+    Prop *e;
     s8 *p;
 
     D_sc04_012_801930C0 = ((ObjS *) o)->fFC;
@@ -803,9 +804,9 @@ void ParticleFieldSetup(StageActor *o) {
         e = (u8 *) SpawnPropAt(0x61, &v);
         if (e != 0) {
             D_sc04_012_80191C70[i] = 1;
-            AF(e, s32, 0x34) = i;
+            e->unk34.w = i;
             FieldParticleScatter(e);
-            AF(e, s16, 0xA) += (rand() & 0xF) * 0x30;
+            e->pos[1].h.i += (rand() & 0xF) * 0x30;
         }
     }
     NextState(o);
@@ -815,7 +816,7 @@ void ParticleFieldRefill(StageActor *o) {
     SV8 v;
     s32 i;
     s32 idx;
-    u8 *e;
+    Prop *e;
 
     idx = -1;
     PosToSVec(&g_PlayerPosX, &v);
@@ -832,7 +833,7 @@ void ParticleFieldRefill(StageActor *o) {
         e = (u8 *) SpawnPropAt(0x61, &v);
         if (e != 0) {
             D_sc04_012_80191C70[idx] = 1;
-            AF(e, s32, 0x34) = idx;
+            e->unk34.w = idx;
         }
     }
 }
@@ -847,27 +848,27 @@ void FieldParticleInit(Prop *arg0) {
     s32 temp_s0_2;
     s32 temp_s1;
     s32 temp_s2;
-    s32 temp_s4;
+    SpriteRec *temp_s4;
     s32 temp_v0;
     void *temp_s0;
     void *p;
     s32 t;
 
 
-    temp_s4 = (s32)arg0->model;
+    temp_s4 = arg0->model;
     temp_s0 = (arg0->unk34.w << 6) + &D_sc04_012_80191CC0;
-    func_8001CD9C(temp_s4, (s32) temp_s0);
+    InitSpriteKind6(temp_s4, (s32) temp_s0);
     SetShapeCircle((s32) temp_s0, 0x10);
     temp_v0 = (rand() & 7) + 1;
     temp_a1 = (temp_v0 << 7) | ((temp_v0 << 0x17) | (temp_v0 << 0xF));
     AF(temp_s0, s32, 0) = temp_a1;
     AF(temp_s0, s32, 4) = 0;
-    AF(temp_s4, s32, 4) = (s32) (AF(temp_s4, s32, 4) | 0x50000000);
+    temp_s4->unk04 = (s32) ((s32)temp_s4->unk04 | 0x50000000);
     FieldParticleScatter((s32) arg0, temp_a1);
     temp_v1 = (rand() & 3) * 0x555;
     p = D_sc04_012_801930CC;
-    AF(temp_s4, s16, 0x1A) = temp_v1;
-    AF(temp_s4, s16, 0x18) = temp_v1;
+    temp_s4->unk18[1] = temp_v1;
+    temp_s4->unk18[0] = temp_v1;
     arg0->vel[0].h.i = (s16) ((u16)arg0->pos[0].h.i + AF(p, u16, 2));
     t = (u16)arg0->pos[2].h.i + AF(p, u16, 6);
     arg0->vel[0].h.frac = 0;
@@ -876,7 +877,7 @@ void FieldParticleInit(Prop *arg0) {
     temp_s0_2 = rand((s32) p);
     temp_s1 = rand();
     temp_s2 = rand();
-    AF(temp_s4, s16, 0x12) = (s16) (((temp_s0_2 & 3) << 0xA) + ((temp_s1 & 0x1F) << 5) + ((temp_s2 & 3) << 8) + (rand() & 0xFF));
+    temp_s4->unk10[1] = (s16) (((temp_s0_2 & 3) << 0xA) + ((temp_s1 & 0x1F) << 5) + ((temp_s2 & 3) << 8) + (rand() & 0xFF));
     arg0->unk2C.h.i = (s16) ((rand() & 7) * 0xB);
     arg0->unk2C.h.frac = (s16) ((rand() & 0x1F) + 4);
     arg0->state = (u16) (arg0->state + 1);
@@ -922,7 +923,7 @@ void FieldParticleFade(Prop *arg0) {
     }
 }
 
-void FieldParticleScatter(u8 *o) {
+void FieldParticleScatter(Prop *o) {
     SV8 v;
     s32 a;
     s32 b;
@@ -961,10 +962,10 @@ void FieldParticleScatter(u8 *o) {
     RotateSVectorY(e + (h & 0xFF), &v, &v);
     clamp_DCB4(&v.x, v.x, ((s16 *) D_sc04_012_801930C8)[0]);
     clamp_DCB4(&v.z, v.z, ((s16 *) D_sc04_012_801930C8)[1]);
-    AF(o, s16, 6) += v.x;
-    AF(o, s16, 0xA) += v.y;
-    AF(o, s16, 0xE) += v.z;
-    AF(o, s16, 0x16) = (rand() & 7) + 8;
+    o->pos[0].h.i += v.x;
+    o->pos[1].h.i += v.y;
+    o->pos[2].h.i += v.z;
+    o->vel[1].h.i = (rand() & 7) + 8;
 }
 
 void FieldParticleFree(Prop *arg0) {
@@ -1084,18 +1085,18 @@ void AnchorEmitterSpriteInit(Prop *arg0) {
 }
 
 void AnchorEmitterSpriteStep_1(Prop *arg0) {
-    void *temp_s1;
+    SpriteRec *temp_s1;
 
     temp_s1 = arg0->model;
     if (TickObjTimer((s32) arg0) != 0) {
-        AF(temp_s1, s32, 4) = (s32) (AF(temp_s1, s32, 4) & 0x7FFFFFFF);
+        temp_s1->unk04 = (s32) ((s32)temp_s1->unk04 & 0x7FFFFFFF);
         SetObjTimer((s32) arg0, 0x10);
         arg0->state = (u16) (arg0->state + 1);
     }
 }
 
 void AnchorEmitterSpriteStep_2(Prop *o) {
-    u8 *p;
+    SpriteRec *p;
     SV8 v;
     u16 a;
 
@@ -1104,13 +1105,13 @@ void AnchorEmitterSpriteStep_2(Prop *o) {
     o->unk2C.h.frac = a;
     v.z = rsin((s16)a) / 256;
     v.x = v.y = 0;
-    RotateSVectorY(AF(p, s16, 0x12), &v, &v);
+    RotateSVectorY(p->unk10[1], &v, &v);
     o->pos[0].h.i = o->vel[0].h.i + v.x;
     o->pos[2].h.i = o->vel[2].h.i + v.z;
     o->pos[1].h.i -= (s16)o->unk30.h.frac;
     o->unk2C.h.i += 0x10;
-    AF(p, s16, 0x18) = AF(p, s16, 0x1A) = AF(p, s16, 0x1A) + o->unk2C.h.i;
-    AF(p, u8, 0x24) = AF(p, u8, 0x25) = AF(p, u8, 0x26) = AF(p, u8, 0x26) - 4;
+    p->unk18[0] = p->unk18[1] = p->unk18[1] + o->unk2C.h.i;
+    p->unk24[0] = p->unk24[1] = p->unk24[2] = p->unk24[2] - 4;
     if (TickObjTimer(o) != 0) {
         FreeProp(o);
     }

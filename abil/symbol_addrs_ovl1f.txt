@@ -35,9 +35,7 @@ Bowl_GaugeCloseWait = 0x800CBA60; // type:func
 Bowl_GaugeCloseShrink = 0x800CBAF4; // type:func
 Bowl_GaugeFrameSetup = 0x800CBB50; // type:func
 // Outside symbols (written by tools/gen_ability_ovls.py --split from the first splat pass)
-func_8001CA1C = 0x8001CA1C; // type:func
 D_80078EC1 = 0x80078EC1;
-D_800B99DA = 0x800B99DA;
 D_80114EB0 = 0x80114EB0;
 D_80114EC8 = 0x80114EC8;
 D_801151D8 = 0x801151D8;

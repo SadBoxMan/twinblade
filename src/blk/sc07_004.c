@@ -122,7 +122,7 @@ extern s32 func_sc07_004_801A44C4();
 extern s32 SpawnActor();
 extern s32 SpawnShadow();
 void func_sc07_004_801A3B08();
-extern void func_sc07_002_8017D7B0();
+extern void TrailClear();
 extern void func_sc07_004_801A1E94();
 extern s32 func_sc07_004_801A1E74();
 
@@ -157,7 +157,7 @@ void func_sc07_004_801A0230(u8 *arg0) {
         D_sc07_004_801F8718 = 0xC62;
         D_sc07_004_801F8714 = 0xC62;
         func_sc07_004_801A3B08(arg0);
-        func_sc07_002_8017D7B0();
+        TrailClear();
         if (AF(arg0, s32, 0x64) != 0) {
             func_sc07_004_801A1E94(arg0);
         } else {
@@ -388,12 +388,12 @@ void func_sc07_004_801A0400(u8 *arg0) {
 
 extern u16 D_sc07_002_8019FF8A;
 extern u8 D_sc07_004_801EF088;
-extern void func_sc07_002_8017F880();
+extern void RoomCameraStartMode_5();
 extern s32 SpawnActorArg();
 
 void func_sc07_004_801A09E4(u8 *arg0) {
     func_sc07_004_801A4328(3);
-    func_sc07_002_8017F880();
+    RoomCameraStartMode_5();
     func_sc07_004_801A34C4(arg0);
     SetScript(arg0, &D_sc07_004_801EF088);
     ((s32 *)arg0)[0x33] = SpawnActorArg(0x32A, 0, arg0);
@@ -411,7 +411,7 @@ extern void func_sc07_004_801A3180();
 extern void func_sc07_004_801A3B18();
 extern s32 TickTimer();
 extern void StopMotion();
-extern void func_sc07_002_8017F418();
+extern void RoomCameraSelect_3();
 extern s32 func_sc07_004_801A36A8();
 extern s32 HeadingToPlayer();
 void func_sc07_004_801A3624(s32 a, u16 *p, s32 n);
@@ -444,7 +444,7 @@ void func_sc07_004_801A0A98(u8 *arg0) {
             StopMotion(arg0);
             SetState(arg0, 1);
             func_sc07_004_801A4328(0);
-            func_sc07_002_8017F418();
+            RoomCameraSelect_3();
             D_sc07_002_8019FF8A &= 0xFF7F;
             ((u16 *)arg0)[0x2E] |= 0x2000;
         }
@@ -458,13 +458,13 @@ void func_sc07_004_801A0A98(u8 *arg0) {
 
 extern u8 D_sc07_004_801EEB70;
 extern void func_sc07_004_801A36F0();
-extern void func_sc07_002_8017F9CC();
+extern void RoomCameraStartMode_7();
 
 void func_sc07_004_801A0C58(s32 arg0) {
     func_sc07_004_801A36F0(arg0);
     func_sc07_004_801A34C4(arg0);
     func_sc07_004_801A4328(6);
-    func_sc07_002_8017F9CC();
+    RoomCameraStartMode_7();
     AF(arg0, u16, 0x5C) = (u16) (AF(arg0, u16, 0x5C) & 0xDFFF);
     SetScript(arg0, (s32) &D_sc07_004_801EEB70);
     AF(arg0, s16, 0x100) = 0;
@@ -473,13 +473,13 @@ void func_sc07_004_801A0C58(s32 arg0) {
 }
 
 extern s16 D_sc07_004_801F8E98;
-extern void func_sc07_002_8017F730();
+extern void RoomCameraStartMode_3();
 
 void func_sc07_004_801A0CD0(s32 arg0) {
     func_sc07_004_801A36F0(arg0);
     func_sc07_004_801A34C4(arg0);
     func_sc07_004_801A4328(1);
-    func_sc07_002_8017F730();
+    RoomCameraStartMode_3();
     AF(arg0, u16, 0x5C) = (u16) (AF(arg0, u16, 0x5C) & 0xDFFF);
     SetScript(arg0, (s32) &D_sc07_004_801EEB70);
     D_sc07_004_801F8E98 = 0;
@@ -587,7 +587,7 @@ void func_sc07_004_801A0D40(u8 *arg0) {
             StopMotion(arg0);
             SetState(arg0, 1);
             func_sc07_004_801A4328(0);
-            func_sc07_002_8017F418();
+            RoomCameraSelect_3();
             func_sc07_004_801A3EEC(1);
             AF(arg0, u16, 0x5C) |= 0x2000;
         } else if (AF(arg0, u16, 2) == 4) {
@@ -624,12 +624,12 @@ s32 func_sc07_004_801A1124(s32 arg0) {
 }
 
 extern u8 D_sc07_004_801EECB8;
-extern void func_sc07_002_8017F184();
+extern void RoomCameraSelect_1();
 extern void PlaySoundId();
 
 void func_sc07_004_801A115C(u8 *arg0) {
     AF(arg0, u16, 0x5C) = (u16) (AF(arg0, u16, 0x5C) & 0xDFFF);
-    func_sc07_002_8017F184();
+    RoomCameraSelect_1();
     func_sc07_004_801A4328(5);
     func_sc07_004_801A36F0((s32) arg0);
     func_sc07_004_801A34C4((s32) arg0);
@@ -693,7 +693,7 @@ void func_sc07_004_801A11D4(u8 *arg0) {
             SetState(arg0, 1);
             AF(arg0, s16, 0x108) = 0;
             func_sc07_004_801A4328(0);
-            func_sc07_002_8017F418();
+            RoomCameraSelect_3();
             AF(arg0, u16, 0x5C) |= 0x2000;
         }
         break;
@@ -701,11 +701,11 @@ void func_sc07_004_801A11D4(u8 *arg0) {
 }
 
 extern u8 D_sc07_004_801EF8A0;
-extern void func_sc07_002_8017F928();
+extern void RoomCameraStartMode_6();
 
 void func_sc07_004_801A1400(s32 arg0, s32 arg1) {
     func_sc07_004_801A4328(4, arg1);
-    func_sc07_002_8017F928();
+    RoomCameraStartMode_6();
     func_sc07_004_801A36F0(arg0);
     AF(arg0, s16, 0x102) = 0;
     func_sc07_004_801A34C4(arg0);
@@ -848,7 +848,7 @@ void func_sc07_004_801A1470(u8 *arg0) {
             StopMotion(arg0);
             SetState(arg0, 1);
             func_sc07_004_801A4328(0);
-            func_sc07_002_8017F418();
+            RoomCameraSelect_3();
             AF(arg0, u16, 0x5C) |= 0x2000;
         }
         break;
@@ -879,17 +879,17 @@ extern struct_4_3 D_sc07_004_801A0168;
 extern s32 func_sc07_004_801A370C();
 extern s32 func_sc07_004_801A85A8();
 extern void ShardHostClearTriPool();
-extern void func_sc07_002_80184DB0();
+extern void SealedRaysSetOrigin();
 extern void func_sc07_004_801AAA6C();
 extern s32 func_sc07_004_801A395C();
 extern s32 func_sc07_004_801A1C38();
 extern s32 func_sc07_004_801A861C();
 extern s32 func_sc07_004_801A8DCC();
 extern void RayFanSetCenter_2();
-extern void func_sc07_002_80184E98();
+extern void SealedRaysAddRay();
 extern void func_sc07_004_801A3D60();
 extern void func_sc07_004_801A3EA8();
-extern void func_sc07_002_8018503C();
+extern void SealedRaysStep();
 
 void func_sc07_004_801A19C0(u8 *arg0) {
     struct_4_3 c;
@@ -916,7 +916,7 @@ void func_sc07_004_801A19C0(u8 *arg0) {
             AF(arg0, s32, 0x1C) = 0x80;
             AF(arg0, s16, 0x100) = 0;
             ShardHostClearTriPool();
-            func_sc07_002_80184DB0(0, &c, -8);
+            SealedRaysSetOrigin(0, &c, -8);
             AF(arg0, u16, 0xE4) = AF(AF(arg0, u8 *, 0x20), u16, 0x12);
             func_sc07_004_801A3B08(arg0);
             func_sc07_004_801A3EEC(9);
@@ -942,13 +942,13 @@ void func_sc07_004_801A19C0(u8 *arg0) {
             if ((u32)(AF(arg0, s32, 0x1C) - 0x19) < 0x57) {
                 func_sc07_004_801A8DCC(arg0, 0);
                 RayFanSetCenter_2(arg0 + 4);
-                func_sc07_002_80184E98(rand() & 0xFF8, 0x60);
+                SealedRaysAddRay(rand() & 0xFF8, 0x60);
                 func_sc07_004_801A3D60(arg0);
             }
             AF(AF(arg0, u8 *, 0x20), u16, 0x12) += 0x80;
             func_sc07_004_801A3EA8(arg0);
         }
-        func_sc07_002_8018503C();
+        SealedRaysStep();
         break;
     }
 }
@@ -1047,7 +1047,7 @@ extern void func_sc07_004_801A7CDC();
 extern s32 func_sc07_004_801A3798(u8 *arg0, s16 arg1);
 extern void func_sc07_004_801A40CC();
 extern s32 RequestBgmPack();
-extern void func_sc07_002_8017F558();
+extern void RoomCameraNextStep();
 extern s32 IsEventDone();
 extern void EndEvent();
 extern void SpawnBossGauge();
@@ -1072,7 +1072,7 @@ void func_sc07_004_801A1F3C(u8 *arg0) {
         if (TickTimer(arg0) != 0) {
             func_sc07_004_801A3EEC(9);
             ShardHostClearTriPool();
-            func_sc07_002_80184DB0(0, &buf, -8);
+            SealedRaysSetOrigin(0, &buf, -8);
             AF(arg0, s32, 0x1C) = 0x20;
             AF(arg0, s16, 0x34) = 1;
             PlaySoundId(0xB4B, 0);
@@ -1117,7 +1117,7 @@ void func_sc07_004_801A1F3C(u8 *arg0) {
         if (AF(arg0, s32, 0x1C) > 0x10) {
             func_sc07_004_801A8DCC(arg0, 0);
             RayFanSetCenter_2(arg0 + 4);
-            func_sc07_002_80184E98(rand() & 0xFF8, 0x60);
+            SealedRaysAddRay(rand() & 0xFF8, 0x60);
         }
         AF(AF(arg0, u8 *, 0x20), s16, 0x12) += 0x80;
         break;
@@ -1131,14 +1131,14 @@ void func_sc07_004_801A1F3C(u8 *arg0) {
         if (AF(arg0, s16, 0x84) != 0) {
             RequestBgmPack(0x8C);
             AF(arg0, s16, 0x34) = 5;
-            func_sc07_002_8017F558();
+            RoomCameraNextStep();
         }
         break;
     case 5:
     case 6:
         break;
     }
-    func_sc07_002_8018503C();
+    SealedRaysStep();
     if (AF(arg0, s16, 0x84) == 0) {
         AF(arg0, s16, 0x84) = RequestBgmPack(0x9D);
     }
@@ -1176,10 +1176,10 @@ typedef struct {
     struct_2_3 field_30[8];
     union { s16 m0[8]; struct_2_3 m1[8]; } field_40;
 } struct_50_2;
-extern s32 func_sc07_002_8017F578();
+extern s32 RoomCameraSelect_4();
 
 void func_sc07_004_801A2310(s32 arg0) {
-    func_sc07_002_8017F578(arg0);
+    RoomCameraSelect_4(arg0);
 }
 
 extern void *D_sc07_004_801F871C;
@@ -1353,7 +1353,7 @@ void func_sc07_004_801A2400(u8 *arg0) {
             AF(arg0, u16, 0x34)++;
             ShardHostClearTriPool();
             c = D_sc07_004_801A0168;
-            func_sc07_002_80184DB0(0, &c, -8);
+            SealedRaysSetOrigin(0, &c, -8);
             PlaySoundId(0xB5A, 0);
         }
         break;
@@ -1371,7 +1371,7 @@ void func_sc07_004_801A2400(u8 *arg0) {
         v2.vy = AF(arg0, s32, 8) - 0x400000;
         v2.vz = AF(arg0, s32, 0xC);
         RayFanSetCenter_2(&v2);
-        func_sc07_002_80184E98(rand() & 0xFF8, 0x60);
+        SealedRaysAddRay(rand() & 0xFF8, 0x60);
         func_sc07_004_801ADC40(arg0);
         TickTimer(arg0);
         t = AF(arg0, s32, 0x1C);
@@ -1484,7 +1484,7 @@ void func_sc07_004_801A2400(u8 *arg0) {
         DrawFadeWhite(0xFF, 1);
         break;
     }
-    func_sc07_002_8018503C();
+    SealedRaysStep();
     func_sc07_004_801A43EC();
     IsEventDone(arg0);
 }
@@ -1549,7 +1549,7 @@ void func_sc07_004_801A2D78(u8 *arg0) {
 }
 
 extern void ShowDamage();
-extern void func_8016B3F4();
+extern void ShowBossHitBurst();
 
 void func_sc07_004_801A2DC4(u8 *arg0) {
     AF(arg0, s16, 0xAE) = -1;
@@ -1568,7 +1568,7 @@ void func_sc07_004_801A2DC4(u8 *arg0) {
     AF(arg0, u16, 0x7C) = AF(arg0, u16, 6);
     AF(arg0, u16, 0x7E) = AF(arg0, u16, 0xA) + AF(arg0, u16, 0x52);
     AF(arg0, u16, 0x80) = AF(arg0, u16, 0xE);
-    func_8016B3F4(arg0);
+    ShowBossHitBurst(arg0);
     PlaySoundId(0xB4C, 0);
 }
 
@@ -1595,7 +1595,7 @@ void func_sc07_004_801A2E90(struct_FA *arg0) {
 }
 
 extern u8 g_DefaultPose;
-extern u16 D_800B99DA;
+extern u16 g_WorkStageTick;
 extern u8 g_Player;
 extern u16 D_80126CE0;
 extern u8 D_sc07_004_801AFAB8;
@@ -1625,7 +1625,7 @@ void func_sc07_004_801A2F34(u8 *arg0) {
         AF(arg0, s16, 0xE6) = 0;
         InitMime(&D_sc07_004_801F8724, &D_sc07_004_801AFAB8, *p);
     }
-    if (D_800B99DA & 1) {
+    if (g_WorkStageTick & 1) {
         if (q[0xC4] > 0) {
             q[0xC4]--;
         }
@@ -2111,18 +2111,18 @@ s32 func_sc07_004_801A3EEC(s32 arg0) {
     return (s32) temp_v0;
 }
 
-extern s32 func_8013D13C();
-extern s32 func_sc07_002_8018184C();
+extern s32 StepTintFade();
+extern s32 StepArenaTintColor();
 
 s32 func_sc07_004_801A3F10(void) {
     s32 var_v0;
 
-    if ((D_sc07_002_8019FF8A & 0x20) && (func_8013D13C((s32) D_sc07_004_801F8860) == 0)) {
+    if ((D_sc07_002_8019FF8A & 0x20) && (StepTintFade((s32) D_sc07_004_801F8860) == 0)) {
         D_sc07_002_8019FF8A &= 0xFFDF;
     }
     var_v0 = D_sc07_002_8019FF8A & 0x800;
     if (var_v0 != 0) {
-        var_v0 = func_sc07_002_8018184C((s32) D_sc07_004_801F8860);
+        var_v0 = StepArenaTintColor((s32) D_sc07_004_801F8860);
         if (var_v0 == 0) {
             var_v0 = D_sc07_002_8019FF8A & 0xF7FF;
             D_sc07_002_8019FF8A = (u16) var_v0;
@@ -2285,14 +2285,14 @@ void func_sc07_004_801A4328(arg0) s32 arg0; {
 }
 
 extern s32 D_sc07_004_801F8720;
-extern s32 func_sc07_002_801819CC();
+extern s32 LoadTexturesSC07_005();
 
 s32 func_sc07_004_801A43EC(void) {
     s32 var_v0;
 
     var_v0 = D_sc07_004_801F8720;
     if (var_v0 == 0) {
-        var_v0 = func_sc07_002_801819CC();
+        var_v0 = LoadTexturesSC07_005();
         D_sc07_004_801F8720 = var_v0;
     }
     return var_v0;
@@ -2417,7 +2417,7 @@ extern u8 D_sc07_004_801F8888;
 extern s32 D_sc07_004_801F8894;
 extern u8 D_sc07_004_801F8898;
 extern s32 func_sc07_004_801A4A18();
-extern void func_80132784();
+extern void AttachToModelPart();
 
 void func_sc07_004_801A4724(u8 *arg0) {
     u8 *c;
@@ -2486,7 +2486,7 @@ void func_sc07_004_801A4724(u8 *arg0) {
             AF(AF(arg0, u8 *, 0x20), s16, 0x18) = -AF(AF(arg0, u8 *, 0x20), s16, 0x1A);
         }
     }
-    func_80132784(arg0, AF(arg0, u8 *, 0x64), 0);
+    AttachToModelPart(arg0, AF(arg0, u8 *, 0x64), 0);
 }
 
 extern u8 D_sc07_004_801B007C;
@@ -2620,7 +2620,7 @@ void func_sc07_004_801A4ACC(u8 *arg0) {
         }
         return;
     }
-    func_80132784(arg0, AF(arg0, u8 *, 0x64), 0);
+    AttachToModelPart(arg0, AF(arg0, u8 *, 0x64), 0);
 }
 
 extern void (*D_sc07_004_801B014C[])();
@@ -2860,7 +2860,7 @@ extern void InitNullModel();
 extern void InitSpriteKind3();
 extern void StartSpriteAnim();
 s32 func_sc07_004_801A5AE0(s32 arg0);
-extern void func_8001CD9C();
+extern void InitSpriteKind6();
 s32 func_sc07_004_801A5B00(s32 arg0);
 s32 func_sc07_004_801A5AA0(s32 arg0);
 
@@ -2904,7 +2904,7 @@ void func_sc07_004_801A57E8(u8 *arg0) {
         func_sc07_004_801A5AE0((s32)arg0);
         f = 0x8010;
     } else {
-        func_8001CD9C(p, &D_sc07_004_801F8744);
+        InitSpriteKind6(p, &D_sc07_004_801F8744);
         AF(arg0, s16, 0x100) = (AF(arg0, s16, 0xFE) * 0x300) & 0xFFF;
         if (AF(arg0, s16, 0x104) != 0) {
             func_sc07_004_801A5B00((s32)arg0);
@@ -2944,7 +2944,7 @@ void func_sc07_004_801A5B20(u8 *arg0) {
 }
 
 extern s32 D_sc07_004_801B6E94[];
-extern void func_80132784();
+extern void AttachToModelPart();
 
 void func_sc07_004_801A5B5C(u8 *arg0) {
     u8 *s;
@@ -2959,7 +2959,7 @@ void func_sc07_004_801A5B5C(u8 *arg0) {
         AF(s, s32, 4) |= 0x80000000;
         return;
     }
-    func_80132784(arg0, m, (u16)idx);
+    AttachToModelPart(arg0, m, (u16)idx);
     AF(s, s16, 8) = AF(AF(arg0, u8 *, 0x20), s32, 0x48);
     AF(s, s16, 0xA) = AF(AF(arg0, u8 *, 0x20), s32, 0x4C);
     AF(s, s16, 0xC) = AF(AF(arg0, u8 *, 0x20), s32, 0x50);
@@ -3024,7 +3024,7 @@ void func_sc07_004_801A5D68(u8 *arg0) {
     }
 }
 
-extern u16 D_800B9A02[];
+extern u16 g_WorkFrame[];
 extern u32 g_WorldOtTable[2][0x1000];
 extern u8 *AllocPrim();
 
@@ -3037,7 +3037,7 @@ void func_sc07_004_801A5E60(u8 *arg0, SVECTOR *arg1) {
     s32 z;
     u8 *q;
 
-    ot = g_WorldOtTable[D_800B9A02[0]];
+    ot = g_WorldOtTable[g_WorkFrame[0]];
     p = AllocPrim(0x24);
     p[3] = 8;
     p[7] = 0x38;
@@ -3105,7 +3105,7 @@ void func_sc07_004_801A5E60(u8 *arg0, SVECTOR *arg1) {
     ((struct_4_4 *)(ot + z))->field_0_b0 = (u32)q;
 }
 
-extern s32 D_800AF648[];
+extern s32 g_WorkWsm[];
 extern s32 D_801269A4;
 extern s32 D_801269A8;
 extern s32 D_801269AC;
@@ -3141,7 +3141,7 @@ void func_sc07_004_801A6184(u8 *arg0, SVECTOR *arg1, SVECTOR *arg2) {
     m.t[0] = AF(AF(arg0, u8 *, 0x20), s32, 0x48);
     m.t[1] = AF(AF(arg0, u8 *, 0x20), s32, 0x4C);
     m.t[2] = AF(AF(arg0, u8 *, 0x20), s32, 0x50);
-    CompMatrix(D_800AF648, &m, &m);
+    CompMatrix(g_WorkWsm, &m, &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
 }
@@ -3225,9 +3225,9 @@ void func_sc07_004_801A64DC(u8 *arg0) {
 }
 
 extern void func_sc07_004_801A5B5C();
-extern void func_sc07_002_8017E5D4();
+extern void TrailFree();
 extern void func_sc07_004_801A5D68();
-extern void func_sc07_002_8017E1E8();
+extern void TrailAddPoint();
 
 void func_sc07_004_801A6560(s32 arg0) {
     s32 temp_a0;
@@ -3236,7 +3236,7 @@ void func_sc07_004_801A6560(s32 arg0) {
     func_sc07_004_801A5B5C(arg0);
     if (!(D_sc07_002_8019FF8A & 4)) {
         if (AF(arg0, s32, 0xD0) != 0) {
-            func_sc07_002_8017E5D4(AF(arg0, s32, 0xD0));
+            TrailFree(AF(arg0, s32, 0xD0));
             AF(arg0, s32, 0xD0) = 0;
         }
         SetState(arg0, 1);
@@ -3246,7 +3246,7 @@ void func_sc07_004_801A6560(s32 arg0) {
     func_sc07_004_801A5CE8(arg0);
     temp_a0 = AF(arg0, s32, 0xD0);
     if (temp_a0 != 0) {
-        func_sc07_002_8017E1E8(temp_a0, (s32) &D_sc07_004_801F88A8, (s32) &D_sc07_004_801F88B0);
+        TrailAddPoint(temp_a0, (s32) &D_sc07_004_801F88A8, (s32) &D_sc07_004_801F88B0);
     }
 }
 
@@ -3280,7 +3280,7 @@ extern s32 D_sc07_004_801F8730;
 extern void UpdateModelZYX();
 extern s32 func_sc07_004_801A85A8();
 extern void func_sc07_004_801A8A64();
-extern void func_sc07_002_8017FA74();
+extern void RoomCameraStartMode_8();
 extern void StepMime();
 
 void func_sc07_004_801A66DC(u8 *arg0) {
@@ -3298,7 +3298,7 @@ void func_sc07_004_801A66DC(u8 *arg0) {
         AF(arg0, s32, 0xD4) = func_sc07_004_801A8528(arg0);
         func_sc07_004_801A85A8(arg0, 0x28080A0, 0, 0x200);
         func_sc07_004_801A8A64(arg0);
-        func_sc07_002_8017FA74();
+        RoomCameraStartMode_8();
         AF(arg0, s16, 0x34)++;
         break;
     case 1:
@@ -3346,7 +3346,7 @@ extern u8 D_sc07_004_801C65E4;
 extern u8 D_sc07_004_801C6644;
 extern u8 D_sc07_004_801EEAC8;
 extern s32 func_sc07_004_801A3798();
-extern void func_sc07_002_8017F418();
+extern void RoomCameraSelect_3();
 
 void func_sc07_004_801A6908(struct_60_9 *arg0) {
     if (func_sc07_004_801A3798(arg0, 1) != 0) {
@@ -3361,7 +3361,7 @@ void func_sc07_004_801A6908(struct_60_9 *arg0) {
         D_sc07_002_8019FF8A &= 0xF9FF;
         QueueImage(&D_sc07_004_801C65E4);
         QueueImage(&D_sc07_004_801C6644);
-        func_sc07_002_8017F418();
+        RoomCameraSelect_3();
         func_sc07_004_801A46D4(arg0);
     }
 }
@@ -3412,7 +3412,7 @@ void func_sc07_004_801A6AD0(u8 *arg0) {
     if (AF(AF(AF(arg0, u8 *, 0x64), u8 *, 0x20), s32, 4) >= 0 && !(D_sc07_002_8019FF8A & 0x200)) {
         func_sc07_004_801A4570(arg0);
     }
-    func_sc07_002_8017DAEC();
+    TrailUpdate();
 }
 
 extern u16 D_sc07_004_801AFF3C;
@@ -3449,7 +3449,7 @@ void func_sc07_004_801A6BC0(u8 *arg0) {
 extern s32 D_sc07_004_801F888C;
 extern void StepMime();
 extern void func_sc07_004_801A4EBC();
-extern void func_80132784();
+extern void AttachToModelPart();
 
 void func_sc07_004_801A6CA8(u8 *arg0) {
     s32 temp_s1;
@@ -3469,7 +3469,7 @@ void func_sc07_004_801A6CA8(u8 *arg0) {
             }
         }
     }
-    func_80132784((s32) arg0, AF(arg0, s32, 0x64), 0);
+    AttachToModelPart((s32) arg0, AF(arg0, s32, 0x64), 0);
     if (D_sc07_002_8019FF8A & 0x100) {
         func_sc07_004_801A4AAC((s32) arg0);
     }
@@ -3480,12 +3480,12 @@ void func_sc07_004_801A6D90(u8 *arg0) {
         StepMime((s32) &D_sc07_004_801F8888);
         AF(arg0, u16, 0x34) = (u16) (AF(arg0, u16, 0x34) + 1);
     }
-    func_80132784((s32) arg0, AF(arg0, s32, 0x64), 0);
+    AttachToModelPart((s32) arg0, AF(arg0, s32, 0x64), 0);
 }
 
 extern s32 AllocActorModel();
 extern void RejectSpawn();
-extern void func_8001C810();
+extern void InitModelKind5();
 extern void NextState();
 
 void func_sc07_004_801A6DF4(u8 *arg0) {
@@ -3499,7 +3499,7 @@ void func_sc07_004_801A6DF4(u8 *arg0) {
         RejectSpawn((s32) arg0);
         return;
     }
-    func_8001C810(temp_v0, (s32) &D_sc07_004_801B80FC);
+    InitModelKind5(temp_v0, (s32) &D_sc07_004_801B80FC);
     temp_a0 = AF(arg0, s32, 0x20);
     AF(temp_a0, s32, 4) = (s32) (AF(temp_a0, s32, 4) | 0x50000040);
     temp_v1 = AF(arg0, s32, 0x20);
@@ -3559,7 +3559,7 @@ void func_sc07_004_801A6F3C(s32 arg0, s32 arg1) {
     }
 }
 
-extern u16 D_800B99DA;
+extern u16 g_WorkStageTick;
 extern s8 D_sc07_004_801F8747[];
 extern u8 D_sc07_004_801F88A8;
 extern u8 D_sc07_004_801F88B0;
@@ -3567,7 +3567,7 @@ extern void func_sc07_004_801A5C44();
 extern void func_sc07_004_801A5B5C();
 extern void func_sc07_004_801A5D68();
 extern void func_sc07_004_801A5CE8();
-extern s32 func_sc07_002_8017D7D4();
+extern s32 TrailStartFlat();
 extern void func_sc07_004_801A6428();
 
 void func_sc07_004_801A6FD4(u8 *arg0) {
@@ -3581,10 +3581,10 @@ void func_sc07_004_801A6FD4(u8 *arg0) {
         func_sc07_004_801A5D68((s32) arg0);
         func_sc07_004_801A5CE8((s32) arg0);
         D_sc07_004_801F8747[0] = 1;
-        AF(arg0, s32, 0xD0) = func_sc07_002_8017D7D4((s32) &D_sc07_004_801F88A8, (s32) &D_sc07_004_801F88B0, (s32) (D_sc07_004_801F8747 - 3), 6);
+        AF(arg0, s32, 0xD0) = TrailStartFlat((s32) &D_sc07_004_801F88A8, (s32) &D_sc07_004_801F88B0, (s32) (D_sc07_004_801F8747 - 3), 6);
         return;
     }
-    if ((D_sc07_002_8019FF8A & 0x10) && (AF(temp_s1, s32, 4) >= 0) && (D_800B99DA & 1)) {
+    if ((D_sc07_002_8019FF8A & 0x10) && (AF(temp_s1, s32, 4) >= 0) && (g_WorkStageTick & 1)) {
         func_sc07_004_801A6428((s32) arg0);
     }
 }
@@ -3626,7 +3626,7 @@ void func_sc07_004_801A7184(u8 *arg0) {
     }
 }
 
-extern void func_8001CD9C();
+extern void InitSpriteKind6();
 
 void func_sc07_004_801A7200(u8 *arg0, s32 arg1, s32 arg2) {
     s32 temp_a0;
@@ -3636,7 +3636,7 @@ void func_sc07_004_801A7200(u8 *arg0, s32 arg1, s32 arg2) {
     temp_s1 = AF(arg0, void *, 0x34);
     temp_s2 = AF(temp_s1, void *, 0xCC);
     AF(arg0, s16, 0x2C) = 0;
-    func_8001CD9C(AF(arg0, s32, 0x20), (s32) &D_sc07_004_801F8744, arg2);
+    InitSpriteKind6(AF(arg0, s32, 0x20), (s32) &D_sc07_004_801F8744, arg2);
     AF(arg0, s16, 6) = (s16) AF(AF(temp_s1, void *, 0x20), s32, 0x48);
     AF(arg0, s16, 0xA) = (s16) AF(AF(temp_s1, void *, 0x20), s32, 0x4C);
     AF(arg0, s16, 0xE) = (s16) AF(AF(temp_s1, void *, 0x20), s32, 0x50);
@@ -3709,7 +3709,7 @@ void func_sc07_004_801A7358(u8 *arg0) {
         SetShapeCircle(D_sc07_004_801F88B8, 0x80);
         D_sc07_004_801F88B8[0].field_0 = t[0];
         D_sc07_004_801F88BC = D_sc07_004_801A01E8;
-        func_8001CD9C(o, D_sc07_004_801F88B8);
+        InitSpriteKind6(o, D_sc07_004_801F88B8);
         AF(o, u16, 0x2C) = 0xC020;
         AF(o, s32, 4) = 0x50000000;
     }
@@ -3719,7 +3719,7 @@ void func_sc07_004_801A7358(u8 *arg0) {
         SetShapeCircle(D_sc07_004_801F88F8, 0x60);
         *(struct_4_3 *)D_sc07_004_801F88F8 = t[1];
         D_sc07_004_801F88FC = D_sc07_004_801A01E8;
-        func_8001CD9C(o, D_sc07_004_801F88F8);
+        InitSpriteKind6(o, D_sc07_004_801F88F8);
         AF(o, u16, 0x2C) = 0xC020;
         AF(o, s32, 4) = 0x50000000;
     }
@@ -3729,7 +3729,7 @@ void func_sc07_004_801A7358(u8 *arg0) {
         SetShapeCircle(&D_sc07_004_801F8938, 0xB0);
         D_sc07_004_801F8938 = t[2];
         D_sc07_004_801F893C = t[2];
-        func_8001CD9C(o, &D_sc07_004_801F8938);
+        InitSpriteKind6(o, &D_sc07_004_801F8938);
         AF(o, u16, 0x2C) = 0xC01E;
         AF(o, s32, 4) = 0x50000000;
         AF(o, s16, 0x1E) = 0xD00;
@@ -3821,7 +3821,7 @@ void func_sc07_004_801A788C(u8 *arg0) {
         SetShapeCircle(D_sc07_004_801F88B8, 0x80);
         D_sc07_004_801F88B8[0].field_0 = D_sc07_004_801A01E8;
         D_sc07_004_801F88B8[0].field_4 = D_sc07_004_801A01E8;
-        func_8001CD9C(AF(arg0, u8 *, 0x20), D_sc07_004_801F88B8);
+        InitSpriteKind6(AF(arg0, u8 *, 0x20), D_sc07_004_801F88B8);
         AF(AF(arg0, u8 *, 0x20), u16, 0x2C) = 0xC020;
         AF(AF(arg0, u8 *, 0x20), s32, 4) = 0x50000000;
         func_sc07_004_801A7AF8(arg0);
@@ -3830,7 +3830,7 @@ void func_sc07_004_801A788C(u8 *arg0) {
         SetShapeCircle(&D_sc07_004_801F8978, 0x80);
         *(struct_4_3 *)&D_sc07_004_801F8978 = D_sc07_004_801A01EC;
         D_sc07_004_801F897C = D_sc07_004_801A01E8;
-        func_8001CD9C(AF(arg0, u8 *, 0x20), &D_sc07_004_801F8978);
+        InitSpriteKind6(AF(arg0, u8 *, 0x20), &D_sc07_004_801F8978);
         AF(AF(arg0, u8 *, 0x20), u16, 0x2C) = 0xC020;
         AF(AF(arg0, u8 *, 0x20), s32, 4) = 0x50800000;
         func_sc07_004_801A7C34(arg0);
@@ -3855,7 +3855,7 @@ void func_sc07_004_801A788C(u8 *arg0) {
         break;
     case 6:
         SetShapeCircle(&D_sc07_004_801F89B8, 0x80);
-        func_8001CD9C(AF(arg0, u8 *, 0x20), &D_sc07_004_801F89B8);
+        InitSpriteKind6(AF(arg0, u8 *, 0x20), &D_sc07_004_801F89B8);
         AF(AF(arg0, u8 *, 0x20), u16, 0x2C) = 0xC020;
         AF(AF(arg0, u8 *, 0x20), s32, 4) = 0x50000000;
         AF(AF(arg0, u8 *, 0x20), s16, 0x1E) = 0xE00;
@@ -3863,7 +3863,7 @@ void func_sc07_004_801A788C(u8 *arg0) {
         break;
     case 7:
         SetShapeCircle(&D_sc07_004_801F89F8, 0x80);
-        func_8001CD9C(AF(arg0, u8 *, 0x20), &D_sc07_004_801F89F8);
+        InitSpriteKind6(AF(arg0, u8 *, 0x20), &D_sc07_004_801F89F8);
         AF(AF(arg0, u8 *, 0x20), u16, 0x2C) = 0xC080;
         AF(AF(arg0, u8 *, 0x20), s32, 4) = 0x50800000;
         func_sc07_004_801A8228(arg0);
@@ -3977,7 +3977,7 @@ void func_sc07_004_801A7D34(u8 *arg0) {
     SetShapeCircle(s, 0x80);
     AF(s, struct_4_3, 0) = AF(arg0, struct_4_3, 0x30);
     AF(s, struct_4_3, 4) = D_sc07_004_801A01E8;
-    func_8001CD9C(AF(arg0, u8 *, 0x20), s);
+    InitSpriteKind6(AF(arg0, u8 *, 0x20), s);
     AF(AF(arg0, u8 *, 0x20), s16, 0x1E) = 0xC00;
     AF(AF(arg0, u8 *, 0x20), u16, 0x2C) = 0xC040;
     if (AF(arg0, s32, 0x30) & 0x02000000) {
@@ -4048,7 +4048,7 @@ void func_sc07_004_801A7F84(u8 *arg0) {
     SetShapeCircle(s, 0x80);
     AF(s, struct_4_3, 0) = D_sc07_004_801A01E8;
     AF(s, struct_4_3, 4) = D_sc07_004_801A01E8;
-    func_8001CD9C(AF(arg0, u8 *, 0x20), &D_sc07_004_801F88F8);
+    InitSpriteKind6(AF(arg0, u8 *, 0x20), &D_sc07_004_801F88F8);
     p = AF(arg0, u8 *, 0x20);
     AF(p, s16, 0x1A) = 0x3800;
     AF(p, s16, 0x18) = 0x3800;
@@ -4440,15 +4440,15 @@ void func_sc07_004_801A8B28(u8 *arg0) {
     D_sc07_004_801B0400[AF(arg0, u16, 2)]();
 }
 
-extern s32 D_800AF648[];
+extern s32 g_WorkWsm[];
 
 void func_sc07_004_801A8B64(u8 *arg0, SVECTOR *arg1) {
     SVECTOR v;
     SVECTOR a;
     SVECTOR b;
 
-    gte_SetRotMatrix(D_800AF648);
-    gte_SetTransMatrix(D_800AF648);
+    gte_SetRotMatrix(g_WorkWsm);
+    gte_SetTransMatrix(g_WorkWsm);
     gte_ldv0(arg1);
     gte_rtps();
     gte_stsxy(&a);
@@ -5012,8 +5012,8 @@ s32 func_sc07_004_801A9EB0(s32 arg0) {
     MoveObject(arg0);
     MoveObject(arg0);
     func_sc07_004_801AA210(arg0, a, &b);
-    AF(arg0, s32, 0xCC) = func_sc07_002_8017D7D4(&b, &c, &D_sc07_004_801B077C, 0xC);
-    AF(arg0, s32, 0xD0) = func_sc07_002_8017D7D4(&b, &d, &D_sc07_004_801B077C, 0xC);
+    AF(arg0, s32, 0xCC) = TrailStartFlat(&b, &c, &D_sc07_004_801B077C, 0xC);
+    AF(arg0, s32, 0xD0) = TrailStartFlat(&b, &d, &D_sc07_004_801B077C, 0xC);
     AF(arg0, s32, 0x1C) = 0x30;
     return SetState(arg0, 1);
 }
@@ -5087,7 +5087,7 @@ void func_sc07_004_801AA160(s32 arg0, s32 arg1) {
     }
 }
 
-extern void func_80020F34();
+extern void ScaleMatrixFast();
 
 void func_sc07_004_801AA210(u8 *arg0, MATRIX *arg1, SVECTOR *arg2) {
     SVECTOR v;
@@ -5100,7 +5100,7 @@ void func_sc07_004_801AA210(u8 *arg0, MATRIX *arg1, SVECTOR *arg2) {
     r.vx = AF(AF(arg0, u8 *, 0x20), s16, 0x18);
     r.vy = 0x1000;
     r.vz = AF(AF(arg0, u8 *, 0x20), s16, 0x1A);
-    func_80020F34(arg1, &r);
+    ScaleMatrixFast(arg1, &r);
     SetRotMatrix(arg1);
     SetTransMatrix(arg1);
     v.vy = 0;
@@ -5198,8 +5198,8 @@ void func_sc07_004_801AA60C(u8 *arg0, s32 arg1_0) {
     s32 flag;
     s16 a;
 
-    SetRotMatrix(&D_800AF648);
-    SetTransMatrix(&D_800AF648);
+    SetRotMatrix(&g_WorkWsm);
+    SetTransMatrix(&g_WorkWsm);
     v.vx = AF(arg0, s16, 6);
     v.vy = AF(arg0, s16, 0xA);
     v.vz = AF(arg0, s16, 0xE);
@@ -5403,12 +5403,12 @@ void func_sc07_004_801AADA8(SVECTOR *arg0, SVECTOR *arg1, s32 arg2) {
     AF(p, s32, 4) = arg2;
     p[3] = 3;
     p[7] = 0x42;
-    SetRotMatrix(D_800AF648);
-    SetTransMatrix(D_800AF648);
+    SetRotMatrix(g_WorkWsm);
+    SetTransMatrix(g_WorkWsm);
     otz = RotTransPers(arg0, p + 8, &interp, &flag);
     if (otz > 0 && flag >= 0 && RotTransPers(arg1, p + 0xC, &interp, &flag) > 0 && flag >= 0) {
-        addPrim(g_WorldOtOrg[D_800B9A02[0]].field_0 + otz, p);
-        AddDrawModeAbr(&g_WorldOt[D_800B9A02[0]], otz, 1);
+        addPrim(g_WorldOtOrg[g_WorkFrame[0]].field_0 + otz, p);
+        AddDrawModeAbr(&g_WorldOt[g_WorkFrame[0]], otz, 1);
     }
 }
 
@@ -5667,7 +5667,7 @@ void func_sc07_004_801AB818(u8 *arg0) {
 
 extern struct_4_3 D_sc07_004_801A0214;
 extern struct_4_3 D_sc07_004_801F897C;
-extern void func_8001CA88();
+extern void InitModelKind4();
 
 void func_sc07_004_801AB8C0(u8 *arg0) {
     s32 r;
@@ -5686,7 +5686,7 @@ void func_sc07_004_801AB8C0(u8 *arg0) {
         *p = D_sc07_004_801A0214;
         D_sc07_004_801F897C = D_sc07_004_801A01E8;
     }
-    func_8001CA88(AF(arg0, s32, 0x20), &D_sc07_004_801F8978);
+    InitModelKind4(AF(arg0, s32, 0x20), &D_sc07_004_801F8978);
     AF(AF(arg0, u8 *, 0x20), s32, 4) |= 0x50000000;
     q = AF(arg0, u8 *, 0x20);
     AF(q, s16, 0x1A) = 0x200;
@@ -5736,7 +5736,7 @@ void func_sc07_004_801ABA74(u8 *arg0) {
         AF(arg0, s16, 0xFE) -= 8;
         if (AF(arg0, s16, 0xFE) < 8) {
             if (AF(arg0, s32, 0xCC) != 0) {
-                func_sc07_002_8017E5D4(AF(arg0, s32, 0xCC));
+                TrailFree(AF(arg0, s32, 0xCC));
             }
             FreeActor(arg0);
             return;
@@ -5753,7 +5753,7 @@ void func_sc07_004_801ABA74(u8 *arg0) {
 void func_sc07_004_801ABBA4(s32 arg0, s32 arg1) {
     if (TickTimer(arg0, arg1) != 0) {
         if (AF(arg0, s32, 0xCC) != 0) {
-            func_sc07_002_8017E5D4(AF(arg0, s32, 0xCC));
+            TrailFree(AF(arg0, s32, 0xCC));
         }
         FreeActor(arg0);
         return;
@@ -5814,7 +5814,7 @@ extern u8 D_sc07_004_801B0408;
 extern u8 D_sc07_004_801B0414;
 extern s32 AllocSpriteInRange();
 extern void InitSpriteKind3();
-extern s32 func_80143994();
+extern s32 SpawnShadowSized();
 extern void func_sc07_004_801A90D8();
 extern void func_sc07_004_801A930C();
 
@@ -5841,7 +5841,7 @@ void func_sc07_004_801ABDA4(u8 *arg0) {
     AF(p, s32, 4) |= 0x50000000;
     StartSpriteAnim(AF(arg0, s32, 0xCC), (s32) (arg0 + 0xF0), (s32) &D_sc07_004_801B0414);
     if (AF(arg0, s16, 0x70) == 0) {
-        q = (u8 *) func_80143994((s32) arg0, 1);
+        q = (u8 *) SpawnShadowSized((s32) arg0, 1);
         AF(arg0, u8 *, 0xD0) = q;
         if (q != NULL) {
             p = AF(q, u8 *, 0xCC);
@@ -6006,7 +6006,7 @@ void func_sc07_004_801AC29C(u8 *arg0) {
         AF(arg0, s16, 0xFE) = 0;
     }
     AF(arg0, u16, 0x70) &= 0xFF;
-    AF(arg0, u8 *, 0xD0) = t = (u8 *)func_80143994(arg0, k);
+    AF(arg0, u8 *, 0xD0) = t = (u8 *)SpawnShadowSized(arg0, k);
     if (t != NULL) {
         s = AF(t, u8 *, 0xCC);
         if (s != NULL) {
@@ -6088,10 +6088,10 @@ void func_sc07_004_801AC59C(u8 *arg0) {
     q = AF(arg0, u8 *, 0x20);
     if (TickTimer(arg0) != 0) {
         if (AF(arg0, s32, 0xCC) != 0) {
-            func_sc07_002_8017E5D4(AF(arg0, s32, 0xCC));
+            TrailFree(AF(arg0, s32, 0xCC));
         }
         if (AF(arg0, s32, 0xD0) != 0) {
-            func_sc07_002_8017E5D4(AF(arg0, s32, 0xD0));
+            TrailFree(AF(arg0, s32, 0xD0));
         }
         FreeActor(arg0);
         return;
@@ -6104,10 +6104,10 @@ void func_sc07_004_801AC59C(u8 *arg0) {
     func_sc07_004_801AA004(arg0, &m);
     func_sc07_004_801AA210(arg0, &m, &v);
     if (AF(arg0, s32, 0xCC) != 0) {
-        func_sc07_002_8017E1E8(AF(arg0, s32, 0xCC), &v, &b);
+        TrailAddPoint(AF(arg0, s32, 0xCC), &v, &b);
     }
     if (AF(arg0, s32, 0xD0) != 0) {
-        func_sc07_002_8017E1E8(AF(arg0, s32, 0xD0), &v, &c);
+        TrailAddPoint(AF(arg0, s32, 0xD0), &v, &c);
     }
     AF(q, s16, 0x14) += AF(arg0, s16, 0xFE);
     MoveObject(arg0);
@@ -6124,7 +6124,7 @@ void func_sc07_004_801AC6C0(u8 *arg0) {
     }
     func_sc07_004_801A3624((s16)HeadingToPlayer(arg0), (u16 *)(AF(arg0, u8 *, 0x20) + 0x12), 0x10);
     func_sc07_004_801AA0B4(arg0);
-    func_sc07_004_801AA160((s32)arg0, D_800B99DA & 1);
+    func_sc07_004_801AA160((s32)arg0, g_WorkStageTick & 1);
     func_sc07_004_801AA3CC(arg0);
     MoveObject(arg0);
     SpawnActorArg(0xD, 3, arg0);
@@ -6177,7 +6177,7 @@ void func_sc07_004_801AC8B8(u8 *arg0) {
     s16 v;
 
     AF(arg0, s16, 0x2C) = 0;
-    func_8001CD9C(AF(arg0, u8 *, 0x20), &D_sc07_004_801F88B8);
+    InitSpriteKind6(AF(arg0, u8 *, 0x20), &D_sc07_004_801F88B8);
     AF(AF(arg0, u8 *, 0x20), s32, 4) |= 0x50000000;
     AF(AF(arg0, u8 *, 0x20), u16, 0x2C) = 0xC020;
     v = (rand() & 0x1F0) + 0x500;
@@ -6223,7 +6223,7 @@ void func_sc07_004_801AC9CC(u8 *arg0) {
     if (AF(arg0, s16, 0x30) == 0) {
         n = 6;
     }
-    AF(arg0, s32, 0x2C) = func_sc07_002_8017D7D4(&sv, 0, arg0 + 0x34, (s8)n);
+    AF(arg0, s32, 0x2C) = TrailStartFlat(&sv, 0, arg0 + 0x34, (s8)n);
     if (AF(arg0, s16, 0x32) == 0) {
         AF(arg0, s32, 0x1C) = 0x10;
     } else {
@@ -6239,7 +6239,7 @@ void func_sc07_004_801ACA88(u8 *arg0, s32 arg1) {
     n = AF(arg0, s32, 0x1C);
     if (n == 0) {
         if (AF(arg0, s32, 0x2C) != 0) {
-            func_sc07_002_8017E5D4(AF(arg0, s32, 0x2C));
+            TrailFree(AF(arg0, s32, 0x2C));
         }
         FreeProp((s32) arg0);
         return;
@@ -6250,12 +6250,12 @@ void func_sc07_004_801ACA88(u8 *arg0, s32 arg1) {
     v.vy = AF(arg0, u16, 0xA);
     v.vz = AF(arg0, u16, 0xE);
     if (AF(arg0, s32, 0x2C) != 0) {
-        func_sc07_002_8017E1E8(AF(arg0, s32, 0x2C), &v, 0);
+        TrailAddPoint(AF(arg0, s32, 0x2C), &v, 0);
     }
 }
 
 extern void func_sc07_004_801AA7E4();
-extern s32 func_sc07_002_8017D858();
+extern s32 TrailStart();
 
 void func_sc07_004_801ACB2C(u8 *arg0) {
     SVECTOR a;
@@ -6280,7 +6280,7 @@ void func_sc07_004_801ACB2C(u8 *arg0) {
         a.pad = -0x3F00;
         AF(arg0, s32, 0x1C) = 0x18;
     }
-    AF(arg0, s32, 0x2C) = func_sc07_002_8017D858(&a, &b, arg0 + 0x34, (s8)c);
+    AF(arg0, s32, 0x2C) = TrailStart(&a, &b, arg0 + 0x34, (s8)c);
     AF(arg0, s16, 2)++;
 }
 
@@ -6290,7 +6290,7 @@ void func_sc07_004_801ACC24(u8 *arg0) {
 
     if (AF(arg0, s32, 0x1C) == 0) {
         if (AF(arg0, s32, 0x2C) != 0) {
-            func_sc07_002_8017E5D4(AF(arg0, s32, 0x2C));
+            TrailFree(AF(arg0, s32, 0x2C));
         }
         FreeProp(arg0);
         return;
@@ -6304,7 +6304,7 @@ void func_sc07_004_801ACC24(u8 *arg0) {
     b.vy = a.vy + AF(AF(arg0, u8 *, 0x20), s16, 0x30);
     b.vz = a.vz + AF(AF(arg0, u8 *, 0x20), s16, 0x32);
     if (AF(arg0, s32, 0x2C) != 0) {
-        func_sc07_002_8017E1E8(AF(arg0, s32, 0x2C), &a, &b);
+        TrailAddPoint(AF(arg0, s32, 0x2C), &a, &b);
     }
 }
 
@@ -6391,7 +6391,7 @@ void func_sc07_004_801ACE5C(u8 *arg0) {
         D_sc07_004_801F8D18 = D_sc07_004_801A0218;
         AF(arg0, s32, 0xE0) = 0x20C;
         D_sc07_004_801F8D1C = D_sc07_004_801A021C;
-        func_8001CD9C(p, &D_sc07_004_801F8D18);
+        InitSpriteKind6(p, &D_sc07_004_801F8D18);
         AF(p, u16, 0x2C) = 0xC100;
         AF(p, s32, 4) = 0x50000000;
     }
@@ -6402,7 +6402,7 @@ void func_sc07_004_801ACE5C(u8 *arg0) {
         D_sc07_004_801F8D58 = D_sc07_004_801A0220;
         AF(arg0, s32, 0xE4) = 0xC02;
         D_sc07_004_801F8D5C = D_sc07_004_801A021C;
-        func_8001CD9C(p, &D_sc07_004_801F8D58);
+        InitSpriteKind6(p, &D_sc07_004_801F8D58);
         AF(p, u16, 0x2C) = 0xC100;
         AF(p, s32, 4) = 0x50000000;
     }
@@ -6484,7 +6484,7 @@ s32 func_sc07_004_801AD2CC(void) {
 extern struct_4_3 D_sc07_004_801A0224;
 extern struct_4_3 D_sc07_004_801A0228;
 extern u8 D_sc07_004_801F8D98;
-extern void func_8001CD50();
+extern void InitSpriteKind5();
 extern void func_sc07_004_801AD4C0();
 extern void func_sc07_004_801AD4D4();
 
@@ -6499,7 +6499,7 @@ void func_sc07_004_801AD31C(u8 *arg0) {
         SetShapeCircle(p, 0x80);
         *(struct_4_3 *)p = D_sc07_004_801A021C;
         *(struct_4_3 *)(p + 4) = D_sc07_004_801A021C;
-        func_8001CD50(AF(arg0, u8 *, 0x20), p);
+        InitSpriteKind5(AF(arg0, u8 *, 0x20), p);
         AF(AF(arg0, u8 *, 0x20), s16, 0x18) = AF(AF(arg0, u8 *, 0x20), s16, 0x1A) = 0x5000;
         AF(AF(arg0, u8 *, 0x20), s16, 0x10) = 0xC00;
         AF(AF(arg0, u8 *, 0x20), s16, 0x12) = AF(arg0, s16, 0x2C);
@@ -6512,7 +6512,7 @@ void func_sc07_004_801AD31C(u8 *arg0) {
         SetShapeCircle(p, 0x80);
         *(struct_4_3 *)p = D_sc07_004_801A0224;
         *(struct_4_3 *)(p + 4) = D_sc07_004_801A0228;
-        func_8001CD50(AF(arg0, u8 *, 0x20), p);
+        InitSpriteKind5(AF(arg0, u8 *, 0x20), p);
         AF(AF(arg0, u8 *, 0x20), s16, 0x18) = AF(AF(arg0, u8 *, 0x20), s16, 0x1A) = 0x100;
         AF(AF(arg0, u8 *, 0x20), s16, 0x10) = 0xC80;
         AF(AF(arg0, u8 *, 0x20), s16, 0x12) = AF(arg0, s16, 0x2C);
@@ -6887,7 +6887,7 @@ void func_sc07_004_801AE138(u8 *arg0) {
         RejectSpawn((s32) arg0);
         return;
     }
-    func_8001C810(m, (s32) &D_sc07_004_801F2538);
+    InitModelKind5(m, (s32) &D_sc07_004_801F2538);
     AF(m, s16, 0x1C) = 0x200;
     AF(m, s16, 0x1A) = 0x200;
     AF(m, s16, 0x18) = 0x200;
@@ -7049,7 +7049,7 @@ void func_sc07_004_801AE520(u8 *arg0) {
 }
 
 extern u8 D_sc07_004_801F07E0;
-extern void func_8001C810();
+extern void InitModelKind5();
 
 void func_sc07_004_801AE624(u8 *arg0) {
     s32 temp_a0;
@@ -7063,7 +7063,7 @@ void func_sc07_004_801AE624(u8 *arg0) {
         RejectSpawn((s32) arg0);
         return;
     }
-    func_8001C810(temp_v0, (s32) &D_sc07_004_801F07E0);
+    InitModelKind5(temp_v0, (s32) &D_sc07_004_801F07E0);
     temp_a0 = AF(arg0, s32, 0x20);
     AF(temp_a0, s32, 4) = (s32) (AF(temp_a0, s32, 4) | 0x50000000);
     temp_v1 = AF(arg0, s32, 0x20);
@@ -7266,7 +7266,7 @@ void func_sc07_004_801AEB94(void) {
     m.t[0] = *(s16 *)d;
     m.t[1] = D_sc07_004_801F8EA2;
     m.t[2] = D_sc07_004_801F8EA4;
-    func_80020F34(&m, (u8 *)d + 8);
+    ScaleMatrixFast(&m, (u8 *)d + 8);
     p = (u8 *)d + 0x18;
     for (i = 0; i < 32; i++) {
         if (*(u16 *)p != 0) {
@@ -7278,11 +7278,11 @@ void func_sc07_004_801AEB94(void) {
 
 extern u8 *g_PrimNext;
 
-extern u16 D_800B9A02[];
+extern u16 g_WorkFrame[];
 extern u32 g_WorldOtTable[2][0x1000];
 extern u8 *AllocPrim();
-extern s32 D_800AF648[];
-extern void func_80020F34();
+extern s32 g_WorkWsm[];
+extern void ScaleMatrixFast();
 extern u8 *g_PrimNext;
 
 void func_sc07_004_801AEC38(u8 *arg0, u8 *arg1, MATRIX *arg2) {
@@ -7304,10 +7304,10 @@ void func_sc07_004_801AEC38(u8 *arg0, u8 *arg1, MATRIX *arg2) {
     u32 attr;
 
     attr = AF(arg1, s32, 0x20);
-    ot = g_WorldOtTable[D_800B9A02[0]];
+    ot = g_WorldOtTable[g_WorkFrame[0]];
     RotMatrixYXZ(arg1 + 4, &m);
     m.t[0] = m.t[1] = m.t[2] = 0;
-    func_80020F34(&m, arg1 + 0xC);
+    ScaleMatrixFast(&m, arg1 + 0xC);
     gte_SetRotMatrix(arg2);
     gte_ldclmv(&m);
     gte_rtir();
@@ -7322,7 +7322,7 @@ void func_sc07_004_801AEC38(u8 *arg0, u8 *arg1, MATRIX *arg2) {
     gte_ldlv0((u8 *)&m + 0x14);
     gte_rtv0tr();
     gte_stlvnl((u8 *)&m + 0x14);
-    gte_SetRotMatrix(D_800AF648);
+    gte_SetRotMatrix(g_WorkWsm);
     gte_ldclmv(&m);
     gte_rtir();
     gte_stclmv(&m);
@@ -7332,7 +7332,7 @@ void func_sc07_004_801AEC38(u8 *arg0, u8 *arg1, MATRIX *arg2) {
     gte_ldclmv((u8 *)&m + 4);
     gte_rtir();
     gte_stclmv((u8 *)&m + 4);
-    gte_SetTransMatrix(D_800AF648);
+    gte_SetTransMatrix(g_WorkWsm);
     gte_ldlv0((u8 *)&m + 0x14);
     gte_rtv0tr();
     gte_stlvnl((u8 *)&m + 0x14);
@@ -7445,9 +7445,9 @@ void func_sc07_004_801AF2EC(u8 *o) {
 }
 
 extern u8 *g_PrimNext;
-extern u16 D_800B9A02[];
+extern u16 g_WorkFrame[];
 extern u32 g_WorldOtTable[2][0x1000];
-extern s32 D_800AF648[];
+extern s32 g_WorkWsm[];
 
 void func_sc07_004_801AF368(u8 *arg0) {
     struct_4_2 sxy;
@@ -7469,7 +7469,7 @@ void func_sc07_004_801AF368(u8 *arg0) {
     struct_4_4 *t;
     s32 *wm;
 
-    wm = D_800AF648;
+    wm = g_WorkWsm;
     fl = AF(arg0, u32, 4);
     gte_SetRotMatrix(wm);
     gte_SetTransMatrix(wm);
@@ -7481,7 +7481,7 @@ void func_sc07_004_801AF368(u8 *arg0) {
     gte_stszotz(&otz);
     if (flag & ~0x1000) return;
     z = otz + 1;
-    ot = g_WorldOtTable[D_800B9A02[0]];
+    ot = g_WorldOtTable[g_WorkFrame[0]];
     h = AF(arg0, u16, 0x2C);
     if ((h & 0xC000) != 0) {
         if ((h & 0xC000) == 0xC000) {

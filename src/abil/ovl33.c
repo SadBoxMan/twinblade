@@ -19,8 +19,8 @@ extern void RotateMatrixX();
 extern void SetIdentityRot();
 extern s32 MulMatrix();
 extern s32 RotMatrixY();
-extern void func_80020F34();
-extern void func_8001C810();
+extern void ScaleMatrixFast();
+extern void InitModelKind5();
 extern s32 func_8014659C();
 extern void func_80146CA0();
 extern void ScrollFire_FlameAuraFree();
@@ -107,7 +107,7 @@ void ScrollFire_FlameAuraInit(u8 *arg0) {
     temp_v0 = func_8014659C();
     AF(arg0, void *, 0x20) = temp_v0;
     if (temp_v0 != NULL) {
-        func_8001C810(temp_v0, &D_ovl33_800CE048);
+        InitModelKind5(temp_v0, &D_ovl33_800CE048);
         AF(temp_v0, s16, 0x1C) = 0;
         AF(temp_v0, s16, 0x1A) = 0;
         AF(temp_v0, s16, 0x18) = 0;
@@ -166,7 +166,7 @@ void ScrollFire_FlameAuraFollow(u8 *arg0) {
     SetIdentityRot(temp_s0);
     RotMatrixY(AF(temp_s1, s16, 0x12), temp_s0);
     MulMatrix(temp_s0, AF(temp_s2, void *, 0x20) + 0x34);
-    func_80020F34(temp_s0, temp_s1 + 0x18);
+    ScaleMatrixFast(temp_s0, temp_s1 + 0x18);
     AF(temp_s1, u16, 0x2C) = (u16) (AF(temp_s1, u16, 0x2C) | 1);
 }
 

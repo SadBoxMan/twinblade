@@ -30,7 +30,7 @@ extern u16 g_DebugPadLastHeld;
 extern u16 g_DebugPadRepeat;
 
 void DebugMenuMain(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     if (w->step < 5) {
         g_DebugStepTable[w->step].fn();
     }
@@ -130,7 +130,7 @@ extern s32 g_DebugArea;
 extern s32 g_DebugScene;
 
 void DebugMenuInit(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
 
     w->unkA3E1 = 1;
     ClearObjectPools();
@@ -266,7 +266,7 @@ extern void DebugDrawStatus(void);
 extern u8 g_DebugRowY[];
 
 void DebugMenuOptions(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     DbgClock *c;
     s32 id;
 
@@ -465,7 +465,7 @@ void DebugApplyPresets(void) {
 }
 
 void DebugSceneSelect(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     DbgClock *c;
     u8 ok;
 
@@ -536,7 +536,7 @@ void DebugSceneSelect(void) {
 }
 
 void DebugRowFinish(void) {
-    register Work *w = &D_800AF630;
+    register Work *w = &g_Work;
     w->done = 1;
 }
 
