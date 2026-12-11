@@ -5624,7 +5624,7 @@ void TransformSpriteQuad2D(u8 *o, u8 *s, u8 *prim) {
     *(s16 *)(prim + 0x22) = r.vy;
 }
 
-extern MATRIX D_800A63F0;
+extern MATRIX GsLIGHTWSMATRIX;
 extern void SetLightMatrix(MATRIX *m);
 extern void SetSpriteMatrixLinked(u8 *o);
 extern void SetSpriteMatrix(u8 *o);
@@ -5657,7 +5657,7 @@ void DrawSprite3D(u8 *o) {
     if (!(attr & 0x1040)) {
         if (*(MATRIX **)(o + 0x34) != 0) {
             m = **(MATRIX **)(o + 0x34);
-            gte_SetRotMatrix(&D_800A63F0);
+            gte_SetRotMatrix(&GsLIGHTWSMATRIX);
             gte_ldclmv(&m.m[0][0]);
             gte_rtir();
             gte_stclmv(&m.m[0][0]);
@@ -5670,7 +5670,7 @@ void DrawSprite3D(u8 *o) {
             SetLightMatrix(&m);
         } else {
             RotMatrix(o + 0x10, &m);
-            gte_SetRotMatrix(&D_800A63F0);
+            gte_SetRotMatrix(&GsLIGHTWSMATRIX);
             gte_ldclmv(&m.m[0][0]);
             gte_rtir();
             gte_stclmv(&m.m[0][0]);
@@ -6094,7 +6094,7 @@ void DrawSpriteBillboard(u8 *o) {
 extern void ScaleMatrix();
 extern void GsGetLs();
 s32 IsPointOnScreen();
-extern u8 *D_80072784;
+extern u8 *GPU_printf;
 
 void DrawSpriteModel(u8 *o) {
     MATRIX m;
@@ -6207,7 +6207,7 @@ void DrawSpriteModel(u8 *o) {
             prim[7] = 0x2C;
             if (attr & 0x40000000) {
                 prim[7] = 0x2E;
-                if ((u32)(D_80072784[4] - 1) < 2) {
+                if ((u32)(GPU_printf[4] - 1) < 2) {
                     tq = ((u8)tp << 9) | ((u8)abr << 7) | ((y & 0x300) >> 3);
                     xx = (x & 0x3C0) >> 6;
                     tpg = xx | tq;
@@ -6216,7 +6216,7 @@ void DrawSpriteModel(u8 *o) {
                 }
                 *(u16 *)(prim + 0x16) = tpg;
             } else {
-                if ((u32)(D_80072784[4] - 1) < 2) {
+                if ((u32)(GPU_printf[4] - 1) < 2) {
                     tq = ((u8)tp << 9) | (1 << 7) | ((y & 0x300) >> 3);
                     xx = (x & 0x3C0) >> 6;
                     tpg = xx | tq;
@@ -9638,156 +9638,110 @@ void Nop28A38(void) {
 void Nop28A40(void) {
 }
 
+extern _GsFCALL GsFCALL4;
 extern void GsTMDfastF3L();
-extern void (*D_800A2BC0)();
 extern void GsTMDfastF3NL();
-extern void (*D_800A2BC8)();
 extern void GsTMDfastNF3();
-extern void (*D_800A2BD8)();
 extern void GsTMDfastG3L();
-extern void (*D_800A2BE0)();
 extern void GsTMDfastG3NL();
-extern void (*D_800A2BE8)();
 extern void GsTMDfastNG3();
-extern void (*D_800A2BF8)();
 extern void GsTMDfastTF3L();
-extern void (*D_800A2C00)();
 extern void GsTMDfastTF3NL();
-extern void (*D_800A2C08)();
 extern void GsTMDfastTNF3();
-extern void (*D_800A2C18)();
 extern void GsTMDfastTG3L();
-extern void (*D_800A2C20)();
 extern void GsTMDfastTG3NL();
-extern void (*D_800A2C28)();
 extern void GsTMDfastTNG3();
-extern void (*D_800A2C38)();
 extern void GsTMDfastF4L();
-extern void (*D_800A2C40)();
 extern void GsTMDfastF4NL();
-extern void (*D_800A2C48)();
 extern void GsTMDfastNF4();
-extern void (*D_800A2C58)();
 extern void GsTMDfastG4L();
-extern void (*D_800A2C60)();
 extern void GsTMDfastG4NL();
-extern void (*D_800A2C68)();
 extern void GsTMDfastNG4();
-extern void (*D_800A2C78)();
 extern void GsTMDfastTF4L();
-extern void (*D_800A2C80)();
 extern void GsTMDfastTF4NL();
-extern void (*D_800A2C88)();
 extern void GsTMDfastTNF4();
-extern void (*D_800A2C98)();
 extern void GsTMDfastTG4L();
-extern void (*D_800A2CA0)();
 extern void GsTMDfastTG4NL();
-extern void (*D_800A2CA8)();
 extern void GsTMDfastTNG4();
-extern void (*D_800A2CB8)();
 extern void GsTMDfastF3GL();
-extern void (*D_800A2CC0)();
 extern void GsTMDfastF3GNL();
-extern void (*D_800A2CC8)();
 extern void GsTMDfastG3GL();
-extern void (*D_800A2CCC)();
 extern void GsTMDfastG3GNL();
-extern void (*D_800A2CD4)();
 extern void GsTMDfastF4GL();
-extern void (*D_800A2CD8)();
 extern void GsTMDfastF4GNL();
-extern void (*D_800A2CE0)();
 extern void GsTMDfastG4GL();
-extern void (*D_800A2CE4)();
 extern void GsTMDfastG4GNL();
-extern void (*D_800A2CEC)();
 
 void InitFCall4(void) {
-    D_800A2BC0 = PS1_FN_ADDR(GsTMDfastF3L);
-    D_800A2BC8 = PS1_FN_ADDR(GsTMDfastF3NL);
-    D_800A2BD8 = PS1_FN_ADDR(GsTMDfastNF3);
-    D_800A2BE0 = PS1_FN_ADDR(GsTMDfastG3L);
-    D_800A2BE8 = PS1_FN_ADDR(GsTMDfastG3NL);
-    D_800A2BF8 = PS1_FN_ADDR(GsTMDfastNG3);
-    D_800A2C00 = PS1_FN_ADDR(GsTMDfastTF3L);
-    D_800A2C08 = PS1_FN_ADDR(GsTMDfastTF3NL);
-    D_800A2C18 = PS1_FN_ADDR(GsTMDfastTNF3);
-    D_800A2C20 = PS1_FN_ADDR(GsTMDfastTG3L);
-    D_800A2C28 = PS1_FN_ADDR(GsTMDfastTG3NL);
-    D_800A2C38 = PS1_FN_ADDR(GsTMDfastTNG3);
-    D_800A2C40 = PS1_FN_ADDR(GsTMDfastF4L);
-    D_800A2C48 = PS1_FN_ADDR(GsTMDfastF4NL);
-    D_800A2C58 = PS1_FN_ADDR(GsTMDfastNF4);
-    D_800A2C60 = PS1_FN_ADDR(GsTMDfastG4L);
-    D_800A2C68 = PS1_FN_ADDR(GsTMDfastG4NL);
-    D_800A2C78 = PS1_FN_ADDR(GsTMDfastNG4);
-    D_800A2C80 = PS1_FN_ADDR(GsTMDfastTF4L);
-    D_800A2C88 = PS1_FN_ADDR(GsTMDfastTF4NL);
-    D_800A2C98 = PS1_FN_ADDR(GsTMDfastTNF4);
-    D_800A2CA0 = PS1_FN_ADDR(GsTMDfastTG4L);
-    D_800A2CA8 = PS1_FN_ADDR(GsTMDfastTG4NL);
-    D_800A2CB8 = PS1_FN_ADDR(GsTMDfastTNG4);
-    D_800A2CC0 = PS1_FN_ADDR(GsTMDfastF3GL);
-    D_800A2CC8 = PS1_FN_ADDR(GsTMDfastF3GNL);
-    D_800A2CCC = PS1_FN_ADDR(GsTMDfastG3GL);
-    D_800A2CD4 = PS1_FN_ADDR(GsTMDfastG3GNL);
-    D_800A2CD8 = PS1_FN_ADDR(GsTMDfastF4GL);
-    D_800A2CE0 = PS1_FN_ADDR(GsTMDfastF4GNL);
-    D_800A2CE4 = PS1_FN_ADDR(GsTMDfastG4GL);
-    D_800A2CEC = PS1_FN_ADDR(GsTMDfastG4GNL);
+    GsFCALL4.f3[GsDivMODE_NDIV][GsLMODE_NORMAL] = PS1_FN_ADDR(GsTMDfastF3L);
+    GsFCALL4.f3[GsDivMODE_NDIV][GsLMODE_LOFF] = PS1_FN_ADDR(GsTMDfastF3NL);
+    GsFCALL4.nf3[GsDivMODE_NDIV] = PS1_FN_ADDR(GsTMDfastNF3);
+    GsFCALL4.g3[GsDivMODE_NDIV][GsLMODE_NORMAL] = PS1_FN_ADDR(GsTMDfastG3L);
+    GsFCALL4.g3[GsDivMODE_NDIV][GsLMODE_LOFF] = PS1_FN_ADDR(GsTMDfastG3NL);
+    GsFCALL4.ng3[GsDivMODE_NDIV] = PS1_FN_ADDR(GsTMDfastNG3);
+    GsFCALL4.tf3[GsDivMODE_NDIV][GsLMODE_NORMAL] = PS1_FN_ADDR(GsTMDfastTF3L);
+    GsFCALL4.tf3[GsDivMODE_NDIV][GsLMODE_LOFF] = PS1_FN_ADDR(GsTMDfastTF3NL);
+    GsFCALL4.ntf3[GsDivMODE_NDIV] = PS1_FN_ADDR(GsTMDfastTNF3);
+    GsFCALL4.tg3[GsDivMODE_NDIV][GsLMODE_NORMAL] = PS1_FN_ADDR(GsTMDfastTG3L);
+    GsFCALL4.tg3[GsDivMODE_NDIV][GsLMODE_LOFF] = PS1_FN_ADDR(GsTMDfastTG3NL);
+    GsFCALL4.ntg3[GsDivMODE_NDIV] = PS1_FN_ADDR(GsTMDfastTNG3);
+    GsFCALL4.f4[GsDivMODE_NDIV][GsLMODE_NORMAL] = PS1_FN_ADDR(GsTMDfastF4L);
+    GsFCALL4.f4[GsDivMODE_NDIV][GsLMODE_LOFF] = PS1_FN_ADDR(GsTMDfastF4NL);
+    GsFCALL4.nf4[GsDivMODE_NDIV] = PS1_FN_ADDR(GsTMDfastNF4);
+    GsFCALL4.g4[GsDivMODE_NDIV][GsLMODE_NORMAL] = PS1_FN_ADDR(GsTMDfastG4L);
+    GsFCALL4.g4[GsDivMODE_NDIV][GsLMODE_LOFF] = PS1_FN_ADDR(GsTMDfastG4NL);
+    GsFCALL4.ng4[GsDivMODE_NDIV] = PS1_FN_ADDR(GsTMDfastNG4);
+    GsFCALL4.tf4[GsDivMODE_NDIV][GsLMODE_NORMAL] = PS1_FN_ADDR(GsTMDfastTF4L);
+    GsFCALL4.tf4[GsDivMODE_NDIV][GsLMODE_LOFF] = PS1_FN_ADDR(GsTMDfastTF4NL);
+    GsFCALL4.ntf4[GsDivMODE_NDIV] = PS1_FN_ADDR(GsTMDfastTNF4);
+    GsFCALL4.tg4[GsDivMODE_NDIV][GsLMODE_NORMAL] = PS1_FN_ADDR(GsTMDfastTG4L);
+    GsFCALL4.tg4[GsDivMODE_NDIV][GsLMODE_LOFF] = PS1_FN_ADDR(GsTMDfastTG4NL);
+    GsFCALL4.ntg4[GsDivMODE_NDIV] = PS1_FN_ADDR(GsTMDfastTNG4);
+    GsFCALL4.f3g[GsLMODE_NORMAL] = PS1_FN_ADDR(GsTMDfastF3GL);
+    GsFCALL4.f3g[GsLMODE_LOFF] = PS1_FN_ADDR(GsTMDfastF3GNL);
+    GsFCALL4.g3g[GsLMODE_NORMAL] = PS1_FN_ADDR(GsTMDfastG3GL);
+    GsFCALL4.g3g[GsLMODE_LOFF] = PS1_FN_ADDR(GsTMDfastG3GNL);
+    GsFCALL4.f4g[GsLMODE_NORMAL] = PS1_FN_ADDR(GsTMDfastF4GL);
+    GsFCALL4.f4g[GsLMODE_LOFF] = PS1_FN_ADDR(GsTMDfastF4GNL);
+    GsFCALL4.g4g[GsLMODE_NORMAL] = PS1_FN_ADDR(GsTMDfastG4GL);
+    GsFCALL4.g4g[GsLMODE_LOFF] = PS1_FN_ADDR(GsTMDfastG4GNL);
 }
 
+extern _GsFCALL GsFCALL5;
 extern void GsPrstF3L();
-extern void (*D_800A2CF0)();
 extern void GsPrstF3NL();
-extern void (*D_800A2CF8)();
 extern void GsPrstG3L();
-extern void (*D_800A2D10)();
 extern void GsPrstG3NL();
-extern void (*D_800A2D18)();
 extern void GsPrstTF3L();
-extern void (*D_800A2D30)();
 extern void GsPrstTF3NL();
-extern void (*D_800A2D38)();
 extern void GsPrstTG3L();
-extern void (*D_800A2D50)();
 extern void GsPrstTG3NL();
-extern void (*D_800A2D58)();
 extern void GsPrstF4L();
-extern void (*D_800A2D70)();
 extern void GsPrstF4NL();
-extern void (*D_800A2D78)();
 extern void GsPrstG4L();
-extern void (*D_800A2D90)();
 extern void GsPrstG4NL();
-extern void (*D_800A2D98)();
 extern void GsPrstTF4L();
-extern void (*D_800A2DB0)();
 extern void GsPrstTF4NL();
-extern void (*D_800A2DB8)();
 extern void GsPrstTG4L();
-extern void (*D_800A2DD0)();
 extern void GsPrstTG4NL();
-extern void (*D_800A2DD8)();
 
 void InitFCall5(void) {
-    D_800A2CF0 = PS1_FN_ADDR(GsPrstF3L);
-    D_800A2CF8 = PS1_FN_ADDR(GsPrstF3NL);
-    D_800A2D10 = PS1_FN_ADDR(GsPrstG3L);
-    D_800A2D18 = PS1_FN_ADDR(GsPrstG3NL);
-    D_800A2D30 = PS1_FN_ADDR(GsPrstTF3L);
-    D_800A2D38 = PS1_FN_ADDR(GsPrstTF3NL);
-    D_800A2D50 = PS1_FN_ADDR(GsPrstTG3L);
-    D_800A2D58 = PS1_FN_ADDR(GsPrstTG3NL);
-    D_800A2D70 = PS1_FN_ADDR(GsPrstF4L);
-    D_800A2D78 = PS1_FN_ADDR(GsPrstF4NL);
-    D_800A2D90 = PS1_FN_ADDR(GsPrstG4L);
-    D_800A2D98 = PS1_FN_ADDR(GsPrstG4NL);
-    D_800A2DB0 = PS1_FN_ADDR(GsPrstTF4L);
-    D_800A2DB8 = PS1_FN_ADDR(GsPrstTF4NL);
-    D_800A2DD0 = PS1_FN_ADDR(GsPrstTG4L);
-    D_800A2DD8 = PS1_FN_ADDR(GsPrstTG4NL);
+    GsFCALL5.f3[GsDivMODE_NDIV][GsLMODE_NORMAL] = PS1_FN_ADDR(GsPrstF3L);
+    GsFCALL5.f3[GsDivMODE_NDIV][GsLMODE_LOFF] = PS1_FN_ADDR(GsPrstF3NL);
+    GsFCALL5.g3[GsDivMODE_NDIV][GsLMODE_NORMAL] = PS1_FN_ADDR(GsPrstG3L);
+    GsFCALL5.g3[GsDivMODE_NDIV][GsLMODE_LOFF] = PS1_FN_ADDR(GsPrstG3NL);
+    GsFCALL5.tf3[GsDivMODE_NDIV][GsLMODE_NORMAL] = PS1_FN_ADDR(GsPrstTF3L);
+    GsFCALL5.tf3[GsDivMODE_NDIV][GsLMODE_LOFF] = PS1_FN_ADDR(GsPrstTF3NL);
+    GsFCALL5.tg3[GsDivMODE_NDIV][GsLMODE_NORMAL] = PS1_FN_ADDR(GsPrstTG3L);
+    GsFCALL5.tg3[GsDivMODE_NDIV][GsLMODE_LOFF] = PS1_FN_ADDR(GsPrstTG3NL);
+    GsFCALL5.f4[GsDivMODE_NDIV][GsLMODE_NORMAL] = PS1_FN_ADDR(GsPrstF4L);
+    GsFCALL5.f4[GsDivMODE_NDIV][GsLMODE_LOFF] = PS1_FN_ADDR(GsPrstF4NL);
+    GsFCALL5.g4[GsDivMODE_NDIV][GsLMODE_NORMAL] = PS1_FN_ADDR(GsPrstG4L);
+    GsFCALL5.g4[GsDivMODE_NDIV][GsLMODE_LOFF] = PS1_FN_ADDR(GsPrstG4NL);
+    GsFCALL5.tf4[GsDivMODE_NDIV][GsLMODE_NORMAL] = PS1_FN_ADDR(GsPrstTF4L);
+    GsFCALL5.tf4[GsDivMODE_NDIV][GsLMODE_LOFF] = PS1_FN_ADDR(GsPrstTF4NL);
+    GsFCALL5.tg4[GsDivMODE_NDIV][GsLMODE_NORMAL] = PS1_FN_ADDR(GsPrstTG4L);
+    GsFCALL5.tg4[GsDivMODE_NDIV][GsLMODE_LOFF] = PS1_FN_ADDR(GsPrstTG4NL);
 }
 
 s32 GetVibrationOff(void) {

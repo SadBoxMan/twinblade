@@ -138,9 +138,9 @@ PickByProgress640 = 0x80181834; // type:func
 Unused1844 = 0x80181844; // type:func
 RoomFrameEmpty = 0x801819C4; // type:func
 Unused28FC = 0x801828FC; // type:func
-RayFanSetCenter_1 = 0x80184688; // type:func
+RayFanSetCenter = 0x80184688; // type:func
 RayFanTurn = 0x80184700; // type:func
-RayFanSetCenter_2 = 0x80184E20; // type:func
+SealedRaysSetCenter = 0x80184E20; // type:func
 RotateSVecY = 0x80185684; // type:func
 StageRotMatrixY = 0x801856E8; // type:func
 // ---- r1064 naming batch B1 (stage; Phase 3 pass-2 r1028d sittings, docs/phase3_pass2_reg_approved.csv)
@@ -305,4 +305,4 @@ D_80126B66 = 0x80126B66;
 // ---- r883 naming batch (stage; Phase 3 held-names sitting of 24 Nov 2026, docs/phase3_review_rulings.csv)
 ShowBossNameSC7002 = 0x8018672C; // type:func
 ShockRingSegmentSpin = 0x80184410; // type:func
-ShardHostClearTriPool = 0x80184C70; // type:func
+SealedRaysClear = 0x80184C70; // type:func

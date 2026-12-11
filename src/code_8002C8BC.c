@@ -469,16 +469,6 @@ typedef struct {
 } Ent10;
 extern Ent10 g_WorkImageQueue[];
 extern s32 g_LoadKey;
-extern s32 D_800AE6F0;
-extern s32 D_800AE6F8;
-extern s32 D_800AE6FC;
-extern s32 D_800AE700;
-extern s32 D_800AE70C;
-extern s32 D_800AE728;
-extern s32 D_800AE748;
-extern s32 D_800AE74C;
-extern s8 D_800AE798;
-extern s8 D_800AE799;
 extern u8 *g_ToneCaches[];
 extern s32 g_ToneCacheSizes[];
 typedef struct { s32 w[9]; } Blk24;
@@ -6315,7 +6305,7 @@ extern u8 g_SeqVoiceVolModeR[];
 extern u8 g_SeqVoiceAttrMask[];
 extern u8 g_SeqVoiceAttr[];
 extern u8 g_SeqPlayerIndex[];
-extern u8 D_80079A68[];
+extern s32 g_SeqReverbMode;
 extern void func_8003D424(void *p);
 
 void InitSequencer(void) {
@@ -6340,7 +6330,7 @@ void InitSequencer(void) {
         g_SeqPlayerPlaying[off] = 0;
         *(s16 *)(g_SeqPlayerIndex + off) = i;
     }
-    func_8003D424(D_80079A68);
+    func_8003D424(&g_SeqReverbMode);
 }
 
 void FixBgmVoiceRelease(void) {
@@ -7273,7 +7263,6 @@ void SeqPolyPressure(u8 *a) {
 }
 
 extern s32 g_ReverbModeTable[];
-extern u8 D_800795B8[];
 
 void SeqDataEntry(u8 *a, s16 n, s16 c) {
     u8 *p = a + (n * 0x1A + 0x1A);
@@ -7286,10 +7275,10 @@ void SeqDataEntry(u8 *a, s16 n, s16 c) {
     }
     switch (p[8]) {
     case 0x10:
-        if (*(s32 *)D_80079A68 != g_ReverbModeTable[c]) {
+        if (g_SeqReverbMode != g_ReverbModeTable[c]) {
             m = g_ReverbModeTable[c];
             r = &g_ReverbAttr;
-            *(s32 *)(D_800795B8 + 0x4B0) = m;
+            g_SeqReverbMode = m;
             *r = 1;
             g_ReverbAttrMode = m;
             SpuSetReverbModeParam(r);

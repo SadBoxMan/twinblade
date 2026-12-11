@@ -7,35 +7,34 @@
  * The actor families' own structs (r1084, LuciDin's 'A class per character', 7 Dec 2026). Every actor is a StageActor
  * (0x10C): +0x000..+0x0CB (actor_head.h) is the same for all of them, like a C# base class; the work area
  * +0x0CC..+0x10B is each family's own. A family (A-number: docs/actor_families.md) whose code uses the work area as
- * StageActor declares it needs no struct here. AI- names: every type name below is a placeholder taken from the
- * family's handler, and fields the family reads at its own widths have offset names (unkXX) until a naming sitting
- * (docs/structs_3.md .. structs_23.md hold Phase 2's readings of them). Other fields keep StageActor's names. Made
- * by tools/work_kinds.py, edited by hand since.
+ * StageActor declares it needs no struct here. The type names and the fields' own names are LuciDin's (r1092's sitting,
+ * 8 Dec 2026, docs/r1092_actor_names.csv; put in by r1093); a field still called unkXX was held there or is touched by no
+ * code. Other fields keep StageActor's names. Made by tools/work_kinds.py, edited by hand since.
  */
 
-/* AI- type name. A treasure chest's spawn record (the chest's +0xDC; docs/structs_3.md 5.3) */
+/* A treasure chest's spawn record (the chest's +0xDC; docs/structs_3.md 5.3) */
 typedef struct ChestRec {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ u16 unk08;
-    /* 0x0A */ u16 unk0A;
-    /* 0x0C */ u16 unk0C;
+    /* 0x00 */ s32 foundText;
+    /* 0x04 */ s32 appraisedText;
+    /* 0x08 */ u16 flags;
+    /* 0x0A */ u16 chest;
+    /* 0x0C */ u16 item;
 } ChestRec;
 
-/* AI- type name. A Bincho field rescue's spawn record (the rescue's +0xDC; docs/structs_3.md 5.3) */
+/* A Bincho field rescue's spawn record (the rescue's +0xDC; docs/structs_3.md 5.3) */
 typedef struct RescueRec {
-    /* 0x00 */ u8 unk00;
-    /* 0x01 */ u8 unk01;
-    /* 0x02 */ u16 unk02;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ s32 unk08;
-    /* 0x0C */ s32 unk0C;
+    /* 0x00 */ u8 person;
+    /* 0x01 */ u8 needsLoad;
+    /* 0x02 */ u16 block;
+    /* 0x04 */ s32 model;
+    /* 0x08 */ s32 script;
+    /* 0x0C */ s32 event;
 } RescueRec;
 
 /* A002: kind 0x1B, SC01_000, SC01_001, SC01_004, SC01_005, SC01_006, SC01_008 +134 more */
 typedef struct ShadowActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
+    /* 0x0CC */ Sprite *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
@@ -60,7 +59,7 @@ typedef struct ShadowActor {
 /* A003: kind 0x1C, SC01_000, SC01_001, SC01_004, SC01_005, SC01_006, SC01_008 +134 more */
 typedef struct SpriteFxActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
+    /* 0x0CC */ Sprite *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
@@ -85,7 +84,7 @@ typedef struct SpriteFxActor {
 /* A016: kind 0x205, SC01_000, SC01_001, SC01_004, SC01_005, SC01_006, SC01_008 +134 more */
 typedef struct ParticleFxActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
+    /* 0x0CC */ Sprite *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
@@ -135,8 +134,8 @@ typedef struct ChestActor {
 /* A021: kind 0x128, SC02_011, SC02_016, SC02_017, SC02_027, SC02_028, SC02_031 +21 more */
 typedef struct RescueActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
-    /* 0x0D0 */ SpriteRec *ext1;
+    /* 0x0CC */ Sprite *ext0;
+    /* 0x0D0 */ Sprite *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ void *workD8;
     /* 0x0DC */ RescueRec *message;
@@ -185,7 +184,7 @@ typedef struct BouncerActor {
 /* A026: kind 0x35C, SC02_011, SC02_017, SC02_041, SC03_006, SC03_007, SC03_107 +9 more */
 typedef struct BurnActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
+    /* 0x0CC */ Sprite *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
@@ -208,7 +207,7 @@ typedef struct BurnActor {
 } BurnActor;
 
 /* A028: kind 0x1F8, SC02_011, SC02_031, SC03_002, SC03_006, SC03_024, SC03_028 +8 more */
-typedef struct DayNightNpcActor {
+typedef struct MinkuActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -230,13 +229,13 @@ typedef struct DayNightNpcActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} DayNightNpcActor;
+} MinkuActor;
 
 /* A031: kind 0x6B, SC02_005, SC03_014, SC03_015, SC03_028, SC03_105, SC04_011 +5 more */
 typedef struct BossGaugeActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
-    /* 0x0D0 */ SpriteRec *ext1;
+    /* 0x0CC */ Sprite *ext0;
+    /* 0x0D0 */ Sprite *ext1;
     /* 0x0D4 */ s16 *workD4;
     /* 0x0D8 */ s16 *workD8;
     /* 0x0DC */ void *message;
@@ -267,11 +266,11 @@ typedef struct DoorActor {
     /* 0x0DC */ void *message;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
-    /* 0x0E8 */ s16 unkE8;
-    /* 0x0EA */ s16 unkEA;
+    /* 0x0E8 */ s16 hasMoved;
+    /* 0x0EA */ s16 lastCommand;
     /* 0x0EC */ s32 workEC;
     /* 0x0F0 */ s32 workF0;
-    /* 0x0F4 */ s16 unkF4;
+    /* 0x0F4 */ s16 poseYaw;
     /* 0x0F6 */ s16 unkF6;
     /* 0x0F8 */ s32 workF8;
     /* 0x0FC */ s16 unkFC;
@@ -316,8 +315,8 @@ typedef struct BurstEmitterActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
+    /* 0x0DC */ s16 slot;
+    /* 0x0DE */ s16 isCopy;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
@@ -336,7 +335,7 @@ typedef struct BurstEmitterActor {
 } BurstEmitterActor;
 
 /* A049: kind 0x25D, SC06_008, SC06_010, SC06_018, SC06_022, SC06_024, SC06_032 +1 more */
-typedef struct HoverShooterActor {
+typedef struct PigcopterActor {
 #include "actor_head.h"
     /* 0x0CC */ ModelObj *ext0;
     /* 0x0D0 */ ModelObj *ext1;
@@ -358,10 +357,10 @@ typedef struct HoverShooterActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} HoverShooterActor;
+} PigcopterActor;
 
 /* A052: kind 0x1E3, SC02_011, SC03_092, SC03_109, SC04_000, SC04_009, SC05_009 +1 more */
-typedef struct ContinuePointActor {
+typedef struct MemoryBoxActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -383,7 +382,7 @@ typedef struct ContinuePointActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} ContinuePointActor;
+} MemoryBoxActor;
 
 /* A059: kind 0x27A, SC06_018, SC06_020, SC06_022, SC06_024, SC06_032, SC06_033 */
 typedef struct BincholoidSoldierActor {
@@ -396,8 +395,8 @@ typedef struct BincholoidSoldierActor {
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
-    /* 0x0EC */ s16 unkEC;
-    /* 0x0EE */ s16 unkEE;
+    /* 0x0EC */ s16 weaponId;
+    /* 0x0EE */ s16 guardId;
     /* 0x0F0 */ s32 workF0;
     /* 0x0F4 */ s32 workF4;
     /* 0x0F8 */ s32 workF8;
@@ -420,7 +419,7 @@ typedef struct BigWalkerActor {
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
     /* 0x0E0 */ s16 unkE0;
-    /* 0x0E2 */ s16 unkE2;
+    /* 0x0E2 */ s16 hitCooldown;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
     /* 0x0EC */ s32 workEC;
@@ -438,14 +437,14 @@ typedef struct BigWalkerActor {
 } BigWalkerActor;
 
 /* A061: kinds 0x18D, 0x2B4, 0x2B9, 0x2BB, SC03_014, SC03_015, SC03_024, SC03_118, SC03_119, SC06_000 */
-typedef struct StruckEventActor {
+typedef struct ElementalScrollActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ Prop *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
+    /* 0x0DC */ s16 shrinkX;
+    /* 0x0DE */ s16 shrinkY;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
@@ -461,7 +460,7 @@ typedef struct StruckEventActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} StruckEventActor;
+} ElementalScrollActor;
 
 /* A062: kind 0x282, SC06_018, SC06_020, SC06_022, SC06_024, SC06_032, SC06_033 */
 typedef struct BincholoidSoldierShotActor {
@@ -477,9 +476,9 @@ typedef struct BincholoidSoldierShotActor {
     /* 0x0EC */ s32 workEC;
     /* 0x0F0 */ s16 unkF0;
     /* 0x0F2 */ s16 unkF2;
-    /* 0x0F4 */ u16 unkF4;
-    /* 0x0F6 */ u16 unkF6;
-    /* 0x0F8 */ u16 unkF8;
+    /* 0x0F4 */ u16 targetX;
+    /* 0x0F6 */ u16 targetY;
+    /* 0x0F8 */ u16 targetZ;
     /* 0x0FA */ s16 unkFA;
     /* 0x0FC */ s16 unkFC;
     /* 0x0FE */ s16 workFE;
@@ -498,7 +497,7 @@ typedef struct HerbPlantActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ u16 unkDC;
+    /* 0x0DC */ u16 watchCount;
     /* 0x0DE */ s16 unkDE;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
@@ -590,10 +589,10 @@ typedef struct LoneMistActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
-    /* 0x0D4 */ SpriteRec *workD4;
+    /* 0x0D4 */ Sprite *workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
+    /* 0x0DC */ s16 appearRadius;
+    /* 0x0DE */ s16 brightness;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
@@ -639,7 +638,7 @@ typedef struct DoorSchedule0DActor {
 /* A078: kind 0x140, SC03_001, SC03_124, SC04_018, SC04_019, SC05_017 */
 typedef struct DriftSpriteActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
+    /* 0x0CC */ Sprite *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
@@ -815,7 +814,7 @@ typedef struct NpcPairActor {
 typedef struct BinchoEaterActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
-    /* 0x0D0 */ SpriteRec *ext1;
+    /* 0x0D0 */ Sprite *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
@@ -839,7 +838,7 @@ typedef struct BinchoEaterActor {
 /* A087: kind 0x16C, SC02_028, SC03_097, SC03_101, SC03_104 */
 typedef struct FourFlagTargetActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
+    /* 0x0CC */ Sprite *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
@@ -862,7 +861,7 @@ typedef struct FourFlagTargetActor {
 } FourFlagTargetActor;
 
 /* A088: kinds 0xA9, 0x2A7, 0x369, SC03_001, SC04_018, SC04_019, SC05_017 */
-typedef struct NpcLoopWalkActor {
+typedef struct FarmerMcRiceActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -884,7 +883,7 @@ typedef struct NpcLoopWalkActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} NpcLoopWalkActor;
+} FarmerMcRiceActor;
 
 /* A089: kind 0x177, SC03_089, SC03_090, SC03_091, SC03_104 */
 typedef struct LampBatActor {
@@ -912,7 +911,7 @@ typedef struct LampBatActor {
 } LampBatActor;
 
 /* A090: kinds 0xA5, 0x2A4, 0x366, SC03_001, SC04_018, SC04_019, SC05_017 */
-typedef struct NpcDaytimeOutActor {
+typedef struct FarmerLacterActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -934,10 +933,10 @@ typedef struct NpcDaytimeOutActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} NpcDaytimeOutActor;
+} FarmerLacterActor;
 
 /* A091: kind 0x239, SC04_002, SC04_003, SC04_004, SC04_005 */
-typedef struct DropBlockActor {
+typedef struct IceCubeActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ StageActor *ext1;
@@ -959,10 +958,10 @@ typedef struct DropBlockActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} DropBlockActor;
+} IceCubeActor;
 
 /* A092: kind 0xA0, SC03_002, SC03_125, SC04_020, SC05_018 */
-typedef struct Village2WalkerActor {
+typedef struct MachoActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -982,15 +981,15 @@ typedef struct Village2WalkerActor {
     /* 0x102 */ s16 work102;
     /* 0x104 */ s16 work104;
     /* 0x106 */ s16 work106;
-    /* 0x108 */ u8 unk108;
-    /* 0x109 */ u8 unk109;
+    /* 0x108 */ u8 pathMode;
+    /* 0x109 */ u8 pathSpeed;
     /* 0x10A */ s16 work10A;
-} Village2WalkerActor;
+} MachoActor;
 
 /* A093: kind 0x178, SC03_089, SC03_090, SC03_091, SC03_104 */
 typedef struct DroppedLoadActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
+    /* 0x0CC */ Sprite *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
@@ -1019,21 +1018,21 @@ typedef struct SwingTrailActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
-    /* 0x0E0 */ s16 unkE0;
+    /* 0x0DC */ s16 prevOuterX;
+    /* 0x0DE */ s16 prevOuterY;
+    /* 0x0E0 */ s16 prevOuterZ;
     /* 0x0E2 */ s16 unkE2;
-    /* 0x0E4 */ s16 unkE4;
-    /* 0x0E6 */ s16 unkE6;
-    /* 0x0E8 */ s16 unkE8;
+    /* 0x0E4 */ s16 prevInnerX;
+    /* 0x0E6 */ s16 prevInnerY;
+    /* 0x0E8 */ s16 prevInnerZ;
     /* 0x0EA */ s16 unkEA;
-    /* 0x0EC */ s16 unkEC;
-    /* 0x0EE */ s16 unkEE;
-    /* 0x0F0 */ s16 unkF0;
+    /* 0x0EC */ s16 midOuterX;
+    /* 0x0EE */ s16 midOuterY;
+    /* 0x0F0 */ s16 midOuterZ;
     /* 0x0F2 */ s16 unkF2;
-    /* 0x0F4 */ s16 unkF4;
-    /* 0x0F6 */ s16 unkF6;
-    /* 0x0F8 */ s16 unkF8;
+    /* 0x0F4 */ s16 midInnerX;
+    /* 0x0F6 */ s16 midInnerY;
+    /* 0x0F8 */ s16 midInnerZ;
     /* 0x0FA */ s16 unkFA;
     /* 0x0FC */ s16 unkFC;
     /* 0x0FE */ s16 workFE;
@@ -1071,7 +1070,7 @@ typedef struct IndoorTalkerActor {
 } IndoorTalkerActor;
 
 /* A098: kind 0x9D, SC03_001, SC04_018, SC04_019, SC05_017 */
-typedef struct CurePoisonTalkerActor {
+typedef struct FatherWhiteCh2Actor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -1093,10 +1092,10 @@ typedef struct CurePoisonTalkerActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} CurePoisonTalkerActor;
+} FatherWhiteCh2Actor;
 
 /* A101: kind 0x129, SC03_001, SC04_018, SC04_019, SC05_017 */
-typedef struct Npc1Actor {
+typedef struct WellCh2Actor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
@@ -1118,7 +1117,7 @@ typedef struct Npc1Actor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} Npc1Actor;
+} WellCh2Actor;
 
 /* A102: kind 0x1B0, SC03_089, SC03_090, SC03_091, SC03_104 */
 typedef struct DebrisQuadActor {
@@ -1127,27 +1126,27 @@ typedef struct DebrisQuadActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
-    /* 0x0E0 */ s16 unkE0;
+    /* 0x0DC */ s16 corner0X;
+    /* 0x0DE */ s16 corner0Y;
+    /* 0x0E0 */ s16 corner0Z;
     /* 0x0E2 */ s16 unkE2;
-    /* 0x0E4 */ s16 unkE4;
-    /* 0x0E6 */ s16 unkE6;
-    /* 0x0E8 */ s16 unkE8;
+    /* 0x0E4 */ s16 corner1X;
+    /* 0x0E6 */ s16 corner1Y;
+    /* 0x0E8 */ s16 corner1Z;
     /* 0x0EA */ s16 unkEA;
-    /* 0x0EC */ s16 unkEC;
-    /* 0x0EE */ s16 unkEE;
-    /* 0x0F0 */ s16 unkF0;
+    /* 0x0EC */ s16 corner2X;
+    /* 0x0EE */ s16 corner2Y;
+    /* 0x0F0 */ s16 corner2Z;
     /* 0x0F2 */ s16 unkF2;
-    /* 0x0F4 */ s16 unkF4;
-    /* 0x0F6 */ s16 unkF6;
-    /* 0x0F8 */ s16 unkF8;
+    /* 0x0F4 */ s16 corner3X;
+    /* 0x0F6 */ s16 corner3Y;
+    /* 0x0F8 */ s16 corner3Z;
     /* 0x0FA */ s16 unkFA;
-    /* 0x0FC */ u8 unkFC;
-    /* 0x0FD */ u8 unkFD;
-    /* 0x0FE */ u8 unkFE;
+    /* 0x0FC */ u8 colorR;
+    /* 0x0FD */ u8 colorG;
+    /* 0x0FE */ u8 colorB;
     /* 0x0FF */ u8 unkFF;
-    /* 0x100 */ s32 unk100;
+    /* 0x100 */ s32 drawFlags;
     /* 0x104 */ s16 work104;
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
@@ -1155,7 +1154,7 @@ typedef struct DebrisQuadActor {
 } DebrisQuadActor;
 
 /* A107: kind 0x9F, SC03_001, SC04_018, SC04_019, SC05_017 */
-typedef struct ScheduleSwitchActor {
+typedef struct DoorSchedule0EActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -1177,10 +1176,10 @@ typedef struct ScheduleSwitchActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} ScheduleSwitchActor;
+} DoorSchedule0EActor;
 
 /* A109: kind 0x1D4, SC03_002, SC03_125, SC04_020, SC05_018 */
-typedef struct FlagTalkerActor {
+typedef struct GuardLumpwoodActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
@@ -1202,7 +1201,7 @@ typedef struct FlagTalkerActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} FlagTalkerActor;
+} GuardLumpwoodActor;
 
 /* A112: kinds 0x78, 0x8C, SC02_011, SC03_006, SC03_007, SC03_029 */
 typedef struct RainbowCyclerActor {
@@ -1221,9 +1220,9 @@ typedef struct RainbowCyclerActor {
     /* 0x0F4 */ s32 workF4;
     /* 0x0F8 */ s32 workF8;
     /* 0x0FC */ u8 unkFC;
-    /* 0x0FD */ u8 unkFD;
-    /* 0x0FE */ u8 unkFE;
-    /* 0x0FF */ u8 unkFF;
+    /* 0x0FD */ u8 colorIndex0;
+    /* 0x0FE */ u8 colorIndex1;
+    /* 0x0FF */ u8 colorIndex2;
     /* 0x100 */ s16 work100;
     /* 0x102 */ s16 work102;
     /* 0x104 */ s16 work104;
@@ -1233,7 +1232,7 @@ typedef struct RainbowCyclerActor {
 } RainbowCyclerActor;
 
 /* A121: kind 0x318, SC06_018, SC06_032, SC06_033 */
-typedef struct CompositeActor {
+typedef struct LivingGateActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
@@ -1241,12 +1240,12 @@ typedef struct CompositeActor {
     /* 0x0D8 */ u8 *workD8;
     /* 0x0DC */ WorkPair message;
     /* 0x0E0 */ WorkPair workE0;
-    /* 0x0E4 */ s16 unkE4;
-    /* 0x0E6 */ s16 unkE6;
-    /* 0x0E8 */ s16 unkE8;
-    /* 0x0EA */ s16 unkEA;
-    /* 0x0EC */ s16 unkEC;
-    /* 0x0EE */ s16 unkEE;
+    /* 0x0E4 */ s16 beamTail;
+    /* 0x0E6 */ s16 beamHead;
+    /* 0x0E8 */ s16 backColorR;
+    /* 0x0EA */ s16 backColorG;
+    /* 0x0EC */ s16 backColorB;
+    /* 0x0EE */ s16 backColorPart;
     /* 0x0F0 */ s32 workF0;
     /* 0x0F4 */ s32 workF4;
     /* 0x0F8 */ s32 workF8;
@@ -1258,7 +1257,7 @@ typedef struct CompositeActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} CompositeActor;
+} LivingGateActor;
 
 /* A122: kind 0x2F, SC01_077, SC02_000, SC02_003 */
 typedef struct SoldierGroundActor {
@@ -1269,9 +1268,9 @@ typedef struct SoldierGroundActor {
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ s16 unkDC;
     /* 0x0DE */ u16 unkDE;
-    /* 0x0E0 */ s16 unkE0;
-    /* 0x0E2 */ s16 unkE2;
-    /* 0x0E4 */ s16 unkE4;
+    /* 0x0E0 */ s16 roamClock;
+    /* 0x0E2 */ s16 roamHeading;
+    /* 0x0E4 */ s16 noticeDelay;
     /* 0x0E6 */ s16 unkE6;
     /* 0x0E8 */ s32 workE8;
     /* 0x0EC */ s32 workEC;
@@ -1281,7 +1280,7 @@ typedef struct SoldierGroundActor {
     /* 0x0FC */ s16 unkFC;
     /* 0x0FE */ s16 workFE;
     /* 0x100 */ s16 work100;
-    /* 0x102 */ u8 unk102;
+    /* 0x102 */ u8 throwCount;
     /* 0x103 */ u8 unk103;
     /* 0x104 */ s16 work104;
     /* 0x106 */ s16 work106;
@@ -1292,7 +1291,7 @@ typedef struct SoldierGroundActor {
 /* A123: kind 0x1F9, SC04_003, SC04_005, SC04_007 */
 typedef struct RewardLightActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
+    /* 0x0CC */ Sprite *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
@@ -1346,10 +1345,10 @@ typedef struct MagicianTeleportActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ u16 unkDE;
+    /* 0x0DC */ s16 attackSprite;
+    /* 0x0DE */ u16 tumbleSpeed;
     /* 0x0E0 */ s32 workE0;
-    /* 0x0E4 */ s16 unkE4;
+    /* 0x0E4 */ s16 puffDelay;
     /* 0x0E6 */ s16 unkE6;
     /* 0x0E8 */ s32 workE8;
     /* 0x0EC */ s32 workEC;
@@ -1367,7 +1366,7 @@ typedef struct MagicianTeleportActor {
 } MagicianTeleportActor;
 
 /* A126: kinds 0xA6, 0x2A5, SC03_001, SC04_018, SC04_019 */
-typedef struct HourlyNpcActor {
+typedef struct MrsLacterActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -1389,10 +1388,10 @@ typedef struct HourlyNpcActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} HourlyNpcActor;
+} MrsLacterActor;
 
 /* A127: kinds 0xA3, 0x2A2, 0x364, SC03_001, SC04_018, SC04_019, SC05_017 */
-typedef struct PostNpcActor {
+typedef struct FarmerGrangeActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -1414,10 +1413,10 @@ typedef struct PostNpcActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} PostNpcActor;
+} FarmerGrangeActor;
 
 /* A128: kinds 0x22A, 0x37D, SC04_018, SC04_019, SC05_017 */
-typedef struct ErrandNpcActor {
+typedef struct MayorGovernCh4Actor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -1440,10 +1439,10 @@ typedef struct ErrandNpcActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} ErrandNpcActor;
+} MayorGovernCh4Actor;
 
 /* A130: kinds 0xA8, 0x2A6, SC03_001, SC04_018, SC04_019 */
-typedef struct LoopNpcActor {
+typedef struct MintCh2Actor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -1465,10 +1464,10 @@ typedef struct LoopNpcActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} LoopNpcActor;
+} MintCh2Actor;
 
 /* A137: kinds 0x1C6, 0x283, SC03_124, SC04_018, SC04_019 */
-typedef struct TalkPointActor {
+typedef struct WellCh3Actor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
@@ -1490,7 +1489,7 @@ typedef struct TalkPointActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} TalkPointActor;
+} WellCh3Actor;
 
 /* A138: kind 0x27D, SC03_024, SC05_006, SC05_009 */
 typedef struct PileChipActor {
@@ -1518,9 +1517,9 @@ typedef struct PileChipActor {
 } PileChipActor;
 
 /* A142: kind 0x23E, SC02_041, SC04_002, SC04_004 */
-typedef struct WaitStrikeShotActor {
+typedef struct HerbPlantShotActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
+    /* 0x0CC */ Sprite *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
@@ -1540,7 +1539,7 @@ typedef struct WaitStrikeShotActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} WaitStrikeShotActor;
+} HerbPlantShotActor;
 
 /* A150: kind 0x265, SC03_014, SC03_015 */
 typedef struct KojiroActor {
@@ -1549,10 +1548,10 @@ typedef struct KojiroActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
-    /* 0x0E0 */ s16 unkE0;
-    /* 0x0E2 */ s16 unkE2;
+    /* 0x0DC */ s16 leapPhase;
+    /* 0x0DE */ s16 leapBaseY;
+    /* 0x0E0 */ s16 lastPlayerX;
+    /* 0x0E2 */ s16 lastPlayerZ;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
     /* 0x0EC */ s32 workEC;
@@ -1572,21 +1571,21 @@ typedef struct KojiroActor {
 /* A151: kind 0x29, SC02_000, SC02_003 */
 typedef struct BoulderActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
-    /* 0x0D0 */ SpriteRec *ext1;
+    /* 0x0CC */ Sprite *ext0;
+    /* 0x0D0 */ Sprite *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
+    /* 0x0DC */ s16 stepTimer;
     /* 0x0DE */ s16 unkDE;
-    /* 0x0E0 */ s16 unkE0;
-    /* 0x0E2 */ s16 unkE2;
+    /* 0x0E0 */ s16 spinSpeed;
+    /* 0x0E2 */ s16 spinAccel;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
     /* 0x0EC */ s32 workEC;
     /* 0x0F0 */ s32 workF0;
     /* 0x0F4 */ s32 workF4;
-    /* 0x0F8 */ s16 unkF8;
-    /* 0x0FA */ s16 unkFA;
+    /* 0x0F8 */ s16 rumbleTimer;
+    /* 0x0FA */ s16 rumbleOn;
     /* 0x0FC */ s16 unkFC;
     /* 0x0FE */ s16 workFE;
     /* 0x100 */ s16 work100;
@@ -1604,12 +1603,12 @@ typedef struct AntActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ u16 unkDC;
-    /* 0x0DE */ u16 unkDE;
+    /* 0x0DC */ u16 startPitch;
+    /* 0x0DE */ u16 startYaw;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ WorkPair workE8;
-    /* 0x0EC */ s16 unkEC;
+    /* 0x0EC */ s16 surfaceNormalZ;
     /* 0x0EE */ s16 unkEE;
     /* 0x0F0 */ s32 workF0;
     /* 0x0F4 */ s32 workF4;
@@ -1664,7 +1663,7 @@ typedef struct ModelViewerActor {
     /* 0x0F0 */ s32 workF0;
     /* 0x0F4 */ s32 workF4;
     /* 0x0F8 */ s16 unkF8;
-    /* 0x0FA */ u16 unkFA;
+    /* 0x0FA */ u16 baseLift;
     /* 0x0FC */ s16 unkFC;
     /* 0x0FE */ s16 workFE;
     /* 0x100 */ s16 work100;
@@ -1676,16 +1675,16 @@ typedef struct ModelViewerActor {
 } ModelViewerActor;
 
 /* A157: kind 0x2E4, SC06_018, SC06_032 */
-typedef struct BeamTurretActor {
+typedef struct FlatskiStatueActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ StageActor *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
-    /* 0x0E0 */ u16 unkE0;
-    /* 0x0E2 */ s16 unkE2;
-    /* 0x0E4 */ u16 unkE4;
+    /* 0x0E0 */ u16 aimX;
+    /* 0x0E2 */ s16 aimY;
+    /* 0x0E4 */ u16 aimZ;
     /* 0x0E6 */ s16 unkE6;
     /* 0x0E8 */ s32 workE8;
     /* 0x0EC */ s32 workEC;
@@ -1700,10 +1699,10 @@ typedef struct BeamTurretActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} BeamTurretActor;
+} FlatskiStatueActor;
 
 /* A158: kind 0x227, SC04_018, SC04_019 */
-typedef struct PostNpcA158Actor {
+typedef struct WidCh4Actor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -1725,7 +1724,7 @@ typedef struct PostNpcA158Actor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} PostNpcA158Actor;
+} WidCh4Actor;
 
 /* A159: kind 0x187, SC03_093, SC03_094 */
 typedef struct CrushBlockActor {
@@ -1734,7 +1733,7 @@ typedef struct CrushBlockActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
+    /* 0x0DC */ s16 waitTimer;
     /* 0x0DE */ s16 unkDE;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
@@ -1760,14 +1759,14 @@ typedef struct ManeaterActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
-    /* 0x0E0 */ s16 unkE0;
+    /* 0x0DC */ s16 skinSet;
+    /* 0x0DE */ s16 hitDone;
+    /* 0x0E0 */ s16 turnDir;
     /* 0x0E2 */ s16 unkE2;
-    /* 0x0E4 */ s16 unkE4;
+    /* 0x0E4 */ s16 chasing;
     /* 0x0E6 */ s16 unkE6;
-    /* 0x0E8 */ s16 unkE8;
-    /* 0x0EA */ s16 unkEA;
+    /* 0x0E8 */ s16 offGround;
+    /* 0x0EA */ s16 moveResult;
     /* 0x0EC */ s32 workEC;
     /* 0x0F0 */ s32 workF0;
     /* 0x0F4 */ s32 workF4;
@@ -1808,17 +1807,17 @@ typedef struct SleepieActor {
 } SleepieActor;
 
 /* A162: kind 0x30E, SC06_018, SC06_032 */
-typedef struct TurretBeamActor {
+typedef struct FlatskiStatueBeamActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
+    /* 0x0CC */ Sprite *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
     /* 0x0E0 */ WorkPair workE0;
     /* 0x0E4 */ WorkPair workE4;
-    /* 0x0E8 */ s16 unkE8;
-    /* 0x0EA */ s16 unkEA;
+    /* 0x0E8 */ s16 beamTail;
+    /* 0x0EA */ s16 beamHead;
     /* 0x0EC */ s32 workEC;
     /* 0x0F0 */ s32 workF0;
     /* 0x0F4 */ s32 workF4;
@@ -1831,7 +1830,7 @@ typedef struct TurretBeamActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} TurretBeamActor;
+} FlatskiStatueBeamActor;
 
 /* A163: kind 0x14, SC01_077, SC01_080 */
 typedef struct HitBlockActor {
@@ -1840,8 +1839,8 @@ typedef struct HitBlockActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ u16 unkDC;
-    /* 0x0DE */ u16 unkDE;
+    /* 0x0DC */ u16 homeX;
+    /* 0x0DE */ u16 homeZ;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ WorkPair workE8;
@@ -1866,7 +1865,7 @@ typedef struct HopperChargeActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
+    /* 0x0DC */ s16 moveHeading;
     /* 0x0DE */ s16 unkDE;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
@@ -1917,7 +1916,7 @@ typedef struct MapperActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
+    /* 0x0DC */ s16 moveHeading;
     /* 0x0DE */ s16 unkDE;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
@@ -1963,7 +1962,7 @@ typedef struct HoverChaserActor {
 } HoverChaserActor;
 
 /* A169: kind 0x29F, SC04_018, SC04_019 */
-typedef struct WalkerActor {
+typedef struct TimCh4Actor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -1985,7 +1984,7 @@ typedef struct WalkerActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} WalkerActor;
+} TimCh4Actor;
 
 /* A172: kind 0x73, SC03_010, SC03_013 */
 typedef struct ScheduledLiftActor {
@@ -1996,7 +1995,7 @@ typedef struct ScheduledLiftActor {
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
     /* 0x0E0 */ s16 unkE0;
-    /* 0x0E2 */ u16 unkE2;
+    /* 0x0E2 */ u16 legBaseY;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
     /* 0x0EC */ s32 workEC;
@@ -2014,10 +2013,10 @@ typedef struct ScheduledLiftActor {
 } ScheduledLiftActor;
 
 /* A174: kind 0x1D6, SC03_118, SC03_119 */
-typedef struct ScrollCrestActor {
+typedef struct WaterCrestWellActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
-    /* 0x0D0 */ SpriteRec *ext1;
+    /* 0x0CC */ Sprite *ext0;
+    /* 0x0D0 */ Sprite *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
@@ -2036,13 +2035,13 @@ typedef struct ScrollCrestActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} ScrollCrestActor;
+} WaterCrestWellActor;
 
 /* A176: kind 0x206, SC03_014, SC03_015 */
-typedef struct Crest3Actor {
+typedef struct WaterCrestIslandActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
-    /* 0x0D0 */ SpriteRec *ext1;
+    /* 0x0CC */ Sprite *ext0;
+    /* 0x0D0 */ Sprite *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
@@ -2061,7 +2060,7 @@ typedef struct Crest3Actor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} Crest3Actor;
+} WaterCrestIslandActor;
 
 /* A178: kind 0x199, SC02_039, SC03_108 */
 typedef struct RotorHangerActor {
@@ -2081,7 +2080,7 @@ typedef struct RotorHangerActor {
     /* 0x0FC */ s16 unkFC;
     /* 0x0FE */ s16 workFE;
     /* 0x100 */ s16 work100;
-    /* 0x102 */ u8 unk102;
+    /* 0x102 */ u8 wasStoodOn;
     /* 0x103 */ u8 unk103;
     /* 0x104 */ s16 work104;
     /* 0x106 */ s16 work106;
@@ -2121,8 +2120,8 @@ typedef struct RoomEventDirectorActor {
     /* 0x0D0 */ StageActor *ext1;
     /* 0x0D4 */ StageActor *workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
+    /* 0x0DC */ s16 turnStep;
+    /* 0x0DE */ s16 turnFrame;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
@@ -2180,7 +2179,7 @@ typedef struct WhiteOutTransActor {
     /* 0x0F0 */ s32 workF0;
     /* 0x0F4 */ s32 workF4;
     /* 0x0F8 */ s32 workF8;
-    /* 0x0FC */ u8 unkFC;
+    /* 0x0FC */ u8 whiteLevel;
     /* 0x0FD */ u8 unkFD;
     /* 0x0FE */ s16 workFE;
     /* 0x100 */ s16 work100;
@@ -2192,7 +2191,7 @@ typedef struct WhiteOutTransActor {
 } WhiteOutTransActor;
 
 /* A193: kind 0x241, SC03_014, SC03_015 */
-typedef struct ItemTradeNpcActor {
+typedef struct GiantSlugActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ StageActor *ext1;
@@ -2214,7 +2213,7 @@ typedef struct ItemTradeNpcActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} ItemTradeNpcActor;
+} GiantSlugActor;
 
 /* A194: kinds 0xC7, 0x1EF, SC03_010, SC03_013 */
 typedef struct ValveTimerActor {
@@ -2223,8 +2222,8 @@ typedef struct ValveTimerActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ SpriteRec *message;
-    /* 0x0E0 */ SpriteRec *workE0;
+    /* 0x0DC */ Sprite *message;
+    /* 0x0E0 */ Sprite *workE0;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
     /* 0x0EC */ s32 workEC;
@@ -2249,10 +2248,10 @@ typedef struct SmokingDebrisActor {
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
-    /* 0x0E0 */ s16 unkE0;
+    /* 0x0E0 */ s16 floorY;
     /* 0x0E2 */ s16 unkE2;
-    /* 0x0E4 */ s16 unkE4;
-    /* 0x0E6 */ s16 unkE6;
+    /* 0x0E4 */ s16 smokeTimer;
+    /* 0x0E6 */ s16 smokeInterval;
     /* 0x0E8 */ s32 workE8;
     /* 0x0EC */ s32 workEC;
     /* 0x0F0 */ s32 workF0;
@@ -2269,7 +2268,7 @@ typedef struct SmokingDebrisActor {
 } SmokingDebrisActor;
 
 /* A198: kinds 0xAC, 0x17C, SC03_001, SC03_124 */
-typedef struct NpcACActor {
+typedef struct WidCh2Actor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -2291,7 +2290,7 @@ typedef struct NpcACActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} NpcACActor;
+} WidCh2Actor;
 
 /* A210: kind 0x15E, SC02_027, SC02_028 */
 typedef struct AdvancingWallActor {
@@ -2350,7 +2349,7 @@ typedef struct ReleaseChunkActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ u16 unkDC;
+    /* 0x0DC */ u16 lifeTimer;
     /* 0x0DE */ s16 unkDE;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
@@ -2372,7 +2371,7 @@ typedef struct ReleaseChunkActor {
 /* A236: kinds 0x69, 0x93, SC02_005, SC03_028 */
 typedef struct BossShadowActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
+    /* 0x0CC */ Sprite *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
@@ -2401,7 +2400,7 @@ typedef struct BurstPieceActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ u16 unkDC;
+    /* 0x0DC */ u16 lifeTimer;
     /* 0x0DE */ s16 unkDE;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
@@ -2421,7 +2420,7 @@ typedef struct BurstPieceActor {
 } BurstPieceActor;
 
 /* A248: kind 0x2E0, SC07_006 */
-typedef struct MorphFigureActor {
+typedef struct DarkLuminaTransformActor {
 #include "actor_head.h"
     /* 0x0CC */ Prop *ext0;
     /* 0x0D0 */ Prop *ext1;
@@ -2443,7 +2442,7 @@ typedef struct MorphFigureActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} MorphFigureActor;
+} DarkLuminaTransformActor;
 
 /* A249: kind 0x1FD, SC04_011 */
 typedef struct FrostDragonActor {
@@ -2453,18 +2452,18 @@ typedef struct FrostDragonActor {
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
-    /* 0x0E0 */ s16 unkE0;
+    /* 0x0E0 */ s16 aimTimer;
     /* 0x0E2 */ s16 unkE2;
-    /* 0x0E4 */ u16 unkE4;
-    /* 0x0E6 */ u16 unkE6;
-    /* 0x0E8 */ u16 unkE8;
-    /* 0x0EA */ s16 unkEA;
-    /* 0x0EC */ s16 unkEC;
-    /* 0x0EE */ s16 unkEE;
-    /* 0x0F0 */ s16 unkF0;
+    /* 0x0E4 */ u16 swimTargetX;
+    /* 0x0E6 */ u16 swimTargetY;
+    /* 0x0E8 */ u16 swimTargetZ;
+    /* 0x0EA */ s16 swimTimeout;
+    /* 0x0EC */ s16 swimDeltaX;
+    /* 0x0EE */ s16 swimDeltaY;
+    /* 0x0F0 */ s16 swimDeltaZ;
     /* 0x0F2 */ s16 unkF2;
-    /* 0x0F4 */ s16 unkF4;
-    /* 0x0F6 */ s16 unkF6;
+    /* 0x0F4 */ s16 waypoint;
+    /* 0x0F6 */ s16 lives;
     /* 0x0F8 */ s32 workF8;
     /* 0x0FC */ s16 unkFC;
     /* 0x0FE */ s16 workFE;
@@ -2486,8 +2485,8 @@ typedef struct RelicKeeperFlierActor {
     /* 0x0DC */ void *message;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
-    /* 0x0E8 */ s16 unkE8;
-    /* 0x0EA */ s16 unkEA;
+    /* 0x0E8 */ s16 diveSpanX;
+    /* 0x0EA */ s16 diveSpanY;
     /* 0x0EC */ s32 workEC;
     /* 0x0F0 */ s32 workF0;
     /* 0x0F4 */ s32 workF4;
@@ -2509,11 +2508,11 @@ typedef struct SkullpionActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
+    /* 0x0DC */ s16 spinSpeed;
+    /* 0x0DE */ s16 spinTurned;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
-    /* 0x0E8 */ s16 unkE8;
+    /* 0x0E8 */ s16 colorPhase;
     /* 0x0EA */ s16 unkEA;
     /* 0x0EC */ s32 workEC;
     /* 0x0F0 */ s32 workF0;
@@ -2536,12 +2535,12 @@ typedef struct SteamKnightActor {
     /* 0x0D0 */ StageActor *ext1;
     /* 0x0D4 */ StageActor *workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
-    /* 0x0E0 */ s16 unkE0;
+    /* 0x0DC */ s16 stompsLeft;
+    /* 0x0DE */ s16 flashTimer;
+    /* 0x0E0 */ s16 target;
     /* 0x0E2 */ s16 unkE2;
-    /* 0x0E4 */ s16 unkE4;
-    /* 0x0E6 */ s16 unkE6;
+    /* 0x0E4 */ s16 spinTimer;
+    /* 0x0E6 */ s16 perchTimer;
     /* 0x0E8 */ s32 workE8;
     /* 0x0EC */ s32 workEC;
     /* 0x0F0 */ s32 workF0;
@@ -2583,7 +2582,7 @@ typedef struct TowerOfDeathActor {
 } TowerOfDeathActor;
 
 /* A255: kind 0x1AB, SC01_009 */
-typedef struct NpcActor {
+typedef struct CastleNpcActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
@@ -2596,8 +2595,8 @@ typedef struct NpcActor {
     /* 0x0EC */ s32 workEC;
     /* 0x0F0 */ s32 workF0;
     /* 0x0F4 */ s32 workF4;
-    /* 0x0F8 */ s16 unkF8;
-    /* 0x0FA */ s16 unkFA;
+    /* 0x0F8 */ s16 blinkTimer;
+    /* 0x0FA */ s16 faceYaw;
     /* 0x0FC */ s16 unkFC;
     /* 0x0FE */ s16 workFE;
     /* 0x100 */ s16 work100;
@@ -2606,7 +2605,7 @@ typedef struct NpcActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} NpcActor;
+} CastleNpcActor;
 
 /* A256: kind 0x360, SC03_007 */
 typedef struct MotherMinkuActor {
@@ -2621,10 +2620,10 @@ typedef struct MotherMinkuActor {
     /* 0x0E8 */ s32 workE8;
     /* 0x0EC */ s32 workEC;
     /* 0x0F0 */ s32 workF0;
-    /* 0x0F4 */ s16 unkF4;
-    /* 0x0F6 */ s16 unkF6;
-    /* 0x0F8 */ s16 unkF8;
-    /* 0x0FA */ s16 unkFA;
+    /* 0x0F4 */ s16 hitInWatch;
+    /* 0x0F6 */ s16 getUpHp;
+    /* 0x0F8 */ s16 returnState;
+    /* 0x0FA */ s16 hitCooldown;
     /* 0x0FC */ s16 unkFC;
     /* 0x0FE */ s16 workFE;
     /* 0x100 */ s16 work100;
@@ -2642,9 +2641,9 @@ typedef struct SoldierRampActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
-    /* 0x0E0 */ s16 unkE0;
+    /* 0x0DC */ s16 rampPos;
+    /* 0x0DE */ s16 rampRadius;
+    /* 0x0E0 */ s16 shotCount;
     /* 0x0E2 */ s16 unkE2;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
@@ -2669,12 +2668,12 @@ typedef struct BenActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
-    /* 0x0E0 */ s16 unkE0;
-    /* 0x0E2 */ s16 unkE2;
-    /* 0x0E4 */ s16 unkE4;
-    /* 0x0E6 */ s16 unkE6;
+    /* 0x0DC */ s16 easeBaseX;
+    /* 0x0DE */ s16 easeSpanX;
+    /* 0x0E0 */ s16 easeBaseY;
+    /* 0x0E2 */ s16 easeSpanY;
+    /* 0x0E4 */ s16 easeBaseZ;
+    /* 0x0E6 */ s16 easeSpanZ;
     /* 0x0E8 */ s32 workE8;
     /* 0x0EC */ s32 workEC;
     /* 0x0F0 */ s32 workF0;
@@ -2693,12 +2692,12 @@ typedef struct BenActor {
 /* A259: kind 0x2CE, SC06_024 */
 typedef struct BigMechActor {
 #include "actor_head.h"
-    /* 0x0CC */ s16 unkCC;
-    /* 0x0CE */ s16 unkCE;
-    /* 0x0D0 */ s16 unkD0;
-    /* 0x0D2 */ s16 unkD2;
-    /* 0x0D4 */ SpriteRec *workD4;
-    /* 0x0D8 */ SpriteRec *workD8;
+    /* 0x0CC */ s16 backColorR;
+    /* 0x0CE */ s16 backColorG;
+    /* 0x0D0 */ s16 backColorB;
+    /* 0x0D2 */ s16 backColorPart;
+    /* 0x0D4 */ Sprite *workD4;
+    /* 0x0D8 */ Sprite *workD8;
     /* 0x0DC */ void *message;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
@@ -2718,7 +2717,7 @@ typedef struct BigMechActor {
 } BigMechActor;
 
 /* A260: kind 0x337, SC04_016 */
-typedef struct CutsceneCastActor {
+typedef struct PrisonCastActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ StageActor *ext1;
@@ -2728,11 +2727,11 @@ typedef struct CutsceneCastActor {
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s16 unkE8;
-    /* 0x0EA */ s16 unkEA;
+    /* 0x0EA */ s16 walkSpeed;
     /* 0x0EC */ s32 workEC;
     /* 0x0F0 */ s32 workF0;
     /* 0x0F4 */ StageActor *workF4;
-    /* 0x0F8 */ StageActor *workF8;
+    /* 0x0F8 */ void *workF8;         /* an actor at set-up, then a queued script (CutsceneCastApplyCues) */
     /* 0x0FC */ s16 unkFC;
     /* 0x0FE */ s16 workFE;
     /* 0x100 */ s16 work100;
@@ -2741,10 +2740,10 @@ typedef struct CutsceneCastActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} CutsceneCastActor;
+} PrisonCastActor;
 
 /* A262: kind 0x80, SC02_011 */
-typedef struct SetPieceActor {
+typedef struct RootrickActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ StageActor *ext1;
@@ -2766,7 +2765,7 @@ typedef struct SetPieceActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} SetPieceActor;
+} RootrickActor;
 
 /* A263: kind 0x2CD, SC06_025 */
 typedef struct TopoActor {
@@ -2775,8 +2774,8 @@ typedef struct TopoActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
+    /* 0x0DC */ s16 leapIndex;
+    /* 0x0DE */ s16 leapPad;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
@@ -2845,14 +2844,14 @@ typedef struct TowerOfDeathSegmentActor {
 } TowerOfDeathSegmentActor;
 
 /* A274: kind 0x110, SC02_011 */
-typedef struct SealedObjectActor {
+typedef struct EarthScrollActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
+    /* 0x0DC */ s16 shrinkX;
+    /* 0x0DE */ s16 shrinkY;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
@@ -2868,10 +2867,10 @@ typedef struct SealedObjectActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} SealedObjectActor;
+} EarthScrollActor;
 
 /* A275: kind 0x16, SC01_084 */
-typedef struct RampTargetActor {
+typedef struct TowerBellActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -2893,7 +2892,7 @@ typedef struct RampTargetActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} RampTargetActor;
+} TowerBellActor;
 
 /* A278: kind 0x25A, SC06_000 */
 typedef struct SurfaceLevelActor {
@@ -2903,7 +2902,7 @@ typedef struct SurfaceLevelActor {
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
-    /* 0x0E0 */ s16 unkE0;
+    /* 0x0E0 */ s16 shakeTimer;
     /* 0x0E2 */ s16 unkE2;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
@@ -2953,10 +2952,10 @@ typedef struct MagicianChargerActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ u16 unkDE;
+    /* 0x0DC */ s16 attackSprite;
+    /* 0x0DE */ u16 tumbleSpeed;
     /* 0x0E0 */ s32 workE0;
-    /* 0x0E4 */ s16 unkE4;
+    /* 0x0E4 */ s16 puffDelay;
     /* 0x0E6 */ s16 unkE6;
     /* 0x0E8 */ s32 workE8;
     /* 0x0EC */ s32 workEC;
@@ -2984,12 +2983,12 @@ typedef struct TowerOfDeathFaceBeamActor {
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
-    /* 0x0EC */ s16 unkEC;
-    /* 0x0EE */ s16 unkEE;
-    /* 0x0F0 */ s16 unkF0;
-    /* 0x0F2 */ s16 unkF2;
-    /* 0x0F4 */ s16 unkF4;
-    /* 0x0F6 */ s16 unkF6;
+    /* 0x0EC */ s16 boxMinX;
+    /* 0x0EE */ s16 boxMaxX;
+    /* 0x0F0 */ s16 boxMinY;
+    /* 0x0F2 */ s16 boxMaxY;
+    /* 0x0F4 */ s16 boxMinZ;
+    /* 0x0F6 */ s16 boxMaxZ;
     /* 0x0F8 */ s32 workF8;
     /* 0x0FC */ s16 unkFC;
     /* 0x0FE */ s16 workFE;
@@ -3005,8 +3004,8 @@ typedef struct TowerOfDeathFaceBeamActor {
 typedef struct FrostDragonBeamActor {
 #include "actor_head.h"
     /* 0x0CC */ ModelObj *ext0;
-    /* 0x0D0 */ SpriteRec *ext1;
-    /* 0x0D4 */ SpriteRec *workD4;
+    /* 0x0D0 */ Sprite *ext1;
+    /* 0x0D4 */ Sprite *workD4;
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
     /* 0x0E0 */ s32 workE0;
@@ -3027,7 +3026,7 @@ typedef struct FrostDragonBeamActor {
 } FrostDragonBeamActor;
 
 /* A286: kind 0x361, SC05_017 */
-typedef struct RouteWalkerC12Actor {
+typedef struct TimCh5Actor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -3049,18 +3048,18 @@ typedef struct RouteWalkerC12Actor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} RouteWalkerC12Actor;
+} TimCh5Actor;
 
 /* A288: kind 0x1DF, SC03_117 */
-typedef struct Crest4Actor {
+typedef struct FireCrestActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
-    /* 0x0D0 */ SpriteRec *ext1;
+    /* 0x0D0 */ Sprite *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
-    /* 0x0E0 */ u16 unkE0;
-    /* 0x0E2 */ s16 unkE2;
+    /* 0x0E0 */ u16 glowCount;
+    /* 0x0E2 */ s16 riseDone;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
     /* 0x0EC */ s32 workEC;
@@ -3075,7 +3074,7 @@ typedef struct Crest4Actor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} Crest4Actor;
+} FireCrestActor;
 
 /* A289: kind 0x375, SC01_001 */
 typedef struct ArrivalActor {
@@ -3085,7 +3084,7 @@ typedef struct ArrivalActor {
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ u16 unkDE;
+    /* 0x0DE */ u16 dustTimer;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
@@ -3104,7 +3103,7 @@ typedef struct ArrivalActor {
 } ArrivalActor;
 
 /* A290: kind 0x372, SC05_017 */
-typedef struct PostWorkerActor {
+typedef struct WidCh5Actor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -3126,10 +3125,10 @@ typedef struct PostWorkerActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} PostWorkerActor;
+} WidCh5Actor;
 
 /* A292: kind 0x37F, SC07_001 */
-typedef struct TowerChargerActor {
+typedef struct DarkLuminaChargerActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -3151,10 +3150,10 @@ typedef struct TowerChargerActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} TowerChargerActor;
+} DarkLuminaChargerActor;
 
 /* A294: kind 0x368, SC05_017 */
-typedef struct RouteWalkerActor {
+typedef struct MintCh5Actor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -3176,7 +3175,7 @@ typedef struct RouteWalkerActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} RouteWalkerActor;
+} MintCh5Actor;
 
 /* A295: kind 0x2DB, SC05_010 */
 typedef struct QueenAntCoreActor {
@@ -3185,8 +3184,8 @@ typedef struct QueenAntCoreActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
+    /* 0x0DC */ s16 colorPhase;
+    /* 0x0DE */ s16 glowPhase;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
@@ -3211,7 +3210,7 @@ typedef struct RippleMeshActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
+    /* 0x0DC */ s16 wavePhase;
     /* 0x0DE */ s16 unkDE;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
@@ -3231,7 +3230,7 @@ typedef struct RippleMeshActor {
 } RippleMeshActor;
 
 /* A301: kind 0x17A, SC03_124 */
-typedef struct Choice56NpcActor {
+typedef struct MayorGovernCh3Actor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -3253,7 +3252,7 @@ typedef struct Choice56NpcActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} Choice56NpcActor;
+} MayorGovernCh3Actor;
 
 /* A302: kind 0x389, SC06_006 */
 typedef struct CastPartActor {
@@ -3281,7 +3280,7 @@ typedef struct CastPartActor {
 } CastPartActor;
 
 /* A308: kind 0x336, SC03_114 */
-typedef struct SceneCastActor {
+typedef struct ThroneRoomCastActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ StageActor *ext1;
@@ -3303,10 +3302,10 @@ typedef struct SceneCastActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} SceneCastActor;
+} ThroneRoomCastActor;
 
 /* A309: kinds 0x2E8, 0x371, SC04_020, SC05_018 */
-typedef struct DoorErrandActor {
+typedef struct ForesCh4Actor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -3328,7 +3327,7 @@ typedef struct DoorErrandActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} DoorErrandActor;
+} ForesCh4Actor;
 
 /* A312: kind 0x42, SC02_005 */
 typedef struct SteamKnightArmActor {
@@ -3337,9 +3336,9 @@ typedef struct SteamKnightArmActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
-    /* 0x0E0 */ s16 unkE0;
+    /* 0x0DC */ s16 retractFromX;
+    /* 0x0DE */ s16 retractFromY;
+    /* 0x0E0 */ s16 retractFromZ;
     /* 0x0E2 */ s16 unkE2;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
@@ -3358,7 +3357,7 @@ typedef struct SteamKnightArmActor {
 } SteamKnightArmActor;
 
 /* A314: kind 0x9B, SC03_001 */
-typedef struct LoopWalkerActor {
+typedef struct TimCh2Actor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -3380,12 +3379,12 @@ typedef struct LoopWalkerActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} LoopWalkerActor;
+} TimCh2Actor;
 
 /* A315: kind 0x3D3, SC06_029 */
 typedef struct OutroSwirlActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
+    /* 0x0CC */ Sprite *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
@@ -3408,7 +3407,7 @@ typedef struct OutroSwirlActor {
 } OutroSwirlActor;
 
 /* A317: kind 0x17B, SC03_124 */
-typedef struct SceneNpcActor {
+typedef struct HoteloActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -3430,13 +3429,13 @@ typedef struct SceneNpcActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} SceneNpcActor;
+} HoteloActor;
 
 /* A319: kind 0x308, SC03_024 */
 typedef struct StandInActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
-    /* 0x0D0 */ SpriteRec *ext1;
+    /* 0x0CC */ Sprite *ext0;
+    /* 0x0D0 */ Sprite *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ void *workD8;
     /* 0x0DC */ void *message;
@@ -3464,7 +3463,7 @@ typedef struct HopperChaseActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
+    /* 0x0DC */ s16 moveHeading;
     /* 0x0DE */ s16 unkDE;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
@@ -3484,7 +3483,7 @@ typedef struct HopperChaseActor {
 } HopperChaseActor;
 
 /* A325: kind 0x1A5, SC03_124 */
-typedef struct NightNpcActor {
+typedef struct TowstActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -3506,10 +3505,10 @@ typedef struct NightNpcActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} NightNpcActor;
+} TowstActor;
 
 /* A326: kind 0x2FB, SC03_024 */
-typedef struct SceneHostActor {
+typedef struct GingerelleActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -3531,10 +3530,10 @@ typedef struct SceneHostActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} SceneHostActor;
+} GingerelleActor;
 
 /* A327: kind 0x8, SC01_077 */
-typedef struct GlowFlierActor {
+typedef struct ButterflyActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
@@ -3550,17 +3549,17 @@ typedef struct GlowFlierActor {
     /* 0x0F8 */ s32 workF8;
     /* 0x0FC */ s16 unkFC;
     /* 0x0FE */ s16 workFE;
-    /* 0x100 */ u8 unk100;
+    /* 0x100 */ u8 waypoint;
     /* 0x101 */ u8 unk101;
     /* 0x102 */ s16 work102;
     /* 0x104 */ s16 work104;
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} GlowFlierActor;
+} ButterflyActor;
 
 /* A329: kind 0x96, SC03_002 */
-typedef struct Npc15Actor {
+typedef struct ForesCh2Actor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -3583,7 +3582,7 @@ typedef struct Npc15Actor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} Npc15Actor;
+} ForesCh2Actor;
 
 /* A332: kind 0x33C, SC06_033 */
 typedef struct BreakableActor {
@@ -3611,7 +3610,7 @@ typedef struct BreakableActor {
 } BreakableActor;
 
 /* A333: kind 0x4A, SC07_002 */
-typedef struct DrawnPieceActor {
+typedef struct BinchoFieldPieceActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ ModelObj *ext1;
@@ -3619,9 +3618,9 @@ typedef struct DrawnPieceActor {
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
     /* 0x0E0 */ s32 workE0;
-    /* 0x0E4 */ s16 unkE4;
-    /* 0x0E6 */ s16 unkE6;
-    /* 0x0E8 */ u16 unkE8;
+    /* 0x0E4 */ s16 scrollA;
+    /* 0x0E6 */ s16 scrollB;
+    /* 0x0E8 */ u16 bobPhase;
     /* 0x0EA */ s16 unkEA;
     /* 0x0EC */ s32 workEC;
     /* 0x0F0 */ s32 workF0;
@@ -3635,12 +3634,12 @@ typedef struct DrawnPieceActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} DrawnPieceActor;
+} BinchoFieldPieceActor;
 
 /* A334: kind 0x200, SC04_011 */
 typedef struct FrostDragonSegmentActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
+    /* 0x0CC */ Sprite *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
@@ -3663,7 +3662,7 @@ typedef struct FrostDragonSegmentActor {
 } FrostDragonSegmentActor;
 
 /* A336: kind 0x9, SC01_080 */
-typedef struct LiftA336Actor {
+typedef struct SpiralTowerLiftActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
@@ -3677,7 +3676,7 @@ typedef struct LiftA336Actor {
     /* 0x0F0 */ s32 workF0;
     /* 0x0F4 */ s32 workF4;
     /* 0x0F8 */ s32 workF8;
-    /* 0x0FC */ u8 unkFC;
+    /* 0x0FC */ u8 floorSink;
     /* 0x0FD */ u8 unkFD;
     /* 0x0FE */ s16 workFE;
     /* 0x100 */ s16 work100;
@@ -3686,10 +3685,10 @@ typedef struct LiftA336Actor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} LiftA336Actor;
+} SpiralTowerLiftActor;
 
 /* A338: kind 0xAE, SC03_028 */
-typedef struct CarrierActor {
+typedef struct BucketActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ StageActor *ext1;
@@ -3711,7 +3710,7 @@ typedef struct CarrierActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} CarrierActor;
+} BucketActor;
 
 /* A339: kind 0x60, SC02_005 */
 typedef struct SteamKnightDebrisActor {
@@ -3745,7 +3744,7 @@ typedef struct LiftFxActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
+    /* 0x0DC */ s16 sparkIndex;
     /* 0x0DE */ s16 unkDE;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
@@ -3765,7 +3764,7 @@ typedef struct LiftFxActor {
 } LiftFxActor;
 
 /* A346: kind 0xAF, SC02_017 */
-typedef struct ToppleObjectActor {
+typedef struct TwinpeakTreeActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -3774,10 +3773,10 @@ typedef struct ToppleObjectActor {
     /* 0x0DC */ void *message;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ u8 *workE4;
-    /* 0x0E8 */ s16 unkE8;
+    /* 0x0E8 */ s16 poseFrames;
     /* 0x0EA */ s16 unkEA;
     /* 0x0EC */ s32 workEC;
-    /* 0x0F0 */ s16 unkF0;
+    /* 0x0F0 */ s16 poseStop;
     /* 0x0F2 */ s16 unkF2;
     /* 0x0F4 */ s32 workF4;
     /* 0x0F8 */ s32 workF8;
@@ -3789,20 +3788,20 @@ typedef struct ToppleObjectActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} ToppleObjectActor;
+} TwinpeakTreeActor;
 
 /* A347: kind 0x204, SC05_008 */
 typedef struct RideCartActor {
 #include "actor_head.h"
-    /* 0x0CC */ s16 unkCC;
-    /* 0x0CE */ s16 unkCE;
-    /* 0x0D0 */ s16 unkD0;
-    /* 0x0D2 */ s16 unkD2;
+    /* 0x0CC */ s16 backColorR;
+    /* 0x0CE */ s16 backColorG;
+    /* 0x0D0 */ s16 backColorB;
+    /* 0x0D2 */ s16 backColorPart;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
-    /* 0x0E0 */ s16 unkE0;
-    /* 0x0E2 */ s16 unkE2;
+    /* 0x0E0 */ s16 lastStickY;
+    /* 0x0E2 */ s16 lastStickX;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
     /* 0x0EC */ s32 workEC;
@@ -3828,10 +3827,10 @@ typedef struct QuakeSceneActor {
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
     /* 0x0E0 */ s16 unkE0;
-    /* 0x0E2 */ u16 unkE2;
-    /* 0x0E4 */ u16 unkE4;
-    /* 0x0E6 */ u16 unkE6;
-    /* 0x0E8 */ u16 unkE8;
+    /* 0x0E2 */ u16 tipSpeed;
+    /* 0x0E4 */ u16 dustTimer;
+    /* 0x0E6 */ u16 shakeTimer;
+    /* 0x0E8 */ u16 shakeTime;
     /* 0x0EA */ s16 unkEA;
     /* 0x0EC */ s32 workEC;
     /* 0x0F0 */ s32 workF0;
@@ -3848,7 +3847,7 @@ typedef struct QuakeSceneActor {
 } QuakeSceneActor;
 
 /* A349: kind 0x4B, SC07_002 */
-typedef struct ShardHostActor {
+typedef struct BinchoPedestalActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -3861,7 +3860,7 @@ typedef struct ShardHostActor {
     /* 0x0EC */ s32 workEC;
     /* 0x0F0 */ s32 workF0;
     /* 0x0F4 */ s16 unkF4;
-    /* 0x0F6 */ u8 unkF6;
+    /* 0x0F6 */ u8 whiteLevel;
     /* 0x0F7 */ u8 unkF7;
     /* 0x0F8 */ s32 workF8;
     /* 0x0FC */ s16 unkFC;
@@ -3872,13 +3871,13 @@ typedef struct ShardHostActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} ShardHostActor;
+} BinchoPedestalActor;
 
 /* A350: kind 0x33D, SC02_031 */
-typedef struct Crest5Actor {
+typedef struct WindCrestSteamwoodActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
-    /* 0x0D0 */ SpriteRec *ext1;
+    /* 0x0CC */ Sprite *ext0;
+    /* 0x0D0 */ Sprite *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
@@ -3897,12 +3896,12 @@ typedef struct Crest5Actor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} Crest5Actor;
+} WindCrestSteamwoodActor;
 
 /* A351: kind 0x4E, SC02_005 */
 typedef struct SteamKnightCoreActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
+    /* 0x0CC */ Sprite *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
@@ -3925,7 +3924,7 @@ typedef struct SteamKnightCoreActor {
 } SteamKnightCoreActor;
 
 /* A352: kind 0x385, SC05_011 */
-typedef struct SceneCastA352Actor {
+typedef struct OverlookCastActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ StageActor *ext1;
@@ -3947,7 +3946,7 @@ typedef struct SceneCastA352Actor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} SceneCastA352Actor;
+} OverlookCastActor;
 
 /* A353: kind 0x346, SC06_024 */
 typedef struct RisingLiftActor {
@@ -3989,7 +3988,7 @@ typedef struct RibsonActor {
     /* 0x0F0 */ s32 workF0;
     /* 0x0F4 */ s32 workF4;
     /* 0x0F8 */ s16 unkF8;
-    /* 0x0FA */ s16 unkFA;
+    /* 0x0FA */ s16 sceneCommand;
     /* 0x0FC */ s16 unkFC;
     /* 0x0FE */ s16 workFE;
     /* 0x100 */ s16 work100;
@@ -4001,7 +4000,7 @@ typedef struct RibsonActor {
 } RibsonActor;
 
 /* A355: kind 0x1A6, SC03_092 */
-typedef struct BandNpcActor {
+typedef struct MannickActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
@@ -4023,10 +4022,10 @@ typedef struct BandNpcActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} BandNpcActor;
+} MannickActor;
 
 /* A358: kind 0x328, SC07_000 */
-typedef struct PreludeChaserActor {
+typedef struct DarkLuminaChaserActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ StageActor *ext1;
@@ -4048,7 +4047,7 @@ typedef struct PreludeChaserActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} PreludeChaserActor;
+} DarkLuminaChaserActor;
 
 /* A359: kind 0x2F0, SC06_022 */
 typedef struct BreakableCrateActor {
@@ -4076,7 +4075,7 @@ typedef struct BreakableCrateActor {
 } BreakableCrateActor;
 
 /* A360: kind 0xAA, SC03_001 */
-typedef struct Npc30Actor {
+typedef struct MayorGovernCh2Actor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -4095,11 +4094,11 @@ typedef struct Npc30Actor {
     /* 0x100 */ s16 work100;
     /* 0x102 */ s16 work102;
     /* 0x104 */ u8 unk104;
-    /* 0x105 */ u8 unk105;
+    /* 0x105 */ u8 returnState;
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} Npc30Actor;
+} MayorGovernCh2Actor;
 
 /* A361: kind 0x19B, SC03_112 */
 typedef struct MachinePartActor {
@@ -4119,7 +4118,7 @@ typedef struct MachinePartActor {
     /* 0x0FC */ s16 unkFC;
     /* 0x0FE */ s16 workFE;
     /* 0x100 */ s16 work100;
-    /* 0x102 */ u8 unk102;
+    /* 0x102 */ u8 wasStoodOn;
     /* 0x103 */ u8 unk103;
     /* 0x104 */ s16 work104;
     /* 0x106 */ s16 work106;
@@ -4153,10 +4152,10 @@ typedef struct ArenaRuinActor {
 } ArenaRuinActor;
 
 /* A365: kind 0x147, SC03_006 */
-typedef struct Crest3ShiftActor {
+typedef struct WaterCrestSomnolentActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
-    /* 0x0D0 */ SpriteRec *ext1;
+    /* 0x0CC */ Sprite *ext0;
+    /* 0x0D0 */ Sprite *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
@@ -4175,10 +4174,10 @@ typedef struct Crest3ShiftActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} Crest3ShiftActor;
+} WaterCrestSomnolentActor;
 
 /* A368: kind 0x17E, SC03_124 */
-typedef struct SpotNpcActor {
+typedef struct FatherWhiteCh3Actor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
@@ -4200,7 +4199,7 @@ typedef struct SpotNpcActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} SpotNpcActor;
+} FatherWhiteCh3Actor;
 
 /* A369: kind 0xCD, SC03_011 */
 typedef struct BurstSceneActor {
@@ -4212,7 +4211,7 @@ typedef struct BurstSceneActor {
     /* 0x0DC */ void *message;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
-    /* 0x0E8 */ s16 unkE8;
+    /* 0x0E8 */ s16 burstDone;
     /* 0x0EA */ s16 unkEA;
     /* 0x0EC */ s32 workEC;
     /* 0x0F0 */ s32 workF0;
@@ -4229,13 +4228,13 @@ typedef struct BurstSceneActor {
 } BurstSceneActor;
 
 /* A377: kind 0xB5, SC02_017 */
-typedef struct TurnTopActor {
+typedef struct PivotPlatformActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
+    /* 0x0DC */ s16 turnSpeed;
     /* 0x0DE */ s16 unkDE;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
@@ -4252,13 +4251,13 @@ typedef struct TurnTopActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} TurnTopActor;
+} PivotPlatformActor;
 
 /* A378: kind 0x2F7, SC05_010 */
-typedef struct ExitCrestActor {
+typedef struct WindCrestMinesActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
-    /* 0x0D0 */ SpriteRec *ext1;
+    /* 0x0CC */ Sprite *ext0;
+    /* 0x0D0 */ Sprite *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
@@ -4277,7 +4276,7 @@ typedef struct ExitCrestActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} ExitCrestActor;
+} WindCrestMinesActor;
 
 /* A383: kind 0x56, SC02_005 */
 typedef struct SteamKnightSummonRingActor {
@@ -4330,14 +4329,14 @@ typedef struct TubeRingControllerActor {
 } TubeRingControllerActor;
 
 /* A385: kind 0xF4, SC02_016 */
-typedef struct CrossHazardActor {
+typedef struct LightningBugActor {
 #include "actor_head.h"
     /* 0x0CC */ Prop *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
+    /* 0x0DC */ s16 topY;
+    /* 0x0DE */ s16 bottomY;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
@@ -4353,7 +4352,7 @@ typedef struct CrossHazardActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} CrossHazardActor;
+} LightningBugActor;
 
 /* A386: kind 0x90, SC03_007 */
 typedef struct BeePlantChaseActor {
@@ -4362,7 +4361,7 @@ typedef struct BeePlantChaseActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
+    /* 0x0DC */ s16 watchCount;
     /* 0x0DE */ s16 unkDE;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
@@ -4382,7 +4381,7 @@ typedef struct BeePlantChaseActor {
 } BeePlantChaseActor;
 
 /* A387: kind 0x298, SC01_077 */
-typedef struct RollerActor {
+typedef struct RollingLogActor {
 #include "actor_head.h"
     /* 0x0CC */ ModelObj *ext0;
     /* 0x0D0 */ void *ext1;
@@ -4404,10 +4403,10 @@ typedef struct RollerActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} RollerActor;
+} RollingLogActor;
 
 /* A388: kind 0xEF, SC03_029 */
-typedef struct OpeningWalkerActor {
+typedef struct LenoTwinpeakActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
@@ -4428,12 +4427,12 @@ typedef struct OpeningWalkerActor {
     /* 0x104 */ s16 work104;
     /* 0x106 */ s16 work106;
     /* 0x108 */ u8 unk108;
-    /* 0x109 */ u8 unk109;
+    /* 0x109 */ u8 thrownTimer;
     /* 0x10A */ s16 work10A;
-} OpeningWalkerActor;
+} LenoTwinpeakActor;
 
 /* A389: kind 0x246, SC04_000 */
-typedef struct ItemTakerActor {
+typedef struct EyeDoorActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ Prop *ext1;
@@ -4455,7 +4454,7 @@ typedef struct ItemTakerActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} ItemTakerActor;
+} EyeDoorActor;
 
 /* A390: kind 0x27C, SC05_010 */
 typedef struct QueenAntBodyHitBoxActor {
@@ -4465,7 +4464,7 @@ typedef struct QueenAntBodyHitBoxActor {
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
+    /* 0x0DE */ s16 glowPhase;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
@@ -4484,10 +4483,10 @@ typedef struct QueenAntBodyHitBoxActor {
 } QueenAntBodyHitBoxActor;
 
 /* A391: kind 0x23A, SC03_117 */
-typedef struct Crest4RiseFxActor {
+typedef struct FireCrestRiseFxActor {
 #include "actor_head.h"
     /* 0x0CC */ ModelObj *ext0;
-    /* 0x0D0 */ SpriteRec *ext1;
+    /* 0x0D0 */ Sprite *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
@@ -4506,10 +4505,10 @@ typedef struct Crest4RiseFxActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} Crest4RiseFxActor;
+} FireCrestRiseFxActor;
 
 /* A392: kind 0x130, SC07_002 */
-typedef struct PieceOrbiterActor {
+typedef struct BinchoDiamondActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
@@ -4517,9 +4516,9 @@ typedef struct PieceOrbiterActor {
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
     /* 0x0E0 */ s32 workE0;
-    /* 0x0E4 */ u16 unkE4;
-    /* 0x0E6 */ u16 unkE6;
-    /* 0x0E8 */ u16 unkE8;
+    /* 0x0E4 */ u16 orbitYaw;
+    /* 0x0E6 */ u16 orbitTilt;
+    /* 0x0E8 */ u16 orbitSpeed;
     /* 0x0EA */ s16 unkEA;
     /* 0x0EC */ s32 workEC;
     /* 0x0F0 */ s32 workF0;
@@ -4533,10 +4532,10 @@ typedef struct PieceOrbiterActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} PieceOrbiterActor;
+} BinchoDiamondActor;
 
 /* A398: kind 0xA1, SC03_001 */
-typedef struct DoorPartnerNpcActor {
+typedef struct MrLandsCh2Actor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -4558,10 +4557,10 @@ typedef struct DoorPartnerNpcActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} DoorPartnerNpcActor;
+} MrLandsCh2Actor;
 
 /* A402: kind 0x37C, SC05_018 */
-typedef struct RoadEventNpcActor {
+typedef struct MrLandsCh5Actor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -4583,7 +4582,7 @@ typedef struct RoadEventNpcActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} RoadEventNpcActor;
+} MrLandsCh5Actor;
 
 /* A404: kind 0x15, SC01_084 */
 typedef struct HangingTargetActor {
@@ -4592,8 +4591,8 @@ typedef struct HangingTargetActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ u16 unkDE;
+    /* 0x0DC */ s16 bobPhase;
+    /* 0x0DE */ u16 homeY;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
@@ -4639,7 +4638,7 @@ typedef struct DoorTalkerActor {
 /* A408: kind 0x23B, SC04_015 */
 typedef struct FirePointActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
+    /* 0x0CC */ Sprite *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
@@ -4687,7 +4686,7 @@ typedef struct DrainHubActor {
 } DrainHubActor;
 
 /* A412: kind 0x22C, SC04_015 */
-typedef struct EntryEventTalkerActor {
+typedef struct MrsGovernCh4Actor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
@@ -4709,7 +4708,7 @@ typedef struct EntryEventTalkerActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} EntryEventTalkerActor;
+} MrsGovernCh4Actor;
 
 /* A413: kinds 0xB2, 0xB6, SC03_028 */
 typedef struct ArenaFeederActor {
@@ -4719,7 +4718,7 @@ typedef struct ArenaFeederActor {
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
+    /* 0x0DE */ s16 wakeMinute;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
@@ -4745,7 +4744,7 @@ typedef struct ArenaFeederCActor {
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
+    /* 0x0DE */ s16 wakeMinute;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
@@ -4770,7 +4769,7 @@ typedef struct BeePlantAmbushActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ u16 unkDC;
+    /* 0x0DC */ u16 watchCount;
     /* 0x0DE */ s16 unkDE;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
@@ -4790,10 +4789,10 @@ typedef struct BeePlantAmbushActor {
 } BeePlantAmbushActor;
 
 /* A419: kind 0x141, SC02_031 */
-typedef struct Crest2Actor {
+typedef struct EarthCrestActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
-    /* 0x0D0 */ SpriteRec *ext1;
+    /* 0x0CC */ Sprite *ext0;
+    /* 0x0D0 */ Sprite *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
@@ -4812,7 +4811,7 @@ typedef struct Crest2Actor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} Crest2Actor;
+} EarthCrestActor;
 
 /* A432: kind 0x26, SC01_084 */
 typedef struct SphereBatRampActor {
@@ -4821,10 +4820,10 @@ typedef struct SphereBatRampActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
+    /* 0x0DC */ s16 rampPos;
     /* 0x0DE */ s16 unkDE;
-    /* 0x0E0 */ s16 unkE0;
-    /* 0x0E2 */ s16 unkE2;
+    /* 0x0E0 */ s16 hitDone;
+    /* 0x0E2 */ s16 bobPhase;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
     /* 0x0EC */ s32 workEC;
@@ -4892,7 +4891,7 @@ typedef struct EnemyLiftActor {
 } EnemyLiftActor;
 
 /* A440: kinds 0x22F, 0x231, 0x232, SC04_015 */
-typedef struct PathTalker13AActor {
+typedef struct PathTalkerActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
@@ -4914,7 +4913,7 @@ typedef struct PathTalker13AActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} PathTalker13AActor;
+} PathTalkerActor;
 
 /* A445: kind 0xE2, SC03_030 */
 typedef struct DropHazardActor {
@@ -4967,7 +4966,7 @@ typedef struct HubArmActor {
 } HubArmActor;
 
 /* A454: kind 0x24D, SC03_013 */
-typedef struct StoryActor {
+typedef struct FakeFilletActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
@@ -4989,7 +4988,7 @@ typedef struct StoryActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} StoryActor;
+} FakeFilletActor;
 
 /* A468: kind 0x75, SC02_005 */
 typedef struct DefeatFlashActor {
@@ -5006,7 +5005,7 @@ typedef struct DefeatFlashActor {
     /* 0x0F0 */ s32 workF0;
     /* 0x0F4 */ s32 workF4;
     /* 0x0F8 */ s32 workF8;
-    /* 0x0FC */ u8 unkFC;
+    /* 0x0FC */ u8 whiteLevel;
     /* 0x0FD */ u8 unkFD;
     /* 0x0FE */ s16 workFE;
     /* 0x100 */ s16 work100;
@@ -5018,7 +5017,7 @@ typedef struct DefeatFlashActor {
 } DefeatFlashActor;
 
 /* A472: kind 0x18E, SC03_111 */
-typedef struct HourOpenObjActor {
+typedef struct MisteriaActor {
 #include "actor_head.h"
     /* 0x0CC */ ModelObj *ext0;
     /* 0x0D0 */ void *ext1;
@@ -5040,7 +5039,7 @@ typedef struct HourOpenObjActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} HourOpenObjActor;
+} MisteriaActor;
 
 /* A480: kind 0x2D5, SC06_024 */
 typedef struct MechShellActor {
@@ -5075,9 +5074,9 @@ typedef struct Valve9BurstActor {
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
-    /* 0x0E0 */ s16 unkE0;
-    /* 0x0E2 */ u16 unkE2;
-    /* 0x0E4 */ s16 unkE4;
+    /* 0x0E0 */ s16 propTimer;
+    /* 0x0E2 */ u16 shakeTimer;
+    /* 0x0E4 */ s16 shakeTime;
     /* 0x0E6 */ s16 unkE6;
     /* 0x0E8 */ s32 workE8;
     /* 0x0EC */ s32 workEC;
@@ -5095,7 +5094,7 @@ typedef struct Valve9BurstActor {
 } Valve9BurstActor;
 
 /* A490: kind 0x148, SC03_002 */
-typedef struct Visitor266Actor {
+typedef struct JonRoadActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -5117,10 +5116,10 @@ typedef struct Visitor266Actor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} Visitor266Actor;
+} JonRoadActor;
 
 /* A494: kind 0x284, SC03_011 */
-typedef struct SceneHost3CAActor {
+typedef struct ForesSteamwoodCh5Actor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
@@ -5142,10 +5141,10 @@ typedef struct SceneHost3CAActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} SceneHost3CAActor;
+} ForesSteamwoodCh5Actor;
 
 /* A500: kind 0x5E, SC02_005 */
-typedef struct SteamKnightDropActor {
+typedef struct ChandelierActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ ModelObj *ext1;
@@ -5167,7 +5166,7 @@ typedef struct SteamKnightDropActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} SteamKnightDropActor;
+} ChandelierActor;
 
 /* A506: kind 0x2CF, SC06_014 */
 typedef struct PressActor {
@@ -5201,9 +5200,9 @@ typedef struct PropTrailActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
-    /* 0x0E0 */ s16 unkE0;
+    /* 0x0DC */ s16 trailWait0;
+    /* 0x0DE */ s16 trailWait1;
+    /* 0x0E0 */ s16 trailWait2;
     /* 0x0E2 */ s16 unkE2;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
@@ -5222,7 +5221,7 @@ typedef struct PropTrailActor {
 } PropTrailActor;
 
 /* A516: kind 0xAD, SC03_001 */
-typedef struct Npc36Actor {
+typedef struct JonStocksActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -5244,10 +5243,10 @@ typedef struct Npc36Actor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} Npc36Actor;
+} JonStocksActor;
 
 /* A521: kind 0x1E5, SC03_013 */
-typedef struct FlagActor {
+typedef struct ValveHandleActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -5269,7 +5268,7 @@ typedef struct FlagActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} FlagActor;
+} ValveHandleActor;
 
 /* A537: kind 0xB, SC01_080 */
 typedef struct TwinGlowActor {
@@ -5284,8 +5283,8 @@ typedef struct TwinGlowActor {
     /* 0x0E8 */ s32 workE8;
     /* 0x0EC */ s32 workEC;
     /* 0x0F0 */ s32 workF0;
-    /* 0x0F4 */ SpriteRec *workF4;
-    /* 0x0F8 */ SpriteRec *workF8;
+    /* 0x0F4 */ Sprite *workF4;
+    /* 0x0F8 */ Sprite *workF8;
     /* 0x0FC */ s16 unkFC;
     /* 0x0FE */ s16 workFE;
     /* 0x100 */ s16 work100;
@@ -5297,14 +5296,14 @@ typedef struct TwinGlowActor {
 } TwinGlowActor;
 
 /* A538: kind 0x76, SC03_007 */
-typedef struct FollowLenoActor {
+typedef struct LenoWoodsActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
+    /* 0x0DC */ s16 homeX;
+    /* 0x0DE */ s16 homeZ;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
@@ -5313,7 +5312,7 @@ typedef struct FollowLenoActor {
     /* 0x0F4 */ s32 workF4;
     /* 0x0F8 */ s32 workF8;
     /* 0x0FC */ s16 unkFC;
-    /* 0x0FE */ u8 unkFE;
+    /* 0x0FE */ u8 route;
     /* 0x0FF */ u8 unkFF;
     /* 0x100 */ s16 work100;
     /* 0x102 */ s16 work102;
@@ -5321,20 +5320,20 @@ typedef struct FollowLenoActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} FollowLenoActor;
+} LenoWoodsActor;
 
 /* A541: kind 0x333, SC03_116 */
-typedef struct BarrierActor {
+typedef struct RuinsDoorActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
-    /* 0x0E0 */ s16 unkE0;
-    /* 0x0E2 */ s16 unkE2;
-    /* 0x0E4 */ s16 unkE4;
-    /* 0x0E6 */ s16 unkE6;
+    /* 0x0E0 */ s16 backColorR;
+    /* 0x0E2 */ s16 backColorG;
+    /* 0x0E4 */ s16 backColorB;
+    /* 0x0E6 */ s16 backColorPart;
     /* 0x0E8 */ s32 workE8;
     /* 0x0EC */ s32 workEC;
     /* 0x0F0 */ s32 workF0;
@@ -5348,7 +5347,7 @@ typedef struct BarrierActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} BarrierActor;
+} RuinsDoorActor;
 
 /* A542: kind 0x2D3, SC04_010 */
 typedef struct OrbSwitchActor {
@@ -5376,7 +5375,7 @@ typedef struct OrbSwitchActor {
 } OrbSwitchActor;
 
 /* A546: kind 0x100, SC02_017 */
-typedef struct TopplerBaseActor {
+typedef struct TwinpeakTreeStumpActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -5398,16 +5397,16 @@ typedef struct TopplerBaseActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} TopplerBaseActor;
+} TwinpeakTreeStumpActor;
 
 /* A552: kind 0x86, SC03_023 */
-typedef struct FollowLenoA552Actor {
+typedef struct LenoGraveyardActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
+    /* 0x0DC */ s16 homeX;
     /* 0x0DE */ s16 unkDE;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
@@ -5418,23 +5417,23 @@ typedef struct FollowLenoA552Actor {
     /* 0x0F8 */ s32 workF8;
     /* 0x0FC */ s16 unkFC;
     /* 0x0FE */ u8 unkFE;
-    /* 0x0FF */ u8 unkFF;
+    /* 0x0FF */ u8 tauntToggle;
     /* 0x100 */ s16 work100;
     /* 0x102 */ s16 work102;
     /* 0x104 */ s16 work104;
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} FollowLenoA552Actor;
+} LenoGraveyardActor;
 
 /* A558: kind 0x101, SC02_017 */
-typedef struct TopplerPartActor {
+typedef struct TwinpeakTreeBranchSummitActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
-    /* 0x0D0 */ s16 unkD0;
+    /* 0x0D0 */ s16 poseFrames;
     /* 0x0D2 */ s16 unkD2;
     /* 0x0D4 */ s32 workD4;
-    /* 0x0D8 */ s16 unkD8;
+    /* 0x0D8 */ s16 poseStop;
     /* 0x0DA */ s16 unkDA;
     /* 0x0DC */ void *message;
     /* 0x0E0 */ s32 workE0;
@@ -5452,10 +5451,10 @@ typedef struct TopplerPartActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} TopplerPartActor;
+} TwinpeakTreeBranchSummitActor;
 
 /* A566: kind 0x11E, SC02_017 */
-typedef struct TalkNpcAActor {
+typedef struct JonTwinpeakActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
@@ -5477,17 +5476,17 @@ typedef struct TalkNpcAActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} TalkNpcAActor;
+} JonTwinpeakActor;
 
 /* A567: kind 0x94, SC03_029 */
-typedef struct SwayPlatformActor {
+typedef struct LilyPadActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
-    /* 0x0E0 */ s16 unkE0;
+    /* 0x0E0 */ s16 swayRadius;
     /* 0x0E2 */ s16 unkE2;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
@@ -5503,7 +5502,7 @@ typedef struct SwayPlatformActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} SwayPlatformActor;
+} LilyPadActor;
 
 /* A569: kind 0x353, SC06_029 */
 typedef struct ClosingDirectorActor {
@@ -5531,10 +5530,10 @@ typedef struct ClosingDirectorActor {
 } ClosingDirectorActor;
 
 /* A579: kind 0x1D7, SC03_117 */
-typedef struct CrestGlowActor {
+typedef struct FireCrestGlowActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
-    /* 0x0D0 */ SpriteRec *ext1;
+    /* 0x0CC */ Sprite *ext0;
+    /* 0x0D0 */ Sprite *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
     /* 0x0DC */ void *message;
@@ -5553,7 +5552,7 @@ typedef struct CrestGlowActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} CrestGlowActor;
+} FireCrestGlowActor;
 
 /* A600: kind 0x1B7, SC03_089 */
 typedef struct EnemyPlateActor {
@@ -5581,13 +5580,13 @@ typedef struct EnemyPlateActor {
 } EnemyPlateActor;
 
 /* A630: kind 0x64, SC02_005 */
-typedef struct DropShardFastActor {
+typedef struct ChandelierShardFastActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ u16 unkDC;
+    /* 0x0DC */ u16 spinX;
     /* 0x0DE */ s16 unkDE;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
@@ -5604,7 +5603,7 @@ typedef struct DropShardFastActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} DropShardFastActor;
+} ChandelierShardFastActor;
 
 /* A632: kind 0x68, SC02_005 */
 typedef struct SteamKnightTrackBoxActor {
@@ -5613,8 +5612,8 @@ typedef struct SteamKnightTrackBoxActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
+    /* 0x0DC */ s16 trackZ;
+    /* 0x0DE */ s16 trackX;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
@@ -5683,7 +5682,7 @@ typedef struct WeightSwitchActor {
 } WeightSwitchActor;
 
 /* A648: kind 0x1C8, SC03_124 */
-typedef struct VillageTalkObjActor {
+typedef struct MineGateActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
@@ -5705,19 +5704,19 @@ typedef struct VillageTalkObjActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} VillageTalkObjActor;
+} MineGateActor;
 
 /* A651: kind 0x32C, SC06_029 */
-typedef struct TowerOfDeathOrbActor {
+typedef struct TowerOfDeathCoreActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
-    /* 0x0E0 */ s16 unkE0;
-    /* 0x0E2 */ s16 unkE2;
+    /* 0x0DC */ s16 backColorR;
+    /* 0x0DE */ s16 backColorG;
+    /* 0x0E0 */ s16 backColorB;
+    /* 0x0E2 */ s16 backColorPart;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
     /* 0x0EC */ s32 workEC;
@@ -5732,10 +5731,10 @@ typedef struct TowerOfDeathOrbActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} TowerOfDeathOrbActor;
+} TowerOfDeathCoreActor;
 
 /* A659: kind 0x33E, SC06_027 */
-typedef struct RisingCarrierActor {
+typedef struct BinchoElevatorActor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ StageActor *ext1;
@@ -5757,10 +5756,10 @@ typedef struct RisingCarrierActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} RisingCarrierActor;
+} BinchoElevatorActor;
 
 /* A665: kind 0x157, SC03_001 */
-typedef struct FollowerActor {
+typedef struct MrsGovernCh2Actor {
 #include "actor_head.h"
     /* 0x0CC */ StageActor *ext0;
     /* 0x0D0 */ void *ext1;
@@ -5782,10 +5781,10 @@ typedef struct FollowerActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} FollowerActor;
+} MrsGovernCh2Actor;
 
 /* A670: kind 0x106, SC03_011 */
-typedef struct EntryEventNpcActor {
+typedef struct ForesSteamwoodCh2Actor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
@@ -5807,7 +5806,7 @@ typedef struct EntryEventNpcActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} EntryEventNpcActor;
+} ForesSteamwoodCh2Actor;
 
 /* A677: kind 0x53, SC02_005 */
 typedef struct SteamKnightArmTetherActor {
@@ -5835,13 +5834,13 @@ typedef struct SteamKnightArmTetherActor {
 } SteamKnightArmTetherActor;
 
 /* A685: kind 0x63, SC02_005 */
-typedef struct DropShardSlowActor {
+typedef struct ChandelierShardSlowActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ u16 unkDC;
+    /* 0x0DC */ u16 spinZ;
     /* 0x0DE */ s16 unkDE;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
@@ -5858,12 +5857,12 @@ typedef struct DropShardSlowActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} DropShardSlowActor;
+} ChandelierShardSlowActor;
 
 /* A686: kind 0x10B, SC03_030 */
 typedef struct RodTipSpriteActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
+    /* 0x0CC */ Sprite *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
@@ -5892,8 +5891,8 @@ typedef struct ScrapeBlockActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ s16 unkDC;
-    /* 0x0DE */ s16 unkDE;
+    /* 0x0DC */ s16 lastX;
+    /* 0x0DE */ s16 lastZ;
     /* 0x0E0 */ s32 workE0;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
@@ -5918,10 +5917,10 @@ typedef struct TexAnimatorActor {
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;
-    /* 0x0DC */ u16 unkDC;
-    /* 0x0DE */ s16 unkDE;
-    /* 0x0E0 */ u16 unkE0;
-    /* 0x0E2 */ s16 unkE2;
+    /* 0x0DC */ u16 copyTimer;
+    /* 0x0DE */ s16 copyIndex;
+    /* 0x0E0 */ u16 uploadTimer;
+    /* 0x0E2 */ s16 uploadIndex;
     /* 0x0E4 */ s32 workE4;
     /* 0x0E8 */ s32 workE8;
     /* 0x0EC */ s32 workEC;
@@ -5939,13 +5938,13 @@ typedef struct TexAnimatorActor {
 } TexAnimatorActor;
 
 /* A727: kind 0x15B, SC03_029 */
-typedef struct AssemblyPartActor {
+typedef struct TwinpeakTreeBranchFootActor {
 #include "actor_head.h"
     /* 0x0CC */ void *ext0;
-    /* 0x0D0 */ s16 unkD0;
+    /* 0x0D0 */ s16 poseFrames;
     /* 0x0D2 */ s16 unkD2;
     /* 0x0D4 */ s32 workD4;
-    /* 0x0D8 */ s16 unkD8;
+    /* 0x0D8 */ s16 poseStop;
     /* 0x0DA */ s16 unkDA;
     /* 0x0DC */ void *message;
     /* 0x0E0 */ s32 workE0;
@@ -5963,12 +5962,12 @@ typedef struct AssemblyPartActor {
     /* 0x106 */ s16 work106;
     /* 0x108 */ s16 work108;
     /* 0x10A */ s16 work10A;
-} AssemblyPartActor;
+} TwinpeakTreeBranchFootActor;
 
 /* A804: kind 0x278, SC04_011 */
 typedef struct FrostDragonSegmentShadowActor {
 #include "actor_head.h"
-    /* 0x0CC */ SpriteRec *ext0;
+    /* 0x0CC */ Sprite *ext0;
     /* 0x0D0 */ void *ext1;
     /* 0x0D4 */ s32 workD4;
     /* 0x0D8 */ s32 workD8;

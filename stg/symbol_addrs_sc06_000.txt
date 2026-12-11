@@ -227,9 +227,9 @@ SpawnEffect_19 = 0x8017FE8C; // type:func
 PickMusicPack_7A = 0x80185EDC; // type:func
 RotateSVecY = 0x80185EE4; // type:func
 StageRotMatrixY = 0x80185F48; // type:func
-RayFanSetCenter_1 = 0x8018684C; // type:func
+RayFanSetCenter = 0x8018684C; // type:func
 RayFanTurn = 0x801868C4; // type:func
-RayFanSetCenter_2 = 0x80186FE4; // type:func
+StruckBurstSetCenter = 0x80186FE4; // type:func
 // ---- r1064 naming batch B1 (stage; Phase 3 pass-2 r1028d sittings, docs/phase3_pass2_reg_approved.csv)
 StartItemGet = 0x8017DA98; // type:func
 DrawRoomMeshI = 0x8017E35C; // type:func

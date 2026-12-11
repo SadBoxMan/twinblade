@@ -2,6 +2,7 @@
 #include "gte.h"
 #include "psyq.h"
 #include "game.h"
+#include "work.h"
 #include "actor_kinds.h"
 extern void (*D_sc06_024_801D4D0C[])();
 extern void (*D_sc06_024_801D4C94[])();
@@ -298,10 +299,9 @@ extern s32 SpawnFlashAtPoint();
 extern s32 SpawnActorAtPoint();
 typedef struct { s16 m[3][3]; s32 t[3]; } WMtx;
 typedef struct { u8 pad[0x18]; WMtx wsm; } WorkHead;
-extern WorkHead g_Work;
 extern WMtx g_WorkWsm;
 extern s32 SpawnProp();
-extern void *g_ActiveCamera;
+extern Camera *g_ActiveCamera;
 extern u8 D_sc06_024_801DBF20;
 extern u8 D_sc06_024_801DBFA8;
 extern u8 D_sc06_024_801DC030;
@@ -314,8 +314,8 @@ extern u8 *g_PrimNext;
 extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
-void DrawRoomMeshC(u8 *obj) {
-    s32 tmp[3];
+void DrawRoomMeshC(RoomMesh *obj) {
+    ScreenXY tmp[3];
     SV8 box[8];
     SV8 scr[8];
     MtxDCM ls;
@@ -323,9 +323,9 @@ void DrawRoomMeshC(u8 *obj) {
     s32 zlim;
     s32 i;
     s32 n;
-    u8 *pk;
+    PrimPtr pk;
     u32 *ot;
-    u8 *hdr;
+    MeshBlock *hdr;
     u8 *verts;
     ChunkDCM *c;
     u32 *poly;
@@ -342,15 +342,15 @@ void DrawRoomMeshC(u8 *obj) {
     u32 w2;
     u32 *t;
 
-    zlim = ReadGeomScreen() + AF(obj, s32, 0x64);
-    GsGetLs(obj + 0x10, &ls);
+    zlim = ReadGeomScreen() + obj->unk64;
+    GsGetLs(&obj->coord, &ls);
     GsSetLsMatrix(&ls);
-    pk = g_PrimNext;
+    pk.b = g_PrimNext;
     ot = g_WorldOtTable[g_WorkFrame];
-    c = AF(obj, ChunkDCM *, 0xC);
-    hdr = AF(obj, u8 *, 8);
-    n = AF(hdr, s32, 8);
-    verts = AF(hdr, u8 *, 0x10);
+    c = obj->unk0C;
+    hdr = obj->unk08;
+    n = hdr->unk08;
+    verts = hdr->unk10;
     for (i = 0; i < n; i++, c++) {
         y = c->y;
         xl = c->x;
@@ -432,79 +432,79 @@ void DrawRoomMeshC(u8 *obj) {
             case 4:
             case 5:
             { u32 *otp; s16 p0, p1, p2, q0, q1, q2; s32 m, m2;
-                gte_stsxy3_f3(pk);
+                gte_stsxy3_f3(pk.b);
                 gte_stsz3(&g.sz0, &g.sz1, &g.sz2);
-                p0 = AF(pk, s16, 8); p1 = AF(pk, s16, 0xC);
+                p0 = pk.f3->x0; p1 = pk.f3->x1;
                 if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                p2 = AF(pk, s16, 0x10);
+                p2 = pk.f3->x2;
                 if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
                 if (xh < -160 || xl > 160) continue;
-                q0 = AF(pk, s16, 0xA); q1 = AF(pk, s16, 0xE);
+                q0 = pk.f3->y0; q1 = pk.f3->y1;
                 if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                q2 = AF(pk, s16, 0x12);
+                q2 = pk.f3->y2;
                 if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                 if (yh < -120 || yl > 120) continue;
                 if (g.sz0 > g.sz1) { m = g.sz0; if (m < g.sz2) m = g.sz2; } else { m = g.sz1; if (m < g.sz2) m = g.sz2; }
                 g.z = m;
                 if (type != 4) g.z = m + 0x200;
-                AF(pk, u32, 4) = poly[0];
+                pk.f3w->rgbc = poly[0];
                 otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                *(u32 *)pk = (*otp & 0xFFFFFF) | 0x4000000;
-                *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                pk += 0x14;
+                pk.f3->tag = (*otp & 0xFFFFFF) | 0x4000000;
+                *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                pk.f3++;
                 break;
             }
             case 6:
             case 7:
             { u32 *otp; s16 p0, p1, p2, q0, q1, q2; s32 m, m2;
-                gte_stsxy3_ft3(pk);
+                gte_stsxy3_ft3(pk.b);
                 gte_stsz3(&g.sz0, &g.sz1, &g.sz2);
-                p0 = AF(pk, s16, 8); p1 = AF(pk, s16, 0x10);
+                p0 = pk.ft3->x0; p1 = pk.ft3->x1;
                 if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                p2 = AF(pk, s16, 0x18);
+                p2 = pk.ft3->x2;
                 if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
                 if (xh < -160 || xl > 160) continue;
-                q0 = AF(pk, s16, 0xA); q1 = AF(pk, s16, 0x12);
+                q0 = pk.ft3->y0; q1 = pk.ft3->y1;
                 if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                q2 = AF(pk, s16, 0x1A);
+                q2 = pk.ft3->y2;
                 if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                 if (yh < -120 || yl > 120) continue;
                 if (g.sz0 > g.sz1) { m = g.sz0; if (m < g.sz2) m = g.sz2; } else { m = g.sz1; if (m < g.sz2) m = g.sz2; }
                 g.z = m;
                 if (type == 7) g.z = m + 0x200;
                 t = (u32 *)poly[0];
-                AF(pk, u32, 4) = t[0];
-                AF(pk, u32, 0xC) = t[1];
-                AF(pk, u32, 0x14) = t[2];
-                AF(pk, u16, 0x1C) = t[3];
+                pk.ft3w->rgbc = t[0];
+                pk.ft3w->uv0clut = t[1];
+                pk.ft3w->uv1tpage = t[2];
+                pk.ft3w->uv2 = t[3];
                 otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                *(u32 *)pk = (*otp & 0xFFFFFF) | 0x7000000;
-                *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                pk += 0x20;
+                pk.ft3->tag = (*otp & 0xFFFFFF) | 0x7000000;
+                *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                pk.ft3++;
                 break;
             }
             case 0:
             case 1:
             { u32 *otp; s16 p0, p1, p2, p3, q0, q1, q2, q3; s32 za, zb, zc;
-                gte_stsxy3_f4(pk);
+                gte_stsxy3_f4(pk.b);
                 gte_ldv0(d);
                 gte_rtps();
-                p0 = AF(pk, s16, 8); p1 = AF(pk, s16, 0xC);
+                p0 = pk.f4->x0; p1 = pk.f4->x1;
                 if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                p2 = AF(pk, s16, 0x10);
+                p2 = pk.f4->x2;
                 if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
-                q0 = AF(pk, s16, 0xA); q1 = AF(pk, s16, 0xE);
+                q0 = pk.f4->y0; q1 = pk.f4->y1;
                 if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                q2 = AF(pk, s16, 0x12);
+                q2 = pk.f4->y2;
                 if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                 gte_stflg(&g.flag);
                 if (g.flag & 0x7F85E000) continue;
                 gte_stsz4(&g.sz0, &g.sz1, &g.sz2, &g.sz3);
-                gte_stsxy(pk + 0x14);
-                p3 = AF(pk, s16, 0x14);
+                gte_stsxy(&pk.f4->x3);
+                p3 = pk.f4->x3;
                 if (p3 < xl) xl = p3; else if (p3 > xh) xh = p3;
                 if (xh < -160 || xl > 160) continue;
-                q3 = AF(pk, s16, 0x16);
+                q3 = pk.f4->y3;
                 if (q3 < yl) yl = q3; else if (q3 > yh) yh = q3;
                 if (yh < -120 || yl > 120) continue;
                 za = g.sz2; if (za < g.sz3) za = g.sz3;
@@ -513,10 +513,10 @@ void DrawRoomMeshC(u8 *obj) {
                 if (zc < za) zc = za;
                 g.z = zc;
                 otp = (u32 *)(((zc >> 2) << 2) + (u32)ot);
-                AF(pk, u32, 4) = poly[0];
-                *(u32 *)pk = (*otp & 0xFFFFFF) | 0x5000000;
-                *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                pk += 0x18;
+                pk.f4w->rgbc = poly[0];
+                pk.f4->tag = (*otp & 0xFFFFFF) | 0x5000000;
+                *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                pk.f4++;
                 break;
             }
             case 2:
@@ -525,22 +525,22 @@ void DrawRoomMeshC(u8 *obj) {
                 gte_stsxy3c(tmp);
                 gte_ldv0(d);
                 gte_rtps();
-                p0 = AF(tmp, s16, 0); p1 = AF(tmp, s16, 4);
+                p0 = tmp[0].s.x; p1 = tmp[1].s.x;
                 if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                p2 = AF(tmp, s16, 8);
+                p2 = tmp[2].s.x;
                 if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
-                q0 = AF(tmp, s16, 2); q1 = AF(tmp, s16, 6);
+                q0 = tmp[0].s.y; q1 = tmp[1].s.y;
                 if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                q2 = AF(tmp, s16, 0xA);
+                q2 = tmp[2].s.y;
                 if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                 gte_stflg(&g.flag);
                 if (g.flag & 0x7F85E000) continue;
                 gte_stsz4(&g.sz0, &g.sz1, &g.sz2, &g.sz3);
-                gte_stsxy(pk + 0x20);
-                p3 = AF(pk, s16, 0x20);
+                gte_stsxy(&pk.ft4->x3);
+                p3 = pk.ft4->x3;
                 if (p3 < xl) xl = p3; else if (p3 > xh) xh = p3;
                 if (xh < -160 || xl > 160) continue;
-                q3 = AF(pk, s16, 0x22);
+                q3 = pk.ft4->y3;
                 if (q3 < yl) yl = q3; else if (q3 > yh) yh = q3;
                 if (yh < -120 || yl > 120) continue;
                 za = g.sz2; if (za < g.sz3) za = g.sz3;
@@ -548,27 +548,27 @@ void DrawRoomMeshC(u8 *obj) {
                 if (zb < za) zb = za;
                 g.z = zb;
                 if (type == 3) g.z = zb + 0x200;
-                AF(pk, s32, 8) = tmp[0];
-                AF(pk, s32, 0x10) = tmp[1];
-                AF(pk, s32, 0x18) = tmp[2];
+                pk.ft4w->xy0 = tmp[0].w;
+                pk.ft4w->xy1 = tmp[1].w;
+                pk.ft4w->xy2 = tmp[2].w;
                 t = (u32 *)poly[0];
-                AF(pk, u32, 4) = t[0];
-                AF(pk, u32, 0xC) = t[1];
-                AF(pk, u32, 0x14) = t[2];
+                pk.ft4w->rgbc = t[0];
+                pk.ft4w->uv0clut = t[1];
+                pk.ft4w->uv1tpage = t[2];
                 tw = t[3];
-                AF(pk, u16, 0x1C) = tw;
+                pk.ft4w->uv2 = tw;
                 tw >>= 16;
-                AF(pk, u16, 0x24) = tw;
+                pk.ft4w->uv3 = tw;
                 otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                *(u32 *)pk = (*otp & 0xFFFFFF) | 0x9000000;
-                *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                pk += 0x28;
+                pk.ft4->tag = (*otp & 0xFFFFFF) | 0x9000000;
+                *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                pk.ft4++;
                 break;
             }
             }
         }
     }
-    g_PrimNext = pk;
+    g_PrimNext = pk.b;
 }
 
 void RoomStart_1(void) {
@@ -585,14 +585,14 @@ void RoomStart_2(void) {
     RestartRoomSeq(1);
 }
 
-void RoomEntryTask(SceneTask *arg0) {
-    D_sc06_024_8019327C[arg0->unk15]();
+void RoomEntryTask(RoomTask *arg0) {
+    D_sc06_024_8019327C[arg0->subStep]();
 }
 
-s32 RoomEntryStep_0(SceneTask *arg0) {
+s32 RoomEntryStep_0(RoomTask *arg0) {
     StartRoomEntryAction();
     StartFade(0);
-    arg0->unk15 = (u8) (arg0->unk15 + 1);
+    arg0->subStep = (u8) (arg0->subStep + 1);
     return 0;
 }
 
@@ -600,25 +600,25 @@ s32 RoomEntryStep_1(void) {
     return (FadeStep(0) & 0xFFFF) != 0;
 }
 
-s32 RoomTaskStartAction(SceneTask *arg0) {
+s32 RoomTaskStartAction(RoomTask *arg0) {
     StartRoomTaskAction();
-    arg0->unk28 = 0xA;
-    arg0->unk15 = (u8) (arg0->unk15 + 1);
+    arg0->timer = 0xA;
+    arg0->subStep = (u8) (arg0->subStep + 1);
     return 0;
 }
 
-s32 RoomExitStep_2_1(SceneTask *arg0) {
+s32 RoomExitStep_2_1(RoomTask *arg0) {
     s32 temp_v0;
 
-    temp_v0 = arg0->unk28 - 1;
-    arg0->unk28 = temp_v0;
+    temp_v0 = arg0->timer - 1;
+    arg0->timer = temp_v0;
     if (temp_v0 == -1) {
         PlaySoundId(0x1C, 0);
         ClearTimeChime();
         PlaySoundId(0x1D, 0);
         func_800D0C48(1);
         func_800D1E28();
-        arg0->unk15 = (u8) (arg0->unk15 + 1);
+        arg0->subStep = (u8) (arg0->subStep + 1);
     }
     return 0;
 }
@@ -627,33 +627,33 @@ void MapChangeFadeStep(void) {
     func_800D1EBC();
 }
 
-void RoomExitTask_1(SceneTask *arg0) {
-    D_sc06_024_80193290[arg0->unk15]();
+void RoomExitTask_1(RoomTask *arg0) {
+    D_sc06_024_80193290[arg0->subStep]();
 }
 
-s32 RoomExitStep_1_1(SceneTask *arg0) {
+s32 RoomExitStep_1_1(RoomTask *arg0) {
     s32 temp_v0;
 
-    temp_v0 = arg0->unk28 - 1;
-    arg0->unk28 = temp_v0;
+    temp_v0 = arg0->timer - 1;
+    arg0->timer = temp_v0;
     if (temp_v0 == -1) {
         PlaySoundId(0x1C, 0);
         ClearTimeChime();
         PlaySoundId(0x1D, 0);
         func_800D1E28();
-        arg0->unk15 = (u8) (arg0->unk15 + 1);
+        arg0->subStep = (u8) (arg0->subStep + 1);
     }
     return 0;
 }
 
-void RoomExitTask_2(SceneTask *arg0) {
-    D_sc06_024_8019329C[arg0->unk15]();
+void RoomExitTask_2(RoomTask *arg0) {
+    D_sc06_024_8019329C[arg0->subStep]();
 }
 
-s32 RoomExitStep_2_0(SceneTask *arg0) {
+s32 RoomExitStep_2_0(RoomTask *arg0) {
     StartRoomExitAction_2();
-    arg0->unk28 = 0xA;
-    arg0->unk15 = (u8) (arg0->unk15 + 1);
+    arg0->timer = 0xA;
+    arg0->subStep = (u8) (arg0->subStep + 1);
     return 0;
 }
 
@@ -721,7 +721,7 @@ void RoomCameraUpdate(Camera *arg0) {
 }
 
 extern s32 HeadingTo();
-extern void *g_PlayerModel;
+extern ModelObj *g_PlayerModel;
 
 
 typedef struct { s16 vx, vy, vz, pad; } SV;
@@ -744,7 +744,7 @@ extern void EaseCameraAroundPoint();
 extern s32 EaseValue();
 extern s32 EaseAngle();
 
-extern u8 D_sc06_024_801E1174;
+extern CircleShape D_sc06_024_801E1174[];
 extern s32 ShockSparkFxFade();
 
 typedef struct { u32 addr : 24; u32 len : 8; } PTAG;
@@ -862,7 +862,7 @@ extern u8 D_sc06_024_801C2D14;
 extern u8 D_sc06_024_801C3530;
 extern void ProjectPoint();
 extern s32 SpawnEffectLimited();
-extern u8 g_Actors;
+extern StageActor g_Actors[];
 extern s32 AngleToVec2();
 
 typedef struct { s16 m[3][3]; s32 t[3]; } MTX;
@@ -1179,8 +1179,8 @@ void BigMechUpdate(BigMechActor *arg0) {
 
 void BigMechInit(BigMechActor *o) {
     typedef struct { s16 v[6]; } S12;
-    SpriteRec *m;
-    u8 *p;
+    Sprite *m;
+    PoseRec12 *p;
     s32 i;
     if (SetupActor(o, &D_sc06_024_80193304) == 0) {
         return;
@@ -1191,9 +1191,9 @@ void BigMechInit(BigMechActor *o) {
     if (m != 0) {
         o->workD4 = m;
         InitSpriteKind6(m, D_sc06_024_80193470);
-        m->unk18[0] = 0x400;
-        m->unk18[1] = 0x400;
-        m->unk2C = 0xC010;
+        m->scale[0] = 0x400;
+        m->scale[1] = 0x400;
+        m->otBias = 0xC010;
         AF(m, u32, 4) |= 0xD0000000;
         D_sc06_024_80193470[0] = 0x20;
         D_sc06_024_80193471 = 0x20;
@@ -1203,20 +1203,20 @@ void BigMechInit(BigMechActor *o) {
     if (m != 0) {
         o->workD8 = m;
         InitSpriteKind6(m, &D_sc06_024_801934B0);
-        m->unk18[0] = 0x555;
-        m->unk18[1] = 0x555;
-        m->unk04 |= 0xD0000000;
+        m->scale[0] = 0x555;
+        m->scale[1] = 0x555;
+        m->attr |= 0xD0000000;
     }
     AF(o, s16, 0xAE) = -1;
-    o->unkCC = o->unkCE = o->unkD0 = 0xC0;
-    o->unkD2 = -2;
+    o->backColorR = o->backColorG = o->backColorB = 0xC0;
+    o->backColorPart = -2;
     o->model->unk80 = (u8 *)o + 0xCC;
     o->model->flags |= 0x80;
     p = (u8 *)o->model->pose;
-    p += 0xC;
+    p++;
     for (i = 0; i < 4; i++) {
-        AF(p, s16, 6) = 0;
-        p += 0xC;
+        p->a[0] = 0;
+        p++;
     }
     StartImageAnim(0, &D_sc06_024_801E1120, &D_sc06_024_80193438);
     *(s32 *)&D_sc06_024_801E1128 = D_sc06_024_801AA37C[0];
@@ -1313,7 +1313,7 @@ void BigMechBeamAttack(BigMechActor *o) {
     case 4:
         s = (u8 *)SpawnPropFrom(&g_Player, 0x5B);
         if (s != 0) {
-            s->model->unk18[0] = s->model->unk18[1] = o->timer << 12;
+            s->model->scale[0] = s->model->scale[1] = o->timer << 12;
             s->pos[1].h.i -= 0x30;
             if (o->timer == 7) {
                 PlaySoundId(0x95B, 0);
@@ -1391,7 +1391,7 @@ void BigMechBeamAttack(BigMechActor *o) {
                 v.y = D_sc06_024_80193442;
                 v.z = D_sc06_024_80193444 - 0xD0;
                 LocalToWorld(&m, &v, &out);
-                s->unk34.h.frac = 0x3000;
+                s->work34.h.frac = 0x3000;
                 s->pos[0].h.i = out.x;
                 s->pos[1].h.i = out.y;
                 s->pos[2].h.i = out.z;
@@ -1420,8 +1420,8 @@ void BigMechBeamAttack(BigMechActor *o) {
                 o->state = 3;
             }
             o->stateCount = 0;
-            o->workD4->unk04 |= 0x80000000;
-            o->workD8->unk04 |= 0x80000000;
+            o->workD4->attr |= 0x80000000;
+            o->workD8->attr |= 0x80000000;
             PlaySoundId(4, 0x95C);
             break;
         }
@@ -1435,7 +1435,7 @@ void BigMechVolley(BigMechActor *o) {
     FeMtx m;
     FeSv out;
     FeS14s a;
-    u8 *p;
+    PoseRec12 *p;
     Prop *s;
     s32 i;
     s32 n;
@@ -1455,10 +1455,10 @@ void BigMechVolley(BigMechActor *o) {
         }
         break;
     case 2:
-        p = (u8 *)o->model->pose + 0xC;
+        p = (PoseRec12 *)o->model->pose + 1;
         for (i = 3; i >= 0; i--) {
-            AF(p, s16, 6) = o->workFE;
-            p += 0xC;
+            p->a[0] = o->workFE;
+            p++;
         }
         o->workFE += 0x1E;
         if (o->workFE > 0x384) {
@@ -1489,8 +1489,8 @@ void BigMechVolley(BigMechActor *o) {
                 SpawnActorFromDef(&a, o);
                 s = (u8 *)SpawnPropFrom(o, 0x22);
                 if (s != 0) {
-                    s->unk34.h.frac = (rand() & 1) | 0x2000;
-                    s->model->unk2C = 0xC006;
+                    s->work34.h.frac = (rand() & 1) | 0x2000;
+                    s->model->otBias = 0xC006;
                     out.y -= 0x20;
                     s->pos[0].h.i = out.x;
                     s->pos[1].h.i = out.y;
@@ -1530,13 +1530,13 @@ void BigMechVolley(BigMechActor *o) {
 }
 
 void BigMechLowerParts(BigMechActor *o) {
-    u8 *p;
+    PoseRec12 *p;
     s32 i;
 
-    p = (u8 *)o->model->pose + 0xC;
+    p = (PoseRec12 *)o->model->pose + 1;
     for (i = 3; i >= 0; i--) {
-        AF(p, s16, 6) = o->workFE;
-        p += 0xC;
+        p->a[0] = o->workFE;
+        p++;
     }
     o->workFE -= 0x1E;
     if (o->workFE < 0) {
@@ -1570,8 +1570,8 @@ void BigMechDie(BigMechActor *o) {
         StartImageAnim(0, &D_sc06_024_801E1120, &D_sc06_024_80193418);
         o->timer = 0x3D;
         o->stateCount++;
-        o->workD4->unk04 |= 0x80000000;
-        o->workD8->unk04 |= 0x80000000;
+        o->workD4->attr |= 0x80000000;
+        o->workD8->attr |= 0x80000000;
         SetModelParts(o->model, &D_sc06_024_801E1128);
         SetScript(o, &D_sc06_024_80193504);
         D_sc06_024_801E1158 = 1;
@@ -1597,8 +1597,8 @@ void BigMechDie(BigMechActor *o) {
                 p->pos[2].h.i += t >> 16;
                 AF(p, u16, 0xA) = y - 0x180 - r % 192;
                 a = rand();
-                p->unk34.h.frac = ((a % 0x6000 + 0x1000) & 0x7FF0) | (rand() & 1);
-                p->model->unk2C = 0xC010;
+                p->work34.h.frac = ((a % 0x6000 + 0x1000) & 0x7FF0) | (rand() & 1);
+                p->model->otBias = 0xC010;
             }
         }
         StepImageAnim(0, &D_sc06_024_801E1120);
@@ -1617,17 +1617,17 @@ void BigMechDie(BigMechActor *o) {
 }
 
 s32 BigMechHurt(BigMechActor *o) {
-    u8 *s;
+    s16 *s;
     u16 x;
     if (o->work106 != 0) {
-        s = (u8 *)o->model->unk80;
+        s = (s16 *)o->model->unk80;
         o->work106--;
         if (o->work106 == 0) {
-            AF(s, s16, 0) = AF(s, s16, 2) = AF(s, s16, 4) = 0xC0;
+            s[0] = s[1] = s[2] = 0xC0;
         } else {
-            AF(s, s16, 0) = ((rsin(o->work106 << 6) << 6) >> 12) + 0xC0;
-            AF(s, s16, 4) = 0;
-            AF(s, s16, 2) = 0;
+            s[0] = ((rsin(o->work106 << 6) << 6) >> 12) + 0xC0;
+            s[2] = 0;
+            s[1] = 0;
         }
         o->hitCode = 0;
         o->hitState &= 0xFFFE;
@@ -1729,8 +1729,8 @@ void BigMechSweepHit(BigMechActor *o) {
     s32 y;
     s32 h;
     s16 *t;
-    u8 *pk;
-    u8 *pk2;
+    POLY_G4 *pk;
+    DR_TPAGE *pk2;
 
     GetPartWorldMatrix(o, D_sc06_024_801E1158, &m);
     LocalToWorld(&m, &D_sc06_024_80193440, (u8 *)o->workD4 + 8);
@@ -1779,7 +1779,7 @@ void BigMechSweepHit(BigMechActor *o) {
         o->work102 = k;
         o->workE4 |= 4;
     } else {
-        o->workD8->unk04 |= 0x80000000;
+        o->workD8->attr |= 0x80000000;
         o->workE4 &= ~4;
     }
     v[0].x = 0;
@@ -1818,15 +1818,15 @@ void BigMechSweepHit(BigMechActor *o) {
     gte_SetTransMatrix(&mo);
     t = D_sc06_024_80193538;
     for (i = 0; i < 3; i++) {
-        pk = g_PrimNext;
-        g_PrimNext = pk + 0x24;
+        pk = (POLY_G4 *)g_PrimNext;
+        g_PrimNext = (u8 *)(pk + 1);
         k = i * 2 + (AF(wk, u16, 0xA3AA) & 1);
         AF(pk, s32, 4) = D_sc06_024_80193550[k][0];
         AF(pk, s32, 0xC) = D_sc06_024_80193550[k][1];
         AF(pk, s32, 0x14) = D_sc06_024_80193550[k][2];
         AF(pk, s32, 0x1C) = D_sc06_024_80193550[k][3];
-        AF(pk, u8, 3) = 8;
-        AF(pk, u8, 7) = 0x38;
+        setlen(pk, 8);
+        pk->code = 0x38;
         v[0].x = D_sc06_024_80193440.x + *t++;
         v[0].y = 0;
         v[0].z = -o->work100;
@@ -1842,26 +1842,26 @@ void BigMechSweepHit(BigMechActor *o) {
         gte_ldv3(&v[0], &v[1], &v[2]);
         gte_rtpt();
         gte_stflg(&g.flag[0]);
-        gte_stsxy3(pk + 8, pk + 0x10, pk + 0x18);
+        gte_stsxy3(&pk->x0, &pk->x1, &pk->x2);
         gte_ldv0(&v[3]);
         gte_rtps();
         gte_stflg(&g.flag[1]);
         g.flag[0] |= g.flag[1];
-        gte_stsxy(pk + 0x20);
+        gte_stsxy(&pk->x3);
         gte_avsz4();
         gte_stotz(&AF(&g, s32, 8));
         if ((g.flag[0] & ~0x1000) == 0) {
             AF(&g, s32, 8)++;
             if (AF(&g, s32, 8) < 0x1000) {
-                AF(pk, u8, 7) |= 2;
+                pk->code |= 2;
                 {
                     PTag *ote = (PTag *)((AF(&g, s32, 8) << 2) + (u32)ot);
                     ((PTag *)pk)->addr = ote->addr;
-                    pk2 = g_PrimNext;
+                    pk2 = (DR_TPAGE *)g_PrimNext;
                     ote->addr = (u32)pk;
-                    g_PrimNext = pk2 + 8;
+                    g_PrimNext = (u8 *)(pk2 + 1);
                 }
-                AF(pk2, u8, 3) = 1;
+                setlen(pk2, 1);
                 ((PMODE *)pk2)->code = 0xE100002A;
                 {
                     PTag *ote = (PTag *)((AF(&g, s32, 8) << 2) + (u32)ot);
@@ -1884,7 +1884,7 @@ void BigMechDamageSmoke(BigMechActor *o) {
             if (p != 0) {
                 GetPartWorldMatrix(o, D_sc06_024_801E1158, &m);
                 LocalToWorld(&m, &D_sc06_024_801935B0, &v);
-                p->unk34.h.frac = 0x2001;
+                p->work34.h.frac = 0x2001;
                 p->pos[0].h.i = v.x;
                 p->pos[1].h.i = v.y;
                 p->pos[2].h.i = v.z;
@@ -1898,7 +1898,7 @@ void BigMechDamageSmoke(BigMechActor *o) {
             if (p != 0) {
                 GetPartWorldMatrix(o, D_sc06_024_801E1158, &m);
                 LocalToWorld(&m, &D_sc06_024_801935B0, &v);
-                p->unk34.h.frac = 0x2001;
+                p->work34.h.frac = 0x2001;
                 p->pos[0].h.i = v.x;
                 p->pos[1].h.i = v.y;
                 p->pos[2].h.i = v.z;
@@ -1910,7 +1910,7 @@ void BigMechDamageSmoke(BigMechActor *o) {
             if (p != 0) {
                 GetPartWorldMatrix(o, D_sc06_024_801E1158, &m);
                 LocalToWorld(&m, &D_sc06_024_801935B8, &v);
-                p->unk34.h.frac = 0x2001;
+                p->work34.h.frac = 0x2001;
                 p->pos[0].h.i = v.x;
                 p->pos[1].h.i = v.y;
                 p->pos[2].h.i = v.z;
@@ -1968,8 +1968,8 @@ void MechShellInit(MechShellActor *o) {
     o->accel[1] = 0x12000;
     p = (u8 *)SpawnPropFrom(o, 0x22);
     if (p != 0) {
-        p->unk34.h.frac = 0x2001;
-        p->model->unk2C = 0xC006;
+        p->work34.h.frac = 0x2001;
+        p->model->otBias = 0xC006;
         p->vel[0].w = o->vel[0].w;
         p->vel[2].w = o->vel[2].w;
     }
@@ -1983,7 +1983,7 @@ void MechShellFly(MechShellActor *o) {
     s32 d;
     s32 k;
     s16 v;
-    u8 *p;
+    Sprite *p;
     StageActor *r;
 
     if (o->pos[1].h.i >= 0x10) {
@@ -2007,13 +2007,13 @@ void MechShellFly(MechShellActor *o) {
     if (a < -0x602) {
         k = -0x900;
         d = k - a;
-        p = (u8 *)o->ext0->ext0;
+        p = o->ext0->ext0;
         if (d >= 0) {
             v = d * 10;
         } else {
             v = (a + 0x900) * 10;
         }
-        AF(p, s16, 0x18) = AF(p, s16, 0x1A) = v;
+        p->scale[0] = p->scale[1] = v;
     }
 }
 
@@ -2031,7 +2031,7 @@ void MechShellBurst(MechShellActor *arg0) {
 
     temp_v0 = SpawnPropFrom(arg0, 0x23);
     if (temp_v0 != 0) {
-        temp_v0->unk34.h.frac = 0x6001;
+        temp_v0->work34.h.frac = 0x6001;
         temp_v0->pos[1].h.i = (u16) ((u16)temp_v0->pos[1].h.i - 0x10);
         if (arg0->parent->work108 == 0) {
             PlaySoundId(0x95D, 0);
@@ -2045,11 +2045,11 @@ void BigMechBeamPropMain(Prop *arg0) {
 }
 
 void BigMechBeamPropInit(Prop *arg0) {
-    arg0->model->unk20 = &D_sc06_024_801935D4;
-    arg0->model->unk27 = 0x3D;
-    arg0->model->unk28 = 0x2D1;
-    arg0->model->unk2A = 0x160;
-    arg0->model->unk2C = 0xC020;
+    arg0->model->data = &D_sc06_024_801935D4;
+    arg0->model->clutRow = 0x3D;
+    arg0->model->texX = 0x2D1;
+    arg0->model->texY = 0x160;
+    arg0->model->otBias = 0xC020;
     arg0->timer = 7;
     arg0->state = (u16) (arg0->state + 1);
 }
@@ -2181,36 +2181,36 @@ s32 PickMusicPack_7F(void) {
 }
 
 void LiftCarryEnemies(RisingLiftActor *o) {
-    u8 *p;
+    StageActor *p;
     s32 i;
     s32 dx;
     s32 dz;
 
-    p = &g_Actors;
-    for (i = 0; i < 0x60; p += 0x10C, i++) {
-        if (AF(p, u16, 0) == 0x263) {
-            dx = AF(p, s16, 6) - o->pos[0].h.i;
-            dz = AF(p, s16, 0xE) - o->pos[2].h.i;
+    p = g_Actors;
+    for (i = 0; i < 0x60; p++, i++) {
+        if (p->kind == 0x263) {
+            dx = p->pos[0].h.i - o->pos[0].h.i;
+            dz = p->pos[2].h.i - o->pos[2].h.i;
             if (dx > -0x80 && dx < 0x80 && dz > -0x80 && dz < 0x80) {
-                if (AF(p, s16, 0xFC) == 0) {
-                    AF(p, s16, 0xA) = o->pos[1].h.i - 0x20;
-                    AF(p, s32, 0x14) = 0;
-                    AF(p, s32, 4) += o->pos[0].w - o->prev[0].w;
-                    AF(p, s32, 0xC) += o->pos[2].w - o->prev[2].w;
-                    dx = AF(p, s16, 6) - o->pos[0].h.i;
-                    dz = AF(p, s16, 0xE) - o->pos[2].h.i;
+                if (p->unkFC == 0) {
+                    p->pos[1].h.i = o->pos[1].h.i - 0x20;
+                    p->vel[1].w = 0;
+                    p->pos[0].w += o->pos[0].w - o->prev[0].w;
+                    p->pos[2].w += o->pos[2].w - o->prev[2].w;
+                    dx = p->pos[0].h.i - o->pos[0].h.i;
+                    dz = p->pos[2].h.i - o->pos[2].h.i;
                 }
                 if (dx > 0x40) {
-                    AF(p, s16, 6) = o->pos[0].h.i + 0x40;
+                    p->pos[0].h.i = o->pos[0].h.i + 0x40;
                 }
                 if (dx < -0x40) {
-                    AF(p, s16, 6) = o->pos[0].h.i - 0x40;
+                    p->pos[0].h.i = o->pos[0].h.i - 0x40;
                 }
                 if (dz > 0x40) {
-                    AF(p, s16, 0xE) = o->pos[2].h.i + 0x40;
+                    p->pos[2].h.i = o->pos[2].h.i + 0x40;
                 }
                 if (dz < -0x40) {
-                    AF(p, s16, 0xE) = o->pos[2].h.i - 0x40;
+                    p->pos[2].h.i = o->pos[2].h.i - 0x40;
                 }
             }
         }
@@ -2442,16 +2442,16 @@ void RisingLiftInit(RisingLiftActor *arg0) {
 }
 
 void RisingLiftWaitReveal(RisingLiftActor *o) {
-    u8 *p;
+    StageActor *p;
     s32 i;
     u16 t;
 
     switch (o->stateCount) {
     case 0:
-        for (p = &g_Actors, i = 0; i < 0x60; i++, p += 0x10C) {
-            if (AF(p, u16, 0) == 0x390) {
+        for (p = g_Actors, i = 0; i < 0x60; i++, p++) {
+            if (p->kind == 0x390) {
                 o->link = p;
-                t = AF(p, u16, 0x36);
+                t = p->id;
                 o->stateCount = 1;
                 o->workFE = t;
             }
@@ -2534,7 +2534,7 @@ void LockGateWatchLine(StageActor *o) {
     SV8 v;
     SV8 r;
     s32 i;
-    u8 *p;
+    StageActor *p;
     u16 t;
 
     if (o->stateCount == 0) {
@@ -2548,11 +2548,11 @@ void LockGateWatchLine(StageActor *o) {
     if ((s16)D_80126B62 < -0x5FF && r.z >= -0x14 && r.z <= -0xA && r.x >= -0x60 && r.x <= 0x60) {
         o->state = 2;
         PlaySoundId(0xC2A, 0);
-        p = &g_Actors;
-        for (i = 0; i < 0x60; i++, p += 0x10C) {
-            if (AF(p, u16, 0) == 0x390) {
+        p = g_Actors;
+        for (i = 0; i < 0x60; i++, p++) {
+            if (p->kind == 0x390) {
                 o->link = p;
-                t = AF(p, u16, 0x36);
+                t = p->id;
                 o->hitState = 0x800;
                 o->workFE = t;
                 o->model->unk04 &= 0x7FFFFFFF;
@@ -2611,25 +2611,25 @@ void EnemyWallInit(StageActor *arg0) {
 void EnemyWallPush(StageActor *o) {
     SV8 a;
     SV8 b;
-    u8 *p;
+    StageActor *p;
     s32 i;
 
-    for (i = 0, p = &g_Actors; i < 0x60; i++, p += 0x10C) {
-        switch (AF(p, u16, 0)) {
+    for (i = 0, p = g_Actors; i < 0x60; i++, p++) {
+        switch (p->kind) {
         case 0x263:
         case 0x25D:
         case 0x27A:
-            a.x = AF(p, s16, 0x3A);
-            a.y = AF(p, s16, 0x3E);
-            a.z = AF(p, s16, 0x42);
-            b.x = AF(p, s16, 6);
-            b.y = AF(p, s16, 0xA);
-            b.z = AF(p, s16, 0xE);
+            a.x = p->prev[0].h.i;
+            a.y = p->prev[1].h.i;
+            a.z = p->prev[2].h.i;
+            b.x = p->pos[0].h.i;
+            b.y = p->pos[1].h.i;
+            b.z = p->pos[2].h.i;
             if (PathHitsModelMoving(o->model, o->hitData, &a, &b) != 0) {
                 if (CollidePath(&a, &b, 0) & 0x2000) {
-                    AF(p, s16, 6) = b.x;
-                    AF(p, s16, 0xA) = b.y;
-                    AF(p, s16, 0xE) = b.z;
+                    p->pos[0].h.i = b.x;
+                    p->pos[1].h.i = b.y;
+                    p->pos[2].h.i = b.z;
                 } else {
                     RestorePrevPos(p);
                 }
@@ -2639,12 +2639,12 @@ void EnemyWallPush(StageActor *o) {
     }
 }
 
-void ShockReactionMain(u8 *arg0) {
+void ShockReactionMain(Player *arg0) {
     StartRumbleScript((s32) &D_sc06_024_801937E0);
-    D_sc06_024_80193808[AF(arg0, u16, 2)](arg0);
+    D_sc06_024_80193808[arg0->sub](arg0);
 }
 
-void ShockReactionStep_0(s32 arg0) {
+void ShockReactionStep_0(Player *arg0) {
     CollidePlayerMove();
     ProbePlatformByMove(arg0);
     ProbeGroundByMove(arg0);
@@ -2653,19 +2653,19 @@ void ShockReactionStep_0(s32 arg0) {
     NextObjState(arg0);
 }
 
-s32 ShockReactionStep_1(s32 arg0) {
+s32 ShockReactionStep_1(Player *arg0) {
     PlaySe(0x451);
     ShowQueuedDamageNumber(arg0);
     SetPlayerMotion(arg0, (s32) &D_sc06_024_801937E8);
     ClearPlayerHittable(arg0);
-    AF(arg0, u8, 0xDE) = 0x1E;
-    AF(arg0, u8, 0xDF) = 0;
+    arg0->prevState = 0x1E;
+    arg0->unkDF = 0;
     ShockReactionClearSlots();
     SetPlayerEvent100(arg0);
     return NextObjState(arg0);
 }
 
-void ShockReactionStep_2(u8 *o) {
+void ShockReactionStep_2(Player *o) {
     SV8 v;
     s32 i;
     s32 k;
@@ -2674,7 +2674,7 @@ void ShockReactionStep_2(u8 *o) {
     s32 r2;
     u8 t;
 
-    PosToSVec(o + 4, &v);
+    PosToSVec((u8 *)o + 4, &v);
     v.y -= 0x40;
     for (i = 0; i < 3; i++) {
         k = ShockReactionTakeSlot();
@@ -2686,8 +2686,8 @@ void ShockReactionStep_2(u8 *o) {
             SpawnEffect(0x52, o, 0, -0x20, 0x10, (s16)((r0 & 3) * 0x400 + (r1 & 3) * 0xFA + (r2 & 3) * 0x44), 0);
         }
     }
-    t = AF(o, u8, 0xDE);
-    AF(o, u8, 0xDE) = t + 0xFF;
+    t = o->prevState;
+    o->prevState = t + 0xFF;
     if (t == 0) {
         ShockReactionDamage(o);
         EnterPlayerStanding(o);
@@ -2697,11 +2697,11 @@ void ShockReactionStep_2(u8 *o) {
     }
 }
 
-s32 ShockReactionDamage(s32 arg0) {
+s32 ShockReactionDamage(Player *arg0) {
     PlaySePositional(4, 0x92F);
     PlaySe(0x930);
-    DamagePlayerHp(arg0, (s32) AF(arg0, s16, 0xF2));
-    AF(arg0, u8, 0xA8) = 0x20;
+    DamagePlayerHp(arg0, (s32) arg0->takenDamage);
+    arg0->blink = 0x20;
     return ResetPlayerAfterHit(arg0);
 }
 
@@ -2741,11 +2741,11 @@ void ShockSparkFxMain(Effect *arg0) {
 }
 
 void ShockSparkFxInit(Effect *o) {
-    u8 *p;
-    ModelObj *e;
-    ModelObj *q;
+    CircleShape *p;
+    Sprite *e;
+    Sprite *q;
 
-    p = (o->arg0 << 6) + &D_sc06_024_801E1174;
+    p = &D_sc06_024_801E1174[o->arg0];
     e = (u8 *)AllocSprite16To3E();
     q = e;
     o->model = e;
@@ -2753,9 +2753,9 @@ void ShockSparkFxInit(Effect *o) {
         InitSpriteKind6(e, p);
         SetShapeCircle(p, 0x10);
         ShockSparkFxSetColor(p);
-        e->unk04 |= 0x50000000;
+        e->attr |= 0x50000000;
         if (o->arg0 != 0) {
-            e->scale.vx = e->scale.vy = (rand() & 3) * 0x800 + 0x1000;
+            e->scale[0] = e->scale[1] = (rand() & 3) * 0x800 + 0x1000;
             o->vel[0].h.i = (rand() & 0xF) + 3;
             if (rand() & 1) {
                 o->vel[0].h.i = -o->vel[0].h.i;
@@ -2765,7 +2765,7 @@ void ShockSparkFxInit(Effect *o) {
                 o->vel[2].h.i = -o->vel[2].h.i;
             }
         } else {
-            q->scale.vx = q->scale.vy = 0x4000;
+            q->scale[0] = q->scale[1] = 0x4000;
         }
         o->state++;
     } else {
@@ -2775,12 +2775,12 @@ void ShockSparkFxInit(Effect *o) {
 
 void ShockSparkFxStep_1(Effect *arg0) {
     s32 t;
-    u8 *p;
+    CircleShape *p;
     u16 a;
     u16 e;
 
     t = arg0->arg0;
-    p = (t << 6) + (u8 *)&D_sc06_024_801E1174;
+    p = &D_sc06_024_801E1174[t];
     if (t != 0) {
         arg0->pos[0].h.i += (u16)arg0->vel[0].h.i;
         e = (u16)arg0->pos[2].h.i;
@@ -2803,14 +2803,14 @@ void ShockSparkFxSetColor(s32 arg0, s32 arg1) {
     AF(arg0, s32, 4) = 0;
 }
 
-s32 ShockSparkFxFade(Effect *o, u8 *p) {
+s32 ShockSparkFxFade(Effect *o, CircleShape *p) {
     s32 v;
 
     if ((s32)o->arg1 == 0) {
-        v = p[1];
+        v = p->unk00.c.g;
         v -= 0x20;
     } else {
-        v = p[2];
+        v = p->unk00.c.b;
         v -= 0x20;
     }
     if (v > 0) {
@@ -2819,7 +2819,7 @@ s32 ShockSparkFxFade(Effect *o, u8 *p) {
         } else {
             v = (v << 16) | 0xFFFF;
         }
-        AF(p, s32, 0) = v;
+        p->unk00.w = v;
         return 0;
     }
     return 1;
@@ -3279,8 +3279,8 @@ void EmitProp22Scattered(u16 *cnt, SV8 *pos, SV8 *rng, u8 *prm) {
             p->vel[0].w = AF(prm, s32, 0);
             p->vel[1].w = AF(prm, s32, 4);
             p->vel[2].w = AF(prm, s32, 8);
-            p->unk34.h.frac = pos->pad;
-            p->model->unk2C = 0xC010;
+            p->work34.h.frac = pos->pad;
+            p->model->otBias = 0xC010;
         }
     }
     (*cnt)++;
@@ -3552,8 +3552,8 @@ void TurretFireSpread(TurretChainActor *o) {
         p->pos[0].h.i = s.x;
         p->pos[1].h.i = s.y;
         p->pos[2].h.i = s.z;
-        p->unk34.h.frac = 0x4000;
-        p->model->unk2C = 0xC008;
+        p->work34.h.frac = 0x4000;
+        p->model->otBias = 0xC008;
     }
     for (i = 0; i < 7; i++) {
         q = (u8 *)SpawnActorArg(0x2FE, i, o);
@@ -3581,8 +3581,8 @@ void TurretChainBrokenSmoke(TurretChainActor *o) {
         p->pos[0].h.i = s.x;
         p->pos[1].h.i = s.y;
         p->pos[2].h.i = s.z;
-        p->unk34.h.frac = 0x4001;
-        p->model->unk2C = 0xC008;
+        p->work34.h.frac = 0x4001;
+        p->model->otBias = 0xC008;
     }
 }
 
@@ -3613,7 +3613,7 @@ void SmokingDebrisInit(SmokingDebrisActor *o) {
     o->pos[0].h.i = o->parent->pos[0].h.i + D_sc06_024_801AC5AC[o->param * 4];
     o->pos[1].h.i = o->parent->pos[1].h.i + D_sc06_024_801AC5AE[o->param * 4];
     o->pos[2].h.i = o->parent->pos[2].h.i + D_sc06_024_801AC5B0[o->param * 4];
-    o->unkE0 = o->parent->pos[1].h.i + 0x140;
+    o->floorY = o->parent->pos[1].h.i + 0x140;
     SmokingDebrisLaunch(o);
 }
 
@@ -3624,14 +3624,14 @@ s32 SmokingDebrisLaunch(SmokingDebrisActor *arg0) {
     arg0->vel[2].w = (s32) ((rand() & 0x7F) << 0xD);
     arg0->work106 = (s16) (rand() & 0x1F0);
     arg0->work108 = (s16) (rand() & 0x1F0);
-    arg0->unkE6 = 8;
-    arg0->unkE4 = (s16) (arg0->param * 2);
+    arg0->smokeInterval = 8;
+    arg0->smokeTimer = (s16) (arg0->param * 2);
     return SetState(arg0, 1);
 }
 
 s32 SmokingDebrisLand(SmokingDebrisActor *arg0) {
-    arg0->unkE6 = 0xC;
-    arg0->unkE4 = (s16) (arg0->param * 2);
+    arg0->smokeInterval = 0xC;
+    arg0->smokeTimer = (s16) (arg0->param * 2);
     return SetState(arg0, 2);
 }
 
@@ -3658,21 +3658,21 @@ s32 DebrisEmitSmoke(SmokingDebrisActor *o, s32 a1) {
     s16 t;
 
     if (o->model->scale.vx >= 0x800) {
-        t = o->unkE4;
+        t = o->smokeTimer;
         if (t == 0) {
-            o->unkE4 = o->unkE6;
+            o->smokeTimer = o->smokeInterval;
             c = (u8 *)SpawnPropFrom(o, 0x22);
             if (c != 0) {
                 c->pos[0].h.i += (rand() & 0x1F) - 0x10;
                 c->pos[2].h.i += (rand() & 0x1F) - 0x10;
                 c->vel[1].w = 0xFFFC0000;
-                c->unk34.h.frac = a1;
-                c->model->unk2C = 0xC010;
-                c->model->unk04 |= 0x40000000;
+                c->work34.h.frac = a1;
+                c->model->otBias = 0xC010;
+                c->model->attr |= 0x40000000;
             }
             return 1;
         }
-        o->unkE4 = t - 1;
+        o->smokeTimer = t - 1;
     }
     return 0;
 }
@@ -3791,7 +3791,7 @@ void SpreadPelletFly(StageActor *arg0) {
             SpawnEffect(6, arg0, (s32) arg0->pos[0].h.i, (s32) arg0->pos[1].h.i, /* extra? */ (s32) arg0->pos[2].h.i, /* extra? */ 0, /* extra? */ 0);
             temp_v0 = SpawnPropFrom(arg0, 0x22);
             if (temp_v0 != 0) {
-                temp_v0->unk34.h.frac = 0x2000;
+                temp_v0->work34.h.frac = 0x2000;
             }
             goto block_5;
         }
@@ -3814,7 +3814,7 @@ void SmokingDebrisFall(SmokingDebrisActor *arg0) {
     temp_a1 = arg0->model;
     temp_a1->rot.vz = (u16) ((u16)temp_a1->rot.vz + (u16)arg0->work108);
     MoveObject((s32) arg0, (s32) temp_a1);
-    temp_v1 = arg0->unkE0;
+    temp_v1 = arg0->floorY;
     if (arg0->pos[1].h.i >= temp_v1) {
         arg0->pos[1].h.i = temp_v1;
         arg0->model->rot.vx = 0x400U;
@@ -3828,7 +3828,7 @@ void SmokingDebrisFall(SmokingDebrisActor *arg0) {
 
 void SmokingDebrisRest(SmokingDebrisActor *arg0) {
     if (DebrisEmitSmoke(arg0, 0x2001) != 0) {
-        arg0->unkE6 = (s16) ((rand() & 0x7F) + 0x10);
+        arg0->smokeInterval = (s16) ((rand() & 0x7F) + 0x10);
     }
 }
 
@@ -3945,6 +3945,7 @@ void BincholoidSoldierEnterCharge(BincholoidSoldierActor *arg0) {
 void BincholoidSoldierCharge(BincholoidSoldierActor *arg0) {
     ModelObj *t;
     s32 o;
+    SpriteFxActor *actor;
     s32 d;
 
     o = TurnStepToTarget(arg0, 8);
@@ -3952,10 +3953,10 @@ void BincholoidSoldierCharge(BincholoidSoldierActor *arg0) {
     t->rot.vy += o;
     SetForwardVelocity(arg0, -0x70000, t);
     if ((u16)(g_WorkStageTick % 10) == 0) {
-        o = SpawnKind1C(arg0, 0);
-        if (o != 0) {
-            AF(AF(o, s32, 0xCC), s16, 0x18) = 0x5000;
-            AF(AF(o, s32, 0xCC), s16, 0x1A) = 0x5000;
+        actor = SpawnKind1C(arg0, 0);
+        if (actor != 0) {
+            actor->ext0->scale[0] = 0x5000;
+            actor->ext0->scale[1] = 0x5000;
         }
     }
     BincholoidSoldierMoveGround(arg0);
@@ -4081,8 +4082,8 @@ void BincholoidSoldierLunge(BincholoidSoldierActor *arg0) {
     if (!((g_WorkStageTick % 6) & 0xFFFF)) {
         temp_v0 = SpawnKind1C(arg0, 0);
         if (temp_v0 != 0) {
-            temp_v0->ext0->unk18[0] = 0x5000;
-            temp_v0->ext0->unk18[1] = 0x5000;
+            temp_v0->ext0->scale[0] = 0x5000;
+            temp_v0->ext0->scale[1] = 0x5000;
         }
     }
     if (arg0->index == 8) {
@@ -4119,7 +4120,7 @@ void BincholoidSoldierPickUp(BincholoidSoldierActor *o) {
     switch (o->stateCount) {
     case 0:
         t = o->ext0;
-        if (t == 0 || (s16)t->id != o->unkEC || TickTimer(o) != 0) {
+        if (t == 0 || (s16)t->id != o->weaponId || TickTimer(o) != 0) {
             o->state = 0x23;
             o->workE0 |= 0x800;
             return;
@@ -4138,7 +4139,7 @@ void BincholoidSoldierPickUp(BincholoidSoldierActor *o) {
         return;
     case 2:
         t = o->ext1;
-        if (t == 0 || (s16)t->id != o->unkEE || TickTimer(o) != 0) {
+        if (t == 0 || (s16)t->id != o->guardId || TickTimer(o) != 0) {
             o->state = 4;
             o->workE0 &= ~1;
             return;
@@ -4228,7 +4229,7 @@ void BincholoidSoldierKeepAway(BincholoidSoldierActor *o) {
 }
 
 void BincholoidSoldierEnterRest(BincholoidSoldierActor *arg0) {
-    s32 *var_a1;
+    AnimEntry *var_a1;
 
     arg0->state = 0x14;
     if (!(arg0->workE0 & 0x400)) {
@@ -4386,7 +4387,7 @@ void BincholoidSoldierPickUpStyle1(BincholoidSoldierActor *o) {
     s32 v;
     if (o->stateCount == 0) {
         t = o->ext0;
-        if (t == 0 || (s16)t->id != o->unkEC || TickTimer() != 0) {
+        if (t == 0 || (s16)t->id != o->weaponId || TickTimer() != 0) {
             o->state = 0x23;
             o->workE0 |= 0x800;
             return;
@@ -4489,11 +4490,11 @@ void BincholoidSoldierHomingFire(BincholoidSoldierActor *o) {
         SpawnActorAtPoint(o, &pos, 0x282, 0, 0, 0);
         c = SpawnPropFrom(o, 0x22);
         if (c != 0) {
-            c->unk34.h.frac = 0x7002;
+            c->work34.h.frac = 0x7002;
             c->pos[0].h.i = pos.x;
             c->pos[1].h.i = pos.y;
             c->pos[2].h.i = pos.z;
-            c->model->unk2C = 0xC006;
+            c->model->otBias = 0xC006;
         }
         rot.x = 0x40;
         rot.y = o->model->rot.vy;
@@ -4505,8 +4506,8 @@ void BincholoidSoldierHomingFire(BincholoidSoldierActor *o) {
                 vec.x = vec.y = 0;
                 vec.z = (rand() % 5 + 4) << 16;
                 ApplyMatrixLV(&m, &vec, (u8 *)c + 0x10);
-                c->unk34.h.frac = ((rand() % 2 + 2) << 12) | 1;
-                c->model->unk2C = 0xC006;
+                c->work34.h.frac = ((rand() % 2 + 2) << 12) | 1;
+                c->model->otBias = 0xC006;
                 PartPointToWorld(o, &D_sc06_024_801BC228 + i * 8, &pos, 0xB);
                 c->pos[0].h.i = pos.x;
                 c->pos[1].h.i = pos.y;
@@ -4530,7 +4531,7 @@ void BincholoidSoldierPickUpStyle2(BincholoidSoldierActor *o) {
     s32 v;
     if (o->stateCount == 0) {
         t = o->ext0;
-        if (t == 0 || (s16)t->id != o->unkEC || TickTimer() != 0) {
+        if (t == 0 || (s16)t->id != o->weaponId || TickTimer() != 0) {
             o->state = 0x23;
             o->workE0 |= 0x800;
             return;
@@ -4572,16 +4573,16 @@ void BincholoidSoldierCircleDrop(BincholoidSoldierActor *o) {
     s32 t;
     s32 r;
     s32 n;
-    u8 *p;
+    Vec3s *p;
     Player *q;
     s32 a;
     s32 base;
     q = &g_Player;
-    p = (u8 *)o + 0xEC;
+    p = (Vec3s *)((u8 *)o + 0xEC);
     if (TickTimer(o)) {
         vp = &v;
         a = rand() % 1024;
-        base = AF(g_PlayerModel, s16, 0x12) + 0x800;
+        base = g_PlayerModel->rot.vy + 0x800;
         if (!(rand() & 1)) {
             n = base - a;
         } else {
@@ -4589,9 +4590,9 @@ void BincholoidSoldierCircleDrop(BincholoidSoldierActor *o) {
         }
         AngleToVec2(vp, n, rand() % 512 + 0x200);
         t = v;
-        AF(p, s16, 0) = q->pos[0].h.i + t;
-        AF(p, s16, 2) = q->pos[1].h.i;
-        AF(p, s16, 4) = q->pos[2].h.i + (t >> 16);
+        p->x = q->pos[0].h.i + t;
+        p->y = q->pos[1].h.i;
+        p->z = q->pos[2].h.i + (t >> 16);
         r = rand();
         o->timer = 0x80;
         o->work100 = r % 9 + 8;
@@ -4627,7 +4628,7 @@ void BincholoidSoldierPickUpStyle3(BincholoidSoldierActor *o) {
 
     if (o->stateCount == 0) {
         p = o->ext0;
-        if (p == 0 || (s16)p->id != o->unkEC || TickTimer(o)) {
+        if (p == 0 || (s16)p->id != o->weaponId || TickTimer(o)) {
             o->state = 0x23;
             o->workE0 |= 0x800;
             return;
@@ -4812,8 +4813,8 @@ void BincholoidSoldierRecoil(BincholoidSoldierActor *arg0) {
         if ((arg0->timer & 3) == 3) {
             e = SpawnKind1C(arg0, 1);
             if (e != 0) {
-                e->ext0->unk18[0] = 0x6000;
-                e->ext0->unk18[1] = 0x6000;
+                e->ext0->scale[0] = 0x6000;
+                e->ext0->scale[1] = 0x6000;
             }
         }
         if (++arg0->timer < 0x11) {
@@ -4837,8 +4838,8 @@ tail76:
         if ((arg0->timer & 3) == 3) {
             e = SpawnKind1C(arg0, 1);
             if (e != 0) {
-                e->ext0->unk18[0] = 0x6000;
-                e->ext0->unk18[1] = 0x6000;
+                e->ext0->scale[0] = 0x6000;
+                e->ext0->scale[1] = 0x6000;
             }
         }
         if (++arg0->timer < 0x3D) {
@@ -4863,8 +4864,8 @@ x3:
         if ((arg0->timer & 3) == 3) {
             e = SpawnKind1C(arg0, 1);
             if (e != 0) {
-                e->ext0->unk18[0] = 0x6000;
-                e->ext0->unk18[1] = 0x6000;
+                e->ext0->scale[0] = 0x6000;
+                e->ext0->scale[1] = 0x6000;
             }
         }
         if (++arg0->timer < 5) {
@@ -4944,12 +4945,12 @@ void BincholoidSoldierDefeat(BincholoidSoldierActor *arg0) {
     }
 }
 
-void BincholoidSoldierSetThrownVel(u8 *o) {
-    AF(o, u8, 0xC2) = 0;
-    AF(o, u8, 0xC3) = 0;
-    AF(o, s32, 0x1C) = 0;
+void BincholoidSoldierSetThrownVel(BincholoidSoldierActor *o) {
+    o->reactMode = 0;
+    o->reactBits = 0;
+    o->timer = 0;
     TakeDamageAndRecoil();
-    if (AF(o, u16, 0x5E) == 9 || AF(o, u16, 0x5E) == 0x1C) {
+    if (o->hitCode == 9 || o->hitCode == 0x1C) {
         SetLocalVelocity(o, &D_sc06_024_801BC408);
     } else {
         SetLocalVelocity(o, &D_sc06_024_801BC418);
@@ -5226,21 +5227,21 @@ void BincholoidSoldierSeparate(BincholoidSoldierActor *o) {
     SV8 b;
     SV8 a;
     W d;
-    u8 *p;
+    StageActor *p;
     s32 i;
     s32 z;
     s32 w;
     s32 y;
-    p = &g_Actors;
-    for (i = 0; i < 0x60; i++, p += 0x10C) {
+    p = g_Actors;
+    for (i = 0; i < 0x60; i++, p++) {
         if (o == p) continue;
-        switch (AF(p, u16, 0)) {
+        switch (p->kind) {
         case 0x27A:
-            if (DistSq((u8 *)o + 4, p + 4) < 0x6400) {
-                d = ((W (*)())AngleToVec2)(HeadingTo((u8 *)o + 4, p + 4), 0xA1);
-                a.x = AF(p, s16, 6);
-                a.y = AF(p, s16, 0xA);
-                a.z = AF(p, s16, 0xE);
+            if (DistSq((u8 *)o + 4, (u8 *)p + 4) < 0x6400) {
+                d = ((W (*)())AngleToVec2)(HeadingTo((u8 *)o + 4, (u8 *)p + 4), 0xA1);
+                a.x = p->pos[0].h.i;
+                a.y = p->pos[1].h.i;
+                a.z = p->pos[2].h.i;
                 a.x += d.v;
                 a.z += d.v >> 16;
                 a.y = o->pos[1].h.i;
@@ -5259,7 +5260,7 @@ void BincholoidSoldierSeparate(BincholoidSoldierActor *o) {
             break;
         case 0x2F4: {
             u8 unused[8];
-            z = AF(p, s16, 0xE);
+            z = p->pos[2].h.i;
             w = (s16)z;
             do {
                 y = o->pos[2].h.i;
@@ -5294,7 +5295,7 @@ s32 BincholoidSoldierDropParts(BincholoidSoldierActor *o, s32 a1) {
             r = SpawnActorAtPoint(o, &buf, 0x27F, (s16)arg1, 0, 0);
             o->ext1 = r;
             o->workE0 &= ~1;
-            if (r) o->unkEE = (s16)r->id;
+            if (r) o->guardId = (s16)r->id;
         }
     case 1:
     case 2:
@@ -5304,7 +5305,7 @@ s32 BincholoidSoldierDropParts(BincholoidSoldierActor *o, s32 a1) {
         o->ext0 = r;
         o->workE0 |= 4;
         SetModelParts(o->model, D_sc06_024_801BC440[n]);
-        if (r) o->unkEC = (s16)r->id;
+        if (r) o->weaponId = (s16)r->id;
         break;
     }
     return 1;
@@ -5486,7 +5487,7 @@ void BincholoidSoldierPieceFling(StageActor *o) {
 
 void PieceFollowParent(StageActor *o) {
     StageActor *par;
-    u8 *d;
+    PoseRec12 *d;
     u8 *s;
     s32 v;
     par = o->parent;
@@ -5499,7 +5500,7 @@ void PieceFollowParent(StageActor *o) {
         return;
     }
     s = (u8 *)par->model->pose;
-    d = (u8 *)o + 0xFC;
+    d = (PoseRec12 *)((u8 *)o + 0xFC);
     if (s != 0) {
         if ((u32)s & 0x1000000) {
             o->work102 = AF(((u8 *)((u32)s & ~0x1000000)), u16, 0x66);
@@ -5530,7 +5531,7 @@ void PieceFollowParent(StageActor *o) {
             }
         }
     }
-    AF(d, s16, 6) += o->work108;
+    d->a[0] += o->work108;
     o->pos[0].w = par->pos[0].w;
     o->pos[1].w = par->pos[1].w;
     o->pos[2].w = par->pos[2].w;
@@ -5618,7 +5619,7 @@ void HomingShotFly(BincholoidSoldierShotActor *o) {
         if (TickTimer(o)) {
             AF(o, u16, 0xF4) = g_PlayerTarget;
             AF(o, u16, 0xF6) = D_80126CB6;
-            o->unkF8 = D_80126CB8;
+            o->targetZ = D_80126CB8;
             AF(o, s16, 0x34)++;
             AF(o, s32, 0x1C) = 0x3C;
         }
@@ -5706,12 +5707,12 @@ void HeldBombThrow(BincholoidSoldierShotActor *arg0, s32 arg1) {
     s32 var_a2;
     s32 var_v0;
     u16 temp_v1;
-    void *temp_a0;
+    Sprite *temp_a0;
     StageActor *temp_s2;
     ModelObj *temp_v0;
     ModelObj *temp_v1_2;
-    void *temp_v1_4;
-    void *temp_v1_5;
+    Sprite *temp_v1_4;
+    Sprite *temp_v1_5;
 
     if (arg0->pos[1].h.i >= 0x10) {
         FreeActor((s32) arg0, arg1);
@@ -5792,16 +5793,16 @@ void HeldBombThrow(BincholoidSoldierShotActor *arg0, s32 arg1) {
         }
         if (arg0->timer == 9) {
             temp_a0 = arg0->ext0;
-            AF(temp_a0, s32, 4) = (s32) (AF(temp_a0, s32, 4) & 0x7FFFFFFF);
+            temp_a0->attr = (s32) ((s32)temp_a0->attr & 0x7FFFFFFF);
             AF(arg0->ext0, u16, 8) = (u16) (u16)arg0->pos[0].h.i;
             AF(arg0->ext0, s16, 0xA) = (s16) ((u16) arg0->pos[1].h.i - 0x24);
             AF(arg0->ext0, u16, 0xC) = (u16) (u16)arg0->pos[2].h.i;
         }
         if ((u32) (arg0->timer - 4) < 6U) {
             temp_v1_4 = arg0->ext0;
-            AF(temp_v1_4, u16, 0x18) = (u16) (AF(temp_v1_4, u16, 0x18) + 0x200);
+            temp_v1_4->scale[0] = (u16) ((u16)temp_v1_4->scale[0] + 0x200);
             temp_v1_5 = arg0->ext0;
-            AF(temp_v1_5, u16, 0x1A) = (u16) (AF(temp_v1_5, u16, 0x1A) + 0x200);
+            temp_v1_5->scale[1] = (u16) ((u16)temp_v1_5->scale[1] + 0x200);
         }
         if (TickTimer((s32) arg0) == 1) {
             ZeroFill((s32) arg0->ext0, 0x38);
@@ -5858,7 +5859,7 @@ void BoltFly(BincholoidSoldierShotActor *o) {
     if (MoveCollidePassable(o)) {
         SpawnEffect(6, o, o->pos[0].h.i, o->pos[1].h.i, o->pos[2].h.i, 0, 0);
         p = SpawnPropFrom(o, 0x22);
-        if (p) p->unk34.h.frac = 0x2000;
+        if (p) p->work34.h.frac = 0x2000;
         FreeActor(o);
         return;
     }
@@ -5888,7 +5889,7 @@ s32 ShotPathStrike(StageActor *o, u8 *a1, u8 *a2, s32 a3, s32 k0) {
     SV8 s;
     SV8 t;
     SV8 u;
-    u8 *p;
+    StageActor *p;
     s32 i;
     FaceHelper(o, a1, &s);
     FaceHelper(o, a2, &t);
@@ -5897,22 +5898,22 @@ s32 ShotPathStrike(StageActor *o, u8 *a1, u8 *a2, s32 a3, s32 k0) {
         HitPlayer(1, 1, o->model->rot.vy, a3, &t, &g_GroundNormal);
         return 1;
     }
-    p = &g_Actors;
+    p = g_Actors;
     if (k != 0xFFFF) {
-        for (i = 0; i < 0x60; i++, p += 0x10C) {
-            if (AF(p, u16, 0) == 0x282 && (AF(p, s16, 0x70) == k || AF(p, s16, 0x70) == o->param) && p != o
-                && PathHitsModel(AF(p, s32, 0x20), AF(p, s32, 0x58), &s, &u)) {
-                AF(p, s16, 2) = 9;
+        for (i = 0; i < 0x60; i++, p++) {
+            if (p->kind == 0x282 && (p->param == k || p->param == o->param) && p != o
+                && PathHitsModel(p->model, p->hitData, &s, &u)) {
+                p->state = 9;
                 ShotExplode(p, 0);
                 return 1;
             }
         }
         return 0;
     } else {
-        for (i = 0; i < 0x60; i++, p += 0x10C) {
-            if (AF(p, u16, 0) == 0x282 && AF(p, s16, 0x70) == o->param && p != o
-                && PathHitsModel(AF(p, s32, 0x20), AF(p, s32, 0x58), &s, &u)) {
-                AF(p, s16, 2) = 9;
+        for (i = 0; i < 0x60; i++, p++) {
+            if (p->kind == 0x282 && p->param == o->param && p != o
+                && PathHitsModel(p->model, p->hitData, &s, &u)) {
+                p->state = 9;
                 ShotExplode(p, 0);
                 return 1;
             }
@@ -5939,8 +5940,8 @@ void ShotExplode(StageActor *o, s32 n) {
     for (; i < 8; i++) {
         p = SpawnPropFrom(o, 0x23);
         if (p != 0) {
-            p->unk34.h.frac = rand() % 0x4000 + 0x1000;
-            p->model->unk2C = 0xC008;
+            p->work34.h.frac = rand() % 0x4000 + 0x1000;
+            p->model->otBias = 0xC008;
             AngleToVec2(q, rand() % 0x1000, rand() % 88);
             t = xy[0];
             p->pos[0].h.i += t;
@@ -5960,8 +5961,8 @@ void ShotExplode(StageActor *o, s32 n) {
     }
     p = SpawnPropFrom(o, 0x23);
     if (p != 0) {
-        p->unk34.h.frac = 0x7FF1;
-        p->model->unk2C = 0xC004;
+        p->work34.h.frac = 0x7FF1;
+        p->model->otBias = 0xC004;
         p->vel[1].w = 0xFFFB0000;
     }
     for (i = 0; i < 4; i++) SpawnActorArg(0x29D, n & 0xFFFF, o);
@@ -6008,7 +6009,7 @@ s32 PartPointToWorld(StageActor *arg0, s32 arg1, s32 arg2, s32 arg3) {
 s32 PlayerFacingActor(BincholoidSoldierActor *arg0, s32 arg1) {
     s32 temp_a0;
 
-    temp_a0 = (HeadingTo((s32) &g_PlayerPosX, (u8 *)arg0 + 4) - AF(g_PlayerModel, s16, 0x12)) & 0xFFF;
+    temp_a0 = (HeadingTo((s32) &g_PlayerPosX, (u8 *)arg0 + 4) - g_PlayerModel->rot.vy) & 0xFFF;
     if (temp_a0 < 0x800) {
         return temp_a0 < (s16) arg1;
     }
@@ -6021,8 +6022,8 @@ s32 TimerEndSmokePuff(Mover *arg0, s32 arg1, s32 arg2) {
     if (TickTimer(arg0, arg1, arg2) != 0) {
         temp_v0 = SpawnPropFrom(arg0, 0x22);
         if (temp_v0 != 0) {
-            temp_v0->unk34.h.frac = 0x7FFF;
-            temp_v0->model->unk2C = 0xC006;
+            temp_v0->work34.h.frac = 0x7FFF;
+            temp_v0->model->otBias = 0xC006;
             temp_v0->vel[1].w = 0xFFFE0000;
         }
         return 1;
@@ -6042,7 +6043,7 @@ void ShardDebrisInit(StageActor *arg0) {
     s32 sign;
     s32 v;
     u8 *c;
-    u8 *q;
+    PrimF4Arg *q;
 
     o = AllocActorModel();
     if (o == 0) {
@@ -6071,29 +6072,29 @@ void ShardDebrisInit(StageActor *arg0) {
     arg0->work102 = rand() & 0x30;
     c = &D_sc06_024_801BC624 + ((u16)arg0->param & 0xF) * 4;
     v = rand() % 12;
-    q = (u8 *) arg0 + 0xDC;
-    AF(q, s16, 0) = (rand() & 1) == 0 ? -v - 0x18 : v - 0x18;
-    AF(q, s16, 2) = 0;
+    q = (PrimF4Arg *)((u8 *)arg0 + 0xDC);
+    q->unk00[0].vx = (rand() & 1) == 0 ? -v - 0x18 : v - 0x18;
+    q->unk00[0].vy = 0;
     v = rand() % 12;
-    AF(q, s16, 4) = (rand() & 1) == 0 ? -v - 0x18 : v - 0x18;
+    q->unk00[0].vz = (rand() & 1) == 0 ? -v - 0x18 : v - 0x18;
     v = rand() % 12;
-    AF(q, s16, 8) = (rand() & 1) == 0 ? -v + 0x18 : v + 0x18;
-    AF(q, s16, 0xA) = 0;
+    q->unk00[1].vx = (rand() & 1) == 0 ? -v + 0x18 : v + 0x18;
+    q->unk00[1].vy = 0;
     v = rand() % 12;
-    AF(q, s16, 0xC) = (rand() & 1) == 0 ? -v - 0x18 : v - 0x18;
+    q->unk00[1].vz = (rand() & 1) == 0 ? -v - 0x18 : v - 0x18;
     v = rand() % 12;
-    AF(q, s16, 0x10) = (rand() & 1) == 0 ? -v - 0x18 : v - 0x18;
-    AF(q, s16, 0x12) = 0;
+    q->unk00[2].vx = (rand() & 1) == 0 ? -v - 0x18 : v - 0x18;
+    q->unk00[2].vy = 0;
     v = rand() % 12;
-    AF(q, s16, 0x14) = (rand() & 1) == 0 ? -v + 0x18 : v + 0x18;
+    q->unk00[2].vz = (rand() & 1) == 0 ? -v + 0x18 : v + 0x18;
     v = rand() % 12;
-    AF(q, s16, 0x18) = (rand() & 1) == 0 ? -v + 0x18 : v + 0x18;
-    AF(q, s16, 0x1A) = 0;
+    q->unk00[3].vx = (rand() & 1) == 0 ? -v + 0x18 : v + 0x18;
+    q->unk00[3].vy = 0;
     v = rand() % 12;
-    AF(q, s16, 0x1C) = (rand() & 1) == 0 ? -v + 0x18 : v + 0x18;
-    AF(q, u8, 0x20) = c[0];
-    AF(q, u8, 0x21) = c[1];
-    AF(q, u8, 0x22) = c[2];
+    q->unk00[3].vz = (rand() & 1) == 0 ? -v + 0x18 : v + 0x18;
+    q->unk20[0] = c[0];
+    q->unk20[1] = c[1];
+    q->unk20[2] = c[2];
     arg0->state++;
 }
 
@@ -6263,49 +6264,49 @@ s32 PlaySoundPannedAt(BincholoidSoldierActor *o, s32 snd0) {
     return 1;
 }
 
-void HomingShotTrailSpriteMain(u8 *arg0) {
-    D_sc06_024_801BC648[AF(arg0, u16, 2)]();
+void HomingShotTrailSpriteMain(Prop *arg0) {
+    D_sc06_024_801BC648[arg0->state]();
 }
 
-void HomingShotTrailSpriteInit(u8 *arg0) {
-    void *temp_a0;
-    void *temp_v1;
+void HomingShotTrailSpriteInit(Prop *arg0) {
+    Sprite *temp_a0;
+    Sprite *temp_v1;
 
-    AF(AF(arg0, void *, 0x20), s32 *, 0x20) = &D_800D387C;
-    temp_a0 = AF(arg0, void *, 0x20);
-    AF(temp_a0, s32, 4) = (s32) (AF(temp_a0, s32, 4) | 0x50000000);
-    AF(AF(arg0, void *, 0x20), u8, 0x27) = 0x9C;
-    temp_v1 = AF(arg0, void *, 0x20);
-    AF(temp_v1, s16, 0x1A) = 0x2000;
-    AF(temp_v1, s16, 0x18) = 0x2000;
-    AF(AF(arg0, void *, 0x20), u8, 0x24) = 0xFF;
-    AF(AF(arg0, void *, 0x20), u8, 0x25) = 0;
-    AF(AF(arg0, void *, 0x20), u8, 0x26) = 0;
-    StartSpriteAnim((s32) AF(arg0, void *, 0x20), (s32) (arg0 + 0x24), (s32) &D_800D3888);
-    AF(arg0, u16, 2) = (u16) (AF(arg0, u16, 2) + 1);
+    arg0->model->data = &D_800D387C;
+    temp_a0 = arg0->model;
+    temp_a0->attr = (s32) ((s32)temp_a0->attr | 0x50000000);
+    arg0->model->clutRow = 0x9C;
+    temp_v1 = arg0->model;
+    temp_v1->scale[1] = 0x2000;
+    temp_v1->scale[0] = 0x2000;
+    arg0->model->color[0] = 0xFF;
+    arg0->model->color[1] = 0;
+    arg0->model->color[2] = 0;
+    StartSpriteAnim((s32) arg0->model, (s32) ((u8 *)arg0 + 0x24), (s32) &D_800D3888);
+    arg0->state = (u16) (arg0->state + 1);
 }
 
 void HomingShotTrailSpriteStep_1(Prop *arg0) {
     u16 temp_v0_3;
     u8 temp_v0;
     u8 temp_v0_2;
-    SpriteRec *temp_s0;
+    Sprite *temp_s0;
 
     temp_s0 = arg0->model;
-    temp_v0 = temp_s0->unk24[0] - 0x20;
-    temp_s0->unk24[0] = temp_v0;
+    temp_v0 = temp_s0->color[0] - 0x20;
+    temp_s0->color[0] = temp_v0;
     if ((u32) (temp_v0 & 0xFF) < 0x80U) {
-        temp_s0->unk24[0] = 0x80U;
+        temp_s0->color[0] = 0x80U;
     }
-    temp_v0_2 = temp_s0->unk24[1] + 0x20;
-    temp_s0->unk24[1] = temp_v0_2;
+    temp_v0_2 = temp_s0->color[1] + 0x20;
+    temp_s0->color[1] = temp_v0_2;
     if ((u32) (temp_v0_2 & 0xFF) >= 0x81U) {
-        temp_s0->unk24[1] = 0x80U;
+        temp_s0->color[1] = 0x80U;
     }
-    temp_v0_3 = (u16)temp_s0->unk18[1] + 0x400;
-    temp_s0->unk24[2] = (u8) temp_s0->unk24[1];
-    temp_s0->unk18[1] = temp_v0_3;
-    temp_s0->unk18[0] = temp_v0_3;
+    temp_v0_3 = (u16)temp_s0->scale[1] + 0x400;
+    temp_s0->color[2] = (u8) temp_s0->color[1];
+    temp_s0->scale[1] = temp_v0_3;
+    temp_s0->scale[0] = temp_v0_3;
     MoveProp((s32) arg0);
     if (StepSpriteAnim((s32) temp_s0, (s32) ((u8 *)arg0 + 0x24)) != 0) {
         FreeProp((s32) arg0);
@@ -6485,10 +6486,11 @@ void ThreePieceDestroyed(BigWalkerActor *arg0) {
     s16 var_v1;
     s32 temp_a2;
     StageActor *temp_v0;
+    Prop *prop;
     s32 temp_v0_6;
     s32 var_a2;
     s32 var_s1;
-    void *temp_s1;
+    Camera *temp_s1;
 
     temp_s1 = g_ActiveCamera;
     if (arg0->unkFC == 0) {
@@ -6549,22 +6551,22 @@ void ThreePieceDestroyed(BigWalkerActor *arg0) {
         FreeActor((s32) arg0);
         return;
     }
-    temp_v0 = SpawnProp(0x23);
-    if (temp_v0 != 0) {
-        temp_v0->pos[0].h.i = (u16) (((rand() & 0x7F) + (u16)arg0->pos[0].h.i) - 0x40);
-        temp_v0->pos[1].h.i = (u16) (((rand() & 0x7F) + (u16)arg0->pos[1].h.i) - 0xE0);
-        temp_v0->pos[2].h.i = (u16) (((rand() & 0x7F) + (u16)arg0->pos[2].h.i) - 0x40);
-        temp_v0->stateCount = 0x1800;
-        temp_v0->vel[2].w = 0;
-        temp_v0->vel[1].w = 0;
-        temp_v0->vel[0].w = 0;
-        v.x = AF(temp_s1, s32, 0x5C) - (u16)temp_v0->pos[0].h.i;
-        v.y = AF(temp_s1, s32, 0x60) - (u16)temp_v0->pos[1].h.i;
-        v.z = AF(temp_s1, s32, 0x64) - (u16)temp_v0->pos[2].h.i;
+    prop = SpawnProp(0x23);
+    if (prop != 0) {
+        prop->pos[0].h.i = (u16) (((rand() & 0x7F) + (u16)arg0->pos[0].h.i) - 0x40);
+        prop->pos[1].h.i = (u16) (((rand() & 0x7F) + (u16)arg0->pos[1].h.i) - 0xE0);
+        prop->pos[2].h.i = (u16) (((rand() & 0x7F) + (u16)arg0->pos[2].h.i) - 0x40);
+        prop->work34.h.frac = 0x1800;
+        prop->vel[2].w = 0;
+        prop->vel[1].w = 0;
+        prop->vel[0].w = 0;
+        v.x = temp_s1->rview.vpx - (u16)prop->pos[0].h.i;
+        v.y = temp_s1->rview.vpy - (u16)prop->pos[1].h.i;
+        v.z = temp_s1->rview.vpz - (u16)prop->pos[2].h.i;
         VectorNormalSS(&v, &v);
-        temp_v0->pos[0].h.i = (u16) ((u16)temp_v0->pos[0].h.i + (v.x >> 6));
-        temp_v0->pos[1].h.i = (u16) ((u16)temp_v0->pos[1].h.i + (v.y >> 6));
-        temp_v0->pos[2].h.i = (u16) ((u16)temp_v0->pos[2].h.i + (v.z >> 6)); temp_v0->stateCount = 0x3000;
+        prop->pos[0].h.i = (u16) ((u16)prop->pos[0].h.i + (v.x >> 6));
+        prop->pos[1].h.i = (u16) ((u16)prop->pos[1].h.i + (v.y >> 6));
+        prop->pos[2].h.i = (u16) ((u16)prop->pos[2].h.i + (v.z >> 6)); prop->work34.h.frac = 0x3000;
         PlaySoundId(0xAF8, 0);
     }
     arg0->unkFC = (s16) ((u16) arg0->unkFC - 1);
@@ -6577,8 +6579,8 @@ void BigWalkerHit(BigWalkerActor *o) {
     o->react = 0;
     o->hitCode = 0;
     o->hitState &= 0xFFFE;
-    if (o->unkE2 != 0) return;
-    o->unkE2 = 0xA;
+    if (o->hitCooldown != 0) return;
+    o->hitCooldown = 0xA;
     o->hitState |= 0x4000;
     PlaySoundId(0x9B7, 0);
     if (o->hitDamage != 0) {
@@ -6891,10 +6893,10 @@ void BigWalkerMain(BigWalkerActor *o) {
         DespawnActor(o);
         return;
     }
-    v = o->unkE2;
+    v = o->hitCooldown;
     if (v != 0) {
         v--;
-        o->unkE2 = v;
+        o->hitCooldown = v;
         if (v == 0) {
             o->hitState &= 0xBFFF;
         }
@@ -7003,10 +7005,11 @@ void BigWalkerPartADefeat(StageActor *arg0) {
     s16 var_v1;
     s32 temp_a2;
     StageActor *temp_v0;
+    Prop *prop;
     s32 temp_v0_6;
     s32 var_a2;
     s32 var_s1;
-    void *temp_s1;
+    Camera *temp_s1;
 
     temp_s1 = g_ActiveCamera;
     if (arg0->unkFC >= 0x1F) {
@@ -7065,25 +7068,25 @@ void BigWalkerPartADefeat(StageActor *arg0) {
         FreeActor((s32) arg0);
         return;
     }
-    temp_v0 = SpawnProp(0x23);
-    if (temp_v0 != 0) {
-        temp_v0->pos[0].h.i = (u16) (((rand() & 0x7F) + (u16)arg0->pos[0].h.i) - 0x40);
-        temp_v0->pos[1].h.i = (u16) (((rand() & 0x7F) + (u16)arg0->pos[1].h.i) - 0x80);
-        temp_v0->pos[2].h.i = (u16) (((rand() & 0x7F) + (u16)arg0->pos[2].h.i) - 0x40);
-        temp_v0->pos[0].w = (s32) (temp_v0->pos[0].w + (rcos((s32) arg0->model->rot.vy) << 0xA));
+    prop = SpawnProp(0x23);
+    if (prop != 0) {
+        prop->pos[0].h.i = (u16) (((rand() & 0x7F) + (u16)arg0->pos[0].h.i) - 0x40);
+        prop->pos[1].h.i = (u16) (((rand() & 0x7F) + (u16)arg0->pos[1].h.i) - 0x80);
+        prop->pos[2].h.i = (u16) (((rand() & 0x7F) + (u16)arg0->pos[2].h.i) - 0x40);
+        prop->pos[0].w = (s32) (prop->pos[0].w + (rcos((s32) arg0->model->rot.vy) << 0xA));
         temp_v0_6 = rsin((s32) arg0->model->rot.vy);
-        temp_v0->stateCount = 0x1800;
-        temp_v0->vel[2].w = 0;
-        temp_v0->vel[1].w = 0;
-        temp_v0->vel[0].w = 0;
-        temp_v0->pos[2].w = (s32) (temp_v0->pos[2].w - (temp_v0_6 << 0xA));
-        v.x = AF(temp_s1, s32, 0x5C) - (u16)temp_v0->pos[0].h.i;
-        v.y = AF(temp_s1, s32, 0x60) - (u16)temp_v0->pos[1].h.i;
-        v.z = AF(temp_s1, s32, 0x64) - (u16)temp_v0->pos[2].h.i;
+        prop->work34.h.frac = 0x1800;
+        prop->vel[2].w = 0;
+        prop->vel[1].w = 0;
+        prop->vel[0].w = 0;
+        prop->pos[2].w = (s32) (prop->pos[2].w - (temp_v0_6 << 0xA));
+        v.x = temp_s1->rview.vpx - (u16)prop->pos[0].h.i;
+        v.y = temp_s1->rview.vpy - (u16)prop->pos[1].h.i;
+        v.z = temp_s1->rview.vpz - (u16)prop->pos[2].h.i;
         VectorNormalSS(&v, &v);
-        temp_v0->pos[0].h.i = (u16) ((u16)temp_v0->pos[0].h.i + (v.x >> 6));
-        temp_v0->pos[1].h.i = (u16) ((u16)temp_v0->pos[1].h.i + (v.y >> 6));
-        temp_v0->pos[2].h.i = (u16) ((u16)temp_v0->pos[2].h.i + (v.z >> 6)); temp_v0->stateCount = 0x3000;
+        prop->pos[0].h.i = (u16) ((u16)prop->pos[0].h.i + (v.x >> 6));
+        prop->pos[1].h.i = (u16) ((u16)prop->pos[1].h.i + (v.y >> 6));
+        prop->pos[2].h.i = (u16) ((u16)prop->pos[2].h.i + (v.z >> 6)); prop->work34.h.frac = 0x3000;
         PlaySoundId(0xAF8, 0);
     }
     arg0->unkFC = (s16) ((u16) arg0->unkFC + 1);
@@ -7132,10 +7135,11 @@ void BigWalkerPartBDefeat(StageActor *arg0) {
     s16 var_v1;
     s32 temp_a2;
     StageActor *temp_v0;
+    Prop *prop;
     s32 temp_v0_6;
     s32 var_a2;
     s32 var_s1;
-    void *temp_s1;
+    Camera *temp_s1;
 
     temp_s1 = g_ActiveCamera;
     if (arg0->unkFC >= 0x1F) {
@@ -7194,25 +7198,25 @@ void BigWalkerPartBDefeat(StageActor *arg0) {
         FreeActor((s32) arg0);
         return;
     }
-    temp_v0 = SpawnProp(0x23);
-    if (temp_v0 != 0) {
-        temp_v0->pos[0].h.i = (u16) (((rand() & 0x7F) + (u16)arg0->pos[0].h.i) - 0x40);
-        temp_v0->pos[1].h.i = (u16) (((rand() & 0x7F) + (u16)arg0->pos[1].h.i) - 0x80);
-        temp_v0->pos[2].h.i = (u16) (((rand() & 0x7F) + (u16)arg0->pos[2].h.i) - 0x40);
-        temp_v0->pos[0].w = (s32) (temp_v0->pos[0].w - (rcos((s32) arg0->model->rot.vy) << 0xA));
+    prop = SpawnProp(0x23);
+    if (prop != 0) {
+        prop->pos[0].h.i = (u16) (((rand() & 0x7F) + (u16)arg0->pos[0].h.i) - 0x40);
+        prop->pos[1].h.i = (u16) (((rand() & 0x7F) + (u16)arg0->pos[1].h.i) - 0x80);
+        prop->pos[2].h.i = (u16) (((rand() & 0x7F) + (u16)arg0->pos[2].h.i) - 0x40);
+        prop->pos[0].w = (s32) (prop->pos[0].w - (rcos((s32) arg0->model->rot.vy) << 0xA));
         temp_v0_6 = rsin((s32) arg0->model->rot.vy);
-        temp_v0->stateCount = 0x1800;
-        temp_v0->vel[2].w = 0;
-        temp_v0->vel[1].w = 0;
-        temp_v0->vel[0].w = 0;
-        temp_v0->pos[2].w = (s32) (temp_v0->pos[2].w + (temp_v0_6 << 0xA));
-        v.x = AF(temp_s1, s32, 0x5C) - (u16)temp_v0->pos[0].h.i;
-        v.y = AF(temp_s1, s32, 0x60) - (u16)temp_v0->pos[1].h.i;
-        v.z = AF(temp_s1, s32, 0x64) - (u16)temp_v0->pos[2].h.i;
+        prop->work34.h.frac = 0x1800;
+        prop->vel[2].w = 0;
+        prop->vel[1].w = 0;
+        prop->vel[0].w = 0;
+        prop->pos[2].w = (s32) (prop->pos[2].w + (temp_v0_6 << 0xA));
+        v.x = temp_s1->rview.vpx - (u16)prop->pos[0].h.i;
+        v.y = temp_s1->rview.vpy - (u16)prop->pos[1].h.i;
+        v.z = temp_s1->rview.vpz - (u16)prop->pos[2].h.i;
         VectorNormalSS(&v, &v);
-        temp_v0->pos[0].h.i = (u16) ((u16)temp_v0->pos[0].h.i + (v.x >> 6));
-        temp_v0->pos[1].h.i = (u16) ((u16)temp_v0->pos[1].h.i + (v.y >> 6));
-        temp_v0->pos[2].h.i = (u16) ((u16)temp_v0->pos[2].h.i + (v.z >> 6)); temp_v0->stateCount = 0x3000;
+        prop->pos[0].h.i = (u16) ((u16)prop->pos[0].h.i + (v.x >> 6));
+        prop->pos[1].h.i = (u16) ((u16)prop->pos[1].h.i + (v.y >> 6));
+        prop->pos[2].h.i = (u16) ((u16)prop->pos[2].h.i + (v.z >> 6)); prop->work34.h.frac = 0x3000;
         PlaySoundId(0xAF8, 0);
     }
     arg0->unkFC = (s16) ((u16) arg0->unkFC + 1);
@@ -7258,15 +7262,15 @@ void BigWalkerSpraySpriteMain(Prop *o) {
     u16 *q;
 
     if (o->state == 0) {
-        o->model->unk20 = &D_sc06_024_801D4AF0;
-        o->model->unk04 |= 0x50000000;
-        o->model->unk27 = 0x59;
+        o->model->data = &D_sc06_024_801D4AF0;
+        o->model->attr |= 0x50000000;
+        o->model->clutRow = 0x59;
         StartSpriteAnim(o->model, (u8 *)o + 0x24, &D_sc06_024_801D4AFC);
-        o->unk28 = rand() % 15;
+        o->work28 = rand() % 15;
         o->timer = 0x10;
-        o->unk2C.w = 0x200;
-        o->model->unk18[0] = 0x1200;
-        o->model->unk18[1] = 0x1200;
+        o->work2C.w = 0x200;
+        o->model->scale[0] = 0x1200;
+        o->model->scale[1] = 0x1200;
         o->state++;
     } else if (D_801270C0 == 1) {
         MoveProp(o);
@@ -7281,17 +7285,17 @@ void BigWalkerSpraySpriteMain(Prop *o) {
                 p->vel[0].w = o->vel[0].w >> 3;
                 p->vel[1].w = o->vel[1].w >> 3;
                 p->vel[2].w = o->vel[2].w >> 3;
-                p->unk34.h.frac = o->model->unk18[0] + 1;
-                p->model->unk2C = 0xC008;
+                p->work34.h.frac = o->model->scale[0] + 1;
+                p->model->otBias = 0xC008;
             }
         }
         if (o->timer == 0) {
             FreeProp(o);
         } else {
             o->vel[1].w = 0xFFFF0000;
-            o->unk2C.w += 0x80;
-            o->model->unk18[0] += o->unk2C.w;
-            o->model->unk18[1] += o->unk2C.w;
+            o->work2C.w += 0x80;
+            o->model->scale[0] += o->work2C.w;
+            o->model->scale[1] += o->work2C.w;
             o->pos[1].h.i -= 0x20;
             v.x = o->pos[0].h.i;
             v.y = o->pos[1].h.i;
@@ -7565,7 +7569,7 @@ void BigWalkerPartBHold(StageActor *arg0, s32 arg1) {
     UpdateModelYXZ(arg0, arg1);
 }
 
-s32 HoverShooterWallPush(HoverShooterActor *o, s32 d0) {
+s32 HoverShooterWallPush(PigcopterActor *o, s32 d0) {
     s16 d = d0;
     SV8 a;
     SV8 b;
@@ -7584,7 +7588,7 @@ s32 HoverShooterWallPush(HoverShooterActor *o, s32 d0) {
 }
 
 void HoverShooterSyncParts(o)
-    HoverShooterActor *o;
+    PigcopterActor *o;
 {
     ModelObj *c;
     if (o->kind == 0) return;
@@ -7620,7 +7624,7 @@ void HoverShooterSyncParts(o)
     }
 }
 
-void HoverShooterSpinParts(HoverShooterActor *o) {
+void HoverShooterSpinParts(PigcopterActor *o) {
     SV8 pos;
     s32 sxy;
     s32 p;
@@ -7655,46 +7659,47 @@ void HoverShooterSpinParts(HoverShooterActor *o) {
     HoverShooterSyncParts(o);
 }
 
-void HoverShooterDefeat(HoverShooterActor *o) {
+void HoverShooterDefeat(PigcopterActor *o) {
     SV8 v;
-    u8 *pl = g_ActiveCamera;
-    u8 *c;
+    Camera *pl = g_ActiveCamera;
+    StageActor *c;
+    Prop *prop;
     if (o->kind == 0) return;
     switch (o->timer & 3) {
     case 0:
-        c = (u8 *)SpawnActor(0x281, o);
+        c = SpawnActor(0x281, o);
         if (c != 0) {
-            AF(c, s32, 0x1C) = 2;
-            AF(c, s16, 0x12) = (rand() & 0x1F) - 0x10;
-            AF(c, s16, 0x16) = -((rand() & 0xF) + 0x10);
-            AF(c, s16, 0x1A) = (rand() & 0x1F) - 0x10;
+            c->timer = 2;
+            c->vel[0].h.i = (rand() & 0x1F) - 0x10;
+            c->vel[1].h.i = -((rand() & 0xF) + 0x10);
+            c->vel[2].h.i = (rand() & 0x1F) - 0x10;
         }
         break;
     case 1:
         break;
     case 2:
     case 3:
-        c = (u8 *)SpawnProp(0x23);
-        if (c != 0) {
-            AF(c, s16, 6) = o->pos[0].h.i + (rand() & 0x3F) - 0x20;
-            AF(c, s16, 0xA) = o->pos[1].h.i + (rand() & 0x3F) - 0x30;
-            AF(c, s16, 0xE) = o->pos[2].h.i + (rand() & 0x3F) - 0x20;
-            AF(c, s32, 0x10) = AF(c, s32, 0x14) = AF(c, s32, 0x18) = 0;
-            AF(c, s16, 0x34) = (rand() & 0x17FF) + 0x800;
-            v.x = AF(pl, s32, 0x5C) - AF(c, s16, 6);
-            v.y = AF(pl, s32, 0x60) - AF(c, s16, 0xA);
-            v.z = AF(pl, s32, 0x64) - AF(c, s16, 0xE);
+        prop = SpawnProp(0x23);
+        if (prop != 0) {
+            prop->pos[0].h.i = o->pos[0].h.i + (rand() & 0x3F) - 0x20;
+            prop->pos[1].h.i = o->pos[1].h.i + (rand() & 0x3F) - 0x30;
+            prop->pos[2].h.i = o->pos[2].h.i + (rand() & 0x3F) - 0x20;
+            prop->vel[0].w = prop->vel[1].w = prop->vel[2].w = 0;
+            prop->work34.h.frac = (rand() & 0x17FF) + 0x800;
+            v.x = pl->rview.vpx - prop->pos[0].h.i;
+            v.y = pl->rview.vpy - prop->pos[1].h.i;
+            v.z = pl->rview.vpz - prop->pos[2].h.i;
             VectorNormalSS(&v, &v);
-            AF(c, s16, 6) += v.x >> 6;
-            AF(c, s16, 0xA) += v.y >> 6;
-            AF(c, s16, 0xE) += v.z >> 6;
+            prop->pos[0].h.i += v.x >> 6;
+            prop->pos[1].h.i += v.y >> 6;
+            prop->pos[2].h.i += v.z >> 6;
         }
         break;
     }
     HoverShooterSyncParts(o);
 }
 
-void HoverShooterPatrol(HoverShooterActor *o) {
+void HoverShooterPatrol(PigcopterActor *o) {
     V3 v;
     s32 d;
     s32 r;
@@ -7776,7 +7781,7 @@ void HoverShooterPatrol(HoverShooterActor *o) {
     }
 }
 
-void HoverShooterFire(HoverShooterActor *o) {
+void HoverShooterFire(PigcopterActor *o) {
     SV8 tmp;
     SV8 pos;
     s32 sxy;
@@ -7843,7 +7848,7 @@ void HoverShooterFire(HoverShooterActor *o) {
 
 extern u8 D_sc06_024_801DC7AC;
 
-void HoverShooterAmbush(HoverShooterActor *o) {
+void HoverShooterAmbush(PigcopterActor *o) {
     s16 *t;
     switch (o->stateCount) {
     case 0:
@@ -7865,7 +7870,7 @@ void HoverShooterAmbush(HoverShooterActor *o) {
     }
 }
 
-void HoverShooterMain(HoverShooterActor *arg0) {
+void HoverShooterMain(PigcopterActor *arg0) {
     ModelObj *temp_a0;
     ModelObj *temp_a0_2;
 
@@ -7926,7 +7931,7 @@ void ShotTumblerMain(StageActor *arg0) {
     D_sc06_024_801DC818[arg0->state]();
 }
 
-void HoverShooterFinish(HoverShooterActor *arg0) {
+void HoverShooterFinish(PigcopterActor *arg0) {
     ModelObj *temp_a0;
     ModelObj *temp_a0_2;
 
@@ -7949,17 +7954,17 @@ void HoverShooterFinish(HoverShooterActor *arg0) {
     FreeActor((s32) arg0);
 }
 
-void HoverShooterDefeatStart(HoverShooterActor *arg0) {
+void HoverShooterDefeatStart(PigcopterActor *arg0) {
     PlaySoundId(0xB32, 0);
     HoverShooterSyncParts(arg0);
 }
 
-void HoverShooterHit(HoverShooterActor *arg0) {
+void HoverShooterHit(PigcopterActor *arg0) {
     arg0->model->rot.vx = 0xE00;
     HoverShooterSpinParts((s32) arg0);
 }
 
-void HoverShooterRecoil(HoverShooterActor *arg0) {
+void HoverShooterRecoil(PigcopterActor *arg0) {
     ModelObj *temp_v1;
 
     temp_v1 = arg0->model;
@@ -7967,7 +7972,7 @@ void HoverShooterRecoil(HoverShooterActor *arg0) {
     HoverShooterSpinParts((s32) arg0);
 }
 
-void HoverShooterRecover(HoverShooterActor *arg0) {
+void HoverShooterRecover(PigcopterActor *arg0) {
     if (arg0->hp < 0) {
         SetReactionStep((s32) arg0, 6);
         return;
@@ -7978,7 +7983,7 @@ void HoverShooterRecover(HoverShooterActor *arg0) {
     HoverShooterSpinParts((s32) arg0);
 }
 
-void HoverShooterKnockFlying(HoverShooterActor *arg0, s32 arg1, s32 arg2) {
+void HoverShooterKnockFlying(PigcopterActor *arg0, s32 arg1, s32 arg2) {
     ParticleFxActor *temp_v0;
 
     if (arg0->kind != 0) {
@@ -7997,19 +8002,19 @@ void HoverShooterKnockFlying(HoverShooterActor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void HoverShooterKnockbackStart(HoverShooterActor *arg0, s32 arg1) {
+void HoverShooterKnockbackStart(PigcopterActor *arg0, s32 arg1) {
     arg0->vel[0].w = (s32) ((s32) arg0->vel[0].w >> 1);
     arg0->vel[2].w = (s32) ((s32) arg0->vel[2].w >> 1);
     HoverShooterSyncParts((s32) arg0, arg1);
 }
 
-void HoverShooterPushBackFallStart(HoverShooterActor *arg0, s32 arg1) {
+void HoverShooterPushBackFallStart(PigcopterActor *arg0, s32 arg1) {
     arg0->react = 0xC;
     arg0->timer = 0x3C;
     HoverShooterSyncParts((s32) arg0, arg1);
 }
 
-void HoverShooterPushBackFall(HoverShooterActor *arg0, s32 arg1, s32 arg2) {
+void HoverShooterPushBackFall(PigcopterActor *arg0, s32 arg1, s32 arg2) {
     if (arg0->pos[1].h.i >= 0x10) {
         FinishEnemy();
         return;
@@ -8024,7 +8029,7 @@ void HoverShooterPushBackFall(HoverShooterActor *arg0, s32 arg1, s32 arg2) {
     HoverShooterSyncParts((s32) arg0);
 }
 
-void HoverShooterInit(HoverShooterActor *o) {
+void HoverShooterInit(PigcopterActor *o) {
     ModelObj *c;
     s32 t;
     if (!SetupActor(o, &D_sc06_024_801DC698)) return;
@@ -8058,7 +8063,7 @@ fail:
     o->message = 0xFFFC0000;
 }
 
-void HoverShooterFollow(HoverShooterActor *o) {
+void HoverShooterFollow(PigcopterActor *o) {
     s32 v[3];
     s32 g = D_80126B60;
     s32 x = o->pos[1].w;
@@ -8089,7 +8094,7 @@ void HoverShooterFollow(HoverShooterActor *o) {
     }
 }
 
-void HoverShooterPark(HoverShooterActor *arg0) {
+void HoverShooterPark(PigcopterActor *arg0) {
     ModelObj *temp_a1;
     ModelObj *temp_v1;
 
@@ -8191,7 +8196,7 @@ void TrailDebrisMain(StageActor *o) {
             q->pos[1].h.i = o->pos[1].h.i;
             q->pos[2].h.i = o->pos[2].h.i;
             q->vel[0].w = q->vel[1].w = q->vel[2].w = 0;
-            q->unk34.h.frac = 0x3000;
+            q->work34.h.frac = 0x3000;
         }
     }
     if (o->pos[1].h.i < 0x20) return;

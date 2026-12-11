@@ -54,6 +54,108 @@ typedef struct {
     /* 0x10 */ s16 x2, y2;
 } POLY_F3; /* size 0x14 */
 
+/* a flat-shaded quad */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ u8 r0, g0, b0, code;
+    /* 0x08 */ s16 x0, y0;
+    /* 0x0C */ s16 x1, y1;
+    /* 0x10 */ s16 x2, y2;
+    /* 0x14 */ s16 x3, y3;
+} POLY_F4; /* size 0x18 */
+
+/* a textured triangle and quad */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ u8 r0, g0, b0, code;
+    /* 0x08 */ s16 x0, y0;
+    /* 0x0C */ u8 u0, v0;
+    /* 0x0E */ u16 clut;
+    /* 0x10 */ s16 x1, y1;
+    /* 0x14 */ u8 u1, v1;
+    /* 0x16 */ u16 tpage;
+    /* 0x18 */ s16 x2, y2;
+    /* 0x1C */ u8 u2, v2;
+    /* 0x1E */ u16 pad1;
+} POLY_FT3; /* size 0x20 */
+
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ u8 r0, g0, b0, code;
+    /* 0x08 */ s16 x0, y0;
+    /* 0x0C */ u8 u0, v0;
+    /* 0x0E */ u16 clut;
+    /* 0x10 */ s16 x1, y1;
+    /* 0x14 */ u8 u1, v1;
+    /* 0x16 */ u16 tpage;
+    /* 0x18 */ s16 x2, y2;
+    /* 0x1C */ u8 u2, v2;
+    /* 0x1E */ u16 pad1;
+    /* 0x20 */ s16 x3, y3;
+    /* 0x24 */ u8 u3, v3;
+    /* 0x26 */ u16 pad2;
+} POLY_FT4; /* size 0x28 */
+
+/* a Gouraud-shaded triangle and quad */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ u8 r0, g0, b0, code;
+    /* 0x08 */ s16 x0, y0;
+    /* 0x0C */ u8 r1, g1, b1, pad1;
+    /* 0x10 */ s16 x1, y1;
+    /* 0x14 */ u8 r2, g2, b2, pad2;
+    /* 0x18 */ s16 x2, y2;
+} POLY_G3; /* size 0x1C */
+
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ u8 r0, g0, b0, code;
+    /* 0x08 */ s16 x0, y0;
+    /* 0x0C */ u8 r1, g1, b1, pad1;
+    /* 0x10 */ s16 x1, y1;
+    /* 0x14 */ u8 r2, g2, b2, pad2;
+    /* 0x18 */ s16 x2, y2;
+    /* 0x1C */ u8 r3, g3, b3, pad3;
+    /* 0x20 */ s16 x3, y3;
+} POLY_G4; /* size 0x24 */
+
+/* a Gouraud-shaded textured triangle and quad */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ u8 r0, g0, b0, code;
+    /* 0x08 */ s16 x0, y0;
+    /* 0x0C */ u8 u0, v0;
+    /* 0x0E */ u16 clut;
+    /* 0x10 */ u8 r1, g1, b1, p1;
+    /* 0x14 */ s16 x1, y1;
+    /* 0x18 */ u8 u1, v1;
+    /* 0x1A */ u16 tpage;
+    /* 0x1C */ u8 r2, g2, b2, p2;
+    /* 0x20 */ s16 x2, y2;
+    /* 0x24 */ u8 u2, v2;
+    /* 0x26 */ u16 pad2;
+} POLY_GT3; /* size 0x28 */
+
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ u8 r0, g0, b0, code;
+    /* 0x08 */ s16 x0, y0;
+    /* 0x0C */ u8 u0, v0;
+    /* 0x0E */ u16 clut;
+    /* 0x10 */ u8 r1, g1, b1, p1;
+    /* 0x14 */ s16 x1, y1;
+    /* 0x18 */ u8 u1, v1;
+    /* 0x1A */ u16 tpage;
+    /* 0x1C */ u8 r2, g2, b2, p2;
+    /* 0x20 */ s16 x2, y2;
+    /* 0x24 */ u8 u2, v2;
+    /* 0x26 */ u16 pad2;
+    /* 0x28 */ u8 r3, g3, b3, p3;
+    /* 0x2C */ s16 x3, y3;
+    /* 0x30 */ u8 u3, v3;
+    /* 0x32 */ u16 pad3;
+} POLY_GT4; /* size 0x34 */
+
 /* a flat line */
 typedef struct {
     /* 0x00 */ u32 tag;
@@ -61,6 +163,26 @@ typedef struct {
     /* 0x08 */ s16 x0, y0;
     /* 0x0C */ s16 x1, y1;
 } LINE_F2; /* size 0x10 */
+
+/* a Gouraud-shaded line */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ u8 r0, g0, b0, code;
+    /* 0x08 */ s16 x0, y0;
+    /* 0x0C */ u8 r1, g1, b1, p1;
+    /* 0x10 */ s16 x1, y1;
+} LINE_G2; /* size 0x14 */
+
+/* drawing-mode packets: the mode with a texture window (SetDrawMode), or only the E1 texture-page word */
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ u32 code[2];
+} DR_MODE; /* size 0x0C */
+
+typedef struct {
+    /* 0x00 */ u32 tag;
+    /* 0x04 */ u32 code[1];
+} DR_TPAGE; /* size 0x08 */
 
 #define setaddr(p, _addr) (((P_TAG *)(p))->addr = (u32)(_addr))
 #define getaddr(p) (u32)(((P_TAG *)(p))->addr)
@@ -260,5 +382,35 @@ void pc_reset_spad_stack(void);
                      "lw $sp,0($sp)" ::: "memory")
 
 #endif /* PC */
+
+/* libgs: the drawing functions GsSortObject4J / GsSortObject5J call, by polygon kind (Runtime Library 4.0's names) */
+typedef struct {
+    void (*f3[2][3])();
+    void (*nf3[2])();
+    void (*g3[2][3])();
+    void (*ng3[2])();
+    void (*tf3[2][3])();
+    void (*ntf3[2])();
+    void (*tg3[2][3])();
+    void (*ntg3[2])();
+    void (*f4[2][3])();
+    void (*nf4[2])();
+    void (*g4[2][3])();
+    void (*ng4[2])();
+    void (*tf4[2][3])();
+    void (*ntf4[2])();
+    void (*tg4[2][3])();
+    void (*ntg4[2])();
+    void (*f3g[3])();
+    void (*g3g[3])();
+    void (*f4g[3])();
+    void (*g4g[3])();
+} _GsFCALL; /* size 0x130 */
+
+#define GsDivMODE_NDIV 0
+#define GsDivMODE_DIV 1
+#define GsLMODE_NORMAL 0
+#define GsLMODE_FOG 1
+#define GsLMODE_LOFF 2
 
 #endif /* PSYQ_H */

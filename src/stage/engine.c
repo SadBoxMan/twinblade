@@ -566,9 +566,9 @@ void UpdateProps(void) {
             if (e->kind != 0) {
                 g_PropHandlers[e->kind](e);
                 if (e->model != NULL) {
-                    e->model->unk08[0] = e->pos[0].h.i;
-                    e->model->unk08[1] = e->pos[1].h.i;
-                    e->model->unk08[2] = e->pos[2].h.i;
+                    e->model->pos[0] = e->pos[0].h.i;
+                    e->model->pos[1] = e->pos[1].h.i;
+                    e->model->pos[2] = e->pos[2].h.i;
                 }
             }
         }
@@ -586,7 +586,7 @@ Prop *SpawnPropAt(u16 kind, u16 *pos) {
 }
 
 Prop *SpawnProp(u16 kind) {
-    SpriteRec *m = AllocSpriteInRange(0x7E, 0x100);
+    Sprite *m = AllocSpriteInRange(0x7E, 0x100);
     Prop *e;
     if (m == NULL) {
         return NULL;
@@ -672,7 +672,7 @@ void FreeAllProps(void) {
 
 void FreeProp(Prop *e) {
     if (e->model != NULL) {
-        ZeroFill(e->model, e->model->unk00 == 1 ? 0x84 : 0x38);
+        ZeroFill(e->model, e->model->type == 1 ? 0x84 : 0x38);
     }
     e->kind = 0;
 }
@@ -1597,7 +1597,7 @@ extern void AddPrim(void *ot, void *p);
 extern void SetLineF2(LINE_F2 *p);
 extern void RotTransSV(SVECTOR *in, SVECTOR *out, s32 *flag);
 extern u8 D_8018D848[];
-void DebugDrawHitBox(StageActor *a, s32 n);
+void DebugDrawHitBox(StageActor *a, HitBox *n);
 s32 PointHitsPlayer(SVECTOR *p, s32 r, s32 x);
 s32 ActorSegmentHitsPlayer(StageActor *a, SVECTOR *p0, SVECTOR *p1);
 s32 SegmentHitsPlayer(StageActor *a, SVECTOR *w0, SVECTOR *w1);
@@ -2341,7 +2341,7 @@ extern void DebugDrawLine();
 /* the actor's hit box (or the box n points at) drawn as 12 white lines (debug drawing)
    PORT NOTE: void, as the original (the return-delay slot holds lui v0): the file's s32 prototype becomes void and
    DebugDrawActorHitBox calls it through ((s32 (*)())DebugDrawHitBox)(a, 0) */
-void DebugDrawHitBox(StageActor *a, s32 n) {
+void DebugDrawHitBox(StageActor *a, HitBox *n) {
     SVECTOR v[8];
     SVECTOR in;
 
@@ -2352,21 +2352,21 @@ void DebugDrawHitBox(StageActor *a, s32 n) {
             }
             n = (a->hitData & 0x0FFFFFFF) | 0x80000000;
         }
-        in.vx = AF(n, u16, 4); in.vy = AF(n, u16, 8); in.vz = AF(n, u16, 0xC);
+        in.vx = (u16)n->x0; in.vy = (u16)n->y0; in.vz = (u16)n->z0;
         FaceHelper(a, &in, &v[0]);
-        in.vx = AF(n, u16, 6); in.vy = AF(n, u16, 8); in.vz = AF(n, u16, 0xC);
+        in.vx = (u16)n->x1; in.vy = (u16)n->y0; in.vz = (u16)n->z0;
         FaceHelper(a, &in, &v[1]);
-        in.vx = AF(n, u16, 4); in.vy = AF(n, u16, 0xA); in.vz = AF(n, u16, 0xC);
+        in.vx = (u16)n->x0; in.vy = (u16)n->y1; in.vz = (u16)n->z0;
         FaceHelper(a, &in, &v[2]);
-        in.vx = AF(n, u16, 6); in.vy = AF(n, u16, 0xA); in.vz = AF(n, u16, 0xC);
+        in.vx = (u16)n->x1; in.vy = (u16)n->y1; in.vz = (u16)n->z0;
         FaceHelper(a, &in, &v[3]);
-        in.vx = AF(n, u16, 4); in.vy = AF(n, u16, 8); in.vz = AF(n, u16, 0xE);
+        in.vx = (u16)n->x0; in.vy = (u16)n->y0; in.vz = (u16)n->z1;
         FaceHelper(a, &in, &v[4]);
-        in.vx = AF(n, u16, 6); in.vy = AF(n, u16, 8); in.vz = AF(n, u16, 0xE);
+        in.vx = (u16)n->x1; in.vy = (u16)n->y0; in.vz = (u16)n->z1;
         FaceHelper(a, &in, &v[5]);
-        in.vx = AF(n, u16, 4); in.vy = AF(n, u16, 0xA); in.vz = AF(n, u16, 0xE);
+        in.vx = (u16)n->x0; in.vy = (u16)n->y1; in.vz = (u16)n->z1;
         FaceHelper(a, &in, &v[6]);
-        in.vx = AF(n, u16, 6); in.vy = AF(n, u16, 0xA); in.vz = AF(n, u16, 0xE);
+        in.vx = (u16)n->x1; in.vy = (u16)n->y1; in.vz = (u16)n->z1;
         FaceHelper(a, &in, &v[7]);
         DebugDrawLine(&v[0], &v[1], 0xFFFFFF);
         DebugDrawLine(&v[1], &v[3], 0xFFFFFF);

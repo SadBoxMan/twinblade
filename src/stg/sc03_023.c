@@ -259,7 +259,7 @@ extern u8 D_sc03_023_80182BD4;
 extern u8 D_sc03_023_80182BFC;
 extern u8 D_sc03_023_80182C24;
 
-extern void *g_PlayerModel;
+extern ModelObj *g_PlayerModel;
 extern u8 D_sc03_023_801932E8;
 extern s32 SpawnActorArg();
 extern void StopWithGravity();
@@ -347,9 +347,9 @@ extern u8 *g_PrimNext;
 extern u32 g_WorldOtTable[2][0x1000];
 extern SV8 D_sc03_023_80198C20;
 
-void DrawRoomMeshB(u8 *o) {
+void DrawRoomMeshB(RoomMesh *o) {
     SV8 r;
-    s32 tmp[4];
+    ScreenXY tmp[4];
     SV8 box[8];
     SV8 scr[8];
     MtxDCM ls;
@@ -359,7 +359,7 @@ void DrawRoomMeshB(u8 *o) {
     CellC77 **row;
     CellC77 **cp;
     CellC77 *c;
-    u8 *pk;
+    PrimPtr pk;
     u32 *ot;
     u8 *verts;
     u32 *poly;
@@ -376,10 +376,10 @@ void DrawRoomMeshB(u8 *o) {
     u32 bxl, bxh, byl, byh, bzl, bzh;
 
     ReadGeomScreen();
-    GsGetLs(o + 0x10, &ls);
+    GsGetLs(&o->coord, &ls);
     GsSetLsMatrix(&ls);
-    GetViewBoundsXZ(&D_sc03_023_80198C20, &r, AF(o, s32, 0x60));
-    pk = g_PrimNext;
+    GetViewBoundsXZ(&D_sc03_023_80198C20, &r, o->unk60);
+    pk.b = g_PrimNext;
     ot = g_WorldOtTable[g_WorkFrame];
     x0 = (r.x + 0x4000) / 512;
     x1 = (r.x + r.z + 0x4000) / 512 + 2;
@@ -461,26 +461,26 @@ void DrawRoomMeshB(u8 *o) {
                 case 4:
                 case 5:
                 { u32 *otp; s16 p0, p1, p2, q0, q1, q2; s32 m;
-                    gte_stsxy3_f3(pk);
+                    gte_stsxy3_f3(pk.b);
                     gte_stsz3(&g.sz0, &g.sz1, &g.sz2);
-                    p0 = AF(pk, s16, 8); p1 = AF(pk, s16, 0x10);
+                    p0 = AF(pk.b, s16, 8); p1 = AF(pk.b, s16, 0x10);
                     if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                    p2 = AF(pk, s16, 0x18);
+                    p2 = AF(pk.b, s16, 0x18);
                     if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
                     if (xh < -160 || xl > 160) continue;
-                    q0 = AF(pk, s16, 0xA); q1 = AF(pk, s16, 0x12);
+                    q0 = AF(pk.b, s16, 0xA); q1 = AF(pk.b, s16, 0x12);
                     if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                    q2 = AF(pk, s16, 0x1A);
+                    q2 = AF(pk.b, s16, 0x1A);
                     if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                     if (yh < -120 || yl > 120) continue;
                     if (g.sz0 > g.sz1) { m = g.sz0; if (m < g.sz2) m = g.sz2; } else { m = g.sz1; if (m < g.sz2) m = g.sz2; }
                     g.z = m;
                     if (type != 4) g.z = m + 0x200;
-                    AF(pk, u32, 4) = poly[0];
+                    pk.f3w->rgbc = poly[0];
                     otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                    *(u32 *)pk = (*otp & 0xFFFFFF) | 0x4000000;
-                    *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                    pk += 0x14;
+                    pk.f3w->tag = (*otp & 0xFFFFFF) | 0x4000000;
+                    *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                    pk.b += 0x14;
                     break;
                 }
                 case 6:
@@ -488,56 +488,56 @@ void DrawRoomMeshB(u8 *o) {
                 { u32 *otp; s16 p0, p1, p2, q0, q1, q2; s32 m;
                     gte_stsxy3c(tmp);
                     gte_stsz3(&g.sz0, &g.sz1, &g.sz2);
-                    p0 = AF(tmp, s16, 0); p1 = AF(tmp, s16, 4);
+                    p0 = tmp[0].s.x; p1 = tmp[1].s.x;
                     if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                    p2 = AF(tmp, s16, 8);
+                    p2 = tmp[2].s.x;
                     if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
                     if (xh < -160 || xl > 160) continue;
-                    q0 = AF(tmp, s16, 2); q1 = AF(tmp, s16, 6);
+                    q0 = tmp[0].s.y; q1 = tmp[1].s.y;
                     if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                    q2 = AF(tmp, s16, 0xA);
+                    q2 = tmp[2].s.y;
                     if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                     if (yh < -120 || yl > 120) continue;
                     gte_avsz3();
                     if (g.sz0 > g.sz1) { m = g.sz0; if (m < g.sz2) m = g.sz2; } else { m = g.sz1; if (m < g.sz2) m = g.sz2; }
                     g.z = m;
                     if (type != 6) g.z = m + 0x200;
-                    AF(pk, s32, 8) = tmp[0];
-                    AF(pk, s32, 0x10) = tmp[1];
-                    AF(pk, s32, 0x18) = tmp[2];
+                    pk.ft3w->xy0 = tmp[0].w;
+                    pk.ft3w->xy1 = tmp[1].w;
+                    pk.ft3w->xy2 = tmp[2].w;
                     t = (u32 *)poly[0];
-                    AF(pk, u32, 4) = t[0];
-                    AF(pk, u32, 0xC) = t[1];
-                    AF(pk, u32, 0x14) = t[2];
-                    AF(pk, u16, 0x1C) = t[3];
+                    pk.ft3w->rgbc = t[0];
+                    pk.ft3w->uv0clut = t[1];
+                    pk.ft3w->uv1tpage = t[2];
+                    pk.ft3w->uv2 = t[3];
                     otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                    *(u32 *)pk = (*otp & 0xFFFFFF) | 0x7000000;
-                    *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                    pk += 0x20;
+                    pk.ft3->tag = (*otp & 0xFFFFFF) | 0x7000000;
+                    *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                    pk.ft3++;
                     break;
                 }
                 case 0:
                 case 1:
                 { u32 *otp; s16 p0, p1, p2, p3, q0, q1, q2, q3; s32 za, zb;
-                    gte_stsxy3_f4(pk);
+                    gte_stsxy3_f4(pk.b);
                     gte_ldv0(d);
                     gte_rtps();
-                    p0 = AF(pk, s16, 8); p1 = AF(pk, s16, 0xC);
+                    p0 = pk.f4->x0; p1 = pk.f4->x1;
                     if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                    p2 = AF(pk, s16, 0x10);
+                    p2 = pk.f4->x2;
                     if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
-                    q0 = AF(pk, s16, 0xA); q1 = AF(pk, s16, 0xE);
+                    q0 = pk.f4->y0; q1 = pk.f4->y1;
                     if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                    q2 = AF(pk, s16, 0x12);
+                    q2 = pk.f4->y2;
                     if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                     gte_stflg(&g.flag);
                     if (g.flag & 0x7F85E000) continue;
                     gte_stsz4(&g.sz0, &g.sz1, &g.sz2, &g.sz3);
-                    gte_stsxy(pk + 0x14);
-                    p3 = AF(pk, s16, 0x14);
+                    gte_stsxy(&pk.f4->x3);
+                    p3 = pk.f4->x3;
                     if (p3 < xl) xl = p3; else if (p3 > xh) xh = p3;
                     if (xh < -160 || xl > 160) continue;
-                    q3 = AF(pk, s16, 0x16);
+                    q3 = pk.f4->y3;
                     if (q3 < yl) yl = q3; else if (q3 > yh) yh = q3;
                     if (yh < -120 || yl > 120) continue;
                     za = g.sz2; if (za < g.sz3) za = g.sz3;
@@ -545,11 +545,11 @@ void DrawRoomMeshB(u8 *o) {
                     if (zb < za) zb = za;
                     g.z = zb;
                     if (type != 0) g.z = zb + 0x200;
-                    AF(pk, u32, 4) = poly[0];
+                    pk.f4w->rgbc = poly[0];
                     otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                    *(u32 *)pk = (*otp & 0xFFFFFF) | 0x5000000;
-                    *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                    pk += 0x18;
+                    pk.f4->tag = (*otp & 0xFFFFFF) | 0x5000000;
+                    *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                    pk.f4++;
                     break;
                 }
                 case 2:
@@ -562,18 +562,18 @@ void DrawRoomMeshB(u8 *o) {
                     if (g.flag & 0x7F85E000) continue;
                     gte_stsxy(&tmp[3]);
                     gte_stsz4(&g.sz0, &g.sz1, &g.sz2, &g.sz3);
-                    p0 = AF(tmp, s16, 0); p1 = AF(tmp, s16, 4);
+                    p0 = tmp[0].s.x; p1 = tmp[1].s.x;
                     if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                    p2 = AF(tmp, s16, 8);
+                    p2 = tmp[2].s.x;
                     if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
-                    p3 = AF(tmp, s16, 0xC);
+                    p3 = tmp[3].s.x;
                     if (p3 > xh) xh = p3; else if (p3 < xl) xl = p3;
                     if (xh < -160 || xl > 160) continue;
-                    q0 = AF(tmp, s16, 2); q1 = AF(tmp, s16, 6);
+                    q0 = tmp[0].s.y; q1 = tmp[1].s.y;
                     if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                    q2 = AF(tmp, s16, 0xA);
+                    q2 = tmp[2].s.y;
                     if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
-                    q3 = AF(tmp, s16, 0xC);
+                    q3 = tmp[3].s.x;
                     if (q3 > yh) yh = q3; else if (q3 < yl) yl = q3;
                     if (yh < -120 || yl > 120) continue;
                     gte_avsz4();
@@ -582,39 +582,39 @@ void DrawRoomMeshB(u8 *o) {
                     if (zb < za) zb = za;
                     g.z = zb;
                     if (type != 2) g.z = zb + 0x200;
-                    AF(pk, s32, 8) = tmp[0];
-                    AF(pk, s32, 0x10) = tmp[1];
-                    AF(pk, s32, 0x18) = tmp[2];
-                    AF(pk, s32, 0x20) = tmp[3];
+                    pk.ft4w->xy0 = tmp[0].w;
+                    pk.ft4w->xy1 = tmp[1].w;
+                    pk.ft4w->xy2 = tmp[2].w;
+                    pk.ft4w->xy3 = tmp[3].w;
                     t = (u32 *)poly[0];
-                    AF(pk, u32, 4) = t[0];
-                    AF(pk, u32, 0xC) = t[1];
-                    AF(pk, u32, 0x14) = t[2];
+                    pk.ft4w->rgbc = t[0];
+                    pk.ft4w->uv0clut = t[1];
+                    pk.ft4w->uv1tpage = t[2];
                     tw = t[3];
-                    AF(pk, u16, 0x1C) = tw;
+                    pk.ft4w->uv2 = tw;
                     tw >>= 16;
-                    AF(pk, u16, 0x24) = tw;
+                    pk.ft4w->uv3 = tw;
                     otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                    *(u32 *)pk = (*otp & 0xFFFFFF) | 0x9000000;
-                    *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                    pk += 0x28;
+                    pk.ft4->tag = (*otp & 0xFFFFFF) | 0x9000000;
+                    *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                    pk.ft4++;
                     break;
                 }
                 }
             }
         }
     }
-    g_PrimNext = pk;
+    g_PrimNext = pk.b;
 }
 
-void RoomEntryTask(SceneTask *arg0) {
-    D_sc03_023_801828FC[arg0->unk15]();
+void RoomEntryTask(RoomTask *arg0) {
+    D_sc03_023_801828FC[arg0->subStep]();
 }
 
-s32 RoomEntryStep_0(SceneTask *arg0) {
+s32 RoomEntryStep_0(RoomTask *arg0) {
     StartRoomEntryAction();
     StartFade(0);
-    arg0->unk15 = (u8) (arg0->unk15 + 1);
+    arg0->subStep = (u8) (arg0->subStep + 1);
     return 0;
 }
 
@@ -622,29 +622,29 @@ s32 RoomEntryStep_1(void) {
     return (FadeStep(0) & 0xFFFF) != 0;
 }
 
-void RoomExitTask(SceneTask *arg0) {
-    D_sc03_023_80182904[arg0->unk15]();
+void RoomExitTask(RoomTask *arg0) {
+    D_sc03_023_80182904[arg0->subStep]();
 }
 
-s32 RoomExitStep_0(SceneTask *arg0) {
+s32 RoomExitStep_0(RoomTask *arg0) {
     StartRoomExitAction();
-    arg0->unk28 = 0xA;
-    arg0->unk15 = (u8) (arg0->unk15 + 1);
+    arg0->timer = 0xA;
+    arg0->subStep = (u8) (arg0->subStep + 1);
     return 0;
 }
 
-s32 RoomExitStep_1(SceneTask *arg0) {
+s32 RoomExitStep_1(RoomTask *arg0) {
     s32 temp_v0;
 
-    temp_v0 = arg0->unk28 - 1;
-    arg0->unk28 = temp_v0;
+    temp_v0 = arg0->timer - 1;
+    arg0->timer = temp_v0;
     if (temp_v0 == -1) {
         PlaySoundId(0x1C, 0);
         ClearTimeChime();
         PlaySoundId(0x1D, 0);
         func_800D0C48(1);
         func_800D1E28();
-        arg0->unk15 = (u8) (arg0->unk15 + 1);
+        arg0->subStep = (u8) (arg0->subStep + 1);
     }
     return 0;
 }
@@ -675,16 +675,16 @@ s32 ChasePushBlockEndPush(void) {
     return SignalActionScript();
 }
 
-void PushRevealItemActionMain(u8 *arg0) {
-    D_sc03_023_801829DC[AF(arg0, u8, 0x216)]();
+void PushRevealItemActionMain(Player *arg0) {
+    D_sc03_023_801829DC[arg0->phaseSub2]();
 }
 
-void PushRevealItemActionStep_0(s32 arg0, s32 arg1) {
+void PushRevealItemActionStep_0(Player *arg0, s32 arg1) {
     BumpSub2Copy(arg0, arg1);
     HasFreeItemSlot(arg0);
 }
 
-void HasFreeItemSlot(s32 arg0) {
+void HasFreeItemSlot(Player *arg0) {
     if (func_800D0EC4() != 0) {
         TakeActionBranch1(arg0);
         return;
@@ -692,16 +692,16 @@ void HasFreeItemSlot(s32 arg0) {
     TakeActionBranch2(arg0);
 }
 
-void PushRevealActionMain(u8 *arg0) {
-    D_sc03_023_801829E4[AF(arg0, u8, 0x216)]();
+void PushRevealActionMain(Player *arg0) {
+    D_sc03_023_801829E4[arg0->phaseSub2]();
 }
 
-void PushRevealActionStep_0(s32 arg0, s32 arg1) {
+void PushRevealActionStep_0(Player *arg0, s32 arg1) {
     BumpSub2Copy(arg0, arg1);
     RewardGiveItem4D(arg0);
 }
 
-s32 RewardGiveItem4D(s32 arg0) {
+s32 RewardGiveItem4D(Player *arg0) {
     func_800D0F0C(func_800D0EC4(), 0x4D);
     SetVar(0xCC, 0xF);
     SetProgress(0x3C);
@@ -829,7 +829,7 @@ void ChasePushBlockHandler(StageActor *arg0) {
     D_sc03_023_80182A64[arg0->state]();
 }
 
-void FollowLenoHit(FollowLenoA552Actor *o) {
+void FollowLenoHit(LenoGraveyardActor *o) {
     s16 t;
     ModelObj *p;
 
@@ -857,7 +857,7 @@ void FollowLenoHit(FollowLenoA552Actor *o) {
     PlaySoundId(0x526, 0);
 }
 
-void FollowLenoRecover(FollowLenoA552Actor *arg0) {
+void FollowLenoRecover(LenoGraveyardActor *arg0) {
     arg0->animTimer = 1;
     arg0->timer = 1;
     arg0->hitState = 0x8810;
@@ -870,7 +870,7 @@ void FollowLenoRecover(FollowLenoA552Actor *arg0) {
 
 extern void (*D_sc03_023_80182ADC[])();
 extern void (*D_sc03_023_80182AC4[])();
-void FollowLenoHandler(FollowLenoA552Actor *o) {
+void FollowLenoHandler(LenoGraveyardActor *o) {
     if (o->state != 0) {
         if (o->hp < 0x3D4) {
             D_sc03_023_80182ADC[o->work102]();
@@ -882,7 +882,7 @@ void FollowLenoHandler(FollowLenoA552Actor *o) {
     }
 }
 
-void FollowLenoSquash(FollowLenoA552Actor *arg0, s32 arg1, s32 arg2) {
+void FollowLenoSquash(LenoGraveyardActor *arg0, s32 arg1, s32 arg2) {
     ModelObj *temp_v1;
 
     arg0->shrinkTimer = 0;
@@ -898,7 +898,7 @@ void FollowLenoSquash(FollowLenoA552Actor *arg0, s32 arg1, s32 arg2) {
     PlaySoundId(0x526, 0, arg2);
 }
 
-void FollowLenoSquashStep(FollowLenoA552Actor *o) {
+void FollowLenoSquashStep(LenoGraveyardActor *o) {
     s32 t;
     switch (o->stateCount) {
     case 0:
@@ -999,12 +999,12 @@ void ChasePushBlockWait(StageActor *arg0) {
         arg0->hitState &= 0xEFFF;
         return;
     }
-    if (AF(g_PlayerModel, s16, 0x12) == 0x800) {
+    if (g_PlayerModel->rot.vy == 0x800) {
         arg0->hitState |= 0x1000;
     } else {
         arg0->hitState &= 0xEFFF;
     }
-    if (arg0 == AF(g, u8 *, 0x170)) {
+    if (arg0 == (u8 *)g->pushBlock) {
         arg0->hitState &= 0xEFFF;
         ChasePushBlockStartPush();
         arg0->state = 2;
@@ -1054,7 +1054,7 @@ static inline u8 flag_cc_is_0e(void) {
     return 0;
 }
 
-void FollowLenoInit(FollowLenoA552Actor *o) {
+void FollowLenoInit(LenoGraveyardActor *o) {
     if (SetupActor((s32) o, (s32) &D_sc03_023_80182A84) != 0) {
         o->reactive = 1;
         o->reactMask = 0x4000;
@@ -1073,7 +1073,7 @@ void FollowLenoInit(FollowLenoA552Actor *o) {
         o->pos[0].w = g_PlayerPosX;
         AF(o, u16, 6) -= 0x40;
         o->pos[2].w = D_80126B64;
-        o->unkDC = -0x40;
+        o->homeX = -0x40;
         D_801270C8[0] = (s32) o;
     }
 }
@@ -1096,7 +1096,7 @@ void FollowLenoRunPath(Mover *arg0) {
     }
 }
 
-void FollowLenoRunToSpot(FollowLenoA552Actor *arg0) {
+void FollowLenoRunToSpot(LenoGraveyardActor *arg0) {
     s32 temp_v0;
 
     if (arg0->pos[0].h.i < -0xA9) {
@@ -1115,10 +1115,10 @@ void FollowLenoRunToSpot(FollowLenoA552Actor *arg0) {
     }
 }
 
-void FollowLenoFace(FollowLenoA552Actor *o) {
+void FollowLenoFace(LenoGraveyardActor *o) {
     o->model->rot.vy += TurnStepToPlayer(o, 4);
     if (--o->timer == 0) {
-        if ((o->unkFF ^= 1) != 0) {
+        if ((o->tauntToggle ^= 1) != 0) {
             o->timer = 5;
             SetScript((s32) o, (s32) &D_sc03_023_80193390);
             PlaySoundId(0x525, 0);
@@ -1129,7 +1129,7 @@ void FollowLenoFace(FollowLenoA552Actor *o) {
     }
 }
 
-void FollowLenoSidestep(FollowLenoA552Actor *arg0) {
+void FollowLenoSidestep(LenoGraveyardActor *arg0) {
     s32 temp_v1;
 
     arg0->pos[0].h.i = (u16) ((u16)arg0->pos[0].h.i - 3);
@@ -1142,17 +1142,17 @@ void FollowLenoSidestep(FollowLenoA552Actor *arg0) {
     }
 }
 
-void FollowLenoWaitVarF(FollowLenoA552Actor *arg0) {
+void FollowLenoWaitVarF(LenoGraveyardActor *arg0) {
     if ((GetVar(0xCC) & 0xFF) == 0xF) {
         arg0->hp = 0x1F4;
     }
 }
 
-void FollowLenoCaught(FollowLenoA552Actor *arg0) {
+void FollowLenoCaught(LenoGraveyardActor *arg0) {
     s32 temp_v1;
 
     SetScript(arg0, (s32) &D_sc03_023_80193608);
-    temp_v1 = arg0->pos[0].h.i - arg0->unkDC;
+    temp_v1 = arg0->pos[0].h.i - arg0->homeX;
     if (temp_v1 < -0x60) {
         arg0->model->rot.vy = 0xC00;
     } else if (temp_v1 >= 0x61) {
@@ -1169,38 +1169,38 @@ void FollowLenoCaught(FollowLenoA552Actor *arg0) {
     D_801270C8[0] = 0;
 }
 
-void FollowLenoCaughtStep(u8 *arg0) {
+void FollowLenoCaughtStep(LenoGraveyardActor *arg0) {
     s32 temp_v0;
     s32 temp_v1;
     u16 temp_v0_2;
 
-    temp_v1 = AF(arg0, s16, 6) - AF(arg0, s16, 0xDC);
+    temp_v1 = arg0->pos[0].h.i - arg0->homeX;
     if (temp_v1 < -0x60) {
-        AF(AF(arg0, void *, 0x20), s16, 0x12) = 0xC00;
+        arg0->model->rot.vy = 0xC00;
     } else if (temp_v1 >= 0x61) {
-        AF(AF(arg0, void *, 0x20), s16, 0x12) = 0x400;
+        arg0->model->rot.vy = 0x400;
     } else {
-        AF(arg0, s16, 0x102) = 2;
+        arg0->work102 = 2;
     }
     SetLocalVelocityXZ((s32) arg0, (s32) &D_sc03_023_80182AB8);
     temp_v0 = MoveCollide((s32) arg0);
     if (temp_v0 & 0x6000) {
-        AF(arg0, s16, 0x16) = -4;
-        AF(arg0, u16, 0xA) = (u16) (AF(arg0, u16, 0xA) - 4);
+        arg0->vel[1].h.i = -4;
+        arg0->pos[1].h.i = (u16) ((u16)arg0->pos[1].h.i - 4);
     }
     if (temp_v0 & 0x8000) {
-        AF(arg0, s16, 0x16) = -8;
-        AF(arg0, u16, 0xA) = (u16) (AF(arg0, u16, 0xA) - 8);
+        arg0->vel[1].h.i = -8;
+        arg0->pos[1].h.i = (u16) ((u16)arg0->pos[1].h.i - 8);
     }
-    temp_v0_2 = AF(arg0, u16, 0x84) - 1;
-    AF(arg0, u16, 0x84) = temp_v0_2;
+    temp_v0_2 = (u16)arg0->unk84 - 1;
+    arg0->unk84 = temp_v0_2;
     if ((temp_v0_2 << 0x10) == 0) {
         PlaySoundId(0x526, 0);
-        AF(arg0, u16, 0x84) = 0xAU;
+        arg0->unk84 = 0xAU;
     }
 }
 
-void FollowLenoCaughtLeave(FollowLenoA552Actor *arg0) {
+void FollowLenoCaughtLeave(LenoGraveyardActor *arg0) {
     s32 temp_v0;
     ModelObj *p;
     u16 t;

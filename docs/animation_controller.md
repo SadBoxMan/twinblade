@@ -125,9 +125,11 @@ spawn rows, NPC script records) rather than a SetScript constant; r561's tools/a
 (+0xBC script keys 4 / 8 / 0xB / 0x20), model / NPC records, spawn-row records (+0x10 -> +0xDC), code-built and loaded
 clip tables, actor script VM op 0x23 operands and their -3 / -4 targets: **1,283 scripts, 1,180 of them outside the
 constant set, none reaching -49..-6, -50 or a bad pose pointer**; it finds all 84 of r561's dump-proven table / record
-clips (docs/r1053_phase2_anim.md 2). Block code (disc/blocks) is not in the walk (A516's block script, a fringe).
+clips (docs/r1053_phase2_anim.md 2). ~~Block code (disc/blocks) is not in the walk (A516's block script, a fringe).~~ **r1097 (8 Dec 2026): walked too**, with a
+scratch pass that lays each block behind its host image and uses this tool's rules: the 34 stage blocks make 106 SetScript-family calls and reach 105 scripts (constants 71 and tables 38, some by both, and 4 -3 / -4 targets), plus
+the three that SC07_003's event starts through op 0x2E + 0x801A23A8; **none reaches -49..-6, -50 or a bad pose pointer** (ends: -1 50, -2 45, 0-frame hold 6, -4 2, -5 2).
 
-What each clip *looks like* (a bite, a wave) is asset work and out of scope for this document: the controller only says when a clip
+What each clip *looks like* (a bite, a wave) is asset work and out of scope for this document (**r1095: and out of Phase 2, LuciDin, 8 Dec 2026**): the controller only says when a clip
 starts, loops, reverses or stops.
 
 ## What this means for the assets

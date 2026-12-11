@@ -237,10 +237,10 @@ UnusedBEA4 = 0x8017BEA4; // type:func
 UnusedBEAC = 0x8017BEAC; // type:func
 UnusedBEB4 = 0x8017BEB4; // type:func
 SpawnEffect_2B = 0x8017C084; // type:func
-IsWakeActionScript = 0x80180744; // type:func
-RayFanSetCenter_1 = 0x8018A774; // type:func
+IsCrest3ActionScript = 0x80180744; // type:func
+RayFanSetCenter = 0x8018A774; // type:func
 RayFanTurn = 0x8018A7EC; // type:func
-RayFanSetCenter_2 = 0x8018AF0C; // type:func
+StruckBurstSetCenter = 0x8018AF0C; // type:func
 // ---- r1064 naming batch B1 (stage; Phase 3 pass-2 r1028d sittings, docs/phase3_pass2_reg_approved.csv)
 StartItemGet = 0x8017DA98; // type:func
 DrawRoomMeshC = 0x8017EB7C; // type:func

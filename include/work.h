@@ -26,7 +26,7 @@ typedef struct {
     /* 0x018A */ u16 drawIdx;      /* DRAWENV drawn into next (0/1) */
     /* 0x018C */ u8 pad18C[0xA3A8 - 0x18C];
     /* 0xA3A8 */ u16 tick;          /* incremented every rendered frame (stage code blinks on its low bits) */
-    /* 0xA3AA */ u8 padA3AA[2];
+    /* 0xA3AA */ u16 stageTick;     /* g_WorkStageTick */
     /* 0xA3AC */ u16 tickSum;       /* += tick every rendered frame */
     /* 0xA3AE */ u16 mode;         /* index into the mode handler table (g_ModeTable) */
     /* 0xA3B0 */ u16 modeVar;       /* kept for the whole mode; cleared by SetMode / NextMode */

@@ -196,7 +196,7 @@ UnusedBE9C = 0x8017BE9C; // type:func
 UnusedBEA4 = 0x8017BEA4; // type:func
 UnusedBEAC = 0x8017BEAC; // type:func
 UnusedBEB4 = 0x8017BEB4; // type:func
-IsWakeActionScript = 0x8017D938; // type:func
+IsExitCrestActionScript = 0x8017D938; // type:func
 PickMusicPack_6C = 0x801878A4; // type:func
 // ---- r1064 naming batch B1 (stage; Phase 3 pass-2 r1028d sittings, docs/phase3_pass2_reg_approved.csv)
 DrawRoomMeshC = 0x8017C8D0; // type:func

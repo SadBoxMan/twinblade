@@ -356,7 +356,7 @@ StageMenuStep_0 = 0x8018651C; // type:func
 StageMenuStep_2 = 0x801877B0; // type:func
 StageMenuStep_3 = 0x801878E8; // type:func
 // ---- r1045 naming batch B2 (stage; Phase 3 pass-2 r1028g sittings, docs/phase3_pass2_dead_approved.csv)
-DoorTalkerIdle = 0x801847AC; // type:func
+ShutLinkedDoor = 0x801847AC; // type:func
 Unused4B68 = 0x80184B68; // type:func
 SetDoorByHour = 0x80184B70; // type:func
 NpcBodyBoxOff = 0x80184CB0; // type:func

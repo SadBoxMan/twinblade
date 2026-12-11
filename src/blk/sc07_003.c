@@ -510,7 +510,7 @@ void func_sc07_003_801A09C8(u8 *arg0) {
 extern u8 D_sc07_003_801A6544;
 extern u8 D_sc07_003_801A6B90;
 extern void func_sc07_003_801A28AC();
-extern void ShardHostClearTriPool();
+extern void SealedRaysClear();
 extern void SealedRaysSetOrigin();
 extern s32 PlaySoundId();
 
@@ -520,7 +520,7 @@ void func_sc07_003_801A0DA4(u8 *arg0) {
     AF(arg0, s16, 0x34) = 0;
     AF(arg0, s32, 0xE4) = 0x50;
     SetScript((s32) arg0, (s32) &D_sc07_003_801A6544);
-    ShardHostClearTriPool();
+    SealedRaysClear();
     SealedRaysSetOrigin(0, (s32) &D_sc07_003_801A6B90, -8);
     AF(arg0, s32, 0xE0) = (s32) (AF(arg0, s32, 0xE0) & ~4);
     PlaySoundId(0xC35, 0);
@@ -533,7 +533,7 @@ extern u8 D_sc07_003_801A68D4;
 extern SVECTOR D_sc07_003_801F4310;
 extern void GetPartWorldMatrix();
 extern void LocalToWorld();
-extern s32 RayFanSetCenter_2();
+extern s32 SealedRaysSetCenter();
 extern s32 SealedRaysAddRay();
 extern s32 SealedRaysStep();
 extern s32 FaceHelper();
@@ -553,7 +553,7 @@ void func_sc07_003_801A0E28(u8 *arg0) {
         v.field_2 = sv.vx;
         v.field_6 = sv.vy;
         v.field_A = sv.vz;
-        RayFanSetCenter_2(&v);
+        SealedRaysSetCenter(&v);
         if (!(AF(arg0, s32, 0x94) & 1)) {
             SealedRaysAddRay(rand() & 0xFF0, 0x40);
         }

@@ -66,12 +66,12 @@ void WaterSplashFxInit(Effect *a) {
     SV8 r;
     u8 unused[0x20];
     SV8 *rp;
-    u8 *t;
+    Mover *t;
     s16 i;
-    ModelObj *o;
+    Sprite *o;
     Effect *m;
 
-    t = (u8 *)a->owner;
+    t = a->owner;
     SpawnEffect(0x11, a, a->pos[0].h.i, (s16)((u16)a->pos[1].h.i - 0x10), a->pos[2].h.i, 0, 0);
     p.x = a->pos[0].h.i;
     p.y = a->pos[1].h.i;
@@ -83,7 +83,7 @@ void WaterSplashFxInit(Effect *a) {
     r.y = 0;
     func_800D23D0(rp);
     for (i = 0; i < 3; i++) {
-        m = SpawnEffect(0x12, a, AF(t, s16, 6), AF(t, s16, 0xA), AF(t, s16, 0xE), i, 0);
+        m = SpawnEffect(0x12, a, t->pos[0].h.i, t->pos[1].h.i, t->pos[2].h.i, i, 0);
         if (m != 0) {
             m->vel[0].h.i = r.x;
             m->vel[1].h.i = r.y;
@@ -93,16 +93,16 @@ void WaterSplashFxInit(Effect *a) {
     o = func_800D222C(a, &D_sc03_030_80185838, 0xFD);
     if (o != 0) {
         a->model = o;
-        o->unk04 |= 0x5D000100;
+        o->attr |= 0x5D000100;
         SetSpriteNoLight(o);
-        o->scale.vx = 0x4000;
-        o->scale.vy = 0x200;
+        o->scale[0] = 0x4000;
+        o->scale[1] = 0x200;
         a->vel[1].h.i = 0x200;
         a->vel[1].h.frac = 0x1000;
-        AF(o, s16, 0x28) = 0x240;
-        AF(o, s16, 0x2A) = 0x180;
-        o->rot.vx = r.x;
-        o->rot.vy = r.y;
+        o->texX = 0x240;
+        o->texY = 0x180;
+        o->rot[0] = r.x;
+        o->rot[1] = r.y;
         a->state++;
     } else {
         FreeEffect(a);
@@ -113,7 +113,7 @@ void WaterSplashFxStep_1(Effect *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 temp_v0_2;
     u16 var_v0;
     u8 temp_v0;
-    ModelObj *temp_a0;
+    Sprite *temp_a0;
 
     temp_a0 = arg0->model;
     arg0->vel[1].h.i = (u16) ((u16)arg0->vel[1].h.i + arg0->vel[1].h.frac);
@@ -123,11 +123,11 @@ void WaterSplashFxStep_1(Effect *arg0, s32 arg1, s32 arg2, s32 arg3) {
         var_v0 = arg0->vel[1].h.frac - 0x51;
     }
     arg0->vel[1].h.frac = var_v0;
-    temp_v0 = AF(temp_a0, u8, 0x26) - 2;
-    temp_a0->scale.vy = (u16) (u16)arg0->vel[1].h.i;
-    AF(temp_a0, u8, 0x26) = temp_v0;
-    AF(temp_a0, u8, 0x25) = temp_v0;
-    AF(temp_a0, u8, 0x24) = temp_v0;
+    temp_v0 = temp_a0->color[2] - 2;
+    temp_a0->scale[1] = (u16) (u16)arg0->vel[1].h.i;
+    temp_a0->color[2] = temp_v0;
+    temp_a0->color[1] = temp_v0;
+    temp_a0->color[0] = temp_v0;
     temp_v0_2 = arg0->timer;
     arg0->timer = (s32) (temp_v0_2 + 1);
     if (temp_v0_2 >= 0x1E) {
@@ -141,18 +141,18 @@ void RippleFxMain(Effect *arg0) {
 
 void RippleFxInit(Effect *arg0) {
     s32 pad[12];
-    ModelObj *temp_v0;
+    Sprite *temp_v0;
 
     temp_v0 = func_800D222C(arg0, (s32) &D_sc03_030_80185844, 0x18);
     if (temp_v0 != 0) {
         arg0->model = temp_v0;
-        temp_v0->unk04 = (s32) ((s32)temp_v0->unk04 | 0x5C000140);
+        temp_v0->attr = (s32) ((s32)temp_v0->attr | 0x5C000140);
         SetSpriteNoLight(temp_v0);
-        temp_v0->rot.vx = 0x400;
-        temp_v0->scale.vx = 0x3000;
-        temp_v0->scale.vy = 0x3000;
-        AF(temp_v0, s16, 0x28) = 0x248;
-        AF(temp_v0, s16, 0x2A) = 0x180;
+        temp_v0->rot[0] = 0x400;
+        temp_v0->scale[0] = 0x3000;
+        temp_v0->scale[1] = 0x3000;
+        temp_v0->texX = 0x248;
+        temp_v0->texY = 0x180;
         arg0->state = (u16) (arg0->state + 1);
         return;
     }
@@ -160,7 +160,7 @@ void RippleFxInit(Effect *arg0) {
 }
 
 void RippleFxStep_1(Effect *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    ModelObj *temp_a1;
+    Sprite *temp_a1;
     s32 temp_v0;
     u16 temp_v0_2;
     u8 temp_v1;
@@ -172,13 +172,13 @@ void RippleFxStep_1(Effect *arg0, s32 arg1, s32 arg2, s32 arg3) {
         FreeEffect((s32) arg0, temp_a1, arg2, arg3);
         return;
     }
-    temp_v0_2 = (u16)temp_a1->scale.vy + 0x1E0;
-    temp_v1 = AF(temp_a1, u8, 0x26) - 3;
-    temp_a1->scale.vy = temp_v0_2;
-    temp_a1->scale.vx = temp_v0_2;
-    AF(temp_a1, u8, 0x26) = temp_v1;
-    AF(temp_a1, u8, 0x25) = temp_v1;
-    AF(temp_a1, u8, 0x24) = temp_v1;
+    temp_v0_2 = (u16)temp_a1->scale[1] + 0x1E0;
+    temp_v1 = temp_a1->color[2] - 3;
+    temp_a1->scale[1] = temp_v0_2;
+    temp_a1->scale[0] = temp_v0_2;
+    temp_a1->color[2] = temp_v1;
+    temp_a1->color[1] = temp_v1;
+    temp_a1->color[0] = temp_v1;
 }
 
 extern void PlaySoundId();
@@ -189,7 +189,7 @@ extern void func_800D1E28();
 extern s32 TickTimer();
 extern void MoveObject();
 extern void DespawnActor();
-extern u8 D_sc03_030_80186028;
+extern EmitterRec D_sc03_030_80186028[];
 extern s32 StepSpriteAnim();
 extern void FreeProp();
 
@@ -285,7 +285,7 @@ extern u8 D_sc03_030_80185904;
 extern u8 D_sc03_030_801858F4;
 extern s32 EaseAngleFrac();
 
-s32 RideMaskStickAndButtons(s32 arg0);
+s32 RideMaskStickAndButtons(Player *arg0);
 extern void ClearObjPush();
 extern u8 D_sc03_030_801858FC;
 extern void PlaySe();
@@ -446,7 +446,7 @@ typedef struct { u16 v[6]; } u12;
 typedef struct { u16 a, b, c, pad; } Rec801AC2F0;
 extern s32 GetVarCF();
 extern void SyncModelPos();
-extern void *g_PlayerModel;
+extern ModelObj *g_PlayerModel;
 extern s32 D_sc03_030_801859E8[];
 
 void ViewToWorld(SV8 *zero, SV8 *out) {
@@ -616,9 +616,9 @@ extern u8 *g_PrimNext;
 extern u32 g_WorldOtTable[2][0x1000];
 extern SV8 D_sc03_030_801E1AD8;
 
-void DrawRoomMeshB(u8 *o) {
+void DrawRoomMeshB(RoomMesh *o) {
     SV8 r;
-    s32 tmp[4];
+    ScreenXY tmp[4];
     SV8 box[8];
     SV8 scr[8];
     MtxDCM ls;
@@ -628,7 +628,7 @@ void DrawRoomMeshB(u8 *o) {
     CellC77 **row;
     CellC77 **cp;
     CellC77 *c;
-    u8 *pk;
+    PrimPtr pk;
     u32 *ot;
     u8 *verts;
     u32 *poly;
@@ -645,10 +645,10 @@ void DrawRoomMeshB(u8 *o) {
     u32 bxl, bxh, byl, byh, bzl, bzh;
 
     ReadGeomScreen();
-    GsGetLs(o + 0x10, &ls);
+    GsGetLs(&o->coord, &ls);
     GsSetLsMatrix(&ls);
-    GetViewBoundsXZ(&D_sc03_030_801E1AD8, &r, AF(o, s32, 0x60));
-    pk = g_PrimNext;
+    GetViewBoundsXZ(&D_sc03_030_801E1AD8, &r, o->unk60);
+    pk.b = g_PrimNext;
     ot = g_WorldOtTable[g_WorkFrame[0]];
     x0 = (r.x + 0x4000) / 512;
     x1 = (r.x + r.z + 0x4000) / 512 + 2;
@@ -730,26 +730,26 @@ void DrawRoomMeshB(u8 *o) {
                 case 4:
                 case 5:
                 { u32 *otp; s16 p0, p1, p2, q0, q1, q2; s32 m;
-                    gte_stsxy3_f3(pk);
+                    gte_stsxy3_f3(pk.b);
                     gte_stsz3(&g.sz0, &g.sz1, &g.sz2);
-                    p0 = AF(pk, s16, 8); p1 = AF(pk, s16, 0x10);
+                    p0 = AF(pk.b, s16, 8); p1 = AF(pk.b, s16, 0x10);
                     if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                    p2 = AF(pk, s16, 0x18);
+                    p2 = AF(pk.b, s16, 0x18);
                     if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
                     if (xh < -160 || xl > 160) continue;
-                    q0 = AF(pk, s16, 0xA); q1 = AF(pk, s16, 0x12);
+                    q0 = AF(pk.b, s16, 0xA); q1 = AF(pk.b, s16, 0x12);
                     if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                    q2 = AF(pk, s16, 0x1A);
+                    q2 = AF(pk.b, s16, 0x1A);
                     if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                     if (yh < -120 || yl > 120) continue;
                     if (g.sz0 > g.sz1) { m = g.sz0; if (m < g.sz2) m = g.sz2; } else { m = g.sz1; if (m < g.sz2) m = g.sz2; }
                     g.z = m;
                     if (type != 4) g.z = m + 0x200;
-                    AF(pk, u32, 4) = poly[0];
+                    pk.f3w->rgbc = poly[0];
                     otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                    *(u32 *)pk = (*otp & 0xFFFFFF) | 0x4000000;
-                    *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                    pk += 0x14;
+                    pk.f3w->tag = (*otp & 0xFFFFFF) | 0x4000000;
+                    *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                    pk.b += 0x14;
                     break;
                 }
                 case 6:
@@ -757,56 +757,56 @@ void DrawRoomMeshB(u8 *o) {
                 { u32 *otp; s16 p0, p1, p2, q0, q1, q2; s32 m;
                     gte_stsxy3c(tmp);
                     gte_stsz3(&g.sz0, &g.sz1, &g.sz2);
-                    p0 = AF(tmp, s16, 0); p1 = AF(tmp, s16, 4);
+                    p0 = tmp[0].s.x; p1 = tmp[1].s.x;
                     if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                    p2 = AF(tmp, s16, 8);
+                    p2 = tmp[2].s.x;
                     if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
                     if (xh < -160 || xl > 160) continue;
-                    q0 = AF(tmp, s16, 2); q1 = AF(tmp, s16, 6);
+                    q0 = tmp[0].s.y; q1 = tmp[1].s.y;
                     if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                    q2 = AF(tmp, s16, 0xA);
+                    q2 = tmp[2].s.y;
                     if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                     if (yh < -120 || yl > 120) continue;
                     gte_avsz3();
                     if (g.sz0 > g.sz1) { m = g.sz0; if (m < g.sz2) m = g.sz2; } else { m = g.sz1; if (m < g.sz2) m = g.sz2; }
                     g.z = m;
                     if (type != 6) g.z = m + 0x200;
-                    AF(pk, s32, 8) = tmp[0];
-                    AF(pk, s32, 0x10) = tmp[1];
-                    AF(pk, s32, 0x18) = tmp[2];
+                    pk.ft3w->xy0 = tmp[0].w;
+                    pk.ft3w->xy1 = tmp[1].w;
+                    pk.ft3w->xy2 = tmp[2].w;
                     t = (u32 *)poly[0];
-                    AF(pk, u32, 4) = t[0];
-                    AF(pk, u32, 0xC) = t[1];
-                    AF(pk, u32, 0x14) = t[2];
-                    AF(pk, u16, 0x1C) = t[3];
+                    pk.ft3w->rgbc = t[0];
+                    pk.ft3w->uv0clut = t[1];
+                    pk.ft3w->uv1tpage = t[2];
+                    pk.ft3w->uv2 = t[3];
                     otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                    *(u32 *)pk = (*otp & 0xFFFFFF) | 0x7000000;
-                    *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                    pk += 0x20;
+                    pk.ft3->tag = (*otp & 0xFFFFFF) | 0x7000000;
+                    *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                    pk.ft3++;
                     break;
                 }
                 case 0:
                 case 1:
                 { u32 *otp; s16 p0, p1, p2, p3, q0, q1, q2, q3; s32 za, zb;
-                    gte_stsxy3_f4(pk);
+                    gte_stsxy3_f4(pk.b);
                     gte_ldv0(d);
                     gte_rtps();
-                    p0 = AF(pk, s16, 8); p1 = AF(pk, s16, 0xC);
+                    p0 = pk.f4->x0; p1 = pk.f4->x1;
                     if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                    p2 = AF(pk, s16, 0x10);
+                    p2 = pk.f4->x2;
                     if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
-                    q0 = AF(pk, s16, 0xA); q1 = AF(pk, s16, 0xE);
+                    q0 = pk.f4->y0; q1 = pk.f4->y1;
                     if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                    q2 = AF(pk, s16, 0x12);
+                    q2 = pk.f4->y2;
                     if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                     gte_stflg(&g.flag);
                     if (g.flag & 0x7F85E000) continue;
                     gte_stsz4(&g.sz0, &g.sz1, &g.sz2, &g.sz3);
-                    gte_stsxy(pk + 0x14);
-                    p3 = AF(pk, s16, 0x14);
+                    gte_stsxy(&pk.f4->x3);
+                    p3 = pk.f4->x3;
                     if (p3 < xl) xl = p3; else if (p3 > xh) xh = p3;
                     if (xh < -160 || xl > 160) continue;
-                    q3 = AF(pk, s16, 0x16);
+                    q3 = pk.f4->y3;
                     if (q3 < yl) yl = q3; else if (q3 > yh) yh = q3;
                     if (yh < -120 || yl > 120) continue;
                     za = g.sz2; if (za < g.sz3) za = g.sz3;
@@ -814,11 +814,11 @@ void DrawRoomMeshB(u8 *o) {
                     if (zb < za) zb = za;
                     g.z = zb;
                     if (type != 0) g.z = zb + 0x200;
-                    AF(pk, u32, 4) = poly[0];
+                    pk.f4w->rgbc = poly[0];
                     otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                    *(u32 *)pk = (*otp & 0xFFFFFF) | 0x5000000;
-                    *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                    pk += 0x18;
+                    pk.f4->tag = (*otp & 0xFFFFFF) | 0x5000000;
+                    *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                    pk.f4++;
                     break;
                 }
                 case 2:
@@ -831,18 +831,18 @@ void DrawRoomMeshB(u8 *o) {
                     if (g.flag & 0x7F85E000) continue;
                     gte_stsxy(&tmp[3]);
                     gte_stsz4(&g.sz0, &g.sz1, &g.sz2, &g.sz3);
-                    p0 = AF(tmp, s16, 0); p1 = AF(tmp, s16, 4);
+                    p0 = tmp[0].s.x; p1 = tmp[1].s.x;
                     if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                    p2 = AF(tmp, s16, 8);
+                    p2 = tmp[2].s.x;
                     if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
-                    p3 = AF(tmp, s16, 0xC);
+                    p3 = tmp[3].s.x;
                     if (p3 > xh) xh = p3; else if (p3 < xl) xl = p3;
                     if (xh < -160 || xl > 160) continue;
-                    q0 = AF(tmp, s16, 2); q1 = AF(tmp, s16, 6);
+                    q0 = tmp[0].s.y; q1 = tmp[1].s.y;
                     if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                    q2 = AF(tmp, s16, 0xA);
+                    q2 = tmp[2].s.y;
                     if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
-                    q3 = AF(tmp, s16, 0xC);
+                    q3 = tmp[3].s.x;
                     if (q3 > yh) yh = q3; else if (q3 < yl) yl = q3;
                     if (yh < -120 || yl > 120) continue;
                     gte_avsz4();
@@ -851,39 +851,39 @@ void DrawRoomMeshB(u8 *o) {
                     if (zb < za) zb = za;
                     g.z = zb;
                     if (type != 2) g.z = zb + 0x200;
-                    AF(pk, s32, 8) = tmp[0];
-                    AF(pk, s32, 0x10) = tmp[1];
-                    AF(pk, s32, 0x18) = tmp[2];
-                    AF(pk, s32, 0x20) = tmp[3];
+                    pk.ft4w->xy0 = tmp[0].w;
+                    pk.ft4w->xy1 = tmp[1].w;
+                    pk.ft4w->xy2 = tmp[2].w;
+                    pk.ft4w->xy3 = tmp[3].w;
                     t = (u32 *)poly[0];
-                    AF(pk, u32, 4) = t[0];
-                    AF(pk, u32, 0xC) = t[1];
-                    AF(pk, u32, 0x14) = t[2];
+                    pk.ft4w->rgbc = t[0];
+                    pk.ft4w->uv0clut = t[1];
+                    pk.ft4w->uv1tpage = t[2];
                     tw = t[3];
-                    AF(pk, u16, 0x1C) = tw;
+                    pk.ft4w->uv2 = tw;
                     tw >>= 16;
-                    AF(pk, u16, 0x24) = tw;
+                    pk.ft4w->uv3 = tw;
                     otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                    *(u32 *)pk = (*otp & 0xFFFFFF) | 0x9000000;
-                    *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                    pk += 0x28;
+                    pk.ft4->tag = (*otp & 0xFFFFFF) | 0x9000000;
+                    *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                    pk.ft4++;
                     break;
                 }
                 }
             }
         }
     }
-    g_PrimNext = pk;
+    g_PrimNext = pk.b;
 }
 
-void RoomEntryTask(SceneTask *arg0) {
-    D_sc03_030_801858D8[arg0->unk15]();
+void RoomEntryTask(RoomTask *arg0) {
+    D_sc03_030_801858D8[arg0->subStep]();
 }
 
-s32 RoomEntryStep_0(SceneTask *arg0) {
+s32 RoomEntryStep_0(RoomTask *arg0) {
     StartRoomEntryAction();
     StartFade(0);
-    arg0->unk15 = (u8) (arg0->unk15 + 1);
+    arg0->subStep = (u8) (arg0->subStep + 1);
     return 0;
 }
 
@@ -891,29 +891,29 @@ s32 RoomEntryStep_1(void) {
     return (FadeStep(0) & 0xFFFF) != 0;
 }
 
-void RoomExitTask(SceneTask *arg0) {
-    D_sc03_030_801858E0[arg0->unk15]();
+void RoomExitTask(RoomTask *arg0) {
+    D_sc03_030_801858E0[arg0->subStep]();
 }
 
-s32 RoomExitStep_0(SceneTask *arg0) {
+s32 RoomExitStep_0(RoomTask *arg0) {
     StartRoomExitAction();
-    arg0->unk28 = 0xA;
-    arg0->unk15 = (u8) (arg0->unk15 + 1);
+    arg0->timer = 0xA;
+    arg0->subStep = (u8) (arg0->subStep + 1);
     return 0;
 }
 
-s32 RoomExitStep_1(SceneTask *arg0) {
+s32 RoomExitStep_1(RoomTask *arg0) {
     s32 temp_v0;
 
-    temp_v0 = arg0->unk28 - 1;
-    arg0->unk28 = temp_v0;
+    temp_v0 = arg0->timer - 1;
+    arg0->timer = temp_v0;
     if (temp_v0 == -1) {
         PlaySoundId(0x1C, 0);
         ClearTimeChime();
         PlaySoundId(0x1D, 0);
         func_800D0C48(1);
         func_800D1E28();
-        arg0->unk15 = (u8) (arg0->unk15 + 1);
+        arg0->subStep = (u8) (arg0->subStep + 1);
     }
     return 0;
 }
@@ -930,40 +930,40 @@ void StartRoomExitAction(void) {
     StartPlayerActionScript((s32) &D_sc03_030_80185918, 0x01000000);
 }
 
-void RoomEntryActionMain_1(u8 *arg0) {
-    D_sc03_030_8018593C[AF(arg0, u8, 0x216)]();
+void RoomEntryActionMain_1(Player *arg0) {
+    D_sc03_030_8018593C[arg0->phaseSub2]();
     SetTargetPointToSelf((s32) arg0);
 }
 
-void RoomEntryActionStep_1_0(u8 *o) {
-    u8 *p = AF(o, u8 *, 0x20);
+void RoomEntryActionStep_1_0(Player *o) {
+    ModelObj *p = o->model;
     s16 t;
-    AF(o, s16, 0x136) = 2;
-    t = AF(p, s16, 0x12);
-    AF(o, s16, 0x210) = AF(o, s16, 0x212) = 0x80;
-    AF(o, s16, 0x20C) = 0;
-    AF(o, s16, 0x20E) = 0;
-    AF(o, s32, 0x200) = 0xB0;
-    AF(o, s16, 0x132) = t;
+    o->rotOverrideMask = 2;
+    t = p->rot.vy;
+    o->action210[0] = o->action210[1] = 0x80;
+    o->action20C = 0;
+    o->action20E = 0;
+    o->actionTimer = 0xB0;
+    o->rotOverride[1] = t;
     AllowPause(o);
     BumpSub2Copy(o);
 }
 
-void RideStart(u8 *o) {
+void RideStart(Player *o) {
     B8 v;
 
     v = D_sc03_030_801E06BC;
     StartRumbleScript(&D_sc03_030_801858EC);
     WalkToPoint(o, &v);
     SwayPlayer(o);
-    if (--AF(o, s32, 0x200) == -1) {
+    if (--o->actionTimer == -1) {
         HudShow();
         ClearPlayerActionFlag01();
         BumpSub2Copy(o);
     }
 }
 
-void RoomEntryActionStep_1_2(s32 arg0) {
+void RoomEntryActionStep_1_2(Player *arg0) {
     StartRumbleScript((s32) &D_sc03_030_801858EC);
     SwayPlayer(arg0);
     RideStraighten(arg0);
@@ -972,60 +972,60 @@ void RoomEntryActionStep_1_2(s32 arg0) {
     if (PlayerEvent02(arg0) != 0) {
         BumpSub2Copy(arg0);
     }
-    if (AF(arg0, s16, 0xE) < -0xE00) {
+    if (arg0->pos[2].h.i < -0xE00) {
         NextPlayerActionHandler(arg0);
     }
 }
 
-void RoomEntryActionStep_1_3(s32 arg0, s32 arg1) {
+void RoomEntryActionStep_1_3(Player *arg0, s32 arg1) {
     SwayPlayer(arg0, arg1);
     RideSteer(arg0);
     RideReadPad(arg0);
     RideMaskPad(arg0);
     if (PlayerEvent02(arg0) == 0) {
         RideLand(arg0);
-        AF(arg0, u8, 0x216) = (u8) (AF(arg0, u8, 0x216) - 1);
+        arg0->phaseSub2 = (u8) (arg0->phaseSub2 - 1);
     }
 }
 
-void RoomEntryActionMain_2(u8 *arg0) {
-    D_sc03_030_8018594C[AF(arg0, u8, 0x216)]();
+void RoomEntryActionMain_2(Player *arg0) {
+    D_sc03_030_8018594C[arg0->phaseSub2]();
     SetTargetPointToSelf((s32) arg0);
 }
 
-void RoomEntryActionStep_2_0(s32 arg0, s32 arg1) {
+void RoomEntryActionStep_2_0(Player *arg0, s32 arg1) {
     BumpSub2Copy(arg0, arg1);
     RoomEntryActionStep_2_1(arg0);
 }
 
-void RoomEntryActionStep_2_1(s32 arg0) {
+void RoomEntryActionStep_2_1(Player *arg0) {
     StartRumbleScript((s32) &D_sc03_030_801858EC);
     SwayPlayer(arg0);
     RideStraighten(arg0);
     RideReadPad(arg0);
     RideMaskStickAndButtons(arg0);
-    if (AF(arg0, s16, 0xE) < -0x1120) {
+    if (arg0->pos[2].h.i < -0x1120) {
         ClearObjPush(arg0);
         BumpSub2Copy(arg0);
     }
 }
 
-void RoomEntryActionStep_2_2(s32 arg0) {
-    s16 *temp_s0;
+void RoomEntryActionStep_2_2(Player *arg0) {
+    SpawnDef *temp_s0;
 
     ClearObjPush(arg0);
-    if (AF(arg0, s16, 0xE) < -0x1180) {
-        AF(arg0, s16, 0xE) = -0x1180;
+    if (arg0->pos[2].h.i < -0x1180) {
+        arg0->pos[2].h.i = -0x1180;
     }
     StartRumbleScript((s32) &D_sc03_030_801858EC);
     SwayPlayer(arg0);
     RideSteer(arg0);
     RideReadPad(arg0);
     RideMaskButtons(arg0);
-    if (AF(arg0, s16, 0xA) >= -0x302) {
+    if (arg0->pos[1].h.i >= -0x302) {
         D_sc03_030_801E1ABE[0] = 0x10E;
         temp_s0 = D_sc03_030_801E1ABE - 0x3;
-        PosToSVec(arg0 + 4, (s32) temp_s0);
+        PosToSVec((u8 *)arg0 + 4, (s32) temp_s0);
         D_sc03_030_801E1AC8 = 0;
         D_sc03_030_801E1AC6 = 0;
         D_sc03_030_801E1AC2 = 0;
@@ -1036,12 +1036,12 @@ void RoomEntryActionStep_2_2(s32 arg0) {
     }
 }
 
-void RoomEntryActionMain_3(u8 *arg0) {
-    D_sc03_030_80185958[AF(arg0, u8, 0x216)]();
+void RoomEntryActionMain_3(Player *arg0) {
+    D_sc03_030_80185958[arg0->phaseSub2]();
     SetTargetPointToSelf((s32) arg0);
 }
 
-void RoomEntryActionStep_3_0(s32 arg0) {
+void RoomEntryActionStep_3_0(Player *arg0) {
     StartRumbleScript((s32) &D_sc03_030_801858EC);
     SwayPlayer(arg0);
     RideStraighten(arg0);
@@ -1052,101 +1052,101 @@ void RoomEntryActionStep_3_0(s32 arg0) {
     }
 }
 
-void RideLand(s32 arg0) {
-    AF(arg0, s16, 0x20C) = 0x800;
-    AF(arg0, s16, 0x13A) = 1;
+void RideLand(Player *arg0) {
+    arg0->action20C = 0x800;
+    arg0->posOfs[1] = 1;
     StartRumbleScript((s32) &D_sc03_030_801858F4);
 }
 
-void RideFallLand(s32 arg0) {
+void RideFallLand(Player *arg0) {
     StartRumbleScript((s32) &D_sc03_030_801858FC);
     PlaySe(0x57F);
-    AF(arg0, s16, 0x20C) = 0x1000;
-    AF(arg0, s16, 0x13A) = 1;
+    arg0->action20C = 0x1000;
+    arg0->posOfs[1] = 1;
 }
 
-void SwayPlayer(u8 *arg0) {
+void SwayPlayer(Player *arg0) {
     u16 *p = &g_WorkStageTick;
-    AF(arg0, s16, 0x20E) = EaseValueFrac(AF(arg0, s16, 0x20E), 0, 10, 1);
-    AF(arg0, s16, 0x12E) = 1;
-    AF(arg0, s16, 0x128) = AF(arg0, u16, 0x20E) + rsin((*p & 0x3F) << 6) / 4;
-    AF(arg0, s16, 0x12C) = rcos((*p & 0x3F) << 6) / 8;
-    if (AF(arg0, s16, 0x13A) != 0) {
-        AF(arg0, s16, 0x13A) += (s8)AF(arg0, u8, 0x20D);
-        AF(arg0, s16, 0x20C) -= 0xE0;
-        if (AF(arg0, s16, 0x13A) < 0) {
-            AF(arg0, s16, 0x13A) = 0;
-            AF(arg0, s16, 0x20C) = 0;
+    arg0->action20E = EaseValueFrac(arg0->action20E, 0, 10, 1);
+    arg0->tiltAddOn = 1;
+    arg0->tiltAdd[0] = (u16)arg0->action20E + rsin((*p & 0x3F) << 6) / 4;
+    arg0->tiltAdd[2] = rcos((*p & 0x3F) << 6) / 8;
+    if (arg0->posOfs[1] != 0) {
+        arg0->posOfs[1] += (s8)AF(arg0, u8, 0x20D);
+        arg0->action20C -= 0xE0;
+        if (arg0->posOfs[1] < 0) {
+            arg0->posOfs[1] = 0;
+            arg0->action20C = 0;
         }
     }
 }
 
-void RideReadPad(u8 *o) {
+void RideReadPad(Player *o) {
     u16 v;
     u16 x;
 
-    switch (AF(o, u8, 0xA9)) {
+    switch (o->padType) {
     case 0x41:
-        if (AF(o, u16, 0xAA) & 0x8000) {
-            AF(o, s16, 0x210) = 0;
-        } else if (AF(o, u16, 0xAA) & 0x2000) {
-            AF(o, s16, 0x210) = 0xFF;
+        if (o->padHeld & 0x8000) {
+            o->action210[0] = 0;
+        } else if (o->padHeld & 0x2000) {
+            o->action210[0] = 0xFF;
         } else {
-            AF(o, s16, 0x210) = 0x80;
+            o->action210[0] = 0x80;
         }
         break;
     case 0x53:
     case 0x73:
-        AF(o, s16, 0x210) = AF(o, u8, 0xAE);
+        o->action210[0] = o->stick[0];
         break;
     }
-    AF(o, u16, 0xAE) = AF(o, u8, 0xAE) | 0x8000;
-    v = EaseValueFrac(AF(o, s16, 0x212), AF(o, s16, 0x210), 10, 1);
-    AF(o, s16, 0x212) = v;
+    AF(o, u16, 0xAE) = o->stick[0] | 0x8000;
+    v = EaseValueFrac(o->action210[1], o->action210[0], 10, 1);
+    o->action210[1] = v;
     x = v | (AF(o, u16, 0xAE) & 0xFF00);
     AF(o, u16, 0xAE) = x;
-    AF(o, s16, 0x20E) = (x & 0xFF) * 682 / 256;
-    AF(o, u8, 0xA9) = 0x73;
+    o->action20E = (x & 0xFF) * 682 / 256;
+    o->padType = 0x73;
 }
 
-void RideMaskPad(u8 *o) {
+void RideMaskPad(Player *o) {
     AF(o, u16, 0xAE) |= 0xFF00;
-    AF(o, u16, 0xAA) &= 0xFF40;
-    AF(o, u16, 0xAC) &= 0xFF40;
+    o->padHeld &= 0xFF40;
+    o->padPressed &= 0xFF40;
 }
 
-s32 RideMaskStickAndButtons(s32 arg0) {
+s32 RideMaskStickAndButtons(Player *arg0) {
     AF(arg0, u16, 0xAE) = (u16) (AF(arg0, u16, 0xAE) | 0xFF00);
     return RideMaskButtons(arg0);
 }
 
-s32 RideMaskButtons(s32 arg0) {
+s32 RideMaskButtons(Player *arg0) {
     u16 temp_v0;
 
-    temp_v0 = AF(arg0, u16, 0xAA) & 0xFF00;
-    AF(arg0, u16, 0xAA) = temp_v0;
-    AF(arg0, u16, 0xAC) = (u16) (AF(arg0, u16, 0xAC) & 0xFF00);
+    temp_v0 = arg0->padHeld & 0xFF00;
+    arg0->padHeld = temp_v0;
+    arg0->padPressed = (u16) (arg0->padPressed & 0xFF00);
     return (s32) temp_v0;
 }
 
-void RideStraighten(s32 arg0) {
-    AF(arg0, s16, 0x132) = EaseAngleFrac((s32) AF(arg0, s16, 0x132), 0, 0xA, 1);
+void RideStraighten(Player *arg0) {
+    arg0->rotOverride[1] = EaseAngleFrac((s32) arg0->rotOverride[1], 0, 0xA, 1);
 }
 
-s32 RideSteer(s32 arg0) {
+s32 RideSteer(Player *arg0) {
     s32 var_v0;
     s32 var_v0_2;
 
     if (ObjLeftHeld() != 0) {
-        var_v0_2 = AF(arg0, u16, 0x132) + 0x71;
+        var_v0_2 = (u16)arg0->rotOverride[1] + 0x71;
         goto block_4;
     }
     var_v0 = ObjRightHeld(arg0);
     if (var_v0 != 0) {
-        var_v0_2 = AF(arg0, u16, 0x132) - 0x71;
+        var_v0_2 = (u16)arg0->rotOverride[1] - 0x71;
 block_4:
         var_v0 = var_v0_2 & 0xFFF;
-        AF(arg0, u16, 0x132) = (u16) var_v0;
+        arg0->rotOverride[1] = (u16) var_v0;
     }
     return var_v0;
 }
@@ -1442,7 +1442,7 @@ void RiderLanded_0CA(StageActor *arg0) {
 void RiderPlace_0CA(StageActor *arg0) {
     SV8 c;
     ModelObj *p;
-    u8 *s;
+    ModelObj *s;
 
     p = arg0->model;
     s = g_PlayerModel;
@@ -1467,7 +1467,7 @@ void RiderTrail_0CA(StageActor *o, SV8 *d) {
     v.z += d->z;
     p = (u8 *)SpawnPropAt(0x25, &v);
     if (p != 0) {
-        p->unk2C.w = d->pad;
+        p->work2C.w = d->pad;
     }
 }
 
@@ -1476,11 +1476,11 @@ void EmittedSpriteMain(Prop *arg0) {
 }
 
 void EmittedSpriteInit(Prop *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    void *temp_s1;
+    EmitterRec *temp_s1;
 
-    temp_s1 = (arg0->unk2C.w * 0xC) + &D_sc03_030_80186028;
-    if (AF(temp_s1, u16, 6) != 0) {
-        arg0->timer = (s32) (rand((s32) arg0, arg1, arg2, arg3) % (s32) AF(temp_s1, u16, 6));
+    temp_s1 = &D_sc03_030_80186028[arg0->work2C.w];
+    if (temp_s1->unk06 != 0) {
+        arg0->timer = (s32) (rand((s32) arg0, arg1, arg2, arg3) % (s32) temp_s1->unk06);
     } else {
         arg0->timer = 0;
     }
@@ -1490,20 +1490,20 @@ void EmittedSpriteInit(Prop *arg0, s32 arg1, s32 arg2, s32 arg3) {
 void EmittedSpriteStep_1(Prop *arg0) {
     struct { s32 x, y, z, w; } range;
     struct { s32 x, y, z, w; } off;
-    SpriteRec *obj;
-    u8 *ent;
+    Sprite *obj;
+    EmitterRec *ent;
     s32 r;
 
     obj = arg0->model;
     if (--arg0->timer == -1) {
         InitSpriteKind3(obj, &D_sc03_030_801859FC, 0, 0);
-        obj->unk27 = 0x88;
-        obj->unk18[1] = 0x4000;
-        obj->unk18[0] = 0x4000;
-        obj->unk04 |= 0x50000040;
-        ent = arg0->unk2C.w * 0xC + &D_sc03_030_80186028;
-        StartSpriteAnim(obj, (u8 *)arg0 + 0x24, AF(ent, s32, 0));
-        range = AF(AF(ent, u8 *, 8), typeof(range), 0x10);
+        obj->clutRow = 0x88;
+        obj->scale[1] = 0x4000;
+        obj->scale[0] = 0x4000;
+        obj->attr |= 0x50000040;
+        ent = &D_sc03_030_80186028[arg0->work2C.w];
+        StartSpriteAnim(obj, (u8 *)arg0 + 0x24, ent->unk00);
+        range = AF(ent->unk08, typeof(range), 0x10);
         r = rand();
         off.x = r % (range.x + 1);
         if (r & 1) off.x = -off.x;
@@ -1511,10 +1511,10 @@ void EmittedSpriteStep_1(Prop *arg0) {
         if (r & 1) off.y = -off.y;
         off.z = r % (range.z + 1);
         if (r & 1) off.z = -off.z;
-        arg0->vel[0].w = AF(AF(ent, u8 *, 8), s32, 0) + off.x;
-        arg0->vel[1].w = AF(AF(ent, u8 *, 8), s32, 4) + off.y;
-        arg0->vel[2].w = AF(AF(ent, u8 *, 8), s32, 8) + off.z;
-        range = AF(AF(ent, u8 *, 8), typeof(range), 0x30);
+        arg0->vel[0].w = ent->unk08->unk00[0] + off.x;
+        arg0->vel[1].w = ent->unk08->unk00[1] + off.y;
+        arg0->vel[2].w = ent->unk08->unk00[2] + off.z;
+        range = AF(ent->unk08, typeof(range), 0x30);
         r = rand();
         off.x = r % (range.x + 1);
         if (r & 1) off.x = -off.x;
@@ -1522,20 +1522,20 @@ void EmittedSpriteStep_1(Prop *arg0) {
         if (r & 1) off.y = -off.y;
         off.z = r % (range.z + 1);
         if (r & 1) off.z = -off.z;
-        arg0->unk2C.w = AF(AF(ent, u8 *, 8), s32, 0x20) + off.x;
-        arg0->unk30.w = AF(AF(ent, u8 *, 8), s32, 0x24) + off.y;
-        arg0->unk34.w = AF(AF(ent, u8 *, 8), s32, 0x28) + off.z;
-        arg0->timer = AF(ent, u16, 4);
+        arg0->work2C.w = ent->unk08->unk20[0] + off.x;
+        arg0->work30.w = ent->unk08->unk20[1] + off.y;
+        arg0->work34.w = ent->unk08->unk20[2] + off.z;
+        arg0->timer = ent->unk04;
         arg0->state++;
     }
 }
 
 void EmittedSpriteStep_2(Prop *o) {
-    SpriteRec *s;
+    Sprite *s;
 
-    o->vel[0].w += o->unk2C.w;
-    o->vel[1].w += o->unk30.w;
-    o->vel[2].w += o->unk34.w;
+    o->vel[0].w += o->work2C.w;
+    o->vel[1].w += o->work30.w;
+    o->vel[2].w += o->work34.w;
     s = o->model;
     MoveProp(o);
     if (StepSpriteAnim(s, (u8 *)o + 0x24) != 0 || (o->timer != 0 && --o->timer == 0)) {
@@ -1580,7 +1580,7 @@ void PropListEmitterStep(StageActor *o) {
                 v.z += p[2];
                 r = (u8 *)SpawnPropAt(0x25, &v);
                 if (r != 0) {
-                    r->unk2C.w = p[3];
+                    r->work2C.w = p[3];
                 }
                 p += 4;
             }
@@ -1614,16 +1614,16 @@ void ScreenPinSpriteHandler(StageActor *o) {
 
 void ScreenPinSpriteInit(StageActor *arg0) {
     s32 temp_s2;
-    ModelObj *temp_v0;
+    Sprite *temp_v0;
 
     temp_s2 = D_sc03_030_80186694[arg0->param];
     temp_v0 = AllocActorSprite();
     if (temp_v0 != 0) {
         arg0->model = temp_v0;
         InitSpriteKindA(temp_v0, temp_s2);
-        temp_v0->unk2E = 0;
-        AF(temp_v0, s16, 0x30) = 0;
-        temp_v0->flags = 1;
+        temp_v0->ofs[0] = 0;
+        temp_v0->ofs[1] = 0;
+        temp_v0->otBias = 1;
         PosToSVec((s32) ((u8 *)arg0 + 4), (s32) ((u8 *)arg0 + 0xFC));
         ScreenPinSpriteStep((s32) arg0);
         NextState((s32) arg0);
@@ -1632,7 +1632,7 @@ void ScreenPinSpriteInit(StageActor *arg0) {
 
 void ScreenPinSpriteStep(StageActor *o) {
     WorkHead *w = &g_Work;
-    ModelObj *m = o->model;
+    Sprite *m = o->model;
     u8 *v;
     XY sxy;
     s32 flag;
@@ -1650,13 +1650,13 @@ void ScreenPinSpriteStep(StageActor *o) {
         gte_stsxy(&sxy);
         gte_stflg(&flag);
         if (flag & 0x80000000) {
-            m->unk04 |= 0x80000000;
+            m->attr |= 0x80000000;
         } else {
-            m->unk04 &= 0x7FFFFFFF;
+            m->attr &= 0x7FFFFFFF;
             SVecToPos(&sxy, (u8 *)o + 4);
         }
     } else {
-        m->unk04 |= 0x80000000;
+        m->attr |= 0x80000000;
     }
 }
 
@@ -1965,19 +1965,19 @@ void DropHazardDrop(DropHazardActor *o) {
 }
 
 void DropHazardFallSmall(DropHazardActor *arg0) {
-    void *temp_a0;
+    Sprite *temp_a0;
     StageActor *temp_v0;
 
     temp_v0 = arg0->ext0;
     if (temp_v0 != NULL) {
         temp_a0 = temp_v0->ext0;
-        AF(temp_a0, u16, 0x18) = (u16) (AF(temp_a0, u16, 0x18) + 0x300);
-        AF(temp_a0, u16, 0x1A) = (u16) (AF(temp_a0, u16, 0x1A) + 0x300);
-        if ((s16) AF(temp_a0, u16, 0x18) >= 0x3001) {
-            AF(temp_a0, u16, 0x18) = 0x3000U;
+        temp_a0->scale[0] = (u16) ((u16)temp_a0->scale[0] + 0x300);
+        temp_a0->scale[1] = (u16) ((u16)temp_a0->scale[1] + 0x300);
+        if ((s16) (u16)temp_a0->scale[0] >= 0x3001) {
+            temp_a0->scale[0] = 0x3000U;
         }
-        if ((s16) AF(temp_a0, u16, 0x1A) >= 0x3001) {
-            AF(temp_a0, u16, 0x1A) = 0x3000U;
+        if ((s16) (u16)temp_a0->scale[1] >= 0x3001) {
+            temp_a0->scale[1] = 0x3000U;
         }
     }
     if (MoveCollideAt((s32) arg0, (s32) &D_sc03_030_80186950) & 0x2000) {
@@ -1993,19 +1993,19 @@ void DropHazardFallSmall(DropHazardActor *arg0) {
 }
 
 void DropHazardFallBig(DropHazardActor *arg0) {
-    void *temp_a0;
+    Sprite *temp_a0;
     StageActor *temp_v0;
 
     temp_v0 = arg0->ext0;
     if (temp_v0 != NULL) {
         temp_a0 = temp_v0->ext0;
-        AF(temp_a0, u16, 0x18) = (u16) (AF(temp_a0, u16, 0x18) + 0x700);
-        AF(temp_a0, u16, 0x1A) = (u16) (AF(temp_a0, u16, 0x1A) + 0x700);
-        if ((s16) AF(temp_a0, u16, 0x18) >= 0x7001) {
-            AF(temp_a0, u16, 0x18) = 0x7000U;
+        temp_a0->scale[0] = (u16) ((u16)temp_a0->scale[0] + 0x700);
+        temp_a0->scale[1] = (u16) ((u16)temp_a0->scale[1] + 0x700);
+        if ((s16) (u16)temp_a0->scale[0] >= 0x7001) {
+            temp_a0->scale[0] = 0x7000U;
         }
-        if ((s16) AF(temp_a0, u16, 0x1A) >= 0x7001) {
-            AF(temp_a0, u16, 0x1A) = 0x7000U;
+        if ((s16) (u16)temp_a0->scale[1] >= 0x7001) {
+            temp_a0->scale[1] = 0x7000U;
         }
     }
     if (MoveCollideAt((s32) arg0, (s32) &D_sc03_030_80186958) & 0x2000) {
@@ -2049,15 +2049,15 @@ void DropBurstSpriteMain(Prop *arg0) {
 }
 
 void DropBurstSpriteInit(Prop *arg0) {
-    SpriteRec *temp_s0;
+    Sprite *temp_s0;
 
     temp_s0 = (s32)arg0->model;
     InitSpriteKind2(temp_s0, (s32) &D_sc03_030_80186968, 0x320, 0x100);
-    temp_s0->unk27 = 0x35;
-    temp_s0->unk18[1] = 0x3000;
-    temp_s0->unk18[0] = 0x3000;
-    temp_s0->unk10[0] = 0x400;
-    temp_s0->unk04 = (s32) ((s32)temp_s0->unk04 | 0x50000000);
+    temp_s0->clutRow = 0x35;
+    temp_s0->scale[1] = 0x3000;
+    temp_s0->scale[0] = 0x3000;
+    temp_s0->rot[0] = 0x400;
+    temp_s0->attr = (s32) ((s32)temp_s0->attr | 0x50000000);
     StartSpriteAnim(temp_s0, (s32) ((u8 *)arg0 + 0x24), (s32) &D_sc03_030_80186974);
     arg0->state = 1;
 }
@@ -2299,7 +2299,7 @@ s32 RodGetBoneMatrix(StageActor *o, WMtx *out) {
     WMtx m;
     u8 unused[8];
     StageActor *a;
-    u8 *s;
+    PoseRec8 *s;
     u32 w;
 
     a = o->parent;
@@ -2308,15 +2308,15 @@ s32 RodGetBoneMatrix(StageActor *o, WMtx *out) {
         return 0;
     }
     s = (u8 *)((u32)s & 0xFEFFFFFF);
-    s += 0x50;
-    r.x = AF(s, u16, 6);
+    s += 10;
+    r.x = s->a0;
     w = AF(s, u32, 0);
-    r.y = AF(s, u8, 1) | ((w & 0xF) << 8);
+    r.y = s->b1 | ((w & 0xF) << 8);
     r.z = ((w >> 16) & 0xFF) | ((w & 0xF0) << 4);
     RotMatrixZYXFast(&r, &m);
-    m.t[0] = AF(s, s8, 3);
-    m.t[1] = AF(s, s8, 4);
-    m.t[2] = AF(s, s8, 5);
+    m.t[0] = s->t[0];
+    m.t[1] = s->t[1];
+    m.t[2] = s->t[2];
     gte_SetRotMatrix((u8 *)a->model + 0x34);
     gte_ldclmv(&m.m[0][0]);
     gte_rtir();
@@ -2335,26 +2335,26 @@ s32 RodGetBoneMatrix(StageActor *o, WMtx *out) {
 }
 
 void DrawLine2(SV8 *a) {
-    u8 *p;
+    LINE_F2 *p;
     s32 flag;
     s32 z;
 
-    p = AllocPrim(0x10);
-    AF(p, u8, 3) = 3;
+    p = (LINE_F2 *)AllocPrim(0x10);
+    setlen(p, 3);
     AF(p, s32, 4) = 0xFFFFFF;
-    AF(p, u8, 7) = 0x40;
+    p->code = 0x40;
     gte_SetRotMatrix(&g_WorkWsm);
     gte_SetTransMatrix(&g_WorkWsm);
     gte_ldv0(a);
     gte_rtps();
-    gte_stsxy(p + 8);
+    gte_stsxy(&p->x0);
     gte_stflg(&flag);
     gte_stszotz(&z);
     if (!(flag & 0xFFFFEFFF)) {
         a++;
         gte_ldv0(a);
         gte_rtps();
-        gte_stsxy(p + 0xC);
+        gte_stsxy(&p->x1);
         gte_stflg(&flag);
         if (!(flag & 0xFFFFEFFF)) {
             ((PTag *)p)->addr = ((PTag *)&g_WorldOtOrg[g_WorkFrame[0]].ot[z])->addr;
@@ -2376,7 +2376,7 @@ void RodTipSpriteHandler(RodTipSpriteActor *arg0) {
 }
 
 void RodTipSpriteInit(RodTipSpriteActor *arg0) {
-    SpriteRec *temp_v0;
+    Sprite *temp_v0;
 
     temp_v0 = AllocActorSprite();
     if (temp_v0 == 0) {
@@ -2386,19 +2386,19 @@ void RodTipSpriteInit(RodTipSpriteActor *arg0) {
     arg0->ext0 = temp_v0;
     arg0->unkFC = (u16) arg0->parent->id;
     InitSpriteKind3(temp_v0, (s32) &D_sc03_030_80186A14, 0x300, 0x1A0);
-    temp_v0->unk27 = 0x49;
-    temp_v0->unk18[1] = 0x1000;
-    temp_v0->unk18[0] = 0x1000;
-    temp_v0->unk08[0] = (u16) (u16)arg0->parent->pos[0].h.i;
-    temp_v0->unk08[1] = (u16) (u16)arg0->parent->pos[1].h.i;
-    temp_v0->unk08[2] = (u16) (u16)arg0->parent->pos[2].h.i;
+    temp_v0->clutRow = 0x49;
+    temp_v0->scale[1] = 0x1000;
+    temp_v0->scale[0] = 0x1000;
+    temp_v0->pos[0] = (u16) (u16)arg0->parent->pos[0].h.i;
+    temp_v0->pos[1] = (u16) (u16)arg0->parent->pos[1].h.i;
+    temp_v0->pos[2] = (u16) (u16)arg0->parent->pos[2].h.i;
     arg0->state = 1;
 }
 
 void RodTipSpriteFollow(RodTipSpriteActor *arg0) {
     s32 pad[2];
     StageActor *temp_a1;
-    SpriteRec *temp_v1;
+    Sprite *temp_v1;
 
     temp_a1 = arg0->parent;
     if (arg0->unkFC != (s16)temp_a1->id) {
@@ -2406,9 +2406,9 @@ void RodTipSpriteFollow(RodTipSpriteActor *arg0) {
         return;
     }
     temp_v1 = arg0->ext0;
-    temp_v1->unk08[0] = (u16) (u16)temp_a1->pos[0].h.i;
-    temp_v1->unk08[1] = (u16) (u16)arg0->parent->pos[1].h.i;
-    temp_v1->unk08[2] = (u16) (u16)arg0->parent->pos[2].h.i;
+    temp_v1->pos[0] = (u16) (u16)temp_a1->pos[0].h.i;
+    temp_v1->pos[1] = (u16) (u16)arg0->parent->pos[1].h.i;
+    temp_v1->pos[2] = (u16) (u16)arg0->parent->pos[2].h.i;
 }
 
 void RodTipSpriteFree(RodTipSpriteActor *arg0) {

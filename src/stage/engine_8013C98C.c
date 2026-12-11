@@ -433,7 +433,7 @@ extern s32 D_801ED45C;
 extern s32 D_801ED460;
 extern s32 D_801ED468;
 extern u8 D_801EF334;
-extern u8 g_Status;
+extern GameStatus g_Status;
 extern void SetTintLights();
 extern void StepTintBlit();
 extern void StepTintBgScale();
@@ -450,7 +450,7 @@ extern struct S12 g_TintBgScale[];
    point does on screen is Unconfirmed). Map 0x1010 also works out D_801ED454 (GetTint1010Fade) */
 void UpdateClockTint(void) {
     s32 m = D_800B9A08;
-    s32 k = (&g_Status)[0x37];
+    s32 k = g_Status.dayPeriod;
 
     D_801EF3C0 = 0;
     if (D_801ED450 == 0 && k != D_801ED448) {
@@ -764,7 +764,7 @@ void StepTintBgScale(void) {
     D_801EF3C0 = 1;
 }
 
-extern u8 g_Status;
+extern GameStatus g_Status;
 /* r368: the tint tables, set A / set B (docs/time_of_day.md "The tables"). Rows 0-4 = phase, 5 = ForceTintRow5's,
    6 = flag 0x02 at phase 4. Blit colour and palette scale: 7 rows of s32 r, g, b (128 and 2560 = 1.0); fade target:
    one s32 colour (0x00BBGGRR, 255 = 1.0) per row, 11 rows in set A (7-10 only from scripts), 7 in set B. Set B's
@@ -791,7 +791,7 @@ extern s32 *D_801ED438;
    (0x01 follow the clock, 0x02 row 6 at phase 4 and sequence point 0, 0x0C table set, 0x10 blit method). The phase's
    row goes on at once: palettes, lights and, for flag 0x02, sequence point 0 */
 void SetupClockTint(s32 arg0, s32 arg1) {
-    u8 *c = &g_Status;
+    GameStatus *c = &g_Status;
     s32 temp_v1;
 
     temp_v1 = (arg1 >> 2) & 3;
@@ -818,11 +818,11 @@ void SetupClockTint(s32 arg0, s32 arg1) {
         if (D_801ED460 & 2) {
             AF(&D_801EF334, s32, 0) = 0x140;
             AF(&D_801EF334, s32, 0xC) = 0x80;
-            if (c[0x37] == 4) {
+            if (c->dayPeriod == 4) {
                 AF(&D_801EF334, s32, 0) = 0x140;
                 AF(&D_801EF334, s32, 0xC) = 0;
             }
-            if (c[0x37] == 0) {
+            if (c->dayPeriod == 0) {
                 AF(&D_801EF334, s32, 0) = 0x140;
                 AF(&D_801EF334, s32, 0xC) = 0x80;
             }
@@ -846,7 +846,7 @@ void InitClockTint(ImgRec *arg0) {
     if (!(D_801ED460 & 1)) {
         D_801ED448 = 1;
     } else {
-        D_801ED448 = (&g_Status)[0x37];
+        D_801ED448 = g_Status.dayPeriod;
     }
     D_801EF466 = D_801EF3F2 = g_TintBgScale[D_801ED448].a;
     D_801EF3BC = D_801EF2F2 = g_TintBgScale[D_801ED448].b;
@@ -3106,10 +3106,10 @@ void FinishPickup(StageActor *arg0, s32 arg1, s32 arg2) {
 void PickupTakenIdle(void) {
 }
 
-void StartPickupBounce(u8 *arg0) {
-    AF(arg0, s32, 0x14) = 0xFFF40000;
-    AF(arg0, s32, 0x48) = 0x20000;
-    AF(arg0, s16, 0x102) = 0;
+void StartPickupBounce(StageActor *arg0) {
+    arg0->vel[1].w = 0xFFF40000;
+    arg0->accel[1] = 0x20000;
+    arg0->work102 = 0;
 }
 
 extern s32 MoveCollidePassable();
@@ -3334,20 +3334,20 @@ void PuffPropMain_22(Prop *arg0) {
 
 extern s32 D_8018ED08[];
 
-void PuffPropInit_22(u8 *arg0) {
+void PuffPropInit_22(Prop *arg0) {
     s32 temp;
 
-    AF(AF(arg0, u8 *, 0x20), s32 *, 0x20) = (s32 *) &D_800D387C;
-    if (AF(AF(arg0, u8 *, 0x20), s32, 4) == 0) {
-        AF(AF(arg0, u8 *, 0x20), s32, 4) = 0x50000000;
+    arg0->model->data = (s32 *) &D_800D387C;
+    if ((s32)arg0->model->attr == 0) {
+        arg0->model->attr = 0x50000000;
     }
-    AF(AF(arg0, u8 *, 0x20), u8, 0x27) = 0x9C;
-    temp = AF(arg0, u16, 0x34) & 0x7FFF;
+    arg0->model->clutRow = 0x9C;
+    temp = arg0->work34.h.frac & 0x7FFF;
     if (temp != 0) {
-        AF(AF(arg0, u8 *, 0x20), s16, 0x18) = AF(AF(arg0, u8 *, 0x20), s16, 0x1A) = temp;
+        arg0->model->scale[0] = arg0->model->scale[1] = temp;
     }
-    StartSpriteAnim(AF(arg0, s32, 0x20), arg0 + 0x24, D_8018ED08[AF(arg0, u16, 0x34) & 3]);
-    AF(arg0, u16, 2) = AF(arg0, u16, 2) + 1;
+    StartSpriteAnim(arg0->model, (u8 *)arg0 + 0x24, D_8018ED08[arg0->work34.h.frac & 3]);
+    arg0->state = arg0->state + 1;
 }
 
 void SmokePropMain_23(Prop *arg0) {
@@ -3360,26 +3360,26 @@ void SmokePropMain_23(Prop *arg0) {
         FreeProp((s32) arg0);
         return;
     }
-    arg0->model->unk27 = (s8) (AF(arg0, u8, 0x28) - 0x70);
+    arg0->model->clutRow = (s8) (AF(arg0, u8, 0x28) - 0x70);
 }
 
 extern u8 D_8018ED18;
 extern s32 D_8018EE14[];
 
-void SmokePropInit_23(u8 *arg0) {
+void SmokePropInit_23(Prop *arg0) {
     s32 temp;
 
-    AF(AF(arg0, u8 *, 0x20), u8 *, 0x20) = &D_8018ED18;
-    if (AF(AF(arg0, u8 *, 0x20), s32, 4) == 0) {
-        AF(AF(arg0, u8 *, 0x20), s32, 4) = 0x50000000;
+    arg0->model->data = &D_8018ED18;
+    if ((s32)arg0->model->attr == 0) {
+        arg0->model->attr = 0x50000000;
     }
-    AF(AF(arg0, u8 *, 0x20), u8, 0x27) = 0x90;
-    temp = AF(arg0, u16, 0x34) & 0x7FFF;
+    arg0->model->clutRow = 0x90;
+    temp = arg0->work34.h.frac & 0x7FFF;
     if (temp != 0) {
-        AF(AF(arg0, u8 *, 0x20), s16, 0x18) = AF(AF(arg0, u8 *, 0x20), s16, 0x1A) = temp;
+        arg0->model->scale[0] = arg0->model->scale[1] = temp;
     }
-    StartSpriteAnim(AF(arg0, s32, 0x20), arg0 + 0x24, D_8018EE14[AF(arg0, u16, 0x34) & 3]);
-    AF(arg0, u16, 2) = AF(arg0, u16, 2) + 1;
+    StartSpriteAnim(arg0->model, (u8 *)arg0 + 0x24, D_8018EE14[arg0->work34.h.frac & 3]);
+    arg0->state = arg0->state + 1;
 }
 
 void EmitProp22(u16 *t, u16 *base, s16 *range, s32 n) {
@@ -3392,8 +3392,8 @@ void EmitProp22(u16 *t, u16 *base, s16 *range, s32 n) {
             o->pos[1].h.i = base[1] + rand() % (range[1] * 2) - range[1];
             o->pos[2].h.i = base[2] + rand() % (range[2] * 2) - range[2];
             o->vel[0].w = o->vel[1].w = o->vel[2].w = 0;
-            o->unk34.h.frac = base[3];
-            o->model->unk2C = 0xC008;
+            o->work34.h.frac = base[3];
+            o->model->otBias = 0xC008;
         }
     }
     *t += 1;
@@ -3409,8 +3409,8 @@ void EmitProp23(u16 *t, u16 *base, s16 *range, s32 n) {
             o->pos[1].h.i = base[1] + rand() % (range[1] * 2) - range[1];
             o->pos[2].h.i = base[2] + rand() % (range[2] * 2) - range[2];
             o->vel[0].w = o->vel[1].w = o->vel[2].w = 0;
-            o->unk34.h.frac = base[3];
-            o->model->unk2C = 0xC008;
+            o->work34.h.frac = base[3];
+            o->model->otBias = 0xC008;
         }
     }
     *t += 1;
@@ -3433,7 +3433,7 @@ void FreeShadow(StageActor *arg0) {
 
 void ShadowFollow(StageActor *a) {
     StageActor *t = a->parent;
-    u8 *o = (u8 *)a->ext0;
+    Sprite *o = a->ext0;
     SVECTOR v;
 
     if ((s16)t->id != a->unkFC) {
@@ -3446,16 +3446,16 @@ void ShadowFollow(StageActor *a) {
         v.vy = (u16)t->pos[1].h.i - 0x10;
         v.vz = (u16)t->pos[2].h.i;
         if (FindGround(&v) == 0) {
-            AF(o, s32, 4) |= 0x80000000;
+            o->attr |= 0x80000000;
             return;
         }
-        AF(o, s16, 8) = v.vx;
-        AF(o, s16, 0xA) = v.vy;
+        o->pos[0] = v.vx;
+        o->pos[1] = v.vy;
         AF(o, s16, 0xC) = v.vz;
         AF(o, s32, 4) &= 0x7FFFFFFF;
         AF(o, s16, 0x10) = ratan2(D_801152AC, D_801152AA) + 0x400;
-        AF(o, s16, 0x12) = ratan2(g_GroundNormal, D_801152AA);
-        AF(o, s16, 0x14) = -(u16)t->model->rot.vy;
+        o->rot[1] = ratan2(g_GroundNormal, D_801152AA);
+        o->rot[2] = -(u16)t->model->rot.vy;
     }
 }
 
@@ -3465,12 +3465,12 @@ void ShadowMain(ShadowActor *arg0) {
 
 StageActor * SpawnKind1C(StageActor *arg0, s32 arg1) {
     SpriteFxActor *temp_v0;
-    void *temp_a0;
+    ModelObj *temp_a0;
 
     temp_v0 = SpawnActorArg(0x1C, arg1, arg0);
     if ((temp_v0 != 0) && (temp_a0 = arg0->model, (temp_a0 != NULL))) {
         if (arg1 == 0) {
-            temp_v0->unkFC = (u16) AF(temp_a0, u16, 0x12);
+            temp_v0->unkFC = (u16) (u16)temp_a0->rot.vy;
         }
     }
     return temp_v0;
@@ -3562,7 +3562,7 @@ void Unused3EB4(void) {
 
 void TiltShadowFollow(StageActor *a) {
     StageActor *t = a->parent;
-    u8 *o = (u8 *)a->ext0;
+    Sprite *o = a->ext0;
     SVECTOR v;
 
     if ((s16)t->id != a->unkFC) {
@@ -3575,23 +3575,23 @@ void TiltShadowFollow(StageActor *a) {
         v.vy = (u16)t->pos[1].h.i - 0x10;
         v.vz = (u16)t->pos[2].h.i;
         if (FindGround(&v) == 0) {
-            AF(o, s32, 4) |= 0x80000000;
+            o->attr |= 0x80000000;
             return;
         }
-        AF(o, s16, 8) = v.vx;
-        AF(o, s16, 0xA) = v.vy;
-        AF(o, s16, 0xC) = v.vz;
-        AF(o, s32, 4) &= 0x7FFFFFFF;
+        o->pos[0] = v.vx;
+        o->pos[1] = v.vy;
+        o->pos[2] = v.vz;
+        o->attr &= 0x7FFFFFFF;
         if (a->param == 1) {
-            AF(o, s16, 0x10) = 0x400;
-            AF(o, s16, 0x12) = 0;
+            o->rot[0] = 0x400;
+            o->rot[1] = 0;
         } else {
             AF(o, s16, 0x10) = ratan2(D_801152AC, D_801152AA) + 0x400;
-            AF(o, s16, 0x12) = ratan2(g_GroundNormal, D_801152AA);
+            o->rot[1] = ratan2(g_GroundNormal, D_801152AA);
         }
-        AF(o, s16, 0x14) = -(u16)t->model->rot.vy;
-        AF(o, s16, 0x18) = rsin(((u16)t->model->rot.vz & 0x3FF) * 2) + 0x4000;
-        AF(o, s16, 0x1A) = rsin(((u16)t->model->rot.vx & 0x3FF) * 2) + 0x4000;
+        o->rot[2] = -(u16)t->model->rot.vy;
+        o->scale[0] = rsin(((u16)t->model->rot.vz & 0x3FF) * 2) + 0x4000;
+        o->scale[1] = rsin(((u16)t->model->rot.vx & 0x3FF) * 2) + 0x4000;
     }
 }
 
@@ -3665,7 +3665,7 @@ extern void InitSpriteKind2();
 
 void ShadowInit(ShadowActor *arg0) {
     s16 temp_v0_2;
-    SpriteRec *temp_v0;
+    Sprite *temp_v0;
     s32 t;
 
     temp_v0 = AllocActorSprite();
@@ -3677,17 +3677,17 @@ void ShadowInit(ShadowActor *arg0) {
     arg0->ext0 = temp_v0;
     arg0->unkFC = t;
     InitSpriteKind2(temp_v0, &D_8018EE24, 0x250, 0x1A0);
-    temp_v0->unk04 = 0x60000000;
-    temp_v0->unk27 = 0x14;
-    temp_v0->unk10[0] = 0x400;
-    temp_v0->unk08[0] = (u16)arg0->parent->pos[0].h.i;
-    temp_v0->unk08[1] = (u16)arg0->parent->pos[1].h.i;
-    temp_v0->unk08[2] = (u16)arg0->parent->pos[2].h.i;
+    temp_v0->attr = 0x60000000;
+    temp_v0->clutRow = 0x14;
+    temp_v0->rot[0] = 0x400;
+    temp_v0->pos[0] = (u16)arg0->parent->pos[0].h.i;
+    temp_v0->pos[1] = (u16)arg0->parent->pos[1].h.i;
+    temp_v0->pos[2] = (u16)arg0->parent->pos[2].h.i;
     temp_v0_2 = arg0->param;
     if (temp_v0_2 != 0) {
-        temp_v0->unk18[0] = temp_v0->unk18[1] = temp_v0_2;
+        temp_v0->scale[0] = temp_v0->scale[1] = temp_v0_2;
     } else {
-        temp_v0->unk18[0] = temp_v0->unk18[1] = 0x2000;
+        temp_v0->scale[0] = temp_v0->scale[1] = 0x2000;
     }
     arg0->state = 1;
 }
@@ -3695,7 +3695,7 @@ void ShadowInit(ShadowActor *arg0) {
 extern s32 D_8018EE38;
 
 void SpriteFxStep(SpriteFxActor *arg0) {
-    SpriteRec *o;
+    Sprite *o;
     ModelObj *t;
     s32 a;
 
@@ -3709,9 +3709,9 @@ void SpriteFxStep(SpriteFxActor *arg0) {
             MoveObject(arg0);
         }
     }
-    o->unk08[0] = (u16)arg0->pos[0].h.i;
-    o->unk08[1] = (u16)arg0->pos[1].h.i;
-    o->unk08[2] = (u16)arg0->pos[2].h.i;
+    o->pos[0] = (u16)arg0->pos[0].h.i;
+    o->pos[1] = (u16)arg0->pos[1].h.i;
+    o->pos[2] = (u16)arg0->pos[2].h.i;
     if (StepSpriteAnim(o, (u8 *)arg0 + 0xD0) != 0) {
         ZeroFill(o, 0x38);
         FreeActor(arg0);
@@ -3719,7 +3719,7 @@ void SpriteFxStep(SpriteFxActor *arg0) {
 }
 
 void SpriteFxInit(SpriteFxActor *arg0) {
-    SpriteRec *temp_v0;
+    Sprite *temp_v0;
 
     temp_v0 = AllocActorSprite();
     if (temp_v0 == 0) {
@@ -3728,27 +3728,27 @@ void SpriteFxInit(SpriteFxActor *arg0) {
     }
     arg0->ext0 = temp_v0;
     InitSpriteKind3(temp_v0, 0, 0, 0);
-    temp_v0->unk20 = &D_800D387C;
-    temp_v0->unk27 = 0x9C;
-    temp_v0->unk18[1] = 0x3000;
-    temp_v0->unk18[0] = 0x3000;
-    temp_v0->unk04 = (s32) ((s32)temp_v0->unk04 | 0x50000000);
+    temp_v0->data = &D_800D387C;
+    temp_v0->clutRow = 0x9C;
+    temp_v0->scale[1] = 0x3000;
+    temp_v0->scale[0] = 0x3000;
+    temp_v0->attr = (s32) ((s32)temp_v0->attr | 0x50000000);
     StartSpriteAnim(temp_v0, (u8 *)arg0 + 0xD0, (s32) &D_800D3888);
-    temp_v0->unk08[0] = (u16) (u16)arg0->pos[0].h.i;
-    temp_v0->unk08[1] = (u16) (u16)arg0->pos[1].h.i;
-    temp_v0->unk08[2] = (u16) (u16)arg0->pos[2].h.i;
+    temp_v0->pos[0] = (u16) (u16)arg0->pos[0].h.i;
+    temp_v0->pos[1] = (u16) (u16)arg0->pos[1].h.i;
+    temp_v0->pos[2] = (u16) (u16)arg0->pos[2].h.i;
     arg0->state = 1;
     StopMotion(arg0);
 }
 
 void ParticleFxStep(ParticleFxActor *arg0, s32 arg1, s32 arg2) {
-    SpriteRec *temp_s1;
+    Sprite *temp_s1;
 
     temp_s1 = arg0->ext0;
     MoveObject((s32) arg0, arg1, arg2);
-    temp_s1->unk08[0] = (u16) (u16)arg0->pos[0].h.i;
-    temp_s1->unk08[1] = (u16) (u16)arg0->pos[1].h.i;
-    temp_s1->unk08[2] = (u16) (u16)arg0->pos[2].h.i;
+    temp_s1->pos[0] = (u16) (u16)arg0->pos[0].h.i;
+    temp_s1->pos[1] = (u16) (u16)arg0->pos[1].h.i;
+    temp_s1->pos[2] = (u16) (u16)arg0->pos[2].h.i;
     if (StepSpriteAnim((s32) temp_s1, (s32) ((u8 *)arg0 + 0xD0)) != 0) {
         ZeroFill((s32) temp_s1, 0x38);
         FreeActor((s32) arg0);
@@ -3756,7 +3756,7 @@ void ParticleFxStep(ParticleFxActor *arg0, s32 arg1, s32 arg2) {
 }
 
 void ParticleFxInit(ParticleFxActor *arg0) {
-    SpriteRec *temp_v0;
+    Sprite *temp_v0;
 
     temp_v0 = AllocActorSprite();
     if (temp_v0 == 0) {
@@ -3765,15 +3765,15 @@ void ParticleFxInit(ParticleFxActor *arg0) {
     }
     arg0->ext0 = temp_v0;
     InitSpriteKind3(temp_v0, 0, 0, 0);
-    temp_v0->unk20 = &D_800D387C;
-    temp_v0->unk27 = 0x9C;
-    temp_v0->unk18[1] = 0x3000;
-    temp_v0->unk18[0] = 0x3000;
-    temp_v0->unk04 = (s32) ((s32)temp_v0->unk04 | 0x50000000);
+    temp_v0->data = &D_800D387C;
+    temp_v0->clutRow = 0x9C;
+    temp_v0->scale[1] = 0x3000;
+    temp_v0->scale[0] = 0x3000;
+    temp_v0->attr = (s32) ((s32)temp_v0->attr | 0x50000000);
     StartSpriteAnim(temp_v0, (u8 *)arg0 + 0xD0, (s32) &D_800D3888);
-    temp_v0->unk08[0] = (u16) (u16)arg0->pos[0].h.i;
-    temp_v0->unk08[1] = (u16) (u16)arg0->pos[1].h.i;
-    temp_v0->unk08[2] = (u16) (u16)arg0->pos[2].h.i;
+    temp_v0->pos[0] = (u16) (u16)arg0->pos[0].h.i;
+    temp_v0->pos[1] = (u16) (u16)arg0->pos[1].h.i;
+    temp_v0->pos[2] = (u16) (u16)arg0->pos[2].h.i;
     arg0->state = (u16) (arg0->state + 1);
 }
 
@@ -3811,7 +3811,7 @@ void StunStarsInit(StageActor *arg0, s32 arg1) {
 extern u8 D_8018EE94;
 
 void TiltShadowInit(StageActor *arg0) {
-    SpriteRec *temp_v0;
+    Sprite *temp_v0;
     s8 var_v0;
 
     temp_v0 = AllocActorSprite();
@@ -3828,14 +3828,14 @@ void TiltShadowInit(StageActor *arg0) {
         InitSpriteKind2(temp_v0, &D_8018EE94, 0x300, 0x1D0);
         var_v0 = 0x6A;
     }
-    temp_v0->unk27 = var_v0;
-    temp_v0->unk04 = 0x60000000;
-    temp_v0->unk10[0] = 0x400;
-    temp_v0->unk08[0] = (u16)arg0->parent->pos[0].h.i;
-    temp_v0->unk08[1] = (u16)arg0->parent->pos[1].h.i;
-    temp_v0->unk08[2] = (u16)arg0->parent->pos[2].h.i;
-    temp_v0->unk18[1] = 0x4000;
-    temp_v0->unk18[0] = 0x4000;
+    temp_v0->clutRow = var_v0;
+    temp_v0->attr = 0x60000000;
+    temp_v0->rot[0] = 0x400;
+    temp_v0->pos[0] = (u16)arg0->parent->pos[0].h.i;
+    temp_v0->pos[1] = (u16)arg0->parent->pos[1].h.i;
+    temp_v0->pos[2] = (u16)arg0->parent->pos[2].h.i;
+    temp_v0->scale[1] = 0x4000;
+    temp_v0->scale[0] = 0x4000;
     arg0->state = arg0->state + 1;
 }
 

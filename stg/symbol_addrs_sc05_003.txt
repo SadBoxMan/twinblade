@@ -1,6 +1,6 @@
 // Stage SC05_003 (stg/sc05_003.yaml): names given by hand first
 // ---- r379 naming batch (stage; docs/names_merged/r379_plan.csv)
-UpdateCurrentPush = 0x8017E380; // type:func
+WindPushMain = 0x8017E380; // type:func
 // r379: engine data names (symbol_addrs_stage.txt has the village's)
 g_GroundNormal = 0x801152A8;
 g_WallNormal = 0x801152B0;

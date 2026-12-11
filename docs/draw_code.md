@@ -399,7 +399,12 @@ of the mesh's 80 primitives: the front faces) with **tpage 0x0038, CLUT 0x48D6 =
 y -23..7, round Musashi; in other dumps it is smaller (v10585 8 x 8) as the aura grows and shrinks. The texture's 16 colours run
 yellow, orange, red, black. On screen (the frame buffer): **a small see-through shell of red and yellow fire round
 Musashi's body**. The three fireballs round him are the kind-0x11 sprites and the line of flames ahead of him the kind-0x12
-sprites, not this model. The Water Scroll's barrier (texture 0) stays **look only**: docs/r1076_p2a_dumps.md.
+sprites, not this model. ~~The Water Scroll's barrier (texture 0) stays **look only**: docs/r1076_p2a_dumps.md.~~
+
+**r1089 (Tue 8 Dec 2026): the Water Scroll's barrier is seen.** E: captures/r1089_runs/SC05_017/range_015 (the five scroll flags poked, Water
+picked in the pause menu, R1 held and Triangle): Musashi +0x1C8 = 0xFF at v3382, then 1 less an update. The model is **0x800AFBF0, attr
+0x40010000**; the GPU log holds 38-41 packets (POLY_GT3 0x36 x 16, POLY_GT4 0x3E x 22-25), **tpage 0x0018 (abr 0), CLUT 0x4896**, u
+0xC0-0xDF, v 0x80-0x9F. On screen: **a see-through blue bubble round Musashi**, swelling and shrinking (~~the shape is the card's reading~~ **r1095, LuciDin, 8 Dec 2026: a bubble**).
 
 ### 5.3 The preset sorter (Musashi's first two parts)
 
@@ -1158,7 +1163,7 @@ between copies):
 * ~~Which models set attr 0x10000 / 0x20000~~: closed by r759 (5.2): two, both kind 5 and lit, both the same 80-
   primitive G3 / G4 mesh: the Water Scroll barrier (ovl32, 0x40010000, texture 0) and the Fire Scroll aura (ovl33,
   0x50020000, texture 1); no stage, engine or EXE model. Left: what they look like on screen (**Unconfirmed**, look
-  only: needs a capture of Musashi with either technique active), and attribute values copied from data, which the
+  only: ~~needs a capture of Musashi with either technique active~~ **r1076 / r1089: both seen, 5.2**), and attribute values copied from data, which the
   constant read cannot rule out (**Unconfirmed**, none seen). [r1076: the Fire Scroll aura's look is seen, 5.2; the Water
   Scroll barrier's is left.]
 * ~~Which map surfaces use the odd-type depth push~~: closed as far as static data goes by r759 (6.4): types 3 / 7 in

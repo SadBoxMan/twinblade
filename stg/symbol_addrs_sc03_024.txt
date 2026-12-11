@@ -185,9 +185,9 @@ UnusedBEA4 = 0x8017BEA4; // type:func
 UnusedBEAC = 0x8017BEAC; // type:func
 UnusedBEB4 = 0x8017BEB4; // type:func
 SpawnEffect_2B = 0x8017C084; // type:func
-RayFanSetCenter_1 = 0x80185B14; // type:func
+RayFanSetCenter = 0x80185B14; // type:func
 RayFanTurn = 0x80185B8C; // type:func
-RayFanSetCenter_2 = 0x801862AC; // type:func
+StruckBurstSetCenter = 0x801862AC; // type:func
 // ---- r1064 naming batch B1 (stage; Phase 3 pass-2 r1028d sittings, docs/phase3_pass2_reg_approved.csv)
 StartItemGet = 0x8017DA98; // type:func
 DrawRoomMeshC = 0x8017DF84; // type:func

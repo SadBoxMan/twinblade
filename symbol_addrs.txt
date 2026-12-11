@@ -1165,6 +1165,7 @@ g_Stat3Exp = 0x80078F00;
 g_OdometerRemainder = 0x80078F04;
 g_OdometerLastGain = 0x80078F0C;
 g_CdAudioReqIds4 = 0x80078F20;
+g_SeqReverbMode = 0x80079A68;
 g_SectorBuf = 0x80079A70;
 g_SectorBufPacType = 0x80079A74;
 g_SectorBufPacMore = 0x80079A75;

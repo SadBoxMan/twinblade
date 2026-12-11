@@ -2,6 +2,7 @@
 #include "gte.h"
 #include "psyq.h"
 #include "game.h"
+#include "work.h"
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
 
 void UnusedBE9C(void) {
@@ -32,7 +33,7 @@ extern u8 D_sc01_000_80182694;
 extern void RoomCameraUpdate();
 extern void (*D_sc01_000_801826A8[])();
 
-extern u8 g_Camera;
+extern Camera g_Camera;
 extern s32 g_CameraProjTarget;
 extern s32 g_CameraDistTarget;
 extern s16 g_CameraAngleTarget;
@@ -76,8 +77,8 @@ extern u8 *g_PrimNext;
 extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
-void DrawRoomMeshC(u8 *obj) {
-    s32 tmp[3];
+void DrawRoomMeshC(RoomMesh *obj) {
+    ScreenXY tmp[3];
     SV8 box[8];
     SV8 scr[8];
     MtxDCM ls;
@@ -85,9 +86,9 @@ void DrawRoomMeshC(u8 *obj) {
     s32 zlim;
     s32 i;
     s32 n;
-    u8 *pk;
+    PrimPtr pk;
     u32 *ot;
-    u8 *hdr;
+    MeshBlock *hdr;
     u8 *verts;
     ChunkDCM *c;
     u32 *poly;
@@ -104,15 +105,15 @@ void DrawRoomMeshC(u8 *obj) {
     u32 w2;
     u32 *t;
 
-    zlim = ReadGeomScreen() + AF(obj, s32, 0x64);
-    GsGetLs(obj + 0x10, &ls);
+    zlim = ReadGeomScreen() + obj->unk64;
+    GsGetLs(&obj->coord, &ls);
     GsSetLsMatrix(&ls);
-    pk = g_PrimNext;
+    pk.b = g_PrimNext;
     ot = g_WorldOtTable[g_WorkFrame];
-    c = AF(obj, ChunkDCM *, 0xC);
-    hdr = AF(obj, u8 *, 8);
-    n = AF(hdr, s32, 8);
-    verts = AF(hdr, u8 *, 0x10);
+    c = obj->unk0C;
+    hdr = obj->unk08;
+    n = hdr->unk08;
+    verts = hdr->unk10;
     for (i = 0; i < n; i++, c++) {
         y = c->y;
         xl = c->x;
@@ -194,79 +195,79 @@ void DrawRoomMeshC(u8 *obj) {
             case 4:
             case 5:
             { u32 *otp; s16 p0, p1, p2, q0, q1, q2; s32 m, m2;
-                gte_stsxy3_f3(pk);
+                gte_stsxy3_f3(pk.b);
                 gte_stsz3(&g.sz0, &g.sz1, &g.sz2);
-                p0 = AF(pk, s16, 8); p1 = AF(pk, s16, 0xC);
+                p0 = pk.f3->x0; p1 = pk.f3->x1;
                 if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                p2 = AF(pk, s16, 0x10);
+                p2 = pk.f3->x2;
                 if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
                 if (xh < -160 || xl > 160) continue;
-                q0 = AF(pk, s16, 0xA); q1 = AF(pk, s16, 0xE);
+                q0 = pk.f3->y0; q1 = pk.f3->y1;
                 if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                q2 = AF(pk, s16, 0x12);
+                q2 = pk.f3->y2;
                 if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                 if (yh < -120 || yl > 120) continue;
                 if (g.sz0 > g.sz1) { m = g.sz0; if (m < g.sz2) m = g.sz2; } else { m = g.sz1; if (m < g.sz2) m = g.sz2; }
                 g.z = m;
                 if (type != 4) g.z = m + 0x200;
-                AF(pk, u32, 4) = poly[0];
+                pk.f3w->rgbc = poly[0];
                 otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                *(u32 *)pk = (*otp & 0xFFFFFF) | 0x4000000;
-                *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                pk += 0x14;
+                pk.f3->tag = (*otp & 0xFFFFFF) | 0x4000000;
+                *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                pk.f3++;
                 break;
             }
             case 6:
             case 7:
             { u32 *otp; s16 p0, p1, p2, q0, q1, q2; s32 m, m2;
-                gte_stsxy3_ft3(pk);
+                gte_stsxy3_ft3(pk.b);
                 gte_stsz3(&g.sz0, &g.sz1, &g.sz2);
-                p0 = AF(pk, s16, 8); p1 = AF(pk, s16, 0x10);
+                p0 = pk.ft3->x0; p1 = pk.ft3->x1;
                 if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                p2 = AF(pk, s16, 0x18);
+                p2 = pk.ft3->x2;
                 if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
                 if (xh < -160 || xl > 160) continue;
-                q0 = AF(pk, s16, 0xA); q1 = AF(pk, s16, 0x12);
+                q0 = pk.ft3->y0; q1 = pk.ft3->y1;
                 if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                q2 = AF(pk, s16, 0x1A);
+                q2 = pk.ft3->y2;
                 if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                 if (yh < -120 || yl > 120) continue;
                 if (g.sz0 > g.sz1) { m = g.sz0; if (m < g.sz2) m = g.sz2; } else { m = g.sz1; if (m < g.sz2) m = g.sz2; }
                 g.z = m;
                 if (type == 7) g.z = m + 0x200;
                 t = (u32 *)poly[0];
-                AF(pk, u32, 4) = t[0];
-                AF(pk, u32, 0xC) = t[1];
-                AF(pk, u32, 0x14) = t[2];
-                AF(pk, u16, 0x1C) = t[3];
+                pk.ft3w->rgbc = t[0];
+                pk.ft3w->uv0clut = t[1];
+                pk.ft3w->uv1tpage = t[2];
+                pk.ft3w->uv2 = t[3];
                 otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                *(u32 *)pk = (*otp & 0xFFFFFF) | 0x7000000;
-                *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                pk += 0x20;
+                pk.ft3->tag = (*otp & 0xFFFFFF) | 0x7000000;
+                *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                pk.ft3++;
                 break;
             }
             case 0:
             case 1:
             { u32 *otp; s16 p0, p1, p2, p3, q0, q1, q2, q3; s32 za, zb, zc;
-                gte_stsxy3_f4(pk);
+                gte_stsxy3_f4(pk.b);
                 gte_ldv0(d);
                 gte_rtps();
-                p0 = AF(pk, s16, 8); p1 = AF(pk, s16, 0xC);
+                p0 = pk.f4->x0; p1 = pk.f4->x1;
                 if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                p2 = AF(pk, s16, 0x10);
+                p2 = pk.f4->x2;
                 if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
-                q0 = AF(pk, s16, 0xA); q1 = AF(pk, s16, 0xE);
+                q0 = pk.f4->y0; q1 = pk.f4->y1;
                 if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                q2 = AF(pk, s16, 0x12);
+                q2 = pk.f4->y2;
                 if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                 gte_stflg(&g.flag);
                 if (g.flag & 0x7F85E000) continue;
                 gte_stsz4(&g.sz0, &g.sz1, &g.sz2, &g.sz3);
-                gte_stsxy(pk + 0x14);
-                p3 = AF(pk, s16, 0x14);
+                gte_stsxy(&pk.f4->x3);
+                p3 = pk.f4->x3;
                 if (p3 < xl) xl = p3; else if (p3 > xh) xh = p3;
                 if (xh < -160 || xl > 160) continue;
-                q3 = AF(pk, s16, 0x16);
+                q3 = pk.f4->y3;
                 if (q3 < yl) yl = q3; else if (q3 > yh) yh = q3;
                 if (yh < -120 || yl > 120) continue;
                 za = g.sz2; if (za < g.sz3) za = g.sz3;
@@ -275,10 +276,10 @@ void DrawRoomMeshC(u8 *obj) {
                 if (zc < za) zc = za;
                 g.z = zc;
                 otp = (u32 *)(((zc >> 2) << 2) + (u32)ot);
-                AF(pk, u32, 4) = poly[0];
-                *(u32 *)pk = (*otp & 0xFFFFFF) | 0x5000000;
-                *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                pk += 0x18;
+                pk.f4w->rgbc = poly[0];
+                pk.f4->tag = (*otp & 0xFFFFFF) | 0x5000000;
+                *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                pk.f4++;
                 break;
             }
             case 2:
@@ -287,22 +288,22 @@ void DrawRoomMeshC(u8 *obj) {
                 gte_stsxy3c(tmp);
                 gte_ldv0(d);
                 gte_rtps();
-                p0 = AF(tmp, s16, 0); p1 = AF(tmp, s16, 4);
+                p0 = tmp[0].s.x; p1 = tmp[1].s.x;
                 if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                p2 = AF(tmp, s16, 8);
+                p2 = tmp[2].s.x;
                 if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
-                q0 = AF(tmp, s16, 2); q1 = AF(tmp, s16, 6);
+                q0 = tmp[0].s.y; q1 = tmp[1].s.y;
                 if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                q2 = AF(tmp, s16, 0xA);
+                q2 = tmp[2].s.y;
                 if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                 gte_stflg(&g.flag);
                 if (g.flag & 0x7F85E000) continue;
                 gte_stsz4(&g.sz0, &g.sz1, &g.sz2, &g.sz3);
-                gte_stsxy(pk + 0x20);
-                p3 = AF(pk, s16, 0x20);
+                gte_stsxy(&pk.ft4->x3);
+                p3 = pk.ft4->x3;
                 if (p3 < xl) xl = p3; else if (p3 > xh) xh = p3;
                 if (xh < -160 || xl > 160) continue;
-                q3 = AF(pk, s16, 0x22);
+                q3 = pk.ft4->y3;
                 if (q3 < yl) yl = q3; else if (q3 > yh) yh = q3;
                 if (yh < -120 || yl > 120) continue;
                 za = g.sz2; if (za < g.sz3) za = g.sz3;
@@ -310,38 +311,38 @@ void DrawRoomMeshC(u8 *obj) {
                 if (zb < za) zb = za;
                 g.z = zb;
                 if (type == 3) g.z = zb + 0x200;
-                AF(pk, s32, 8) = tmp[0];
-                AF(pk, s32, 0x10) = tmp[1];
-                AF(pk, s32, 0x18) = tmp[2];
+                pk.ft4w->xy0 = tmp[0].w;
+                pk.ft4w->xy1 = tmp[1].w;
+                pk.ft4w->xy2 = tmp[2].w;
                 t = (u32 *)poly[0];
-                AF(pk, u32, 4) = t[0];
-                AF(pk, u32, 0xC) = t[1];
-                AF(pk, u32, 0x14) = t[2];
+                pk.ft4w->rgbc = t[0];
+                pk.ft4w->uv0clut = t[1];
+                pk.ft4w->uv1tpage = t[2];
                 tw = t[3];
-                AF(pk, u16, 0x1C) = tw;
+                pk.ft4w->uv2 = tw;
                 tw >>= 16;
-                AF(pk, u16, 0x24) = tw;
+                pk.ft4w->uv3 = tw;
                 otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                *(u32 *)pk = (*otp & 0xFFFFFF) | 0x9000000;
-                *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                pk += 0x28;
+                pk.ft4->tag = (*otp & 0xFFFFFF) | 0x9000000;
+                *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                pk.ft4++;
                 break;
             }
             }
         }
     }
-    g_PrimNext = pk;
+    g_PrimNext = pk.b;
 }
 
-void RoomEntryTask(SceneTask *arg0) {
-    D_sc01_000_80182668[arg0->unk15]();
+void RoomEntryTask(RoomTask *arg0) {
+    D_sc01_000_80182668[arg0->subStep]();
 }
 
-s32 RoomEntryStep_0(SceneTask *arg0) {
+s32 RoomEntryStep_0(RoomTask *arg0) {
     DisableRumbleScripts();
     StartRoomEntryAction();
     StartFade(0);
-    arg0->unk15 = (u8) (arg0->unk15 + 1);
+    arg0->subStep = (u8) (arg0->subStep + 1);
     return 0;
 }
 
@@ -349,29 +350,29 @@ s32 RoomEntryStep_1(void) {
     return (FadeStep(0) & 0xFFFF) != 0;
 }
 
-void RoomExitTask_1(SceneTask *arg0) {
-    D_sc01_000_80182670[arg0->unk15]();
+void RoomExitTask_1(RoomTask *arg0) {
+    D_sc01_000_80182670[arg0->subStep]();
 }
 
-s32 RoomExitStep_0(SceneTask *arg0) {
+s32 RoomExitStep_0(RoomTask *arg0) {
     StartRoomExitAction();
-    arg0->unk28 = 0xA;
-    arg0->unk15 = (u8) (arg0->unk15 + 1);
+    arg0->timer = 0xA;
+    arg0->subStep = (u8) (arg0->subStep + 1);
     return 0;
 }
 
-s32 RoomExitStep(SceneTask *arg0) {
+s32 RoomExitStep(RoomTask *arg0) {
     s32 temp_v0;
 
-    temp_v0 = arg0->unk28 - 1;
-    arg0->unk28 = temp_v0;
+    temp_v0 = arg0->timer - 1;
+    arg0->timer = temp_v0;
     if (temp_v0 == -1) {
         PlaySoundId(0x1C, 0);
         ClearTimeChime();
         PlaySoundId(0x1D, 0);
         func_800D0C48(1);
         StartBlackOverlay();
-        arg0->unk15 = (u8) (arg0->unk15 + 1);
+        arg0->subStep = (u8) (arg0->subStep + 1);
     }
     return 0;
 }
@@ -380,8 +381,8 @@ s32 RoomExitStep_2(void) {
     return StepBlackOverlay() != 0;
 }
 
-void RoomExitTask_2(u8 *arg0) {
-    D_sc01_000_8018267C[AF(arg0, u8, 0x15)]();
+void RoomExitTask_2(RoomTask *arg0) {
+    D_sc01_000_8018267C[arg0->subStep]();
 }
 
 s32 RoomExitStep_2_2(void) {
@@ -473,7 +474,6 @@ extern s32 g_CameraBaseVpz;
 extern s32 g_CameraBaseVrx;
 extern s32 g_CameraBaseVry;
 extern s32 g_CameraBaseVrz;
-extern u8 g_Work;
 
 void RoomCameraInit(void) {
     g_CameraBase = D_sc01_000_80182698;
@@ -603,7 +603,7 @@ extern s32 D_sc01_000_801A585C;
 
 /* symbol split: splat split one original object into neighbouring symbols; read through the neighbour (offset form), as the original */
 void RoomOpeningSequence(void) {
-    u8 *w;
+    Camera *w;
     s32 pad;
     s16 *a;
     s16 *c;
@@ -622,7 +622,7 @@ void RoomOpeningSequence(void) {
     case 0:
         a = &D_sc01_000_801A5724;
         c = &D_sc01_000_801A572C;
-        AF(w, s32, 8) = 0x190;
+        w->proj = 0x190;
         D_sc01_000_801A5718 = 0xFB550000;
         D_sc01_000_801A571C = 0xFAC10000;
         *a = 0x4C8;
@@ -787,23 +787,23 @@ void RoomOpeningSequence(void) {
 }
 
 void DrawOpeningPicture(s32 arg0, s32 arg1) {
-    u8 *p;
+    POLY_FT4 *p;
 
     ScaleGridPoints(&D_sc01_000_801826EC, arg0, arg1, D_sc01_000_801A5734);
-    p = g_PrimNext;
-    AF(p, u8, 3) = 9;
-    AF(p, u8, 7) = 0x2C;
+    p = (POLY_FT4 *)g_PrimNext;
+    setlen(p, 9);
+    p->code = 0x2C;
     AF(p, s16, 0x16) = 0x8E;
     AF(p, s16, 0xE) = 0x7DC0;
-    AF(p, u8, 4) = AF(p, u8, 5) = AF(p, u8, 6) = 0x80;
-    AF(p, u8, 0xC) = 0x0;
-    AF(p, u8, 0xD) = 0x0;
-    AF(p, u8, 0x14) = 0xFF;
-    AF(p, u8, 0x15) = 0x0;
-    AF(p, u8, 0x1C) = 0x0;
-    AF(p, u8, 0x1D) = 0xFF;
-    AF(p, u8, 0x24) = 0xFF;
-    AF(p, u8, 0x25) = 0xFF;
+    p->r0 = p->g0 = p->b0 = 0x80;
+    p->u0 = 0x0;
+    p->v0 = 0x0;
+    p->u1 = 0xFF;
+    p->v1 = 0x0;
+    p->u2 = 0x0;
+    p->v2 = 0xFF;
+    p->u3 = 0xFF;
+    p->v3 = 0xFF;
     AF(p, s16, 0x8) = D_sc01_000_801826F0;
     AF(p, s16, 0xA) = D_sc01_000_801826F2;
     AF(p, s16, 0x10) = D_sc01_000_801826F8;
@@ -811,23 +811,23 @@ void DrawOpeningPicture(s32 arg0, s32 arg1) {
     AF(p, s16, 0x18) = D_sc01_000_80182708;
     AF(p, s16, 0x1A) = D_sc01_000_8018270A;
     AF(p, s16, 0x20) = D_sc01_000_80182710;
-    AF(p, s16, 0x22) = D_sc01_000_80182712;
+    p->y3 = D_sc01_000_80182712;
     *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(D_800AA60C[g_WorkFrame]) & 0xFFFFFF);
     setaddr(D_800AA60C[g_WorkFrame], p);
-    p += 0x28;
-    AF(p, u8, 3) = 9;
-    AF(p, u8, 7) = 0x2C;
+    p++;
+    setlen(p, 9);
+    p->code = 0x2C;
     AF(p, s16, 0x16) = 0x9F;
     AF(p, s16, 0xE) = 0x7DC0;
-    AF(p, u8, 4) = AF(p, u8, 5) = AF(p, u8, 6) = 0x80;
-    AF(p, u8, 0xC) = 0x40;
-    AF(p, u8, 0xD) = 0x0;
-    AF(p, u8, 0x14) = 0x7F;
-    AF(p, u8, 0x15) = 0x0;
-    AF(p, u8, 0x1C) = 0x40;
-    AF(p, u8, 0x1D) = 0xFF;
-    AF(p, u8, 0x24) = 0x7F;
-    AF(p, u8, 0x25) = 0xFF;
+    p->r0 = p->g0 = p->b0 = 0x80;
+    p->u0 = 0x40;
+    p->v0 = 0x0;
+    p->u1 = 0x7F;
+    p->v1 = 0x0;
+    p->u2 = 0x40;
+    p->v2 = 0xFF;
+    p->u3 = 0x7F;
+    p->v3 = 0xFF;
     AF(p, s16, 0x8) = D_sc01_000_801826F8;
     AF(p, s16, 0xA) = D_sc01_000_801826FA;
     AF(p, s16, 0x10) = D_sc01_000_80182700;
@@ -835,59 +835,59 @@ void DrawOpeningPicture(s32 arg0, s32 arg1) {
     AF(p, s16, 0x18) = D_sc01_000_80182710;
     AF(p, s16, 0x1A) = D_sc01_000_80182712;
     AF(p, s16, 0x20) = D_sc01_000_80182718;
-    AF(p, s16, 0x22) = D_sc01_000_8018271A;
+    p->y3 = D_sc01_000_8018271A;
     *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(D_800AA60C[g_WorkFrame]) & 0xFFFFFF);
     setaddr(D_800AA60C[g_WorkFrame], p);
-    p += 0x28;
-    AF(p, u8, 3) = 9;
-    AF(p, u8, 7) = 0x2C;
+    p++;
+    setlen(p, 9);
+    p->code = 0x2C;
     AF(p, s16, 0x16) = 0x8C;
     AF(p, s16, 0xE) = 0x7DC0;
-    AF(p, u8, 4) = AF(p, u8, 5) = AF(p, u8, 6) = 0x80;
-    AF(p, u8, 0xC) = 0x0;
-    AF(p, u8, 0xD) = 0x0;
-    AF(p, u8, 0x14) = 0xFF;
-    AF(p, u8, 0x15) = 0x0;
-    AF(p, u8, 0x1C) = 0x0;
-    AF(p, u8, 0x1D) = 0xDF;
-    AF(p, u8, 0x24) = 0xFF;
-    AF(p, u8, 0x25) = 0xDF;
+    p->r0 = p->g0 = p->b0 = 0x80;
+    p->u0 = 0x0;
+    p->v0 = 0x0;
+    p->u1 = 0xFF;
+    p->v1 = 0x0;
+    p->u2 = 0x0;
+    p->v2 = 0xDF;
+    p->u3 = 0xFF;
+    p->v3 = 0xDF;
     AF(p, s16, 0x8) = D_sc01_000_80182708;
     AF(p, s16, 0xA) = D_sc01_000_8018270A;
     AF(p, s16, 0x10) = D_sc01_000_80182710;
     AF(p, s16, 0x12) = D_sc01_000_80182712;
     AF(p, s16, 0x18) = D_sc01_000_80182720;
-    AF(p, s16, 0x1A) = D_sc01_000_80182722;
+    p->y2 = D_sc01_000_80182722;
     AF(p, s16, 0x20) = D_sc01_000_80182728;
     AF(p, s16, 0x22) = D_sc01_000_8018272A;
     *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(D_800AA60C[g_WorkFrame]) & 0xFFFFFF);
     setaddr(D_800AA60C[g_WorkFrame], p);
-    p += 0x28;
-    AF(p, u8, 3) = 9;
-    AF(p, u8, 7) = 0x2C;
+    p++;
+    setlen(p, 9);
+    p->code = 0x2C;
     AF(p, s16, 0x16) = 0x9F;
     AF(p, s16, 0xE) = 0x7DC0;
-    AF(p, u8, 4) = AF(p, u8, 5) = AF(p, u8, 6) = 0x80;
-    AF(p, u8, 0xC) = 0x0;
-    AF(p, u8, 0xD) = 0x0;
-    AF(p, u8, 0x14) = 0x3F;
-    AF(p, u8, 0x15) = 0x0;
-    AF(p, u8, 0x1C) = 0x0;
-    AF(p, u8, 0x1D) = 0xDF;
-    AF(p, u8, 0x24) = 0x3F;
-    AF(p, u8, 0x25) = 0xDF;
+    p->r0 = p->g0 = p->b0 = 0x80;
+    p->u0 = 0x0;
+    p->v0 = 0x0;
+    p->u1 = 0x3F;
+    p->v1 = 0x0;
+    p->u2 = 0x0;
+    p->v2 = 0xDF;
+    p->u3 = 0x3F;
+    p->v3 = 0xDF;
     AF(p, s16, 0x8) = D_sc01_000_80182710;
     AF(p, s16, 0xA) = D_sc01_000_80182712;
     AF(p, s16, 0x10) = D_sc01_000_80182718;
-    AF(p, s16, 0x12) = D_sc01_000_8018271A;
+    p->y1 = D_sc01_000_8018271A;
     AF(p, s16, 0x18) = D_sc01_000_80182728;
     AF(p, s16, 0x1A) = D_sc01_000_8018272A;
     AF(p, s16, 0x20) = D_sc01_000_80182730;
     AF(p, s16, 0x22) = D_sc01_000_80182732;
     *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(D_800AA60C[g_WorkFrame]) & 0xFFFFFF);
     setaddr(D_800AA60C[g_WorkFrame], p);
-    p += 0x28;
-    g_PrimNext = p;
+    p++;
+    g_PrimNext = (u8 *)p;
 }
 
 void ScaleGridPoints(SV8 *p, s32 x, s32 y, s32 s) {
@@ -906,73 +906,73 @@ void ScaleGridPoints(SV8 *p, s32 x, s32 y, s32 s) {
 }
 
 void DrawCaptionPair(s32 c) {
-    u8 *p;
+    TpageSprt *p;
 
-    p = g_PrimNext;
-    AF(p, u8, 3) = 5;
-    AF(p, u32, 4) = 0xE100003E;
-    AF(p, u8, 0xB) = 0x64;
-    AF(p, u8, 8) = AF(p, u8, 9) = AF(p, u8, 0xA) = c;
+    p = (TpageSprt *)g_PrimNext;
+    setlen(p, 5);
+    p->tpage = 0xE100003E;
+    p->code = 0x64;
+    p->r0 = p->g0 = p->b0 = c;
     AF(p, s16, 0xC) = -0x50;
     AF(p, s16, 0xE) = -0x10;
-    AF(p, u8, 0x10) = 0;
-    AF(p, u8, 0x11) = 0;
-    AF(p, s16, 0x12) = 0x4017;
+    p->u0 = 0;
+    p->v0 = 0;
+    p->clut = 0x4017;
     AF(p, s16, 0x14) = 0xA0;
     AF(p, s16, 0x16) = 0x20;
-    AF(p, u8, 0xB) = 0x66;
+    p->code = 0x66;
     *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(D_800AA608[g_WorkFrame]) & 0xFFFFFF);
     setaddr(D_800AA608[g_WorkFrame], p);
-    p += 0x18;
-    AF(p, u8, 3) = 5;
-    AF(p, u32, 4) = 0xE100005E;
-    AF(p, u8, 0xB) = 0x64;
-    AF(p, u8, 8) = AF(p, u8, 9) = AF(p, u8, 0xA) = c;
-    AF(p, s16, 0xC) = -0x50;
-    AF(p, s16, 0xE) = -0x10;
-    AF(p, u8, 0x10) = 0;
-    AF(p, u8, 0x11) = 0x20;
-    AF(p, s16, 0x12) = 0x4057;
-    AF(p, s16, 0x14) = 0xA0;
+    p++;
+    setlen(p, 5);
+    p->tpage = 0xE100005E;
+    p->code = 0x64;
+    p->r0 = p->g0 = p->b0 = c;
+    p->x0 = -0x50;
+    p->y0 = -0x10;
+    p->u0 = 0;
+    p->v0 = 0x20;
+    p->clut = 0x4057;
+    p->w = 0xA0;
     AF(p, s16, 0x16) = 0x20;
-    AF(p, u8, 0xB) = 0x66;
+    p->code = 0x66;
     *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(D_800AA608[g_WorkFrame]) & 0xFFFFFF);
     setaddr(D_800AA608[g_WorkFrame], p);
-    p += 0x18;
-    g_PrimNext = p;
+    p++;
+    g_PrimNext = (u8 *)p;
 }
 
 void DrawSweepLine(s32 x0, s32 y0, s32 x1, s32 y1, s32 c, s32 blue) {
-    u8 *p;
-    u8 *w;
+    LINE_G2 *p;
+    Work *w;
 
     w = &g_Work;
-    p = g_PrimNext;
-    AF(p, u8, 3) = 4;
-    AF(p, u8, 7) = 0x50;
+    p = (LINE_G2 *)g_PrimNext;
+    setlen(p, 4);
+    p->code = 0x50;
     if (blue == 0) {
-        AF(p, u8, 0xC) = 0xFF;
-        AF(p, u8, 0xE) = 0;
-        AF(p, u8, 0xD) = 0;
-        AF(p, u8, 4) = c;
-        AF(p, u8, 6) = 0;
-        AF(p, u8, 5) = 0;
+        p->r1 = 0xFF;
+        p->b1 = 0;
+        p->g1 = 0;
+        p->r0 = c;
+        p->b0 = 0;
+        p->g0 = 0;
     } else {
-        AF(p, u8, 0xE) = 0xFF;
-        AF(p, u8, 0xD) = 0;
-        AF(p, u8, 0xC) = 0;
-        AF(p, u8, 6) = c;
-        AF(p, u8, 4) = 0;
-        AF(p, u8, 5) = 0;
+        p->b1 = 0xFF;
+        p->g1 = 0;
+        p->r1 = 0;
+        p->b0 = c;
+        p->r0 = 0;
+        p->g0 = 0;
     }
-    AF(p, s16, 0xA) = y0;
-    AF(p, s16, 8) = x0;
-    AF(p, s16, 0x10) = x1;
-    AF(p, s16, 0x12) = y1;
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(D_800AA608[AF(w, u16, 0xA3D2)]) & 0xFFFFFF);
-    setaddr(D_800AA608[AF(w, u16, 0xA3D2)], p);
-    p += 0x14;
-    g_PrimNext = p;
+    p->y0 = y0;
+    p->x0 = x0;
+    p->x1 = x1;
+    p->y1 = y1;
+    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(D_800AA608[w->frame]) & 0xFFFFFF);
+    setaddr(D_800AA608[w->frame], p);
+    p++;
+    g_PrimNext = (u8 *)p;
 }
 
 typedef struct { u32 tag; u32 mode; u8 r, g, b, code; s16 x, y; u8 u, v; u16 clut; s16 w, h; } SprtM;
@@ -1007,154 +1007,154 @@ void DrawSmallCaption(void) {
 }
 
 void DrawCaptionRows(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    u8 *p;
+    TpageSprt *p;
 
-    p = g_PrimNext;
-    AF(p, u8, 3) = 5;
+    p = (TpageSprt *)g_PrimNext;
+    setlen(p, 5);
     AF(p, u32, 4) = 0xE100003E;
-    AF(p, u8, 0xB) = 0x64;
-    AF(p, u8, 8) = AF(p, u8, 9) = AF(p, u8, 0xA) = arg3;
+    p->code = 0x64;
+    p->r0 = p->g0 = p->b0 = arg3;
     AF(p, s16, 0xC) = -0x80;
-    AF(p, s16, 0xE) = 0;
-    AF(p, u8, 0x10) = 0;
-    AF(p, u8, 0x11) = 0x40;
+    p->y0 = 0;
+    p->u0 = 0;
+    p->v0 = 0x40;
     AF(p, u16, 0x12) = 0x4097;
-    AF(p, s16, 0x14) = 0xA0;
-    AF(p, s16, 0x16) = 0x20;
-    AF(p, u8, 0xB) = 0x66;
+    p->w = 0xA0;
+    p->h = 0x20;
+    p->code = 0x66;
     AF(p, s16, 0xE) = arg1 - arg0;
     AF(p, s16, 0x14) = 0x100;
     AF(p, s16, 0x16) = arg0;
     *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(&g_WorldOtTable[g_WorkFrame][0xFFE]) & 0xFFFFFF);
     setaddr(&g_WorldOtTable[g_WorkFrame][0xFFE], p);
-    p += 0x18;
-    AF(p, u8, 3) = 5;
-    AF(p, u32, 4) = 0xE100005E;
-    AF(p, u8, 0xB) = 0x64;
-    AF(p, u8, 8) = AF(p, u8, 9) = AF(p, u8, 0xA) = arg3;
-    AF(p, s16, 0xC) = -0x80;
-    AF(p, s16, 0xE) = 0;
-    AF(p, u8, 0x10) = 0;
-    AF(p, u8, 0x11) = 0x90;
+    p++;
+    setlen(p, 5);
+    p->tpage = 0xE100005E;
+    p->code = 0x64;
+    p->r0 = p->g0 = p->b0 = arg3;
+    p->x0 = -0x80;
+    p->y0 = 0;
+    p->u0 = 0;
+    p->v0 = 0x90;
     AF(p, u16, 0x12) = 0x4117;
-    AF(p, s16, 0x14) = 0xA0;
-    AF(p, s16, 0x16) = 0x20;
-    AF(p, u8, 0xB) = 0x66;
+    p->w = 0xA0;
+    p->h = 0x20;
+    p->code = 0x66;
     AF(p, s16, 0xE) = arg1 - arg0;
     AF(p, s16, 0x14) = 0x100;
     AF(p, s16, 0x16) = arg0;
     *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(&g_WorldOtTable[g_WorkFrame][0xFFE]) & 0xFFFFFF);
     setaddr(&g_WorldOtTable[g_WorkFrame][0xFFE], p);
-    p += 0x18;
-    AF(p, u8, 3) = 5;
+    p++;
+    setlen(p, 5);
     AF(p, u32, 4) = 0xE100003E;
-    AF(p, u8, 0xB) = 0x64;
-    AF(p, u8, 8) = AF(p, u8, 9) = AF(p, u8, 0xA) = arg3;
+    p->code = 0x64;
+    p->r0 = p->g0 = p->b0 = arg3;
     AF(p, s16, 0xC) = -0x80;
-    AF(p, s16, 0xE) = 0;
-    AF(p, u8, 0x10) = 0;
-    AF(p, u8, 0x11) = 0x5F - arg0;
+    p->y0 = 0;
+    p->u0 = 0;
+    p->v0 = 0x5F - arg0;
     AF(p, u16, 0x12) = 0x4097;
-    AF(p, s16, 0x14) = 0xA0;
-    AF(p, s16, 0x16) = 0x20;
-    AF(p, u8, 0xB) = 0x66;
+    p->w = 0xA0;
+    p->h = 0x20;
+    p->code = 0x66;
     AF(p, s16, 0xE) = arg1;
     AF(p, s16, 0x14) = 0x100;
     AF(p, s16, 0x16) = arg0 + 1;
     *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(&g_WorldOtTable[g_WorkFrame][0xFFE]) & 0xFFFFFF);
     setaddr(&g_WorldOtTable[g_WorkFrame][0xFFE], p);
-    p += 0x18;
-    AF(p, u8, 3) = 5;
+    p++;
+    setlen(p, 5);
     AF(p, u32, 4) = 0xE100005E;
-    AF(p, u8, 0xB) = 0x64;
-    AF(p, u8, 8) = AF(p, u8, 9) = AF(p, u8, 0xA) = arg3;
+    p->code = 0x64;
+    p->r0 = p->g0 = p->b0 = arg3;
     AF(p, s16, 0xC) = -0x80;
-    AF(p, s16, 0xE) = 0;
-    AF(p, u8, 0x10) = 0;
-    AF(p, u8, 0x11) = 0xAF - arg0;
+    p->y0 = 0;
+    p->u0 = 0;
+    p->v0 = 0xAF - arg0;
     AF(p, u16, 0x12) = 0x4117;
-    AF(p, s16, 0x14) = 0xA0;
-    AF(p, s16, 0x16) = 0x20;
-    AF(p, u8, 0xB) = 0x66;
+    p->w = 0xA0;
+    p->h = 0x20;
+    p->code = 0x66;
     AF(p, s16, 0xE) = arg1;
     AF(p, s16, 0x14) = 0x100;
     AF(p, s16, 0x16) = arg0 + 1;
     *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(&g_WorldOtTable[g_WorkFrame][0xFFE]) & 0xFFFFFF);
     setaddr(&g_WorldOtTable[g_WorkFrame][0xFFE], p);
-    p += 0x18;
-    AF(p, u8, 3) = 5;
-    AF(p, u32, 4) = 0xE100003E;
-    AF(p, u8, 0xB) = 0x64;
-    AF(p, u8, 8) = AF(p, u8, 9) = AF(p, u8, 0xA) = arg3;
-    AF(p, s16, 0xC) = -0x80;
-    AF(p, s16, 0xE) = 0;
-    AF(p, u8, 0x10) = 0;
-    AF(p, u8, 0x11) = 0x60;
+    p++;
+    setlen(p, 5);
+    p->tpage = 0xE100003E;
+    p->code = 0x64;
+    p->r0 = p->g0 = p->b0 = arg3;
+    p->x0 = -0x80;
+    p->y0 = 0;
+    p->u0 = 0;
+    p->v0 = 0x60;
     AF(p, u16, 0x12) = 0x4097;
-    AF(p, s16, 0x14) = 0xA0;
-    AF(p, s16, 0x16) = 0x20;
-    AF(p, u8, 0xB) = 0x66;
+    p->w = 0xA0;
+    p->h = 0x20;
+    p->code = 0x66;
     AF(p, s16, 0xE) = arg2 - arg0;
     AF(p, s16, 0x14) = 0x100;
     AF(p, s16, 0x16) = arg0;
     *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(&g_WorldOtTable[g_WorkFrame][0xFFE]) & 0xFFFFFF);
     setaddr(&g_WorldOtTable[g_WorkFrame][0xFFE], p);
-    p += 0x18;
-    AF(p, u8, 3) = 5;
-    AF(p, u32, 4) = 0xE100005E;
-    AF(p, u8, 0xB) = 0x64;
-    AF(p, u8, 8) = AF(p, u8, 9) = AF(p, u8, 0xA) = arg3;
-    AF(p, s16, 0xC) = -0x80;
-    AF(p, s16, 0xE) = 0;
-    AF(p, u8, 0x10) = 0;
-    AF(p, u8, 0x11) = 0xB0;
-    AF(p, u16, 0x12) = 0x4117;
-    AF(p, s16, 0x14) = 0xA0;
-    AF(p, s16, 0x16) = 0x20;
-    AF(p, u8, 0xB) = 0x66;
-    AF(p, s16, 0xE) = arg2 - arg0;
-    AF(p, s16, 0x14) = 0x100;
-    AF(p, s16, 0x16) = arg0;
+    p++;
+    setlen(p, 5);
+    p->tpage = 0xE100005E;
+    p->code = 0x64;
+    p->r0 = p->g0 = p->b0 = arg3;
+    p->x0 = -0x80;
+    p->y0 = 0;
+    p->u0 = 0;
+    p->v0 = 0xB0;
+    p->clut = 0x4117;
+    p->w = 0xA0;
+    p->h = 0x20;
+    p->code = 0x66;
+    p->y0 = arg2 - arg0;
+    p->w = 0x100;
+    p->h = arg0;
     *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(&g_WorldOtTable[g_WorkFrame][0xFFE]) & 0xFFFFFF);
     setaddr(&g_WorldOtTable[g_WorkFrame][0xFFE], p);
-    p += 0x18;
-    AF(p, u8, 3) = 5;
+    p++;
+    setlen(p, 5);
     AF(p, u32, 4) = 0xE100003E;
-    AF(p, u8, 0xB) = 0x64;
-    AF(p, u8, 8) = AF(p, u8, 9) = AF(p, u8, 0xA) = arg3;
+    p->code = 0x64;
+    p->r0 = p->g0 = p->b0 = arg3;
     AF(p, s16, 0xC) = -0x80;
-    AF(p, s16, 0xE) = 0;
-    AF(p, u8, 0x10) = 0;
-    AF(p, u8, 0x11) = 0x7F - arg0;
+    p->y0 = 0;
+    p->u0 = 0;
+    p->v0 = 0x7F - arg0;
     AF(p, u16, 0x12) = 0x4097;
-    AF(p, s16, 0x14) = 0xA0;
-    AF(p, s16, 0x16) = 0x20;
-    AF(p, u8, 0xB) = 0x66;
+    p->w = 0xA0;
+    p->h = 0x20;
+    p->code = 0x66;
     AF(p, s16, 0xE) = arg2;
     AF(p, s16, 0x14) = 0x100;
     AF(p, s16, 0x16) = arg0 + 1;
     *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(&g_WorldOtTable[g_WorkFrame][0xFFE]) & 0xFFFFFF);
     setaddr(&g_WorldOtTable[g_WorkFrame][0xFFE], p);
-    p += 0x18;
-    AF(p, u8, 3) = 5;
-    AF(p, u32, 4) = 0xE100005E;
-    AF(p, u8, 0xB) = 0x64;
-    AF(p, u8, 8) = AF(p, u8, 9) = AF(p, u8, 0xA) = arg3;
+    p++;
+    setlen(p, 5);
+    p->tpage = 0xE100005E;
+    p->code = 0x64;
+    p->r0 = p->g0 = p->b0 = arg3;
     AF(p, s16, 0xC) = -0x80;
-    AF(p, s16, 0xE) = 0;
-    AF(p, u8, 0x10) = 0;
-    AF(p, u8, 0x11) = 0xCF - arg0;
+    p->y0 = 0;
+    p->u0 = 0;
+    p->v0 = 0xCF - arg0;
     AF(p, u16, 0x12) = 0x4117;
-    AF(p, s16, 0x14) = 0xA0;
-    AF(p, s16, 0x16) = 0x20;
-    AF(p, u8, 0xB) = 0x66;
+    p->w = 0xA0;
+    p->h = 0x20;
+    p->code = 0x66;
     AF(p, s16, 0xE) = arg2;
     AF(p, s16, 0x14) = 0x100;
     AF(p, s16, 0x16) = arg0 + 1;
     *(u32 *)p = (*(u32 *)p & 0xFF000000) | (getaddr(&g_WorldOtTable[g_WorkFrame][0xFFE]) & 0xFFFFFF);
     setaddr(&g_WorldOtTable[g_WorkFrame][0xFFE], p);
-    p += 0x18;
-    g_PrimNext = p;
+    p++;
+    g_PrimNext = (u8 *)p;
 }
 
 s32 StartBlackOverlay(s32 arg0) {

@@ -90,8 +90,8 @@ extern u8 *g_PrimNext;
 extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
-void DrawRoomMeshC(u8 *obj) {
-    s32 tmp[3];
+void DrawRoomMeshC(RoomMesh *obj) {
+    ScreenXY tmp[3];
     SV8 box[8];
     SV8 scr[8];
     MtxDCM ls;
@@ -99,9 +99,9 @@ void DrawRoomMeshC(u8 *obj) {
     s32 zlim;
     s32 i;
     s32 n;
-    u8 *pk;
+    PrimPtr pk;
     u32 *ot;
-    u8 *hdr;
+    MeshBlock *hdr;
     u8 *verts;
     ChunkDCM *c;
     u32 *poly;
@@ -118,15 +118,15 @@ void DrawRoomMeshC(u8 *obj) {
     u32 w2;
     u32 *t;
 
-    zlim = ReadGeomScreen() + AF(obj, s32, 0x64);
-    GsGetLs(obj + 0x10, &ls);
+    zlim = ReadGeomScreen() + obj->unk64;
+    GsGetLs(&obj->coord, &ls);
     GsSetLsMatrix(&ls);
-    pk = g_PrimNext;
+    pk.b = g_PrimNext;
     ot = g_WorldOtTable[g_WorkFrame];
-    c = AF(obj, ChunkDCM *, 0xC);
-    hdr = AF(obj, u8 *, 8);
-    n = AF(hdr, s32, 8);
-    verts = AF(hdr, u8 *, 0x10);
+    c = obj->unk0C;
+    hdr = obj->unk08;
+    n = hdr->unk08;
+    verts = hdr->unk10;
     for (i = 0; i < n; i++, c++) {
         y = c->y;
         xl = c->x;
@@ -208,79 +208,79 @@ void DrawRoomMeshC(u8 *obj) {
             case 4:
             case 5:
             { u32 *otp; s16 p0, p1, p2, q0, q1, q2; s32 m, m2;
-                gte_stsxy3_f3(pk);
+                gte_stsxy3_f3(pk.b);
                 gte_stsz3(&g.sz0, &g.sz1, &g.sz2);
-                p0 = AF(pk, s16, 8); p1 = AF(pk, s16, 0xC);
+                p0 = pk.f3->x0; p1 = pk.f3->x1;
                 if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                p2 = AF(pk, s16, 0x10);
+                p2 = pk.f3->x2;
                 if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
                 if (xh < -160 || xl > 160) continue;
-                q0 = AF(pk, s16, 0xA); q1 = AF(pk, s16, 0xE);
+                q0 = pk.f3->y0; q1 = pk.f3->y1;
                 if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                q2 = AF(pk, s16, 0x12);
+                q2 = pk.f3->y2;
                 if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                 if (yh < -120 || yl > 120) continue;
                 if (g.sz0 > g.sz1) { m = g.sz0; if (m < g.sz2) m = g.sz2; } else { m = g.sz1; if (m < g.sz2) m = g.sz2; }
                 g.z = m;
                 if (type != 4) g.z = m + 0x200;
-                AF(pk, u32, 4) = poly[0];
+                pk.f3w->rgbc = poly[0];
                 otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                *(u32 *)pk = (*otp & 0xFFFFFF) | 0x4000000;
-                *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                pk += 0x14;
+                pk.f3->tag = (*otp & 0xFFFFFF) | 0x4000000;
+                *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                pk.f3++;
                 break;
             }
             case 6:
             case 7:
             { u32 *otp; s16 p0, p1, p2, q0, q1, q2; s32 m, m2;
-                gte_stsxy3_ft3(pk);
+                gte_stsxy3_ft3(pk.b);
                 gte_stsz3(&g.sz0, &g.sz1, &g.sz2);
-                p0 = AF(pk, s16, 8); p1 = AF(pk, s16, 0x10);
+                p0 = pk.ft3->x0; p1 = pk.ft3->x1;
                 if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                p2 = AF(pk, s16, 0x18);
+                p2 = pk.ft3->x2;
                 if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
                 if (xh < -160 || xl > 160) continue;
-                q0 = AF(pk, s16, 0xA); q1 = AF(pk, s16, 0x12);
+                q0 = pk.ft3->y0; q1 = pk.ft3->y1;
                 if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                q2 = AF(pk, s16, 0x1A);
+                q2 = pk.ft3->y2;
                 if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                 if (yh < -120 || yl > 120) continue;
                 if (g.sz0 > g.sz1) { m = g.sz0; if (m < g.sz2) m = g.sz2; } else { m = g.sz1; if (m < g.sz2) m = g.sz2; }
                 g.z = m;
                 if (type == 7) g.z = m + 0x200;
                 t = (u32 *)poly[0];
-                AF(pk, u32, 4) = t[0];
-                AF(pk, u32, 0xC) = t[1];
-                AF(pk, u32, 0x14) = t[2];
-                AF(pk, u16, 0x1C) = t[3];
+                pk.ft3w->rgbc = t[0];
+                pk.ft3w->uv0clut = t[1];
+                pk.ft3w->uv1tpage = t[2];
+                pk.ft3w->uv2 = t[3];
                 otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                *(u32 *)pk = (*otp & 0xFFFFFF) | 0x7000000;
-                *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                pk += 0x20;
+                pk.ft3->tag = (*otp & 0xFFFFFF) | 0x7000000;
+                *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                pk.ft3++;
                 break;
             }
             case 0:
             case 1:
             { u32 *otp; s16 p0, p1, p2, p3, q0, q1, q2, q3; s32 za, zb, zc;
-                gte_stsxy3_f4(pk);
+                gte_stsxy3_f4(pk.b);
                 gte_ldv0(d);
                 gte_rtps();
-                p0 = AF(pk, s16, 8); p1 = AF(pk, s16, 0xC);
+                p0 = pk.f4->x0; p1 = pk.f4->x1;
                 if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                p2 = AF(pk, s16, 0x10);
+                p2 = pk.f4->x2;
                 if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
-                q0 = AF(pk, s16, 0xA); q1 = AF(pk, s16, 0xE);
+                q0 = pk.f4->y0; q1 = pk.f4->y1;
                 if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                q2 = AF(pk, s16, 0x12);
+                q2 = pk.f4->y2;
                 if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                 gte_stflg(&g.flag);
                 if (g.flag & 0x7F85E000) continue;
                 gte_stsz4(&g.sz0, &g.sz1, &g.sz2, &g.sz3);
-                gte_stsxy(pk + 0x14);
-                p3 = AF(pk, s16, 0x14);
+                gte_stsxy(&pk.f4->x3);
+                p3 = pk.f4->x3;
                 if (p3 < xl) xl = p3; else if (p3 > xh) xh = p3;
                 if (xh < -160 || xl > 160) continue;
-                q3 = AF(pk, s16, 0x16);
+                q3 = pk.f4->y3;
                 if (q3 < yl) yl = q3; else if (q3 > yh) yh = q3;
                 if (yh < -120 || yl > 120) continue;
                 za = g.sz2; if (za < g.sz3) za = g.sz3;
@@ -289,10 +289,10 @@ void DrawRoomMeshC(u8 *obj) {
                 if (zc < za) zc = za;
                 g.z = zc;
                 otp = (u32 *)(((zc >> 2) << 2) + (u32)ot);
-                AF(pk, u32, 4) = poly[0];
-                *(u32 *)pk = (*otp & 0xFFFFFF) | 0x5000000;
-                *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                pk += 0x18;
+                pk.f4w->rgbc = poly[0];
+                pk.f4->tag = (*otp & 0xFFFFFF) | 0x5000000;
+                *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                pk.f4++;
                 break;
             }
             case 2:
@@ -301,22 +301,22 @@ void DrawRoomMeshC(u8 *obj) {
                 gte_stsxy3c(tmp);
                 gte_ldv0(d);
                 gte_rtps();
-                p0 = AF(tmp, s16, 0); p1 = AF(tmp, s16, 4);
+                p0 = tmp[0].s.x; p1 = tmp[1].s.x;
                 if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                p2 = AF(tmp, s16, 8);
+                p2 = tmp[2].s.x;
                 if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
-                q0 = AF(tmp, s16, 2); q1 = AF(tmp, s16, 6);
+                q0 = tmp[0].s.y; q1 = tmp[1].s.y;
                 if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                q2 = AF(tmp, s16, 0xA);
+                q2 = tmp[2].s.y;
                 if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                 gte_stflg(&g.flag);
                 if (g.flag & 0x7F85E000) continue;
                 gte_stsz4(&g.sz0, &g.sz1, &g.sz2, &g.sz3);
-                gte_stsxy(pk + 0x20);
-                p3 = AF(pk, s16, 0x20);
+                gte_stsxy(&pk.ft4->x3);
+                p3 = pk.ft4->x3;
                 if (p3 < xl) xl = p3; else if (p3 > xh) xh = p3;
                 if (xh < -160 || xl > 160) continue;
-                q3 = AF(pk, s16, 0x22);
+                q3 = pk.ft4->y3;
                 if (q3 < yl) yl = q3; else if (q3 > yh) yh = q3;
                 if (yh < -120 || yl > 120) continue;
                 za = g.sz2; if (za < g.sz3) za = g.sz3;
@@ -324,41 +324,41 @@ void DrawRoomMeshC(u8 *obj) {
                 if (zb < za) zb = za;
                 g.z = zb;
                 if (type == 3) g.z = zb + 0x200;
-                AF(pk, s32, 8) = tmp[0];
-                AF(pk, s32, 0x10) = tmp[1];
-                AF(pk, s32, 0x18) = tmp[2];
+                pk.ft4w->xy0 = tmp[0].w;
+                pk.ft4w->xy1 = tmp[1].w;
+                pk.ft4w->xy2 = tmp[2].w;
                 t = (u32 *)poly[0];
-                AF(pk, u32, 4) = t[0];
-                AF(pk, u32, 0xC) = t[1];
-                AF(pk, u32, 0x14) = t[2];
+                pk.ft4w->rgbc = t[0];
+                pk.ft4w->uv0clut = t[1];
+                pk.ft4w->uv1tpage = t[2];
                 tw = t[3];
-                AF(pk, u16, 0x1C) = tw;
+                pk.ft4w->uv2 = tw;
                 tw >>= 16;
-                AF(pk, u16, 0x24) = tw;
+                pk.ft4w->uv3 = tw;
                 otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                *(u32 *)pk = (*otp & 0xFFFFFF) | 0x9000000;
-                *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                pk += 0x28;
+                pk.ft4->tag = (*otp & 0xFFFFFF) | 0x9000000;
+                *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                pk.ft4++;
                 break;
             }
             }
         }
     }
-    g_PrimNext = pk;
+    g_PrimNext = pk.b;
 }
 
 void RoomStart(void) {
     SetClock(0x04740000);
 }
 
-void RoomEntryTask(SceneTask *arg0) {
-    D_sc07_006_8018DE48[arg0->unk15]();
+void RoomEntryTask(RoomTask *arg0) {
+    D_sc07_006_8018DE48[arg0->subStep]();
 }
 
-s32 RoomEntryStep_0(SceneTask *arg0) {
+s32 RoomEntryStep_0(RoomTask *arg0) {
     StartRoomEntryAction();
     StartFade(0);
-    arg0->unk15 = (u8) (arg0->unk15 + 1);
+    arg0->subStep = (u8) (arg0->subStep + 1);
     return 0;
 }
 
@@ -366,28 +366,28 @@ s32 RoomEntryStep_1(void) {
     return (FadeStep(0) & 0xFFFF) != 0;
 }
 
-void RoomExitTask(SceneTask *arg0) {
-    D_sc07_006_8018DE50[arg0->unk15]();
+void RoomExitTask(RoomTask *arg0) {
+    D_sc07_006_8018DE50[arg0->subStep]();
 }
 
-s32 RoomExitStep_0(SceneTask *arg0) {
-    arg0->unk28 = 0xA;
-    arg0->unk15 = (u8) (arg0->unk15 + 1);
+s32 RoomExitStep_0(RoomTask *arg0) {
+    arg0->timer = 0xA;
+    arg0->subStep = (u8) (arg0->subStep + 1);
     return 0;
 }
 
-s32 RoomExitStep_1(SceneTask *arg0) {
+s32 RoomExitStep_1(RoomTask *arg0) {
     s32 temp_v0;
 
-    temp_v0 = arg0->unk28 - 1;
-    arg0->unk28 = temp_v0;
+    temp_v0 = arg0->timer - 1;
+    arg0->timer = temp_v0;
     if (temp_v0 == -1) {
         PlaySoundId(0x1C, 0);
         ClearTimeChime();
         PlaySoundId(0x1D, 0);
         func_800D0C48(1);
         func_800D1E28();
-        arg0->unk15 = (u8) (arg0->unk15 + 1);
+        arg0->subStep = (u8) (arg0->subStep + 1);
     }
     return 0;
 }
@@ -683,25 +683,25 @@ void RoomCameraMode_0(Camera *arg0) {
 }
 
 void RoomCameraMode_1(Camera *o) {
-    u8 *a = D_sc07_006_801F6098;
+    SVECTOR *a = (SVECTOR *)D_sc07_006_801F6098;
     SV8 v;
 
     switch (o->unkA0) {
     case 0:
-        v.x = AF(a, s16, 0) + (AF(a, s16, 0x10) - AF(a, s16, 0)) * o->unk9C / AF(a, s16, 6);
-        v.y = AF(a, s16, 2) + (AF(a, s16, 0x12) - AF(a, s16, 2)) * o->unk9C / AF(a, s16, 6);
-        v.z = AF(a, s16, 4) + (AF(a, s16, 0x14) - AF(a, s16, 4)) * o->unk9C / AF(a, s16, 6);
+        v.x = a[0].vx + (a[2].vx - a[0].vx) * o->unk9C / a[0].pad;
+        v.y = a[0].vy + (a[2].vy - a[0].vy) * o->unk9C / a[0].pad;
+        v.z = a[0].vz + (a[2].vz - a[0].vz) * o->unk9C / a[0].pad;
         o->unk9C++;
-        if (AF(a, s16, 6) < o->unk9C) {
+        if (a[0].pad < o->unk9C) {
             *(B8 *)&D_801274E8 = *(B8 *)&v;
             o->unk9C = 0;
             o->unkA0++;
         }
         break;
     case 1:
-        v.x = D_801274E8 + (AF(a, s16, 0x10) - AF(a, s16, 0)) * o->unk9C / AF(a, s16, 6) / 4;
-        v.y = D_801274EA + (AF(a, s16, 0x12) - AF(a, s16, 2)) * o->unk9C / AF(a, s16, 6) / 4;
-        v.z = D_801274EC + (AF(a, s16, 0x14) - AF(a, s16, 4)) * o->unk9C / AF(a, s16, 6) / 4;
+        v.x = D_801274E8 + (a[2].vx - a[0].vx) * o->unk9C / a[0].pad / 4;
+        v.y = D_801274EA + (a[2].vy - a[0].vy) * o->unk9C / a[0].pad / 4;
+        v.z = D_801274EC + (a[2].vz - a[0].vz) * o->unk9C / a[0].pad / 4;
         o->unk9C++;
         break;
     }
@@ -929,7 +929,7 @@ void MorphFigureResetVerts(s32 t) {
     lerpv(t, D_sc07_006_801BF6AC, D_sc07_006_801C1E74, D_sc07_006_801C1EB0);
 }
 
-void MorphFigureScript0Keys(MorphFigureActor *o, s32 n) {
+void MorphFigureScript0Keys(DarkLuminaTransformActor *o, s32 n) {
     LerpAnimKeys(AF((u8 *)o->script + o->index * 8, u8 *, 0), D_sc07_006_8018E33C, D_sc07_006_8018E33C + 0x120, n, 1);
     LerpAnimKeys(AF((u8 *)o->script + o->index * 8, u8 *, 0) + 0xCC, D_sc07_006_8018E33C + 0x60, D_sc07_006_8018E33C + 0xCC, n, 1);
     LerpAnimKeys(AF((u8 *)o->script + o->index * 8, u8 *, 0) + 0x3C, D_sc07_006_8018E33C - 0xC0, D_sc07_006_8018E33C - 0x90, n, 1);
@@ -1036,7 +1036,7 @@ void MorphFigureModel2VertsWave(s32 t, StageActor *o) {
     lerpv(s, D_sc07_006_801BF5BC, D_sc07_006_801C1E88, D_sc07_006_801C1E98);
 }
 
-void MorphFigureScript3Keys(MorphFigureActor *o, s32 n) {
+void MorphFigureScript3Keys(DarkLuminaTransformActor *o, s32 n) {
     u8 **p = &D_sc07_006_801BFCCC;
 
     LerpAnimKeys(*p, D_sc07_006_8018E33C, D_sc07_006_8018E33C + 0x6C, n, 1);
@@ -1097,7 +1097,7 @@ void MorphFigureModel3Ripple(s32 amp, StageActor *o) {
     }
 }
 
-void MorphFigureScript3KeysWave(MorphFigureActor *o, s32 t) {
+void MorphFigureScript3KeysWave(DarkLuminaTransformActor *o, s32 t) {
     u8 **p = &D_sc07_006_801BFCCC;
 
     LerpAnimKeys(*p, &D_sc07_006_8018E3A8, &D_sc07_006_8018E3A8 + 0xB4, t, 1);
@@ -1114,7 +1114,7 @@ void MorphFigureClutFade3(s32 t) {
     LoadImage(&D_sc07_006_8018DFB0, D_sc07_006_801F60A0);
 }
 
-void MorphFigureScript5KeyDust(MorphFigureActor *o, s32 n) {
+void MorphFigureScript5KeyDust(DarkLuminaTransformActor *o, s32 n) {
     StageActor *e;
     s32 r;
     s32 q;
@@ -1146,7 +1146,7 @@ void MorphFigureModel6Verts(s32 t) {
     lerpv(t, D_sc07_006_801BF684, D_sc07_006_801C1EAC, D_sc07_006_801C1E34);
 }
 
-void MorphFigureScript6KeysDust(MorphFigureActor *o, s32 n) {
+void MorphFigureScript6KeysDust(DarkLuminaTransformActor *o, s32 n) {
     u8 **p = &D_sc07_006_801BFCE4;
     StageActor *e;
 
@@ -1175,7 +1175,7 @@ void MorphFigureModel7Verts(s32 t) {
     lerpv(t, D_sc07_006_801BF6AC, D_sc07_006_801C1E74, D_sc07_006_801C1EB0);
 }
 
-void MorphFigureScript7KeysDust(MorphFigureActor *o, s32 n) {
+void MorphFigureScript7KeysDust(DarkLuminaTransformActor *o, s32 n) {
     u8 **p = &D_sc07_006_801BFCEC;
     StageActor *e;
 
@@ -1198,7 +1198,7 @@ void MorphFigureScript7KeysDust(MorphFigureActor *o, s32 n) {
     }
 }
 
-void MorphFigureScript7Keys(MorphFigureActor *o, s32 n) {
+void MorphFigureScript7Keys(DarkLuminaTransformActor *o, s32 n) {
     u8 **p = &D_sc07_006_801BFCEC;
 
     LerpAnimKeys(*p, D_sc07_006_8018E45C, D_sc07_006_8018E45C + 0xFC, n, 1);
@@ -1218,7 +1218,7 @@ void MorphFigureScript7Keys(MorphFigureActor *o, s32 n) {
     LerpAnimKeys(*p + 0xA8, D_sc07_006_8018E45C + 0x90, D_sc07_006_8018E45C + 0x198, n, 1);
 }
 
-void MorphFigureInit(MorphFigureActor *o) {
+void MorphFigureInit(DarkLuminaTransformActor *o) {
     Prop *p;
     s32 i;
     s32 *q;
@@ -1277,7 +1277,7 @@ void MorphFigureInit(MorphFigureActor *o) {
             p->pos[1].h.i = o->pos[1].h.i - 0xA8;
             p->pos[2].h.i = o->pos[2].h.i;
             InitSpriteKind5(p->model, &D_sc07_006_801F6140);
-            p->unk2C.w = 1;
+            p->work2C.w = 1;
         }
         for (i = 0; i < 16; i++) {
             (&D_sc07_006_801F61C0)[i] = rand() & 0x7FFF;
@@ -1286,7 +1286,7 @@ void MorphFigureInit(MorphFigureActor *o) {
     }
 }
 
-void EventSceneMain(MorphFigureActor *o) {
+void EventSceneMain(DarkLuminaTransformActor *o) {
     s32 i;
     Prop *p;
     StageActor *q;
@@ -1347,12 +1347,12 @@ void EventSceneMain(MorphFigureActor *o) {
                 p->pos[1].h.i = (u16)o->pos[1].h.i - 0xA8;
                 p->pos[2].h.i = (u16)o->pos[2].h.i;
                 InitSpriteKind5(p->model, &D_sc07_006_801F6180);
-                p->unk2C.w = 2;
+                p->work2C.w = 2;
                 p->timer = 1;
                 if (i < 8) {
-                    p->model->unk18[0] = p->model->unk18[1] = 0x1000 - (i << 9);
+                    p->model->scale[0] = p->model->scale[1] = 0x1000 - (i << 9);
                 } else {
-                    p->model->unk18[0] = p->model->unk18[1] = 0x200;
+                    p->model->scale[0] = p->model->scale[1] = 0x200;
                 }
             }
         }
@@ -1419,7 +1419,7 @@ extern u8 D_sc07_006_8018DFC0; extern u8 D_sc07_006_8018DFC8; extern u8 D_sc07_0
 extern u8 D_sc07_006_8018DFF0; extern u8 D_sc07_006_8018DFF8; extern u8 D_sc07_006_8018E000; extern u8 D_sc07_006_8018E008; extern u8 D_sc07_006_8018E010; extern u8 D_sc07_006_8018E018;
 extern u8 D_sc07_006_8018E020; extern u8 D_sc07_006_8018E028; extern u8 D_sc07_006_8018E030;
 
-static inline s32 ldimg(MorphFigureActor *o, u8 *r, s32 base) {
+static inline s32 ldimg(DarkLuminaTransformActor *o, u8 *r, s32 base) {
     s32 i;
     if (rsin(o->unkFC) >= (s16)(u16)o->work102) {
         i = (s16)((s16)(u16)o->work102 / 455);
@@ -1432,7 +1432,7 @@ static inline s32 ldimg(MorphFigureActor *o, u8 *r, s32 base) {
     return 0;
 }
 
-static inline s32 ldimg2(MorphFigureActor *o, u8 *r, s32 base) {
+static inline s32 ldimg2(DarkLuminaTransformActor *o, u8 *r, s32 base) {
     s32 i;
     if (rsin(o->unkFC) >= (s16)(u16)o->work102) {
         i = (s16)((s16)(u16)o->work102 / 409);
@@ -1449,7 +1449,7 @@ static inline void tbl(u8 *b, u8 *tb, s32 t) {
     LerpAnimKeys((S12 *)b, (S12 *)tb, (S12 *)(tb + 0x30), t, 1);
 }
 
-void MorphFigurePhases(MorphFigureActor *o) {
+void MorphFigurePhases(DarkLuminaTransformActor *o) {
     FeMtx m;
     FeSv out;
     SpawnDef d;
@@ -1736,18 +1736,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 0, q = &D_sc07_006_801F61C0; i < 8; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x20);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[8];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -1778,18 +1778,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 0, q = &D_sc07_006_801F61C0; i < 8; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x20);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[8];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -1835,18 +1835,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 0, one = 1, q = &D_sc07_006_801F61C0; i < 4; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x4);
-                    if (AF(p, s32, 4) == one) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[1];
+                    if (p->unk04 == one) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -1871,18 +1871,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 4, q = &D_sc07_006_801F61C0 + 4; i < 8; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x8);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[2];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -1907,18 +1907,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 8, q = &D_sc07_006_801F61C0 + 8; i < 12; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x2C);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[11];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -1946,18 +1946,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 0, one = 1, q = &D_sc07_006_801F61C0; i < 4; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x4);
-                    if (AF(p, s32, 4) == one) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[1];
+                    if (p->unk04 == one) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -1982,18 +1982,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 4, q = &D_sc07_006_801F61C0 + 4; i < 8; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x8);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[2];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2018,18 +2018,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 8, q = &D_sc07_006_801F61C0 + 8; i < 12; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x2C);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[11];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2077,18 +2077,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 0, q = &D_sc07_006_801F61C0; i < 4; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x18);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[6];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2113,18 +2113,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 4, q = &D_sc07_006_801F61C0 + 4; i < 8; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x1C);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[7];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2149,18 +2149,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 8, q = &D_sc07_006_801F61C0 + 8; i < 12; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x20);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[8];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2187,18 +2187,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 0, q = &D_sc07_006_801F61C0; i < 4; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x18);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[6];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2223,18 +2223,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 4, q = &D_sc07_006_801F61C0 + 4; i < 8; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x1C);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[7];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2259,18 +2259,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 8, q = &D_sc07_006_801F61C0 + 8; i < 12; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x20);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[8];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2315,18 +2315,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 0, q = &D_sc07_006_801F61C0; i < 6; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x34);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[13];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2351,18 +2351,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 6, q = &D_sc07_006_801F61C0 + 6; i < 8; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x38);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[14];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2388,18 +2388,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 8, one = 1, q = &D_sc07_006_801F61C0 + 8; i < 10; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x4);
-                    if (AF(p, s32, 4) == one) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[1];
+                    if (p->unk04 == one) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2424,18 +2424,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 10, q = &D_sc07_006_801F61C0 + 10; i < 11; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x8);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[2];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2460,18 +2460,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 11, q = &D_sc07_006_801F61C0 + 11; i < 13; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x18);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[6];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2496,18 +2496,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 13, q = &D_sc07_006_801F61C0 + 13; i < 14; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x1C);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[7];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2532,18 +2532,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 14, q = &D_sc07_006_801F61C0 + 14; i < 16; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x20);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[8];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2570,18 +2570,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 0, q = &D_sc07_006_801F61C0; i < 3; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x38);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[14];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2607,18 +2607,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 3, one = 1, q = &D_sc07_006_801F61C0 + 3; i < 5; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x4);
-                    if (AF(p, s32, 4) == one) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[1];
+                    if (p->unk04 == one) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2643,18 +2643,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 5, q = &D_sc07_006_801F61C0 + 5; i < 8; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x8);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[2];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2679,18 +2679,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 8, q = &D_sc07_006_801F61C0 + 8; i < 11; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x18);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[6];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2715,18 +2715,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 11, q = &D_sc07_006_801F61C0 + 11; i < 13; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x1C);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[7];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2751,18 +2751,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 13, q = &D_sc07_006_801F61C0 + 13; i < 16; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x20);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[8];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2801,18 +2801,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 0, q = &D_sc07_006_801F61C0; i < 6; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x30);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[12];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2863,18 +2863,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 0, q = &D_sc07_006_801F61C0; i < 4; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x30);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[12];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2899,18 +2899,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 4, q = &D_sc07_006_801F61C0 + 4; i < 6; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x24);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[9];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2935,18 +2935,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 6, q = &D_sc07_006_801F61C0 + 6; i < 7; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x28);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[10];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -2971,18 +2971,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 7, q = &D_sc07_006_801F61C0 + 7; i < 10; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x2C);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[11];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -3007,18 +3007,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 10, q = &D_sc07_006_801F61C0 + 10; i < 12; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x34);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[13];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -3043,18 +3043,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 12, q = &D_sc07_006_801F61C0 + 12; i < 13; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x38);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[14];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -3079,18 +3079,18 @@ void MorphFigurePhases(MorphFigureActor *o) {
         {
             s32 *q;
             s32 i;
-            u8 *p;
+            PartMesh *p;
             SV8 *v;
             u32 c;
             for (i = 13, q = &D_sc07_006_801F61C0 + 13; i < 16; i++, q++) {
                 if (*q % 80 == 0) {
-                    p = AF(o->model->parts, u8 *, 0x3C);
-                    if (AF(p, s32, 4) == 1) {
-                        v = AF(p, SV8 *, 0xC);
+                    p = (PartMesh *)o->model->parts[15];
+                    if (p->unk04 == 1) {
+                        v = (SV8 *)p->unk0C;
                     } else {
-                        v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                        v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                     }
-                    c = AF(p, u32, 0x10);
+                    c = p->unk10;
                     c--;
                     v += rand() % c;
                     LocalToWorld(&m, v, &out);
@@ -3118,11 +3118,11 @@ void MorphFigurePhases(MorphFigureActor *o) {
 
 extern s32 SpawnActorFromDef();
 
-void MorphFigureAfterglow(MorphFigureActor *o) {
+void MorphFigureAfterglow(DarkLuminaTransformActor *o) {
     FeMtx m;
     FeSv out;
     SpawnDef d;
-    u8 *p;
+    PartMesh *p;
     SV8 *v;
     u32 c;
     s32 n;
@@ -3134,13 +3134,13 @@ void MorphFigureAfterglow(MorphFigureActor *o) {
         s32 i;
         for (i = 0, q = &D_sc07_006_801F61C0; i < 4; i++, q++) {
             if (*q % 80 == 0) {
-                p = AF(o->model->parts, u8 *, 0x30);
-                if (AF(p, s32, 4) == 1) {
-                    v = AF(p, SV8 *, 0xC);
+                p = (PartMesh *)o->model->parts[12];
+                if (p->unk04 == 1) {
+                    v = (SV8 *)p->unk0C;
                 } else {
-                    v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                    v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                 }
-                c = AF(p, u32, 0x10);
+                c = p->unk10;
                 c--;
                 v += rand() % c;
                 LocalToWorld(&m, v, &out);
@@ -3164,13 +3164,13 @@ void MorphFigureAfterglow(MorphFigureActor *o) {
         s32 i;
         for (i = 4, q = &D_sc07_006_801F61C0 + 4; i < 6; i++, q++) {
             if (*q % 80 == 0) {
-                p = AF(o->model->parts, u8 *, 0x24);
-                if (AF(p, s32, 4) == 1) {
-                    v = AF(p, SV8 *, 0xC);
+                p = (PartMesh *)o->model->parts[9];
+                if (p->unk04 == 1) {
+                    v = (SV8 *)p->unk0C;
                 } else {
-                    v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                    v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                 }
-                c = AF(p, u32, 0x10);
+                c = p->unk10;
                 c--;
                 v += rand() % c;
                 LocalToWorld(&m, v, &out);
@@ -3194,13 +3194,13 @@ void MorphFigureAfterglow(MorphFigureActor *o) {
         s32 i;
         for (i = 6, q = &D_sc07_006_801F61C0 + 6; i < 7; i++, q++) {
             if (*q % 80 == 0) {
-                p = AF(o->model->parts, u8 *, 0x28);
-                if (AF(p, s32, 4) == 1) {
-                    v = AF(p, SV8 *, 0xC);
+                p = (PartMesh *)o->model->parts[10];
+                if (p->unk04 == 1) {
+                    v = (SV8 *)p->unk0C;
                 } else {
-                    v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                    v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                 }
-                c = AF(p, u32, 0x10);
+                c = p->unk10;
                 c--;
                 v += rand() % c;
                 LocalToWorld(&m, v, &out);
@@ -3224,13 +3224,13 @@ void MorphFigureAfterglow(MorphFigureActor *o) {
         s32 i;
         for (i = 7, q = &D_sc07_006_801F61C0 + 7; i < 10; i++, q++) {
             if (*q % 80 == 0) {
-                p = AF(o->model->parts, u8 *, 0x2C);
-                if (AF(p, s32, 4) == 1) {
-                    v = AF(p, SV8 *, 0xC);
+                p = (PartMesh *)o->model->parts[11];
+                if (p->unk04 == 1) {
+                    v = (SV8 *)p->unk0C;
                 } else {
-                    v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                    v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                 }
-                c = AF(p, u32, 0x10);
+                c = p->unk10;
                 c--;
                 v += rand() % c;
                 LocalToWorld(&m, v, &out);
@@ -3254,13 +3254,13 @@ void MorphFigureAfterglow(MorphFigureActor *o) {
         s32 i;
         for (i = 10, q = &D_sc07_006_801F61C0 + 10; i < 12; i++, q++) {
             if (*q % 80 == 0) {
-                p = AF(o->model->parts, u8 *, 0x34);
-                if (AF(p, s32, 4) == 1) {
-                    v = AF(p, SV8 *, 0xC);
+                p = (PartMesh *)o->model->parts[13];
+                if (p->unk04 == 1) {
+                    v = (SV8 *)p->unk0C;
                 } else {
-                    v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                    v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                 }
-                c = AF(p, u32, 0x10);
+                c = p->unk10;
                 c--;
                 v += rand() % c;
                 LocalToWorld(&m, v, &out);
@@ -3284,13 +3284,13 @@ void MorphFigureAfterglow(MorphFigureActor *o) {
         s32 i;
         for (i = 12, q = &D_sc07_006_801F61C0 + 12; i < 13; i++, q++) {
             if (*q % 80 == 0) {
-                p = AF(o->model->parts, u8 *, 0x38);
-                if (AF(p, s32, 4) == 1) {
-                    v = AF(p, SV8 *, 0xC);
+                p = (PartMesh *)o->model->parts[14];
+                if (p->unk04 == 1) {
+                    v = (SV8 *)p->unk0C;
                 } else {
-                    v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                    v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                 }
-                c = AF(p, u32, 0x10);
+                c = p->unk10;
                 c--;
                 v += rand() % c;
                 LocalToWorld(&m, v, &out);
@@ -3314,13 +3314,13 @@ void MorphFigureAfterglow(MorphFigureActor *o) {
         s32 i;
         for (i = 13, q = &D_sc07_006_801F61C0 + 13; i < 16; i++, q++) {
             if (*q % 80 == 0) {
-                p = AF(o->model->parts, u8 *, 0x3C);
-                if (AF(p, s32, 4) == 1) {
-                    v = AF(p, SV8 *, 0xC);
+                p = (PartMesh *)o->model->parts[15];
+                if (p->unk04 == 1) {
+                    v = (SV8 *)p->unk0C;
                 } else {
-                    v = (SV8 *)(p + (((AF(p, u32, 0xC) >> 2) << 2) + 0xC));
+                    v = (SV8 *)((u8 *)p + ((((u32)p->unk0C >> 2) << 2) + 0xC));
                 }
-                c = AF(p, u32, 0x10);
+                c = p->unk10;
                 c--;
                 v += rand() % c;
                 LocalToWorld(&m, v, &out);
@@ -3339,7 +3339,7 @@ void MorphFigureAfterglow(MorphFigureActor *o) {
     }
 }
 
-void MorphFigureHandler(MorphFigureActor *arg0) {
+void MorphFigureHandler(DarkLuminaTransformActor *arg0) {
     s32 *var_v1;
     s32 var_a0;
 
@@ -3599,7 +3599,7 @@ void VertexStreakInit(StageActor *o) {
     o->state += 1;
 }
 
-s32 WaitStateCount3(MorphFigureActor *arg0) {
+s32 WaitStateCount3(DarkLuminaTransformActor *arg0) {
     return (u16) arg0->stateCount >= 3U;
 }
 
@@ -3607,43 +3607,43 @@ s32 WaitStateCount6(StageActor *arg0) {
     return (u16) arg0->stateCount >= 6U;
 }
 
-s32 WaitStateCount8(MorphFigureActor *arg0) {
+s32 WaitStateCount8(DarkLuminaTransformActor *arg0) {
     return (u16) arg0->stateCount >= 8U;
 }
 
-s32 WaitStateCountB(MorphFigureActor *arg0) {
+s32 WaitStateCountB(DarkLuminaTransformActor *arg0) {
     return (u16) arg0->stateCount >= 0xBU;
 }
 
-s32 WaitStateCountD(MorphFigureActor *arg0) {
+s32 WaitStateCountD(DarkLuminaTransformActor *arg0) {
     return (u16) arg0->stateCount >= 0xDU;
 }
 
-s32 WaitStateCountF(MorphFigureActor *arg0) {
+s32 WaitStateCountF(DarkLuminaTransformActor *arg0) {
     return (u16) arg0->stateCount >= 0xFU;
 }
 
-s32 WaitStateCount11(MorphFigureActor *arg0) {
+s32 WaitStateCount11(DarkLuminaTransformActor *arg0) {
     return (u16) arg0->stateCount >= 0x11U;
 }
 
-s32 WaitStateCount13(MorphFigureActor *arg0) {
+s32 WaitStateCount13(DarkLuminaTransformActor *arg0) {
     return (u16) arg0->stateCount >= 0x13U;
 }
 
-s32 WaitStateCount14(MorphFigureActor *arg0) {
+s32 WaitStateCount14(DarkLuminaTransformActor *arg0) {
     return (u16) arg0->stateCount >= 0x14U;
 }
 
-s32 WaitStateAtLeast2(MorphFigureActor *arg0) {
+s32 WaitStateAtLeast2(DarkLuminaTransformActor *arg0) {
     return (u16) arg0->state >= 2U;
 }
 
-s32 WaitStateCount4(MorphFigureActor *arg0) {
+s32 WaitStateCount4(DarkLuminaTransformActor *arg0) {
     return (u16) arg0->stateCount >= 4U;
 }
 
-s32 WaitStateCount5(MorphFigureActor *arg0) {
+s32 WaitStateCount5(DarkLuminaTransformActor *arg0) {
     return (u16) arg0->stateCount >= 5U;
 }
 
@@ -3731,14 +3731,14 @@ void MorphPieceOrbit(StageActor *arg0) {
 
 void MorphFigureShapeInit(Prop *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 temp_v1;
-    SpriteRec *temp_s0;
+    Sprite *temp_s0;
 
-    temp_v1 = arg0->unk2C.w;
+    temp_v1 = arg0->work2C.w;
     temp_s0 = arg0->model;
     switch (temp_v1) {                              /* irregular */
     case 0:
-        temp_s0->unk10[1] = 0x400;
-        AF(temp_s0, s32, 4) = (s32) ((s32)temp_s0->unk04 | 0x60000000);
+        temp_s0->rot[1] = 0x400;
+        AF(temp_s0, s32, 4) = (s32) ((s32)temp_s0->attr | 0x60000000);
         D_sc07_006_801F6180 = 0;
         D_sc07_006_801F6184 = 0;
         D_sc07_006_801F6185 = 0;
@@ -3748,8 +3748,8 @@ void MorphFigureShapeInit(Prop *arg0, s32 arg1, s32 arg2, s32 arg3) {
         arg0->timer = 0x3C;
         break;
     case 1:
-        temp_s0->unk10[1] = 0x400;
-        AF(temp_s0, s32, 4) = (s32) ((s32)temp_s0->unk04 | 0x50000000);
+        temp_s0->rot[1] = 0x400;
+        AF(temp_s0, s32, 4) = (s32) ((s32)temp_s0->attr | 0x50000000);
         D_sc07_006_801F6140 = 0xC0;
         D_sc07_006_801F6144 = 0;
         D_sc07_006_801F6145 = 0;
@@ -3759,10 +3759,10 @@ void MorphFigureShapeInit(Prop *arg0, s32 arg1, s32 arg2, s32 arg3) {
         arg0->timer = 0x3C;
         break;
     case 2:
-        temp_s0->unk1E = 0xC00;
-        temp_s0->unk04 = (s32) ((s32)temp_s0->unk04 | 0x60000000);
-        temp_s0->unk10[0] = rand();
-        temp_s0->unk10[1] = rand();
+        temp_s0->ring = 0xC00;
+        temp_s0->attr = (s32) ((s32)temp_s0->attr | 0x60000000);
+        temp_s0->rot[0] = rand();
+        temp_s0->rot[1] = rand();
         break;
     }
     arg0->state = (u16) (arg0->state + 1);
@@ -3783,7 +3783,7 @@ void MorphFigureShapeStep_2(Prop *o) {
     u8 q;
     u8 *p;
 
-    switch (o->unk2C.w) {
+    switch (o->work2C.w) {
     case 0:
         p = &D_sc07_006_801F6186;
         v = *p + 4;
@@ -3809,9 +3809,9 @@ void MorphFigureShapeStep_2(Prop *o) {
         }
         break;
     case 2:
-        o->model->unk18[0] += 0x200;
-        o->model->unk18[1] += 0x200;
-        if (o->model->unk18[0] >= 0x2000) {
+        o->model->scale[0] += 0x200;
+        o->model->scale[1] += 0x200;
+        if (o->model->scale[0] >= 0x2000) {
             FreeProp();
         }
         break;
@@ -3831,18 +3831,18 @@ void BackdropScrollInit_3CB(StageActor *arg0, s32 arg1) {
     NextState((s32) arg0, arg1);
 }
 
-extern u8 *g_ActiveCamera;
+extern Camera *g_ActiveCamera;
 extern s32 GetCameraPitch();
 extern s32 GetCameraHeading();
 extern u16 D_800B9AB8;
 extern u16 D_800B9ABA;
 
 void BackdropScrollStep_3CB(void) {
-    u8 *p = g_ActiveCamera;
+    Camera *p = g_ActiveCamera;
     XY s;
 
     s.y = -((s16) GetCameraPitch() * 240 / 682);
-    s.y += 0x500 + AF(p, s32, 0x4C);
+    s.y += 0x500 + p->base.vry;
     if (s.y < 0) {
         s.y = 0;
     }

@@ -2,6 +2,7 @@
 #include "gte.h"
 #include "psyq.h"
 #include "game.h"
+#include "work.h"
 #include "actor_kinds.h"
 extern s32 *GateLeafTalkCheck();
 #define AF(p, T, off) (*(T *)((u8 *)(p) + (off)))
@@ -85,7 +86,7 @@ extern s32 ShowModel();
 extern void SetNpcHitBox();
 extern s32 StartPathWalk();
 extern u8 D_sc05_017_801B6354;
-s32 RouteWalkerC12StartWalkHome(RouteWalkerC12Actor *arg0);
+s32 RouteWalkerC12StartWalkHome(TimCh5Actor *arg0);
 extern void (*D_sc05_017_801912B8[])();
 extern s32 GetLateProgressBand();
 extern s32 D_sc05_017_80191184[];
@@ -124,14 +125,14 @@ extern s32 PostNpcEnterLeavePost_A3();
 extern u8 D_sc05_017_801B9964;
 extern u8 D_sc05_017_801B63D4;
 extern u8 D_sc05_017_8019142C;
-s32 PostNpcEnterHomeAfternoon_A3(PostNpcActor *arg0);
+s32 PostNpcEnterHomeAfternoon_A3(FarmerGrangeActor *arg0);
 extern void PostNpcEnterReturnFromDoorD_A3();
 extern void (*D_sc05_017_80191504[])();
 extern u8 D_sc05_017_80191434;
 extern u8 D_sc05_017_80191494;
 extern u8 D_sc05_017_801B9A0C;
 extern s32 D_sc05_017_80191450[];
-s32 PostNpcEnterAtPost_A3(PostNpcActor *arg0);
+s32 PostNpcEnterAtPost_A3(FarmerGrangeActor *arg0);
 extern s32 IsHourBetween();
 extern u8 D_sc05_017_801B63C8;
 extern void PostVisitorStartVisit();
@@ -170,12 +171,12 @@ extern u8 D_sc05_017_80191AB8;
 extern u8 D_sc05_017_801B6564;
 extern s32 RouteWalkerStartRoute();
 extern u8 D_sc05_017_801B6578;
-s32 RouteWalkerStartWalkHome(RouteWalkerActor *arg0);
+s32 RouteWalkerStartWalkHome(MintCh5Actor *arg0);
 extern void (*D_sc05_017_80191C18[])();
 extern u8 D_sc05_017_80191B18;
 extern s32 D_sc05_017_80191ADC[];
 extern u8 D_sc05_017_80191C44;
-s32 NpcLoopWalkEnterHidden(NpcLoopWalkActor *arg0);
+s32 NpcLoopWalkEnterHidden(FarmerMcRiceActor *arg0);
 extern void NpcLoopWalkEnterLoopA();
 extern void NpcLoopWalkEnterLoopB();
 extern void (*D_sc05_017_80191E84[])();
@@ -189,7 +190,7 @@ extern u8 D_sc05_017_80191F38;
 extern u8 D_sc05_017_80191F70;
 extern u8 D_sc05_017_80191EC0;
 extern u8 D_sc05_017_80191FD0;
-s32 ErrandNpcEnterAtHome_22A(ErrandNpcActor *arg0);
+s32 ErrandNpcEnterAtHome_22A(MayorGovernCh4Actor *arg0);
 extern void (*D_sc05_017_80192140[])();
 extern u8 D_sc05_017_801920BC;
 extern u8 D_sc05_017_80192110;
@@ -260,7 +261,7 @@ extern void func_800D24A0();
 extern void StageMenuLoadPage();
 extern s16 D_80115126;
 extern s32 D_sc05_017_801B92A0[];
-extern s32 D_sc05_017_801ED648[];
+extern Sprite *D_sc05_017_801ED648[];
 extern u8 D_sc05_017_801ED660[];
 extern void (*D_sc05_017_801E67B0[])();
 extern void (*D_sc05_017_801E67DC[])();
@@ -297,14 +298,14 @@ extern s8 D_sc05_017_801ED8F6;
 extern s32 ScheduleSwitchTest();
 extern void (*D_sc05_017_801E687C[])();
 extern u8 D_sc05_017_801E6884;
-s32 CurePoisonTalkerEnterDay(CurePoisonTalkerActor *arg0);
+s32 CurePoisonTalkerEnterDay(FatherWhiteCh2Actor *arg0);
 extern void (*D_sc05_017_801E6950[])();
 extern s32 GetPoisonWord();
 extern void CurePlayerPoison();
 extern void PlaySoundId();
 extern u8 D_sc05_017_801E6908;
 extern u8 D_sc05_017_801E6968;
-s32 Npc1EnterTalkable(Npc1Actor *arg0);
+s32 Npc1EnterTalkable(WellCh2Actor *arg0);
 extern void (*D_sc05_017_801E6A3C[])();
 extern u8 D_sc05_017_801E69CC;
 extern s32 func_800D0EC4();
@@ -333,8 +334,8 @@ void CameraFacingSpawnerMain(StageActor *arg0) {
     D_sc05_017_80190C58[arg0->state]();
 }
 
-void CameraYawPropMain_11(u8 *arg0) {
-    D_sc05_017_80190C60[AF(arg0, u16, 2)]();
+void CameraYawPropMain_11(Prop *arg0) {
+    D_sc05_017_80190C60[arg0->state]();
 }
 
 void CameraFacingPropMain(StageActor *arg0) {
@@ -400,12 +401,12 @@ void ExtendDoorHold(s32 arg0, s32 arg1);
 
 extern u8 D_sc05_017_801B640C;
 extern u8 D_sc05_017_801B645C;
-s32 PostNpcEnterInDoorD_A3(PostNpcActor *arg0);
+s32 PostNpcEnterInDoorD_A3(FarmerGrangeActor *arg0);
 
 extern void PropStreamSpawn();
 
 extern s32 D_sc05_017_80191F24[];
-extern void *D_sc05_017_801ED90C;
+extern s32 *D_sc05_017_801ED90C;
 extern s32 D_sc05_017_80192090[];
 extern s32 D_sc05_017_8019218C[];
 extern u8 D_sc05_017_801E64B0;
@@ -449,7 +450,6 @@ typedef struct { s16 x, y, z, pad; } SV4;
 typedef struct { SV4 p[4]; CV4 c[4]; s32 code; } QuadArg;
 typedef struct { u16 active; s16 y; s16 dy; s16 ang; s32 x; s32 z; } Pt16;
 typedef struct { s16 a, b, c, g; u8 d, e; s16 f; Pt16 pts[16]; } PtSys;
-typedef struct { s32 a; s32 c4; s32 c8; s16 ang; s16 e; s32 pad10[2]; s32 t18; s32 done; s32 f20; } Fx24;
 typedef struct { s32 x, y, z, pad; } V4;
 typedef struct { u32 *ot; u8 pad[0x10]; } OtRef;
 typedef struct { u8 b[0x14]; } Ot14;
@@ -463,8 +463,7 @@ typedef struct { u8 r, g, b, cd; } CV_8E8A0;
 typedef struct { SV_8E8A0 pt[4]; CV_8E8A0 col[4]; s32 code; } PRIM_8E8A0;
 typedef struct { s32 x, y, z; } POS_8E8A0;
 typedef struct { s16 m[3][3]; s32 t[3]; } SMtx;
-extern u8 g_Status;
-extern u8 g_Work;
+extern GameStatus g_Status;
 extern void SetState();
 extern void DawnLightDrawShaft();
 
@@ -474,11 +473,11 @@ extern s32 DoorUpdateHitState();
 
 
 extern s32 PlayerActionBlocksInput();
-extern u16 g_Actors;
+extern StageActor g_Actors[];
 
 typedef struct { s16 x, y, z, pad; } FeSv;
 extern u16 D_sc05_017_801ECDA8;
-extern void *g_ActiveCamera;
+extern Camera *g_ActiveCamera;
 extern u16 g_PlayerX;
 extern u16 D_80126B62;
 extern u16 D_80126B66;
@@ -510,13 +509,13 @@ extern u8 D_sc05_017_801E9878;
 void CameraFacingSpawnerPlace(StageActor *o) {
     BF70S s;
     u16 *p;
-    u8 *t;
+    MATRIX *t;
     Prop *r;
     s16 i;
     u16 v;
     p = (u16 *)o->message;
     if (p != 0) {
-        t = &D_sc05_017_801ECBA8;
+        t = (MATRIX *)&D_sc05_017_801ECBA8;
         s.w = 0x158;
         s.a = s.b = 0;
         s.d = 0;
@@ -533,11 +532,11 @@ void CameraFacingSpawnerPlace(StageActor *o) {
             } else {
                 r = SpawnProp(0x11);
                 if (r == 0) break;
-                AF(t, s32, 0x14) = *(s16 *)p; p++;
-                AF(t, s32, 0x18) = *(s16 *)p; p++;
-                AF(t, s32, 0x1C) = *(s16 *)p; p++;
+                t->t[0] = *(s16 *)p; p++;
+                t->t[1] = *(s16 *)p; p++;
+                t->t[2] = *(s16 *)p; p++;
                 AF(r, u8 *, 0x30) = t;
-                t += 0x20;
+                t++;
             }
         }
     }
@@ -546,42 +545,42 @@ void CameraFacingSpawnerPlace(StageActor *o) {
 
 void CameraFacingSpawnerTrackCamera(void) {
     FeSv v;
-    u8 *p;
+    Camera *p;
 
     p = g_ActiveCamera;
-    v.x = AF(p, s32, 0x68) - AF(p, s32, 0x5C);
-    v.y = AF(p, s32, 0x6C) - AF(p, s32, 0x60);
-    v.z = AF(p, s32, 0x70) - AF(p, s32, 0x64);
+    v.x = p->rview.vrx - p->rview.vpx;
+    v.y = p->rview.vry - p->rview.vpy;
+    v.z = p->rview.vrz - p->rview.vpz;
     func_800D23D0((s32) &v);
     D_sc05_017_801ECDA8 = v.y;
 }
 
-void CameraYawPropInit_11(u8 *arg0) {
-    SpriteRec *temp_s0;
+void CameraYawPropInit_11(Prop *arg0) {
+    Sprite *temp_s0;
 
-    temp_s0 = AF(arg0, s32, 0x20);
-    if (AF(arg0, s16, 0x2E) == 0) {
+    temp_s0 = arg0->model;
+    if (arg0->work2C.h.i == 0) {
         InitSpriteKind2(temp_s0, (s32) &D_sc05_017_80190BC4, 0x3C0, 0xA0);
     } else {
         InitSpriteKind3(temp_s0, (s32) &D_sc05_017_80190BC4, 0x3C0, 0xA0);
     }
-    temp_s0->unk27 = 0xFC;
-    temp_s0->unk18[1] = 0x3C00;
-    temp_s0->unk18[0] = 0x3C00;
-    temp_s0->unk04 = (s32) ((s32)temp_s0->unk04 | 0x01000000);
-    temp_s0->unk34 = (s32) AF(arg0, s32, 0x30);
-    AF(arg0, u16, 2) = (u16) (AF(arg0, u16, 2) + 1);
+    temp_s0->clutRow = 0xFC;
+    temp_s0->scale[1] = 0x3C00;
+    temp_s0->scale[0] = 0x3C00;
+    temp_s0->attr = (s32) ((s32)temp_s0->attr | 0x01000000);
+    temp_s0->follow = (s32) arg0->work30.w;
+    arg0->state = (u16) (arg0->state + 1);
 }
 
-void CameraYawPropTurn_11(u8 *arg0) {
+void CameraYawPropTurn_11(Prop *arg0) {
     FeSv v;
-    void *p;
+    Sprite *p;
 
-    p = AF(arg0, void *, 0x20);
+    p = arg0->model;
     v.x = -0x20;
     v.z = 0;
     v.y = D_sc05_017_801ECDA8;
-    RotMatrixYXZ((s32) &v, AF(p, s32, 0x34));
+    RotMatrixYXZ((s32) &v, p->follow);
 }
 
 void CameraFacingPropInit(StageActor *arg0, s32 arg1) {
@@ -861,12 +860,12 @@ void WaterSplashFxInit(Effect *a) {
     SV8 r;
     u8 unused[0x20];
     SV8 *rp;
-    u8 *t;
+    Mover *t;
     s16 i;
-    ModelObj *o;
+    Sprite *o;
     Effect *m;
 
-    t = (u8 *)a->owner;
+    t = a->owner;
     SpawnEffect(0x11, a, a->pos[0].h.i, (s16)((u16)a->pos[1].h.i - 0x10), a->pos[2].h.i, 0, 0);
     p.x = a->pos[0].h.i;
     p.y = a->pos[1].h.i;
@@ -878,7 +877,7 @@ void WaterSplashFxInit(Effect *a) {
     r.y = 0;
     func_800D23D0(rp);
     for (i = 0; i < 3; i++) {
-        m = SpawnEffect(0x12, a, AF(t, s16, 6), AF(t, s16, 0xA), AF(t, s16, 0xE), i, 0);
+        m = SpawnEffect(0x12, a, t->pos[0].h.i, t->pos[1].h.i, t->pos[2].h.i, i, 0);
         if (m != 0) {
             m->vel[0].h.i = r.x;
             m->vel[1].h.i = r.y;
@@ -888,16 +887,16 @@ void WaterSplashFxInit(Effect *a) {
     o = func_800D222C(a, &D_sc05_017_80190C70, 0xFD);
     if (o != 0) {
         a->model = o;
-        o->unk04 |= 0x5D000100;
+        o->attr |= 0x5D000100;
         SetSpriteNoLight(o);
-        o->scale.vx = 0x4000;
-        o->scale.vy = 0x200;
+        o->scale[0] = 0x4000;
+        o->scale[1] = 0x200;
         a->vel[1].h.i = 0x200;
         a->vel[1].h.frac = 0x1000;
-        AF(o, s16, 0x28) = 0x240;
-        AF(o, s16, 0x2A) = 0x180;
-        o->rot.vx = r.x;
-        o->rot.vy = r.y;
+        o->texX = 0x240;
+        o->texY = 0x180;
+        o->rot[0] = r.x;
+        o->rot[1] = r.y;
         a->state++;
     } else {
         FreeEffect(a);
@@ -908,7 +907,7 @@ void WaterSplashFxStep_1(Effect *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 temp_v0_2;
     u16 var_v0;
     u8 temp_v0;
-    ModelObj *temp_a0;
+    Sprite *temp_a0;
 
     temp_a0 = arg0->model;
     arg0->vel[1].h.i = (u16) ((u16)arg0->vel[1].h.i + arg0->vel[1].h.frac);
@@ -918,11 +917,11 @@ void WaterSplashFxStep_1(Effect *arg0, s32 arg1, s32 arg2, s32 arg3) {
         var_v0 = arg0->vel[1].h.frac - 0x51;
     }
     arg0->vel[1].h.frac = var_v0;
-    temp_v0 = AF(temp_a0, u8, 0x26) - 2;
-    temp_a0->scale.vy = (u16) (u16)arg0->vel[1].h.i;
-    AF(temp_a0, u8, 0x26) = temp_v0;
-    AF(temp_a0, u8, 0x25) = temp_v0;
-    AF(temp_a0, u8, 0x24) = temp_v0;
+    temp_v0 = temp_a0->color[2] - 2;
+    temp_a0->scale[1] = (u16) (u16)arg0->vel[1].h.i;
+    temp_a0->color[2] = temp_v0;
+    temp_a0->color[1] = temp_v0;
+    temp_a0->color[0] = temp_v0;
     temp_v0_2 = arg0->timer;
     arg0->timer = (s32) (temp_v0_2 + 1);
     if (temp_v0_2 >= 0x1E) {
@@ -936,18 +935,18 @@ void RippleFxMain(Effect *arg0) {
 
 void RippleFxInit(Effect *arg0) {
     s32 pad[12];
-    ModelObj *temp_v0;
+    Sprite *temp_v0;
 
     temp_v0 = func_800D222C(arg0, (s32) &D_sc05_017_80190C7C, 0x18);
     if (temp_v0 != 0) {
         arg0->model = temp_v0;
-        temp_v0->unk04 = (s32) ((s32)temp_v0->unk04 | 0x5C000140);
+        temp_v0->attr = (s32) ((s32)temp_v0->attr | 0x5C000140);
         SetSpriteNoLight(temp_v0);
-        temp_v0->rot.vx = 0x400;
-        temp_v0->scale.vx = 0x3000;
-        temp_v0->scale.vy = 0x3000;
-        AF(temp_v0, s16, 0x28) = 0x248;
-        AF(temp_v0, s16, 0x2A) = 0x180;
+        temp_v0->rot[0] = 0x400;
+        temp_v0->scale[0] = 0x3000;
+        temp_v0->scale[1] = 0x3000;
+        temp_v0->texX = 0x248;
+        temp_v0->texY = 0x180;
         arg0->state = (u16) (arg0->state + 1);
         return;
     }
@@ -955,7 +954,7 @@ void RippleFxInit(Effect *arg0) {
 }
 
 void RippleFxStep_1(Effect *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    ModelObj *temp_a1;
+    Sprite *temp_a1;
     s32 temp_v0;
     u16 temp_v0_2;
     u8 temp_v1;
@@ -967,17 +966,17 @@ void RippleFxStep_1(Effect *arg0, s32 arg1, s32 arg2, s32 arg3) {
         FreeEffect((s32) arg0, temp_a1, arg2, arg3);
         return;
     }
-    temp_v0_2 = (u16)temp_a1->scale.vy + 0x1E0;
-    temp_v1 = AF(temp_a1, u8, 0x26) - 3;
-    temp_a1->scale.vy = temp_v0_2;
-    temp_a1->scale.vx = temp_v0_2;
-    AF(temp_a1, u8, 0x26) = temp_v1;
-    AF(temp_a1, u8, 0x25) = temp_v1;
-    AF(temp_a1, u8, 0x24) = temp_v1;
+    temp_v0_2 = (u16)temp_a1->scale[1] + 0x1E0;
+    temp_v1 = temp_a1->color[2] - 3;
+    temp_a1->scale[1] = temp_v0_2;
+    temp_a1->scale[0] = temp_v0_2;
+    temp_a1->color[2] = temp_v1;
+    temp_a1->color[1] = temp_v1;
+    temp_a1->color[0] = temp_v1;
 }
 
-void DrawChunkedMesh(u8 *obj) {
-    s32 tmp[3];
+void DrawChunkedMesh(RoomMesh *obj) {
+    ScreenXY tmp[3];
     SV8 box[8];
     SV8 scr[8];
     MtxDCM ls;
@@ -985,9 +984,9 @@ void DrawChunkedMesh(u8 *obj) {
     s32 zlim;
     s32 i;
     s32 n;
-    u8 *pk;
+    PrimPtr pk;
     u32 *ot;
-    u8 *hdr;
+    MeshBlock *hdr;
     u8 *verts;
     ChunkDCM *c;
     u32 *poly;
@@ -1004,15 +1003,15 @@ void DrawChunkedMesh(u8 *obj) {
     u32 w2;
     u32 *t;
 
-    zlim = ReadGeomScreen() + AF(obj, s32, 0x64);
-    GsGetLs(obj + 0x10, &ls);
+    zlim = ReadGeomScreen() + obj->unk64;
+    GsGetLs(&obj->coord, &ls);
     GsSetLsMatrix(&ls);
-    pk = g_PrimNext;
+    pk.b = g_PrimNext;
     ot = g_WorldOtTable[g_WorkFrame];
-    c = AF(obj, ChunkDCM *, 0xC);
-    hdr = AF(obj, u8 *, 8);
-    n = AF(hdr, s32, 8);
-    verts = AF(hdr, u8 *, 0x10);
+    c = obj->unk0C;
+    hdr = obj->unk08;
+    n = hdr->unk08;
+    verts = hdr->unk10;
     for (i = 0; i < n; i++, c++) {
         y = c->y;
         xl = c->x;
@@ -1094,79 +1093,79 @@ void DrawChunkedMesh(u8 *obj) {
             case 4:
             case 5:
             { u32 *otp; s16 p0, p1, p2, q0, q1, q2; s32 m, m2;
-                gte_stsxy3_f3(pk);
+                gte_stsxy3_f3(pk.b);
                 gte_stsz3(&g.sz0, &g.sz1, &g.sz2);
-                p0 = AF(pk, s16, 8); p1 = AF(pk, s16, 0xC);
+                p0 = pk.f3->x0; p1 = pk.f3->x1;
                 if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                p2 = AF(pk, s16, 0x10);
+                p2 = pk.f3->x2;
                 if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
                 if (xh < -160 || xl > 160) continue;
-                q0 = AF(pk, s16, 0xA); q1 = AF(pk, s16, 0xE);
+                q0 = pk.f3->y0; q1 = pk.f3->y1;
                 if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                q2 = AF(pk, s16, 0x12);
+                q2 = pk.f3->y2;
                 if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                 if (yh < -120 || yl > 120) continue;
                 if (g.sz0 > g.sz1) { m = g.sz0; if (m < g.sz2) m = g.sz2; } else { m = g.sz1; if (m < g.sz2) m = g.sz2; }
                 g.z = m;
                 if (type != 4) g.z = m + 0x20;
-                AF(pk, u32, 4) = poly[0];
+                pk.f3w->rgbc = poly[0];
                 otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                *(u32 *)pk = (*otp & 0xFFFFFF) | 0x4000000;
-                *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                pk += 0x14;
+                pk.f3->tag = (*otp & 0xFFFFFF) | 0x4000000;
+                *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                pk.f3++;
                 break;
             }
             case 6:
             case 7:
             { u32 *otp; s16 p0, p1, p2, q0, q1, q2; s32 m, m2;
-                gte_stsxy3_ft3(pk);
+                gte_stsxy3_ft3(pk.b);
                 gte_stsz3(&g.sz0, &g.sz1, &g.sz2);
-                p0 = AF(pk, s16, 8); p1 = AF(pk, s16, 0x10);
+                p0 = pk.ft3->x0; p1 = pk.ft3->x1;
                 if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                p2 = AF(pk, s16, 0x18);
+                p2 = pk.ft3->x2;
                 if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
                 if (xh < -160 || xl > 160) continue;
-                q0 = AF(pk, s16, 0xA); q1 = AF(pk, s16, 0x12);
+                q0 = pk.ft3->y0; q1 = pk.ft3->y1;
                 if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                q2 = AF(pk, s16, 0x1A);
+                q2 = pk.ft3->y2;
                 if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                 if (yh < -120 || yl > 120) continue;
                 if (g.sz0 > g.sz1) { m = g.sz0; if (m < g.sz2) m = g.sz2; } else { m = g.sz1; if (m < g.sz2) m = g.sz2; }
                 g.z = m;
                 if (type == 7) g.z = m + 0x20;
                 t = (u32 *)poly[0];
-                AF(pk, u32, 4) = t[0];
-                AF(pk, u32, 0xC) = t[1];
-                AF(pk, u32, 0x14) = t[2];
-                AF(pk, u16, 0x1C) = t[3];
+                pk.ft3w->rgbc = t[0];
+                pk.ft3w->uv0clut = t[1];
+                pk.ft3w->uv1tpage = t[2];
+                pk.ft3w->uv2 = t[3];
                 otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                *(u32 *)pk = (*otp & 0xFFFFFF) | 0x7000000;
-                *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                pk += 0x20;
+                pk.ft3->tag = (*otp & 0xFFFFFF) | 0x7000000;
+                *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                pk.ft3++;
                 break;
             }
             case 0:
             case 1:
             { u32 *otp; s16 p0, p1, p2, p3, q0, q1, q2, q3; s32 za, zb, zc;
-                gte_stsxy3_f4(pk);
+                gte_stsxy3_f4(pk.b);
                 gte_ldv0(d);
                 gte_rtps();
-                p0 = AF(pk, s16, 8); p1 = AF(pk, s16, 0xC);
+                p0 = pk.f4->x0; p1 = pk.f4->x1;
                 if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                p2 = AF(pk, s16, 0x10);
+                p2 = pk.f4->x2;
                 if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
-                q0 = AF(pk, s16, 0xA); q1 = AF(pk, s16, 0xE);
+                q0 = pk.f4->y0; q1 = pk.f4->y1;
                 if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                q2 = AF(pk, s16, 0x12);
+                q2 = pk.f4->y2;
                 if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                 gte_stflg(&g.flag);
                 if (g.flag & 0x7F85E000) continue;
                 gte_stsz4(&g.sz0, &g.sz1, &g.sz2, &g.sz3);
-                gte_stsxy(pk + 0x14);
-                p3 = AF(pk, s16, 0x14);
+                gte_stsxy(&pk.f4->x3);
+                p3 = pk.f4->x3;
                 if (p3 < xl) xl = p3; else if (p3 > xh) xh = p3;
                 if (xh < -160 || xl > 160) continue;
-                q3 = AF(pk, s16, 0x16);
+                q3 = pk.f4->y3;
                 if (q3 < yl) yl = q3; else if (q3 > yh) yh = q3;
                 if (yh < -120 || yl > 120) continue;
                 za = g.sz2; if (za < g.sz3) za = g.sz3;
@@ -1175,10 +1174,10 @@ void DrawChunkedMesh(u8 *obj) {
                 if (zc < za) zc = za;
                 g.z = zc;
                 otp = (u32 *)(((zc >> 2) << 2) + (u32)ot);
-                AF(pk, u32, 4) = poly[0];
-                *(u32 *)pk = (*otp & 0xFFFFFF) | 0x5000000;
-                *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                pk += 0x18;
+                pk.f4w->rgbc = poly[0];
+                pk.f4->tag = (*otp & 0xFFFFFF) | 0x5000000;
+                *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                pk.f4++;
                 break;
             }
             case 2:
@@ -1187,22 +1186,22 @@ void DrawChunkedMesh(u8 *obj) {
                 gte_stsxy3c(tmp);
                 gte_ldv0(d);
                 gte_rtps();
-                p0 = AF(tmp, s16, 0); p1 = AF(tmp, s16, 4);
+                p0 = tmp[0].s.x; p1 = tmp[1].s.x;
                 if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                p2 = AF(tmp, s16, 8);
+                p2 = tmp[2].s.x;
                 if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
-                q0 = AF(tmp, s16, 2); q1 = AF(tmp, s16, 6);
+                q0 = tmp[0].s.y; q1 = tmp[1].s.y;
                 if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                q2 = AF(tmp, s16, 0xA);
+                q2 = tmp[2].s.y;
                 if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                 gte_stflg(&g.flag);
                 if (g.flag & 0x7F85E000) continue;
                 gte_stsz4(&g.sz0, &g.sz1, &g.sz2, &g.sz3);
-                gte_stsxy(pk + 0x20);
-                p3 = AF(pk, s16, 0x20);
+                gte_stsxy(&pk.ft4->x3);
+                p3 = pk.ft4->x3;
                 if (p3 < xl) xl = p3; else if (p3 > xh) xh = p3;
                 if (xh < -160 || xl > 160) continue;
-                q3 = AF(pk, s16, 0x22);
+                q3 = pk.ft4->y3;
                 if (q3 < yl) yl = q3; else if (q3 > yh) yh = q3;
                 if (yh < -120 || yl > 120) continue;
                 za = g.sz2; if (za < g.sz3) za = g.sz3;
@@ -1210,27 +1209,27 @@ void DrawChunkedMesh(u8 *obj) {
                 if (zb < za) zb = za;
                 g.z = zb;
                 if (type == 3) g.z = zb + 0x20;
-                AF(pk, s32, 8) = tmp[0];
-                AF(pk, s32, 0x10) = tmp[1];
-                AF(pk, s32, 0x18) = tmp[2];
+                pk.ft4w->xy0 = tmp[0].w;
+                pk.ft4w->xy1 = tmp[1].w;
+                pk.ft4w->xy2 = tmp[2].w;
                 t = (u32 *)poly[0];
-                AF(pk, u32, 4) = t[0];
-                AF(pk, u32, 0xC) = t[1];
-                AF(pk, u32, 0x14) = t[2];
+                pk.ft4w->rgbc = t[0];
+                pk.ft4w->uv0clut = t[1];
+                pk.ft4w->uv1tpage = t[2];
                 tw = t[3];
-                AF(pk, u16, 0x1C) = tw;
+                pk.ft4w->uv2 = tw;
                 tw >>= 16;
-                AF(pk, u16, 0x24) = tw;
+                pk.ft4w->uv3 = tw;
                 otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                *(u32 *)pk = (*otp & 0xFFFFFF) | 0x9000000;
-                *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                pk += 0x28;
+                pk.ft4->tag = (*otp & 0xFFFFFF) | 0x9000000;
+                *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                pk.ft4++;
                 break;
             }
             }
         }
     }
-    g_PrimNext = pk;
+    g_PrimNext = pk.b;
 }
 
 void AngledHitBoxMain(StageActor *arg0) {
@@ -1261,14 +1260,13 @@ void DawnLightMain(StageActor *arg0) {
 }
 
 void DawnLightStart(StageActor *o) {
-    typedef struct { s32 a; s32 c4; s32 c8; s16 ang; s16 e; s32 pad10[2]; s32 t18; s32 done; s32 f20; } Fx24;
     s32 i;
-    Fx24 *p;
+    LightShaft *p;
 
     if (g_ClockHour == 7) {
         for (i = 0; i < 4; i++) {
-            p = &((Fx24 *) &D_sc05_017_801ECDB0)[i];
-            AF(p, s16, 0x16) = i;
+            p = &((LightShaft *) &D_sc05_017_801ECDB0)[i];
+            p->unk16 = i;
             DawnLightResetShaft((s32) p);
             if (i & 1) {
                 p->done = 1;
@@ -1279,19 +1277,19 @@ void DawnLightStart(StageActor *o) {
 }
 
 void DawnLightUpdate(StageActor *arg0) {
-    Fx24 *p;
+    LightShaft *p;
     s32 i;
     s32 j;
     s32 n;
     s32 c;
     s16 a;
-    u8 *w = (u8 *) &g_Work;
-    u8 *g = &g_Status;
+    Work *w = &g_Work;
+    GameStatus *g = &g_Status;
 
     if (g_ClockHour >= 9) {
         n = 0;
         for (j = 0; j < 4; j++) {
-            if (((Fx24 *) &D_sc05_017_801ECDB0)[j].done == 0) {
+            if (((LightShaft *) &D_sc05_017_801ECDB0)[j].done == 0) {
                 n++;
             }
         }
@@ -1301,11 +1299,11 @@ void DawnLightUpdate(StageActor *arg0) {
         }
     }
     for (i = 0; i < 4; i++) {
-        p = &((Fx24 *) &D_sc05_017_801ECDB0)[i];
+        p = &((LightShaft *) &D_sc05_017_801ECDB0)[i];
         if (p->done == 0) {
             a = p->ang;
-            if (a > 0x400 && p->t18 != 0) {
-                p->t18--;
+            if (a > 0x400 && p->unk18 != 0) {
+                p->unk18--;
             } else {
                 p->ang = a + 0xB;
             }
@@ -1314,20 +1312,20 @@ void DawnLightUpdate(StageActor *arg0) {
             }
             c = (rsin(p->ang) / 64) & 0xFF;
             c |= (c << 16) | (c << 8);
-            p->c4 = c;
+            p->unk04 = c;
             c = (rsin(p->ang) / 256) & 0xFF;
             c |= (c << 16) | (c << 8);
-            p->c8 = c;
-            if (!(AF(w, u16, 0xA3AA) & 1)) {
-                if (++p->e >= 0x40) {
-                    p->e = 0;
+            p->unk08 = c;
+            if (!(w->stageTick & 1)) {
+                if (++p->unk0E >= 0x40) {
+                    p->unk0E = 0;
                 }
             }
             if (p->ang == 0) {
                 p->done = 1;
-            } else if (p->ang >= 0x556 && p->f20 == 0) {
-                p->f20 = 1;
-                if (g[0x39] < 9) {
+            } else if (p->ang >= 0x556 && p->unk20 == 0) {
+                p->unk20 = 1;
+                if (g->clockHour < 9) {
                     DawnLightRestartFinished((s32) p);
                 }
             }
@@ -1337,54 +1335,54 @@ void DawnLightUpdate(StageActor *arg0) {
 }
 
 void DawnLightRestartFinished(s32 arg0) {
-    s32 *var_a0;
+    LightShaft *var_a0;
     s32 var_v1;
 
     var_v1 = 0;
     var_a0 = &D_sc05_017_801ECDB0;
 loop_1:
     var_v1 += 1;
-    if (AF(var_a0, s32, 0x1C) != 0) {
+    if (var_a0->done != 0) {
         DawnLightResetShaft((s32) var_a0);
         return;
     }
-    var_a0 = (s32 *)((u8 *)var_a0 + 0x24);
+    var_a0++;
     if (var_v1 >= 4) {
         return;
     }
     goto loop_1;
 }
 
-void DawnLightResetShaft(s32 arg0) {
+void DawnLightResetShaft(LightShaft *arg0) {
     s32 r;
 
-    AF(arg0, s32 *, 0) = (s32 *)&D_sc05_017_80190CB0;
-    AF(arg0, s32, 4) = 0;
-    AF(arg0, s32, 8) = 0;
-    AF(arg0, s16, 0xC) = 0;
-    AF(arg0, s16, 0xE) = 0;
-    AF(arg0, s16, 0x10) = 0;
+    arg0->unk00 = (s32 *)&D_sc05_017_80190CB0;
+    arg0->unk04 = 0;
+    arg0->unk08 = 0;
+    arg0->ang = 0;
+    arg0->unk0E = 0;
+    arg0->unk10 = 0;
     r = rand();
-    AF(arg0, s16, 0x12) = AF(arg0, s16, 0x16) * 80 + (s16)((r & 7) * 5 - 160) + (rand() & 0xF);
-    AF(arg0, s16, 0x14) = -((rand() & 0xF) * 2);
-    AF(arg0, s32, 0x1C) = 0;
-    AF(arg0, s32, 0x20) = 0;
-    AF(arg0, s32, 0x18) = (AF(arg0, u16, 0x16) & 2) * 30;
+    arg0->unk12 = arg0->unk16 * 80 + (s16)((r & 7) * 5 - 160) + (rand() & 0xF);
+    arg0->unk14 = -((rand() & 0xF) * 2);
+    arg0->done = 0;
+    arg0->unk20 = 0;
+    arg0->unk18 = ((u16)arg0->unk16 & 2) * 30;
 }
 
-void DawnLightDrawShaft(u8 *o) {
+void DawnLightDrawShaft(LightShaft *o) {
     Q q;
     Q *pq;
     XY *s;
     u16 dx, dy;
     s32 i;
     pq = &q;
-    s = AF(o, XY *, 0);
-    dx = AF(o, u16, 0x12);
-    dy = AF(o, u16, 0x14);
+    s = (XY *)o->unk00;
+    dx = (u16)o->unk12;
+    dy = (u16)o->unk14;
     pq->v[0].z = 3;
-    q.a = q.b = AF(o, s32, 4);
-    q.c = AF(o, s32, 8);
+    q.a = q.b = o->unk04;
+    q.c = o->unk08;
     q.d = 0;
     q.e = 0x50000000;
     for (i = 0; i < 3; i++) {
@@ -1417,10 +1415,10 @@ void CycleClutColors(void) {
     D_sc05_017_801ECE40 += 0x100;
 }
 
-s32 RoomEntryStep(SceneTask *arg0) {
+s32 RoomEntryStep(RoomTask *arg0) {
     StartPlayerAction((s32) RoomEntryActionMain, 0x01000000);
     StartFade(0);
-    arg0->unk15 = (u8) (arg0->unk15 + 1);
+    arg0->subStep = (u8) (arg0->subStep + 1);
     return 0;
 }
 
@@ -1428,12 +1426,12 @@ s32 RoomEntryStep_1(void) {
     return (FadeStep(0) & 0xFFFF) != 0;
 }
 
-s32 RoomTaskStartExitAction(SceneTask *arg0) {
+s32 RoomTaskStartExitAction(RoomTask *arg0) {
     StartPlayerAction((s32) RoomExitActionMain, 0x01000000);
     D_801270C0 = 2;
     g_PlayerFlags |= 0x04000000;
-    arg0->unk28 = 0xA;
-    arg0->unk15 = (u8) (arg0->unk15 + 1);
+    arg0->timer = 0xA;
+    arg0->subStep = (u8) (arg0->subStep + 1);
     return 0;
 }
 
@@ -1441,12 +1439,12 @@ extern s16 D_800B9A0A;
 extern s32 func_800D1D94();
 extern s32 CollidePath();
 
-s32 RoomExitStep_1_1(SceneTask *o) {
+s32 RoomExitStep_1_1(RoomTask *o) {
     s32 t;
     s16 s;
 
-    t = o->unk28 - 1;
-    o->unk28 = t;
+    t = o->timer - 1;
+    o->timer = t;
     if (t == -1) {
         func_800D1E28();
         s = D_800B9A0A;
@@ -1456,7 +1454,7 @@ s32 RoomExitStep_1_1(SceneTask *o) {
             PlaySoundId(0x1D, 0);
             func_800D0C48(1);
         }
-        o->unk15++;
+        o->subStep++;
     }
     return 0;
 }
@@ -1465,25 +1463,25 @@ void MapChangeFadeStep(void) {
     func_800D1EBC();
 }
 
-s32 RoomExitStep_2_1(SceneTask *arg0) {
+s32 RoomExitStep_2_1(RoomTask *arg0) {
     s32 temp_v0;
 
-    temp_v0 = arg0->unk28 - 1;
-    arg0->unk28 = temp_v0;
+    temp_v0 = arg0->timer - 1;
+    arg0->timer = temp_v0;
     if (temp_v0 == -1) {
         func_800D1E28();
-        arg0->unk15 = (u8) (arg0->unk15 + 1);
+        arg0->subStep = (u8) (arg0->subStep + 1);
     }
     return 0;
 }
 
-s32 RoomExitStep(SceneTask *arg0, s32 arg1) {
+s32 RoomExitStep(RoomTask *arg0, s32 arg1) {
     s32 temp_s1;
     s32 temp_v1;
 
     temp_s1 = GetProgress(arg0, arg1);
-    temp_v1 = arg0->unk28 - 1;
-    arg0->unk28 = temp_v1;
+    temp_v1 = arg0->timer - 1;
+    arg0->timer = temp_v1;
     if (temp_v1 == -1) {
         func_800D1E28();
         PlaySoundId(0x1C, 0);
@@ -1491,25 +1489,25 @@ s32 RoomExitStep(SceneTask *arg0, s32 arg1) {
         if (!(GetVar(0xCE) & 0xFF) && ((u32) (temp_s1 - 0x384) >= 0x6EU) && ((u32) (temp_s1 - 0x460) >= 0x32U)) {
             func_800D0C48(1);
         }
-        arg0->unk15 = (u8) (arg0->unk15 + 1);
+        arg0->subStep = (u8) (arg0->subStep + 1);
     }
     return 0;
 }
 
-void RoomEntryTask(SceneTask *arg0) {
-    D_sc05_017_80190D28[arg0->unk15]();
+void RoomEntryTask(RoomTask *arg0) {
+    D_sc05_017_80190D28[arg0->subStep]();
 }
 
-void RoomExitTask_1(SceneTask *arg0) {
-    D_sc05_017_80190D30[arg0->unk15]();
+void RoomExitTask_1(RoomTask *arg0) {
+    D_sc05_017_80190D30[arg0->subStep]();
 }
 
-void RoomExitTask_2(SceneTask *arg0) {
-    D_sc05_017_80190D3C[arg0->unk15]();
+void RoomExitTask_2(RoomTask *arg0) {
+    D_sc05_017_80190D3C[arg0->subStep]();
 }
 
-void RoomExitTask_3(SceneTask *arg0) {
-    D_sc05_017_80190D48[arg0->unk15]();
+void RoomExitTask_3(RoomTask *arg0) {
+    D_sc05_017_80190D48[arg0->subStep]();
 }
 
 void RoomStart(void) {
@@ -1715,7 +1713,7 @@ s32 PickByProgressDaytime(void) {
     return 0x10;
 }
 
-s32 RouteWalkerC12StartWalkOut(RouteWalkerC12Actor *arg0) {
+s32 RouteWalkerC12StartWalkOut(TimCh5Actor *arg0) {
     arg0->state = 2;
     PlaceObject(arg0, (s32) &D_sc05_017_80191160);
     ShowModel(arg0);
@@ -1724,7 +1722,7 @@ s32 RouteWalkerC12StartWalkOut(RouteWalkerC12Actor *arg0) {
     return StartPathWalk(arg0, (s32) &D_sc05_017_801B6354, 0, 0x60);
 }
 
-void RouteWalkerC12StartRoute(RouteWalkerC12Actor *arg0) {
+void RouteWalkerC12StartRoute(TimCh5Actor *arg0) {
     arg0->state = 3;
     ShowModel(arg0);
     SetScript(arg0, (s32) &D_sc05_017_801B9DB4);
@@ -1733,7 +1731,7 @@ void RouteWalkerC12StartRoute(RouteWalkerC12Actor *arg0) {
     ReleaseDoor(arg0, 0xC, 1);
 }
 
-s32 RouteWalkerC12StartWalkHome(RouteWalkerC12Actor *arg0) {
+s32 RouteWalkerC12StartWalkHome(TimCh5Actor *arg0) {
     arg0->state = 6;
     ShowModel(arg0);
     SetScript(arg0, (s32) &D_sc05_017_801B9DB4);
@@ -1741,7 +1739,7 @@ s32 RouteWalkerC12StartWalkHome(RouteWalkerC12Actor *arg0) {
     return StartPathWalk(arg0, (s32) &D_sc05_017_801B6354, 1, 0x60);
 }
 
-void RouteWalkerC12StandSpot(RouteWalkerC12Actor *o) {
+void RouteWalkerC12StandSpot(TimCh5Actor *o) {
     s32 r;
     s32 t;
 
@@ -1773,7 +1771,7 @@ void RouteWalkerC12StandSpot(RouteWalkerC12Actor *o) {
     }
 }
 
-s32 RouteWalkerC12StartLeaveSpot(RouteWalkerC12Actor *arg0) {
+s32 RouteWalkerC12StartLeaveSpot(TimCh5Actor *arg0) {
     arg0->state = 0xA;
     arg0->stateCount = 0;
     PlaceObject(arg0, (s32) &D_sc05_017_80191228);
@@ -1783,7 +1781,7 @@ s32 RouteWalkerC12StartLeaveSpot(RouteWalkerC12Actor *arg0) {
     return StartPathWalk(arg0, (s32) &D_sc05_017_801B6714, 1, 0x60);
 }
 
-void RouteWalkerC12HideAtSpot(RouteWalkerC12Actor *arg0) {
+void RouteWalkerC12HideAtSpot(TimCh5Actor *arg0) {
     arg0->state = 0xB;
     arg0->stateCount = 0;
     PlaceObject(arg0, (s32) &D_sc05_017_80191228);
@@ -1792,7 +1790,7 @@ void RouteWalkerC12HideAtSpot(RouteWalkerC12Actor *arg0) {
     NpcBodyBoxOff(arg0);
 }
 
-void RouteWalkerC12Init(RouteWalkerC12Actor *arg0) {
+void RouteWalkerC12Init(TimCh5Actor *arg0) {
     s32 temp_s0_2;
     s32 temp_s0;
     s32 var_v0;
@@ -1845,17 +1843,17 @@ void RouteWalkerC12Init(RouteWalkerC12Actor *arg0) {
     }
 }
 
-void RouteWalkerC12Tick(RouteWalkerC12Actor *arg0) {
+void RouteWalkerC12Tick(TimCh5Actor *arg0) {
     D_sc05_017_801912B8[arg0->state]();
 }
 
-void RouteWalkerC12Talk(RouteWalkerC12Actor *arg0) {
+void RouteWalkerC12Talk(TimCh5Actor *arg0) {
     arg0->state = 5;
     RunScript((s32) arg0, (s32) &D_sc05_017_801911C0);
     arg0->stateCount = 0;
 }
 
-void RouteWalkerC12PickMessages(RouteWalkerC12Actor *arg0) {
+void RouteWalkerC12PickMessages(TimCh5Actor *arg0) {
     arg0->workE4 = D_sc05_017_80191184[GetLateProgressBand(arg0)];
 }
 
@@ -1888,7 +1886,7 @@ s32 *RouteWalkerC12TalkCheck(StageActor *arg0) {
     return (s32 *) &CallActionHandler;
 }
 
-void RouteWalkerC12AtHome(RouteWalkerC12Actor *arg0) {
+void RouteWalkerC12AtHome(TimCh5Actor *arg0) {
     s32 var_v0;
 
     if (GetLateProgressBand(arg0) == 1) {
@@ -1901,14 +1899,14 @@ void RouteWalkerC12AtHome(RouteWalkerC12Actor *arg0) {
     }
 }
 
-void RouteWalkerC12WalkOut(RouteWalkerC12Actor *arg0) {
+void RouteWalkerC12WalkOut(TimCh5Actor *arg0) {
     ClaimDoor(arg0, 0xC, 1);
     if ((RequestDoorOpen(0xC) != 0) && (StepPathWalk(arg0) != 0)) {
         RouteWalkerC12StartRoute(arg0);
     }
 }
 
-void RouteWalkerC12Route(RouteWalkerC12Actor *arg0) {
+void RouteWalkerC12Route(TimCh5Actor *arg0) {
     s32 var_v0;
 
     if (StepPathWalk(arg0) != 0) {
@@ -1925,7 +1923,7 @@ void RouteWalkerC12Route(RouteWalkerC12Actor *arg0) {
     }
 }
 
-void RouteWalkerC12TalkEnd(RouteWalkerC12Actor *arg0) {
+void RouteWalkerC12TalkEnd(TimCh5Actor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 3;
@@ -1933,7 +1931,7 @@ void RouteWalkerC12TalkEnd(RouteWalkerC12Actor *arg0) {
     }
 }
 
-void RouteWalkerC12WalkHome(RouteWalkerC12Actor *arg0) {
+void RouteWalkerC12WalkHome(TimCh5Actor *arg0) {
     ClaimDoor(arg0, 0xC, 1);
     if ((RequestDoorOpen(0xC) != 0) && (StepPathWalk(arg0) != 0)) {
         arg0->state = 1;
@@ -1942,7 +1940,7 @@ void RouteWalkerC12WalkHome(RouteWalkerC12Actor *arg0) {
     }
 }
 
-void RouteWalkerC12WalkBackIn(RouteWalkerC12Actor *o) {
+void RouteWalkerC12WalkBackIn(TimCh5Actor *o) {
     switch (o->stateCount) {
     case 0:
         if (StepPathWalk() != 0) {
@@ -1965,7 +1963,7 @@ void SetFlag110(void) {
     SetFlag(0x110, 1);
 }
 
-void RouteWalkerC12WalkToSpot(RouteWalkerC12Actor *arg0) {
+void RouteWalkerC12WalkToSpot(TimCh5Actor *arg0) {
     s32 temp_s0;
     u16 temp_v1;
 
@@ -1993,7 +1991,7 @@ void RouteWalkerC12WalkToSpot(RouteWalkerC12Actor *arg0) {
     }
 }
 
-void RouteWalkerC12LeaveSpot(RouteWalkerC12Actor *arg0) {
+void RouteWalkerC12LeaveSpot(TimCh5Actor *arg0) {
     u16 temp_v1;
 
     temp_v1 = arg0->stateCount;
@@ -2013,7 +2011,7 @@ void RouteWalkerC12LeaveSpot(RouteWalkerC12Actor *arg0) {
     }
 }
 
-void RouteWalkerC12HiddenAtSpot(RouteWalkerC12Actor *arg0) {
+void RouteWalkerC12HiddenAtSpot(TimCh5Actor *arg0) {
     if (IsClockBetween(0xA, 0xF, 0x12, 0) != 0) {
         arg0->state = 8;
         arg0->stateCount = 0;
@@ -2423,7 +2421,7 @@ void NpcPairWalkTalkEnd(NpcPairActor *arg0) {
     }
 }
 
-s32 PostNpcEnterGoToPost_A3(PostNpcActor *arg0) {
+s32 PostNpcEnterGoToPost_A3(FarmerGrangeActor *arg0) {
     arg0->state = 2;
     ShowModel(arg0);
     SetScript(arg0, (s32) &D_sc05_017_801B9964);
@@ -2434,7 +2432,7 @@ s32 PostNpcEnterGoToPost_A3(PostNpcActor *arg0) {
     return D_sc05_017_801D5210;
 }
 
-s32 PostNpcEnterAtPost_A3(PostNpcActor *arg0) {
+s32 PostNpcEnterAtPost_A3(FarmerGrangeActor *arg0) {
     arg0->state = 3;
     PlaceObject(arg0, (s32) &D_sc05_017_80191434);
     ShowModel(arg0);
@@ -2444,7 +2442,7 @@ s32 PostNpcEnterAtPost_A3(PostNpcActor *arg0) {
     return D_sc05_017_801D5210;
 }
 
-s32 PostNpcEnterLeavePost_A3(PostNpcActor *arg0) {
+s32 PostNpcEnterLeavePost_A3(FarmerGrangeActor *arg0) {
     arg0->state = 6;
     ShowModel(arg0);
     SetScript(arg0, (s32) &D_sc05_017_801B9964);
@@ -2453,12 +2451,12 @@ s32 PostNpcEnterLeavePost_A3(PostNpcActor *arg0) {
     return StartPathWalk(arg0, (s32) &D_sc05_017_801B63D4, 1, 0x80);
 }
 
-s32 PostNpcEnterHomeAfternoon_A3(PostNpcActor *arg0) {
+s32 PostNpcEnterHomeAfternoon_A3(FarmerGrangeActor *arg0) {
     arg0->state = 7;
     VillagerHideAt(arg0, (s32) &D_sc05_017_8019142C);
 }
 
-void PostVisitorStartVisit(PostNpcActor *arg0) {
+void PostVisitorStartVisit(FarmerGrangeActor *arg0) {
     if (GetLateProgressBand(arg0) == 1) {
         arg0->state = 1;
         VillagerHideAt(arg0, (s32) &D_sc05_017_8019142C);
@@ -2472,12 +2470,12 @@ void PostVisitorStartVisit(PostNpcActor *arg0) {
     AF(arg0, s16, 0x34) = 0;
 }
 
-s32 PostNpcEnterInDoorD_A3(PostNpcActor *arg0) {
+s32 PostNpcEnterInDoorD_A3(FarmerGrangeActor *arg0) {
     arg0->state = 9;
     VillagerHideAt(arg0, (s32) &D_sc05_017_8019142C);
 }
 
-void PostNpcEnterReturnFromDoorD_A3(PostNpcActor *arg0) {
+void PostNpcEnterReturnFromDoorD_A3(FarmerGrangeActor *arg0) {
     arg0->state = 0xA;
     ShowModel(arg0);
     SetScript(arg0, (s32) &D_sc05_017_801B9964);
@@ -2485,7 +2483,7 @@ void PostNpcEnterReturnFromDoorD_A3(PostNpcActor *arg0) {
     arg0->stateCount = 0;
 }
 
-void PostNpcReturnFromDoorD_A3(PostNpcActor *o) {
+void PostNpcReturnFromDoorD_A3(FarmerGrangeActor *o) {
     switch (o->stateCount) {
     case 0:
         if (RequestDoorOpen(0xD) != 0) {
@@ -2522,7 +2520,7 @@ void PostNpcReturnFromDoorD_A3(PostNpcActor *o) {
     }
 }
 
-void PostVisitorInit(PostNpcActor *o) {
+void PostVisitorInit(FarmerGrangeActor *o) {
     s32 v;
 
     if (VillagerAllocModel(o, &D_sc05_017_8019143C) != 0) {
@@ -2555,11 +2553,11 @@ void PostVisitorInit(PostNpcActor *o) {
     }
 }
 
-void PostNpcMain_A3(PostNpcActor *arg0) {
+void PostNpcMain_A3(FarmerGrangeActor *arg0) {
     D_sc05_017_80191504[arg0->state]();
 }
 
-void PostNpcTalkStart_A3(PostNpcActor *arg0, s32 arg1, s32 arg2) {
+void PostNpcTalkStart_A3(FarmerGrangeActor *arg0, s32 arg1, s32 arg2) {
     arg0->state = 5;
     PlaceObject((s32) arg0, (s32) &D_sc05_017_80191434, arg2);
     ShowModel((s32) arg0);
@@ -2567,11 +2565,11 @@ void PostNpcTalkStart_A3(PostNpcActor *arg0, s32 arg1, s32 arg2) {
     RunScript((s32) arg0, (s32) &D_sc05_017_80191494);
 }
 
-void PostNpcTalkCall(PostNpcActor *arg0) {
+void PostNpcTalkCall(FarmerGrangeActor *arg0) {
     arg0->workE4 = D_sc05_017_80191450[GetLateProgressBand(arg0)];
 }
 
-s32 PostNpcTalkTest(PostNpcActor *arg0) {
+s32 PostNpcTalkTest(FarmerGrangeActor *arg0) {
     return GetLateProgressBand(arg0) != 1;
 }
 
@@ -2587,7 +2585,7 @@ s32 *PostNpcTalk_A3(StageActor *arg0) {
     return (s32 *) &CallActionHandler;
 }
 
-void PostNpcHomeNight_A3(PostNpcActor *arg0) {
+void PostNpcHomeNight_A3(FarmerGrangeActor *arg0) {
     s32 v;
 
     if (GetLateProgressBand(arg0) == 1) {
@@ -2600,7 +2598,7 @@ void PostNpcHomeNight_A3(PostNpcActor *arg0) {
     }
 }
 
-void PostNpcGoToPost_A3(PostNpcActor *arg0, s32 arg1, s32 arg2) {
+void PostNpcGoToPost_A3(FarmerGrangeActor *arg0, s32 arg1, s32 arg2) {
     if (arg0->stateCount == 0) {
         if ((RequestDoorOpen(3, arg1, arg2) != 0) && (StepPathWalk((s32) arg0) != 0)) {
             StartPathWalk((s32) arg0, (s32) &D_sc05_017_801B63D4, 0, 0x80);
@@ -2611,13 +2609,13 @@ void PostNpcGoToPost_A3(PostNpcActor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void PostNpcAtPost_A3(PostNpcActor *arg0) {
+void PostNpcAtPost_A3(FarmerGrangeActor *arg0) {
     if (IsHourBetween(9, 0xF) == 0) {
         PostNpcEnterLeavePost_A3(arg0);
     }
 }
 
-void PostNpcTalkEnd_A3(PostNpcActor *arg0) {
+void PostNpcTalkEnd_A3(FarmerGrangeActor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 3;
@@ -2629,7 +2627,7 @@ void PostNpcTalkEnd_A3(PostNpcActor *arg0) {
     }
 }
 
-void PostNpcLeavePost_A3(PostNpcActor *arg0, s32 arg1, s32 arg2) {
+void PostNpcLeavePost_A3(FarmerGrangeActor *arg0, s32 arg1, s32 arg2) {
     if (arg0->stateCount == 0) {
         if (StepPathWalk((s32) arg0) != 0) {
             StartPathWalk((s32) arg0, (s32) &D_sc05_017_801B63C8, 1, 0x80);
@@ -2640,13 +2638,13 @@ void PostNpcLeavePost_A3(PostNpcActor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void PostNpcHomeAfternoon_A3(PostNpcActor *arg0) {
+void PostNpcHomeAfternoon_A3(FarmerGrangeActor *arg0) {
     if (IsHourBetween(0xF, 0x11) == 0) {
         PostVisitorStartVisit(arg0);
     }
 }
 
-void PostNpcVisitDoorD_A3(PostNpcActor *arg0) {
+void PostNpcVisitDoorD_A3(FarmerGrangeActor *arg0) {
     switch (arg0->stateCount) {
     case 0:
         if (RequestDoorOpen(3) != 0) {
@@ -2681,7 +2679,7 @@ void PostNpcVisitDoorD_A3(PostNpcActor *arg0) {
     }
 }
 
-void PostNpcInDoorD_A3(PostNpcActor *arg0) {
+void PostNpcInDoorD_A3(FarmerGrangeActor *arg0) {
     if (IsHourBetween(0x11, 0x12) == 0) {
         PostNpcEnterReturnFromDoorD_A3(arg0);
     }
@@ -3038,7 +3036,7 @@ void NpcPairWalkTalkEnd_A4(NpcPairActor *arg0) {
     }
 }
 
-s32 NpcDaytimeOutEnterWalkOut(NpcDaytimeOutActor *arg0) {
+s32 NpcDaytimeOutEnterWalkOut(FarmerLacterActor *arg0) {
     arg0->state = 2;
     PlaceObject(arg0, (s32) &D_sc05_017_801918AC);
     ShowModel(arg0);
@@ -3048,7 +3046,7 @@ s32 NpcDaytimeOutEnterWalkOut(NpcDaytimeOutActor *arg0) {
     return StartPathWalk(arg0, (s32) &D_sc05_017_801B649C, 0, 0x60);
 }
 
-void NpcDaytimeOutEnterStand(NpcDaytimeOutActor *arg0) {
+void NpcDaytimeOutEnterStand(FarmerLacterActor *arg0) {
     arg0->state = 3;
     PlaceObject(arg0, (s32) &D_sc05_017_801918B4);
     ShowModel(arg0);
@@ -3056,7 +3054,7 @@ void NpcDaytimeOutEnterStand(NpcDaytimeOutActor *arg0) {
     SetNpcHitBox(arg0);
 }
 
-s32 NpcDaytimeOutEnterWalkIn(NpcDaytimeOutActor *arg0) {
+s32 NpcDaytimeOutEnterWalkIn(FarmerLacterActor *arg0) {
     arg0->state = 6;
     PlaceObject(arg0, (s32) &D_sc05_017_801918B4);
     ShowModel(arg0);
@@ -3066,11 +3064,11 @@ s32 NpcDaytimeOutEnterWalkIn(NpcDaytimeOutActor *arg0) {
     return StartPathWalk(arg0, (s32) &D_sc05_017_801B64A8, 1, 0x60);
 }
 
-void NpcDaytimeOutMain(NpcDaytimeOutActor *arg0) {
+void NpcDaytimeOutMain(FarmerLacterActor *arg0) {
     D_sc05_017_80191990[arg0->state]();
 }
 
-void NpcDaytimeOutTalk(NpcDaytimeOutActor *arg0, s32 arg1, s32 arg2) {
+void NpcDaytimeOutTalk(FarmerLacterActor *arg0, s32 arg1, s32 arg2) {
     arg0->state = 5;
     PlaceObject((s32) arg0, (s32) &D_sc05_017_801918B4, arg2);
     ShowModel((s32) arg0);
@@ -3078,11 +3076,11 @@ void NpcDaytimeOutTalk(NpcDaytimeOutActor *arg0, s32 arg1, s32 arg2) {
     RunScript((s32) arg0, (s32) &D_sc05_017_80191910);
 }
 
-void NpcDaytimeOutTalkCall(NpcDaytimeOutActor *arg0) {
+void NpcDaytimeOutTalkCall(FarmerLacterActor *arg0) {
     AF(arg0, s32 *, 0xE4) = &D_sc05_017_801E6CDC;
 }
 
-s32 ScriptOnceFlag113(NpcDaytimeOutActor *arg0, s32 arg1) {
+s32 ScriptOnceFlag113(FarmerLacterActor *arg0, s32 arg1) {
     if (!(GetFlag(0x113, arg1) & 0xFF)) {
         SetFlag(0x113, 1);
         return 1;
@@ -3090,13 +3088,13 @@ s32 ScriptOnceFlag113(NpcDaytimeOutActor *arg0, s32 arg1) {
     return 0;
 }
 
-void NpcDaytimeOutWaitMorning(NpcDaytimeOutActor *arg0) {
+void NpcDaytimeOutWaitMorning(FarmerLacterActor *arg0) {
     if (IsHourBetween(7, 0xE) != 0) {
         NpcDaytimeOutEnterWalkOut(arg0);
     }
 }
 
-void NpcDaytimeOutWalkOut(NpcDaytimeOutActor *arg0) {
+void NpcDaytimeOutWalkOut(FarmerLacterActor *arg0) {
     if (arg0->stateCount == 0) {
         if ((RequestDoorOpen(2) != 0) && (StepPathWalk((s32) arg0) != 0)) {
             arg0->stateCount = 1U;
@@ -3108,13 +3106,13 @@ void NpcDaytimeOutWalkOut(NpcDaytimeOutActor *arg0) {
     }
 }
 
-void NpcDaytimeOutStand(NpcDaytimeOutActor *arg0) {
+void NpcDaytimeOutStand(FarmerLacterActor *arg0) {
     if (IsHourBetween(7, 0xE) == 0) {
         NpcDaytimeOutEnterWalkIn(arg0);
     }
 }
 
-void NpcDaytimeOutTalkEnd(NpcDaytimeOutActor *arg0) {
+void NpcDaytimeOutTalkEnd(FarmerLacterActor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 3;
@@ -3125,7 +3123,7 @@ void NpcDaytimeOutTalkEnd(NpcDaytimeOutActor *arg0) {
     }
 }
 
-void NpcDaytimeOutWalkIn(NpcDaytimeOutActor *arg0, s32 arg1, s32 arg2) {
+void NpcDaytimeOutWalkIn(FarmerLacterActor *arg0, s32 arg1, s32 arg2) {
     if (arg0->stateCount == 0) {
         if (StepPathWalk((s32) arg0) != 0) {
             arg0->stateCount = 1U;
@@ -3137,7 +3135,7 @@ void NpcDaytimeOutWalkIn(NpcDaytimeOutActor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void NpcDaytimeOutInit(NpcDaytimeOutActor *arg0) {
+void NpcDaytimeOutInit(FarmerLacterActor *arg0) {
     if (GetLateProgressBand(arg0) != 0) {
         RejectSpawn(arg0);
         return;
@@ -3216,9 +3214,9 @@ void GiveItem28SetFlag124(void) {
 
 void DoorTalkerTalkCall_1(void) {
     if (GetLateProgressBand() > 0) {
-        AF(D_sc05_017_801ED90C, s32, 4) = 0x10;
+        D_sc05_017_801ED90C[1] = 0x10;
     } else {
-        AF(D_sc05_017_801ED90C, s32, 4) = 0x11;
+        D_sc05_017_801ED90C[1] = 0x11;
     }
 }
 
@@ -3284,7 +3282,7 @@ s32 *DoorTalkerTalkCheck(StageActor *arg0) {
     return (s32 *) &CallActionHandler;
 }
 
-s32 RouteWalkerStartWalkOut(RouteWalkerActor *arg0) {
+s32 RouteWalkerStartWalkOut(MintCh5Actor *arg0) {
     arg0->state = 2;
     PlaceObject(arg0, (s32) &D_sc05_017_80191AB8);
     ShowModel(arg0);
@@ -3293,7 +3291,7 @@ s32 RouteWalkerStartWalkOut(RouteWalkerActor *arg0) {
     return StartPathWalk(arg0, (s32) &D_sc05_017_801B6564, 0, 0x60);
 }
 
-s32 RouteWalkerStartRoute(RouteWalkerActor *arg0) {
+s32 RouteWalkerStartRoute(MintCh5Actor *arg0) {
     arg0->state = 3;
     ShowModel(arg0);
     SetScript(arg0, (s32) &D_sc05_017_801B9C0C);
@@ -3301,7 +3299,7 @@ s32 RouteWalkerStartRoute(RouteWalkerActor *arg0) {
     return StartPathWalk(arg0, (s32) &D_sc05_017_801B6578, 0, 0x40);
 }
 
-s32 RouteWalkerStartWalkHome(RouteWalkerActor *arg0) {
+s32 RouteWalkerStartWalkHome(MintCh5Actor *arg0) {
     arg0->state = 6;
     ShowModel(arg0);
     SetScript(arg0, (s32) &D_sc05_017_801B9C0C);
@@ -3309,7 +3307,7 @@ s32 RouteWalkerStartWalkHome(RouteWalkerActor *arg0) {
     return StartPathWalk(arg0, (s32) &D_sc05_017_801B6564, 1, 0x60);
 }
 
-s32 RouteWalkerStartLeaveSpot(RouteWalkerActor *arg0) {
+s32 RouteWalkerStartLeaveSpot(MintCh5Actor *arg0) {
     arg0->state = 9;
     arg0->stateCount = 0;
     PlaceObject(arg0, (s32) &D_sc05_017_80191B90);
@@ -3319,7 +3317,7 @@ s32 RouteWalkerStartLeaveSpot(RouteWalkerActor *arg0) {
     return StartPathWalk(arg0, (s32) &D_sc05_017_801B6790, 1, 0x60);
 }
 
-void RouteWalkerHideAtSpot(RouteWalkerActor *arg0) {
+void RouteWalkerHideAtSpot(MintCh5Actor *arg0) {
     arg0->state = 0xA;
     arg0->stateCount = 0;
     PlaceObject(arg0, (s32) &D_sc05_017_80191B90);
@@ -3328,7 +3326,7 @@ void RouteWalkerHideAtSpot(RouteWalkerActor *arg0) {
     NpcBodyBoxOff(arg0);
 }
 
-void RouteWalkerInit(RouteWalkerActor *arg0) {
+void RouteWalkerInit(MintCh5Actor *arg0) {
     s32 temp_s1;
 
     GetLateProgressBand(arg0);
@@ -3376,16 +3374,16 @@ block_9:
     }
 }
 
-void RouteWalkerTick(RouteWalkerActor *arg0) {
+void RouteWalkerTick(MintCh5Actor *arg0) {
     D_sc05_017_80191C18[arg0->state]();
 }
 
-void RouteWalkerTalk(RouteWalkerActor *arg0) {
+void RouteWalkerTalk(MintCh5Actor *arg0) {
     arg0->state = 5;
     RunScript((s32) arg0, (s32) &D_sc05_017_80191B18);
 }
 
-void RouteWalkerTalkCall(RouteWalkerActor *arg0) {
+void RouteWalkerTalkCall(MintCh5Actor *arg0) {
     arg0->workE4 = D_sc05_017_80191ADC[GetLateProgressBand(arg0)];
 }
 
@@ -3418,19 +3416,19 @@ s32 *RouteWalkerTalkCheck(StageActor *o) {
     return (s32 *) &CallActionHandler;
 }
 
-void RouteWalkerAtHome(RouteWalkerActor *arg0) {
+void RouteWalkerAtHome(MintCh5Actor *arg0) {
     if (IsHourBetween(9, 0x11) != 0) {
         RouteWalkerStartWalkOut(arg0);
     }
 }
 
-void RouteWalkerWalkOut(RouteWalkerActor *arg0) {
+void RouteWalkerWalkOut(MintCh5Actor *arg0) {
     if (StepPathWalk() != 0) {
         RouteWalkerStartRoute(arg0);
     }
 }
 
-void RouteWalkerRoute(RouteWalkerActor *arg0) {
+void RouteWalkerRoute(MintCh5Actor *arg0) {
     if (StepPathWalk(arg0) != 0) {
         if (IsHourBetween(9, 0x11) == 0) {
             RouteWalkerStartWalkHome(arg0);
@@ -3440,7 +3438,7 @@ void RouteWalkerRoute(RouteWalkerActor *arg0) {
     }
 }
 
-void RouteWalkerTalkEnd(RouteWalkerActor *arg0) {
+void RouteWalkerTalkEnd(MintCh5Actor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 3;
@@ -3448,7 +3446,7 @@ void RouteWalkerTalkEnd(RouteWalkerActor *arg0) {
     }
 }
 
-void RouteWalkerWalkHome(RouteWalkerActor *arg0) {
+void RouteWalkerWalkHome(MintCh5Actor *arg0) {
     if (StepPathWalk(arg0) != 0) {
         arg0->state = 1;
         VillagerHideAt(arg0, (s32) &D_sc05_017_80191AB8);
@@ -3459,7 +3457,7 @@ void SetFlag115(void) {
     SetFlag(0x115, 1);
 }
 
-void RouteWalkerStandSpot(RouteWalkerActor *o) {
+void RouteWalkerStandSpot(MintCh5Actor *o) {
     s32 r;
 
     switch (o->stateCount) {
@@ -3488,7 +3486,7 @@ void RouteWalkerStandSpot(RouteWalkerActor *o) {
     }
 }
 
-void RouteWalkerWalkToSpot(RouteWalkerActor *arg0) {
+void RouteWalkerWalkToSpot(MintCh5Actor *arg0) {
     u16 temp_v1;
 
     temp_v1 = arg0->stateCount;
@@ -3513,7 +3511,7 @@ void RouteWalkerWalkToSpot(RouteWalkerActor *arg0) {
     }
 }
 
-void RouteWalkerLeaveSpot(RouteWalkerActor *arg0) {
+void RouteWalkerLeaveSpot(MintCh5Actor *arg0) {
     u16 temp_v1;
 
     temp_v1 = arg0->stateCount;
@@ -3533,7 +3531,7 @@ void RouteWalkerLeaveSpot(RouteWalkerActor *arg0) {
     }
 }
 
-void RouteWalkerHiddenAtSpot(RouteWalkerActor *arg0) {
+void RouteWalkerHiddenAtSpot(MintCh5Actor *arg0) {
     if (IsClockBetween(0xA, 0xF, 0x12, 0) != 0) {
         arg0->state = 7;
         arg0->stateCount = 0;
@@ -3545,12 +3543,12 @@ void RouteWalkerHiddenAtSpot(RouteWalkerActor *arg0) {
     }
 }
 
-s32 NpcLoopWalkEnterHidden(NpcLoopWalkActor *arg0) {
+s32 NpcLoopWalkEnterHidden(FarmerMcRiceActor *arg0) {
     arg0->state = 1;
     VillagerHideAt(arg0, (s32) &D_sc05_017_80191C44);
 }
 
-void NpcLoopWalkEnterLoopA(NpcLoopWalkActor *arg0) {
+void NpcLoopWalkEnterLoopA(FarmerMcRiceActor *arg0) {
     arg0->state = 2;
     ShowModel(arg0);
     SetScript(arg0, (s32) &D_sc05_017_801B9964);
@@ -3558,7 +3556,7 @@ void NpcLoopWalkEnterLoopA(NpcLoopWalkActor *arg0) {
     arg0->stateCount = 0;
 }
 
-void NpcLoopWalkA(NpcLoopWalkActor *o) {
+void NpcLoopWalkA(FarmerMcRiceActor *o) {
     switch (o->stateCount) {
     case 0:
         if (RequestDoorOpen(4) != 0) {
@@ -3595,7 +3593,7 @@ void NpcLoopWalkA(NpcLoopWalkActor *o) {
     }
 }
 
-void NpcLoopWalkEnterLoopB(NpcLoopWalkActor *arg0) {
+void NpcLoopWalkEnterLoopB(FarmerMcRiceActor *arg0) {
     arg0->state = 9;
     arg0->stateCount = 0;
     ShowModel(arg0);
@@ -3603,7 +3601,7 @@ void NpcLoopWalkEnterLoopB(NpcLoopWalkActor *arg0) {
     SetNpcHitBox(arg0);
 }
 
-void NpcLoopWalkB(NpcLoopWalkActor *o) {
+void NpcLoopWalkB(FarmerMcRiceActor *o) {
     switch (o->stateCount) {
     case 0:
         if (RequestDoorOpen(4) != 0) {
@@ -3640,23 +3638,23 @@ void NpcLoopWalkB(NpcLoopWalkActor *o) {
     }
 }
 
-void NpcLoopWalkMain(NpcLoopWalkActor *arg0) {
+void NpcLoopWalkMain(FarmerMcRiceActor *arg0) {
     D_sc05_017_80191E84[arg0->state]();
 }
 
-void NpcLoopWalkDoorTalkCall(NpcLoopWalkActor *arg0) {
+void NpcLoopWalkDoorTalkCall(FarmerMcRiceActor *arg0) {
     arg0->workE4 = D_sc05_017_80191C68[GetLateProgressBand(arg0)];
 }
 
-void NpcLoopWalkLoopATalkCall(NpcLoopWalkActor *arg0) {
+void NpcLoopWalkLoopATalkCall(FarmerMcRiceActor *arg0) {
     arg0->workE4 = D_sc05_017_80191C68[GetLateProgressBand(arg0)];
 }
 
-void NpcLoopWalkLoopBTalkCall(NpcLoopWalkActor *arg0) {
+void NpcLoopWalkLoopBTalkCall(FarmerMcRiceActor *arg0) {
     arg0->workE4 = D_sc05_017_80191C68[GetLateProgressBand(arg0)];
 }
 
-s32 ScriptOnceFlag116(NpcLoopWalkActor *arg0, s32 arg1) {
+s32 ScriptOnceFlag116(FarmerMcRiceActor *arg0, s32 arg1) {
     if (!(GetFlag(0x116, arg1) & 0xFF)) {
         SetFlag(0x116, 1);
         return 1;
@@ -3664,42 +3662,42 @@ s32 ScriptOnceFlag116(NpcLoopWalkActor *arg0, s32 arg1) {
     return 0;
 }
 
-s32 IsLateProgressBand1_1(NpcLoopWalkActor *arg0) {
+s32 IsLateProgressBand1_1(FarmerMcRiceActor *arg0) {
     return GetLateProgressBand(arg0) == 1;
 }
 
-void NpcLoopWalkDayDoorTalk(NpcLoopWalkActor *arg0) {
+void NpcLoopWalkDayDoorTalk(FarmerMcRiceActor *arg0) {
     arg0->state = 8;
     arg0->stateCount = 0;
     RunScript((s32) arg0, (s32) &D_sc05_017_80191CF4);
 }
 
-void NpcLoopWalkEveningDoorTalk(NpcLoopWalkActor *arg0) {
+void NpcLoopWalkEveningDoorTalk(FarmerMcRiceActor *arg0) {
     arg0->state = 0xE;
     arg0->stateCount = 0;
     RunScript((s32) arg0, (s32) &D_sc05_017_80191D4C);
 }
 
-void NpcLoopWalkLoopATalk(NpcLoopWalkActor *arg0) {
+void NpcLoopWalkLoopATalk(FarmerMcRiceActor *arg0) {
     arg0->state = 4;
     arg0->stateCount = 0;
     RunScript((s32) arg0, (s32) &D_sc05_017_80191D6C);
 }
 
-void NpcLoopWalkLoopBTalk(NpcLoopWalkActor *arg0) {
+void NpcLoopWalkLoopBTalk(FarmerMcRiceActor *arg0) {
     arg0->state = 0xB;
     arg0->stateCount = 0;
     RunScript((s32) arg0, (s32) &D_sc05_017_80191E04);
 }
 
-void NpcLoopWalkWaitAfternoon(NpcLoopWalkActor *arg0) {
+void NpcLoopWalkWaitAfternoon(FarmerMcRiceActor *arg0) {
     arg0->ext0->step = 2;
     if (IsHourBetween(7, 0x10) == 0) {
         NpcLoopWalkEnterLoopB((s32) arg0);
     }
 }
 
-void NpcLoopWalkDayDoorTalkEnd(NpcLoopWalkActor *arg0) {
+void NpcLoopWalkDayDoorTalkEnd(FarmerMcRiceActor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 6;
@@ -3707,14 +3705,14 @@ void NpcLoopWalkDayDoorTalkEnd(NpcLoopWalkActor *arg0) {
     }
 }
 
-void NpcLoopWalkWaitNight(NpcLoopWalkActor *arg0) {
+void NpcLoopWalkWaitNight(FarmerMcRiceActor *arg0) {
     arg0->ext0->step = 2;
     if (IsHourBetween(0x10, 0x14) == 0) {
         NpcLoopWalkEnterHidden((s32) arg0);
     }
 }
 
-void NpcLoopWalkEveningDoorTalkEnd(NpcLoopWalkActor *arg0) {
+void NpcLoopWalkEveningDoorTalkEnd(FarmerMcRiceActor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 0xC;
@@ -3722,14 +3720,14 @@ void NpcLoopWalkEveningDoorTalkEnd(NpcLoopWalkActor *arg0) {
     }
 }
 
-void NpcLoopWalkWaitDawn(NpcLoopWalkActor *arg0) {
+void NpcLoopWalkWaitDawn(FarmerMcRiceActor *arg0) {
     arg0->ext0->step = 2;
     if (IsHourBetween(6, 0x14) != 0) {
         NpcLoopWalkEnterLoopA((s32) arg0);
     }
 }
 
-void NpcLoopWalkWaitPastSix(NpcLoopWalkActor *arg0) {
+void NpcLoopWalkWaitPastSix(FarmerMcRiceActor *arg0) {
     arg0->ext0->step = 2;
     if (IsHourBetween(6, 7) == 0) {
         arg0->state = 6;
@@ -3737,7 +3735,7 @@ void NpcLoopWalkWaitPastSix(NpcLoopWalkActor *arg0) {
     }
 }
 
-void NpcLoopWalkLoopATalkEnd(NpcLoopWalkActor *arg0) {
+void NpcLoopWalkLoopATalkEnd(FarmerMcRiceActor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 2;
@@ -3746,7 +3744,7 @@ void NpcLoopWalkLoopATalkEnd(NpcLoopWalkActor *arg0) {
     }
 }
 
-void NpcLoopWalkLoopBTalkEnd(NpcLoopWalkActor *arg0) {
+void NpcLoopWalkLoopBTalkEnd(FarmerMcRiceActor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 9;
@@ -3755,7 +3753,7 @@ void NpcLoopWalkLoopBTalkEnd(NpcLoopWalkActor *arg0) {
     }
 }
 
-void NpcLoopWalkInit(NpcLoopWalkActor *arg0) {
+void NpcLoopWalkInit(FarmerMcRiceActor *arg0) {
     if (VillagerAllocModel(arg0, (s32) &D_sc05_017_80191C54) != 0) {
         if (IsHourBetween(6, 7) != 0) {
             arg0->state = 5;
@@ -3832,7 +3830,7 @@ s32 *PostWorkerTalkCheck(StageActor *o) {
     return NULL;
 }
 
-s32 PostWorkerStartWalkOut(PostWorkerActor *arg0) {
+s32 PostWorkerStartWalkOut(WidCh5Actor *arg0) {
     arg0->state = 5;
     arg0->stateCount = 0;
     ShowModel(arg0);
@@ -3841,7 +3839,7 @@ s32 PostWorkerStartWalkOut(PostWorkerActor *arg0) {
     return StartPathWalk(arg0, (s32) &D_sc05_017_801B6800, 0, 0x60);
 }
 
-void PostWorkerPlaceAtPost(PostWorkerActor *arg0) {
+void PostWorkerPlaceAtPost(WidCh5Actor *arg0) {
     arg0->state = 8;
     PlaceObject(arg0, (s32) &D_sc05_017_80191EC8);
     ShowModel(arg0);
@@ -3849,42 +3847,42 @@ void PostWorkerPlaceAtPost(PostWorkerActor *arg0) {
     SetNpcHitBox(arg0);
 }
 
-void PostWorkerTick(PostWorkerActor *arg0) {
+void PostWorkerTick(WidCh5Actor *arg0) {
     D_sc05_017_80191F98[arg0->state]();
 }
 
-void PostWorkerDoorTalk(PostWorkerActor *arg0) {
+void PostWorkerDoorTalk(WidCh5Actor *arg0) {
     arg0->state = 4;
     RunScript((s32) arg0, (s32) &D_sc05_017_80191F38);
 }
 
-void PostWorkerWalkOutTalk(PostWorkerActor *arg0) {
+void PostWorkerWalkOutTalk(WidCh5Actor *arg0) {
     arg0->state = 7;
     RunScript((s32) arg0, (s32) &D_sc05_017_80191F70);
 }
 
-void PostWorkerWalkHomeTalk(PostWorkerActor *arg0) {
+void PostWorkerWalkHomeTalk(WidCh5Actor *arg0) {
     arg0->state = 0xD;
     RunScript((s32) arg0, (s32) &D_sc05_017_80191F70);
 }
 
-void PostWorkerPostTalk(PostWorkerActor *arg0) {
+void PostWorkerPostTalk(WidCh5Actor *arg0) {
     arg0->state = 0xA;
     RunScript((s32) arg0, (s32) &D_sc05_017_80191F70);
 }
 
-void PostWorkerDoorTalkCall(PostWorkerActor *arg0) {
-    AF(D_sc05_017_801ED90C, s32, 4) = D_sc05_017_80191F24[GetLateProgressBand(arg0)];
+void PostWorkerDoorTalkCall(WidCh5Actor *arg0) {
+    D_sc05_017_801ED90C[1] = D_sc05_017_80191F24[GetLateProgressBand(arg0)];
 }
 
-void PostWorkerAtHome(PostWorkerActor *arg0) {
+void PostWorkerAtHome(WidCh5Actor *arg0) {
     arg0->ext0->step = 2;
     if (IsClockBetween(0xB, 0, 0x17, 0) != 0) {
         PostWorkerStartWalkOut((s32) arg0);
     }
 }
 
-void PostWorkerIndoors(PostWorkerActor *arg0) {
+void PostWorkerIndoors(WidCh5Actor *arg0) {
     arg0->ext0->step = 2;
     if (IsClockBetween(0xE, 0xF, 0x17, 0) == 0) {
         arg0->state = 1;
@@ -3892,7 +3890,7 @@ void PostWorkerIndoors(PostWorkerActor *arg0) {
     }
 }
 
-void PostWorkerWalkOut(PostWorkerActor *arg0, s32 arg1, s32 arg2) {
+void PostWorkerWalkOut(WidCh5Actor *arg0, s32 arg1, s32 arg2) {
     u16 temp_v1;
 
     temp_v1 = arg0->stateCount;
@@ -3913,7 +3911,7 @@ void PostWorkerWalkOut(PostWorkerActor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void PostWorkerWalkHome(PostWorkerActor *arg0, s32 arg1, s32 arg2) {
+void PostWorkerWalkHome(WidCh5Actor *arg0, s32 arg1, s32 arg2) {
     u16 temp_v1;
 
     temp_v1 = arg0->stateCount;
@@ -3934,7 +3932,7 @@ void PostWorkerWalkHome(PostWorkerActor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void PostWorkerAtPost(PostWorkerActor *arg0) {
+void PostWorkerAtPost(WidCh5Actor *arg0) {
     if (IsClockBetween(0xB, 0, 0xE, 0xF) == 0) {
         arg0->state = 0xB;
         arg0->stateCount = 0;
@@ -3945,7 +3943,7 @@ void PostWorkerAtPost(PostWorkerActor *arg0) {
     }
 }
 
-void PostWorkerDoorTalkEnd(PostWorkerActor *arg0) {
+void PostWorkerDoorTalkEnd(WidCh5Actor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 2;
@@ -3953,7 +3951,7 @@ void PostWorkerDoorTalkEnd(PostWorkerActor *arg0) {
     }
 }
 
-void PostWorkerWalkOutTalkEnd(PostWorkerActor *arg0) {
+void PostWorkerWalkOutTalkEnd(WidCh5Actor *arg0) {
     if (UpdateScript() != 0) {
         EndEvent(arg0);
         arg0->state = 5;
@@ -3963,7 +3961,7 @@ void PostWorkerWalkOutTalkEnd(PostWorkerActor *arg0) {
     }
 }
 
-void PostWorkerWalkHomeTalkEnd(PostWorkerActor *arg0) {
+void PostWorkerWalkHomeTalkEnd(WidCh5Actor *arg0) {
     if (UpdateScript() != 0) {
         EndEvent(arg0);
         arg0->state = 0xB;
@@ -3973,7 +3971,7 @@ void PostWorkerWalkHomeTalkEnd(PostWorkerActor *arg0) {
     }
 }
 
-void PostWorkerPostTalkEnd(PostWorkerActor *arg0) {
+void PostWorkerPostTalkEnd(WidCh5Actor *arg0) {
     if (UpdateScript() != 0) {
         EndEvent(arg0);
         arg0->state = 8;
@@ -3985,7 +3983,7 @@ void PostWorkerPostTalkEnd(PostWorkerActor *arg0) {
 }
 
 extern u8 D_sc05_017_80191ED0;
-void PostWorkerInit(PostWorkerActor *o) {
+void PostWorkerInit(WidCh5Actor *o) {
     if (VillagerAllocModel(o, &D_sc05_017_80191ED0) == 0) {
         return;
     }
@@ -4007,12 +4005,12 @@ void PostWorkerInit(PostWorkerActor *o) {
     o->workD4 = SpawnTalkMarker(o, PostWorkerTalkCheck);
 }
 
-s32 ErrandNpcEnterAtHome_22A(ErrandNpcActor *arg0) {
+s32 ErrandNpcEnterAtHome_22A(MayorGovernCh4Actor *arg0) {
     arg0->state = 2;
     VillagerHideAt(arg0, (s32) &D_sc05_017_80191FD0);
 }
 
-void ErrandNpcStartErrand_22A(ErrandNpcActor *arg0) {
+void ErrandNpcStartErrand_22A(MayorGovernCh4Actor *arg0) {
     arg0->state = 5;
     arg0->stateCount = 0;
     PlaceObject(arg0, (s32) &D_sc05_017_80191FD0);
@@ -4021,7 +4019,7 @@ void ErrandNpcStartErrand_22A(ErrandNpcActor *arg0) {
     SetNpcHitBox(arg0);
 }
 
-void ErrandNpcErrand_22A(ErrandNpcActor *o) {
+void ErrandNpcErrand_22A(MayorGovernCh4Actor *o) {
     if (GetLateProgressBand(o) == 1) {
         switch (o->stateCount) {
         case 0:
@@ -4117,21 +4115,21 @@ void ErrandNpcErrand_22A(ErrandNpcActor *o) {
     }
 }
 
-void ErrandNpcMain_22A(ErrandNpcActor *arg0) {
+void ErrandNpcMain_22A(MayorGovernCh4Actor *arg0) {
     D_sc05_017_80192140[arg0->state]();
 }
 
-void ErrandNpcDoorTalk_22A(ErrandNpcActor *arg0) {
+void ErrandNpcDoorTalk_22A(MayorGovernCh4Actor *arg0) {
     arg0->state = 4;
     RunScript((s32) arg0, (s32) &D_sc05_017_801920BC);
 }
 
-void ErrandNpcErrandTalk_22A(ErrandNpcActor *arg0) {
+void ErrandNpcErrandTalk_22A(MayorGovernCh4Actor *arg0) {
     arg0->state = 7;
     RunScript((s32) arg0, (s32) &D_sc05_017_80192110);
 }
 
-void ErrandNpcErrandTalkEnd_22A(ErrandNpcActor *arg0) {
+void ErrandNpcErrandTalkEnd_22A(MayorGovernCh4Actor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         D_sc05_017_801ED7FC = 0x1E;
@@ -4150,8 +4148,8 @@ void AddMoney3C(void) {
     AddPlayerMoney(0x3C);
 }
 
-void ErrandNpcDoorTalkCall(ErrandNpcActor *arg0) {
-    AF(D_sc05_017_801ED90C, s32, 4) = D_sc05_017_80192090[GetLateProgressBand(arg0)];
+void ErrandNpcDoorTalkCall(MayorGovernCh4Actor *arg0) {
+    D_sc05_017_801ED90C[1] = D_sc05_017_80192090[GetLateProgressBand(arg0)];
 }
 
 extern u8 D_sc05_017_8019200C;
@@ -4162,26 +4160,26 @@ void PickSceneByProgress(void) {
 
     v = GetProgress();
     if (v == 0x3AC) {
-        AF(D_sc05_017_801ED90C, void *, 4) = &D_sc05_017_8019200C;
+        D_sc05_017_801ED90C[1] = &D_sc05_017_8019200C;
     } else if ((u32)(v - 0x3E8) < 0x64 && !(GetFlag(0x12D) & 0xFF)) {
-        AF(D_sc05_017_801ED90C, void *, 4) = &D_sc05_017_80192048;
+        D_sc05_017_801ED90C[1] = &D_sc05_017_80192048;
     } else {
-        AF(D_sc05_017_801ED90C, void *, 4) = &D_sc05_017_801920A4;
+        D_sc05_017_801ED90C[1] = &D_sc05_017_801920A4;
     }
 }
 
-s32 IsLateProgressBand1_2(ErrandNpcActor *arg0) {
+s32 IsLateProgressBand1_2(MayorGovernCh4Actor *arg0) {
     return GetLateProgressBand(arg0) == 1;
 }
 
-void ErrandNpcWaitHours_22A(ErrandNpcActor *arg0) {
+void ErrandNpcWaitHours_22A(MayorGovernCh4Actor *arg0) {
     arg0->ext0->step = 2;
     if (IsHourBetween(8, 0x14) != 0) {
         ErrandNpcEnterAtHome_22A((s32) arg0);
     }
 }
 
-void ErrandNpcAtHome_22A(ErrandNpcActor *o) {
+void ErrandNpcAtHome_22A(MayorGovernCh4Actor *o) {
     o->ext0->step = 2;
     if (IsHourBetween(8, 0x14) == 0) {
         o->state = 1;
@@ -4198,7 +4196,7 @@ void ErrandNpcAtHome_22A(ErrandNpcActor *o) {
     }
 }
 
-void ErrandNpcDoorTalkEnd_22A(ErrandNpcActor *arg0) {
+void ErrandNpcDoorTalkEnd_22A(MayorGovernCh4Actor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 2;
@@ -4208,7 +4206,7 @@ void ErrandNpcDoorTalkEnd_22A(ErrandNpcActor *arg0) {
 
 extern u8 D_sc05_017_80191FD8;
 extern s32 *ErrandNpcTalk_22A(StageActor *o);
-void ErrandNpcInit_22A(ErrandNpcActor *o) {
+void ErrandNpcInit_22A(MayorGovernCh4Actor *o) {
     if (VillagerAllocModel(o, &D_sc05_017_80191FD8) != 0) {
         D_sc05_017_801ECE88 = 0;
         if (IsHourBetween(8, 0x14) != 0) {
@@ -4269,7 +4267,7 @@ void IndoorTalkerTalkStart(IndoorTalkerActor *arg0) {
 }
 
 void IndoorTalkerTalkCall_2(IndoorTalkerActor *arg0) {
-    AF(D_sc05_017_801ED90C, s32, 4) = D_sc05_017_8019218C[GetLateProgressBand(arg0)];
+    D_sc05_017_801ED90C[1] = D_sc05_017_8019218C[GetLateProgressBand(arg0)];
 }
 
 void IndoorTalkerWaitHours(IndoorTalkerActor *arg0) {
@@ -4307,7 +4305,7 @@ void IndoorTalkerInit(IndoorTalkerActor *arg0) {
 }
 
 s32 *IndoorTalkerErrandTalkCheck(StageActor *arg0) {
-    ErrandNpcActor *t;
+    MayorGovernCh4Actor *t;
     s32 ok;
 
     if (arg0->parent->state != 2) {
@@ -4337,11 +4335,15 @@ s32 *IndoorTalkerErrandTalkCheck(StageActor *arg0) {
 }
 
 void OpenLinkedDoor(StageActor *arg0) {
-    AF(arg0->ext0, s32, 0xB0) = 1;
+    StageActor *door = arg0->ext0;
+
+    door->step = 1;
 }
 
 void ShutLinkedDoor(StageActor *arg0) {
-    AF(arg0->ext0, s32, 0xB0) = 2;
+    StageActor *door = arg0->ext0;
+
+    door->step = 2;
 }
 
 s32 VillagerAllocModel(StageActor *arg0, s32 arg1) {
@@ -4384,31 +4386,31 @@ void RouteWalkerC12TalkCall(StageActor *arg0) {
     SetScript((s32) arg0, AF(arg0->ext1, s32, 0xC));
 }
 
-s32 PlayerInDoorFront(u8 *arg0) {
+s32 PlayerInDoorFront(StageActor *arg0) {
     s32 o[2];
     FeSv v;
-    void *p;
+    StageActor *p;
 
-    p = AF(arg0, void *, 0x64);
-    if (AF(AF(p, void *, 0xCC), u16, 2) != 2) {
+    p = arg0->parent;
+    if (AF(p->ext0, u16, 2) != 2) {
         return 0;
     }
     v.x = g_PlayerX;
     v.y = D_80126B62;
     v.z = D_80126B66;
-    WorldToActorLocal((s32) AF(p, void *, 0xCC), (s32) &v, (s32) o);
+    WorldToActorLocal((s32) p->ext0, (s32) &v, (s32) o);
     return PointInRectXZ((s32) o, -0xC0, 0x40, -0x60, 0);
 }
 
 s32 PickGreeting(o)
-    u8 *o;
+    StageActor *o;
 {
-    u8 *g;
+    GameStatus *g;
     s32 k;
     s32 n, q, r, i;
     s32 h, dd;
     g = &g_Status;
-    k = D_sc05_017_801B8678[AF(AF(o, u8 *, 0xD0), s16, 0x10)];
+    k = D_sc05_017_801B8678[AF(o->ext1, s16, 0x10)];
     if (k == -1) {
         D_sc05_017_801ED7F8[0] = 0;
         return 0;
@@ -4425,7 +4427,7 @@ s32 PickGreeting(o)
     } else if (dd == q && h - r >= 2) {
         i = 6;
     } else {
-        i = AF(g, u8, 0x39);
+        i = g->clockHour;
         i = D_sc05_017_801B86AC[i] - 1;
     }
     D_sc05_017_801ED7F8[0] = 1;
@@ -4441,8 +4443,8 @@ void StampLastTalked(StageActor *arg0) {
     (*(s16 *)((u8 *)D_800BA2BA + (AF(arg0->ext1, s16, 0x10)) * 4)) = g_ClockHour + (g_Day * 0x18);
 }
 
-s16 GetLastTalked(u8 *arg0) {
-    return ((s16 *)&D_800BA2BA)[AF(AF(arg0, void *, 0xD0), s16, 0x10) * 2];
+s16 GetLastTalked(StageActor *arg0) {
+    return ((s16 *)&D_800BA2BA)[AF(arg0->ext1, s16, 0x10) * 2];
 }
 
 void ResetKindMain(StageActor *arg0) {
@@ -4452,11 +4454,11 @@ void ResetKindMain(StageActor *arg0) {
 void Unused4868(void) {
 }
 
-void SetDoorByHour(u8 *arg0, s32 arg1, s32 arg2) {
+void SetDoorByHour(StageActor *arg0, s32 arg1, s32 arg2) {
     if ((s32) g_ClockHour >= arg1 && (s32) g_ClockHour < arg2) {
-        AF(AF(arg0, void *, 0xCC), s32, 0xB0) = 1;
+        ((StageActor *)arg0->ext0)->step = 1;
     } else {
-        AF(AF(arg0, void *, 0xCC), s32, 0xB0) = 2;
+        ((StageActor *)arg0->ext0)->step = 2;
     }
 }
 
@@ -4603,7 +4605,7 @@ void NpcBodyBoxOff(StageActor *arg0) {
     arg0->hitState = 0;
 }
 
-void VillagerHideAt(StageActor *arg0, s32 arg1) {
+void VillagerHideAt(StageActor *arg0, SVECTOR *arg1) {
     HideModel(arg0);
     arg0->animTimer = 0;
     arg0->hitState = 0;
@@ -4730,7 +4732,7 @@ s32 StartPathWalk(StageActor *o, s16 *t, s32 mode, s32 b) {
     return StopMotion(o);
 }
 
-s32 StepPathWalk(u8 *a) {
+s32 StepPathWalk(StageActor *a) {
     SV8 t;
     s32 s;
 
@@ -4738,40 +4740,40 @@ s32 StepPathWalk(u8 *a) {
         return 0;
     }
     if (AF(a, u8, 0x108) == 0) {
-        if (*AF(a, s16 *, 0xE8) < AF(a, s16, 0x106)) {
+        if (*AF(a, s16 *, 0xE8) < a->work106) {
             return 1;
         }
-    } else if (AF(a, s16, 0x106) <= 0) {
+    } else if (a->work106 <= 0) {
         return 1;
     }
-    t.x = AF(a, u16 *, 0xE8)[AF(a, s16, 0x106) * 2];
-    t.z = AF(a, u16 *, 0xE8)[AF(a, s16, 0x106) * 2 + 1];
+    t.x = AF(a, u16 *, 0xE8)[a->work106 * 2];
+    t.z = AF(a, u16 *, 0xE8)[a->work106 * 2 + 1];
     s = AF(a, u8, 0x109);
     s <<= 12;
     if (IsPlayerAsleep() != 0) {
-        AF(AF(a, u8 *, 0x20), s16, 0x12) = HeadingToPoint(a + 4, &t);
+        a->model->rot.vy = HeadingToPoint((u8 *)a + 4, &t);
         s *= 8;
     } else {
-        AF(AF(a, u8 *, 0x20), s16, 0x12) += TurnStep(AF(AF(a, u8 *, 0x20), s16, 0x12), HeadingToPoint(a + 4, &t), 4);
+        a->model->rot.vy += TurnStep(a->model->rot.vy, HeadingToPoint((u8 *)a + 4, &t), 4);
     }
     SetForwardVelocity(a, -s);
     MoveObject(a);
-    AF(a, u16, 0xA) -= 0x10;
+    a->pos[1].h.i -= 0x10;
     SnapToGround(a);
     if (IsPlayerAsleep() != 0) {
         if (GroundDistSqTo(a, &t) <= 0x1000) {
             if (AF(a, u8, 0x108) == 0) {
-                AF(a, s16, 0x106)++;
+                a->work106++;
             } else {
-                AF(a, s16, 0x106)--;
+                a->work106--;
             }
         }
     } else {
         if (GroundDistSqTo(a, &t) <= 0x100) {
             if (AF(a, u8, 0x108) == 0) {
-                AF(a, s16, 0x106)++;
+                a->work106++;
             } else {
-                AF(a, s16, 0x106)--;
+                a->work106--;
             }
         }
     }
@@ -4851,26 +4853,26 @@ void DoorMain(DoorActor *a) {
     k = (u32)a->step;
     switch (k) {
     case 1:
-        if ((a->state != 2 || a->stateCount == 0) && a->unkEA != k) {
-            a->unkEA = k;
-            if (a->unkE8 != 0) {
+        if ((a->state != 2 || a->stateCount == 0) && a->lastCommand != k) {
+            a->lastCommand = k;
+            if (a->hasMoved != 0) {
                 DoorEnterSwingOpen(a);
-                a->unkE8 = 1;
+                a->hasMoved = 1;
             } else {
                 DoorEnterOpen(a);
-                a->unkE8 = 1;
+                a->hasMoved = 1;
             }
         }
         break;
     case 2:
-        if ((a->state != 2 || a->stateCount == 0) && a->unkEA != k) {
-            a->unkEA = k;
-            if (a->unkE8 != 0) {
+        if ((a->state != 2 || a->stateCount == 0) && a->lastCommand != k) {
+            a->lastCommand = k;
+            if (a->hasMoved != 0) {
                 DoorEnterSwingShut(a);
-                a->unkE8 = 1;
+                a->hasMoved = 1;
             } else {
                 DoorEnterShut(a);
-                a->unkE8 = 1;
+                a->hasMoved = 1;
             }
         }
         break;
@@ -4917,7 +4919,7 @@ void DoorInit(DoorActor *a, s32 arg1) {
     a->hitData = (u32)&D_sc05_017_801B871C | 0x40000000;
     a->hitState = 0x800;
     a->model->pose = &D_sc05_017_801B8738;
-    a->unkE8 = 0;
+    a->hasMoved = 0;
     AF(a, S12, 0xEC) = D_sc05_017_801B872C;
     a->work10A = 6;
     DoorEnterShut(a);
@@ -5050,14 +5052,14 @@ void DoorEnterSwingShut(DoorActor *arg0) {
 }
 
 void SetDoorRequest(s32 arg0, s32 arg1) {
-    u8 *p;
-    u8 *end;
+    StageActor *p;
+    StageActor *end;
 
-    p = (u8 *)&g_Actors;
-    end = p + 0x6480;
-    for (; p != end; p += 0x10C) {
-        if (*(u16 *)p == 0x61 && AF(p, s16, 0x70) == arg0) {
-            AF(p, s32, 0xB0) = arg1;
+    p = g_Actors;
+    end = &p[0x60];
+    for (; p != end; p++) {
+        if (p->kind == 0x61 && p->param == arg0) {
+            p->step = arg1;
             return;
         }
     }
@@ -5148,7 +5150,7 @@ s32 IsPlayerAtDoor(StageActor *arg0) {
 }
 
 void DoorRunTalkScript(DoorActor *o) {
-    u8 *s1;
+    GameStatus *s1;
     u8 *s0;
     s32 v;
     s1 = &g_Status;
@@ -5156,21 +5158,21 @@ void DoorRunTalkScript(DoorActor *o) {
     s0 = D_sc05_017_801B898C[o->param];
     switch (o->param) {
     case 9:
-        if (s1[0x42] == 0) s0 = &D_sc05_017_801B895C;
+        if (s1->weekday == 0) s0 = &D_sc05_017_801B895C;
         break;
     case 8:
-        if (s1[0x42] == 3) s0 = &D_sc05_017_801B895C;
+        if (s1->weekday == 3) s0 = &D_sc05_017_801B895C;
         break;
     case 12:
         if ((u32)(v - 300) < 300 && (u8)GetFlag(0xFA) != 0) s0 = &D_sc05_017_801B8974;
         break;
     case 14:
-        if (s1[0x42] == 6) s0 = &D_sc05_017_801B895C;
+        if (s1->weekday == 6) s0 = &D_sc05_017_801B895C;
         if ((u32)(v - 100) < 500) s0 = &D_sc05_017_801B8974;
         if (GetLateProgressBand() == 1) s0 = &D_sc05_017_801B8974;
         break;
     case 13:
-        if (s1[0x42] == 2) s0 = &D_sc05_017_801B895C;
+        if (s1->weekday == 2) s0 = &D_sc05_017_801B895C;
         if (GetProgressBand() == 3) s0 = &D_sc05_017_801B8974;
         if (GetLateProgressBand() == 1) s0 = &D_sc05_017_801B8974;
         break;
@@ -5179,7 +5181,7 @@ void DoorRunTalkScript(DoorActor *o) {
 }
 
 s32 DoorApplySwing(DoorActor *arg0) {
-    arg0->unkF4 = (s16) -(s16) (u16)arg0->workFE;
+    arg0->poseYaw = (s16) -(s16) (u16)arg0->workFE;
     arg0->model->pose = (s32) ((u8 *)arg0 + 0xEC);
     return DoorUpdateHitState(arg0);
 }
@@ -5243,16 +5245,16 @@ void DoorColliderInit(StageActor *arg0, s32 arg1) {
 }
 
 void DoorColliderFollowNearest(StageActor *o) {
-    u8 *p;
-    u8 *best;
+    StageActor *p;
+    StageActor *best;
     s32 min;
     s32 d;
-    u8 *end;
-    p = &g_Actors;
+    StageActor *end;
+    p = g_Actors;
     min = 0x7FFF;
-    end = p + 0x6480;
-    for (; p != end; p += 0x10C) {
-        if (AF(p, u16, 0) == 0x61) {
+    end = &p[0x60];
+    for (; p != end; p++) {
+        if (p->kind == 0x61) {
             d = DistSqToPlayer(p);
             if (d < min) {
                 min = d;
@@ -5265,11 +5267,11 @@ void DoorColliderFollowNearest(StageActor *o) {
         return;
     }
     p = best;
-    o->pos[0].w = AF(p, s32, 4);
-    o->pos[1].w = AF(p, s32, 8);
-    o->pos[2].w = AF(p, s32, 0xC);
-    AF(o->model, SV8, 0x10) = AF(AF(p, u8 *, 0x20), SV8, 0x10);
-    o->model->rot.vy -= AF(p, u16, 0xFE);
+    o->pos[0].w = p->pos[0].w;
+    o->pos[1].w = p->pos[1].w;
+    o->pos[2].w = p->pos[2].w;
+    AF(o->model, SV8, 0x10) = AF(p->model, SV8, 0x10);
+    o->model->rot.vy -= (u16)p->workFE;
     o->hitState = 0x800;
 }
 
@@ -5290,22 +5292,22 @@ s32 DoorFrontOccupied(StageActor *arg0) {
 s32 DoorFrontOccupiedTest(StageActor *o) {
     SV8 xy;
     SV8 v;
-    u8 *p;
-    u8 *q;
-    u8 *end;
-    p = &g_Actors;
-    end = p + 0x6480;
-    for (; p != end; p += 0x10C) {
-        if (AF(p, u16, 0) == 0) continue;
-        if (AF(p, u16, 0) == 0x61) continue;
+    StageActor *p;
+    ModelObj *q;
+    StageActor *end;
+    p = g_Actors;
+    end = &p[0x60];
+    for (; p != end; p++) {
+        if (p->kind == 0) continue;
+        if (p->kind == 0x61) continue;
         if (IsDoorBlockerKind(p) == 0) continue;
-        q = AF(p, u8 *, 0x20);
+        q = p->model;
         if (q == 0) continue;
-        if (AF(q, s32, 0x24) == 0) continue;
-        if (AF(q, s32, 4) < 0) continue;
-        v.x = AF(p, s16, 6);
-        v.y = AF(p, s16, 0xA);
-        v.z = AF(p, s16, 0xE);
+        if ((s32)q->parts == 0) continue;
+        if ((s32)q->unk04 < 0) continue;
+        v.x = p->pos[0].h.i;
+        v.y = p->pos[1].h.i;
+        v.z = p->pos[2].h.i;
         WorldToActorLocal(o, &v, &xy);
         if (PointInRectXZ(&xy, -0xA0, 0x80, -0xC0, 0x80)) return 1;
     }
@@ -5325,7 +5327,7 @@ void ScriptFillPointArg(StageActor *arg0) {
     u16 sp10[3];
 
     FaceHelper(arg0, (s32) &D_sc05_017_801B8794, (s32) sp10);
-    AF(D_sc05_017_801ED90C, s32, 4) = (s32) (sp10[0] | ((s16) sp10[2] << 0x10));
+    D_sc05_017_801ED90C[1] = (s32) (sp10[0] | ((s16) sp10[2] << 0x10));
 }
 
 s16 GetStageMenuChoice(void) {
@@ -6842,7 +6844,7 @@ void RoomManagerMakeLightSprites(void) {
         AF(D_sc05_017_801ED660 + i * 0x40, s32, 4) = 0;
         SetShapeCircle(D_sc05_017_801ED660 + i * 0x40, 0x30);
         InitSpriteKind5(D_sc05_017_801ED648[i], D_sc05_017_801ED660 + i * 0x40);
-        AF(D_sc05_017_801ED648[i], s32, 4) |= 0xD0000040;
+        D_sc05_017_801ED648[i]->attr |= 0xD0000040;
     }
 }
 
@@ -6903,7 +6905,7 @@ void DrawWindowLightQuads(SV *arg0, s32 arg1) {
     }
 }
 
-void DrawWindowLightQuad(u8 *o, s32 col) {
+void DrawWindowLightQuad(SVECTOR *o, s32 col) {
     u8 unused[0x20];
     SV8 v[4];
     SV8 w[4];
@@ -6916,22 +6918,22 @@ void DrawWindowLightQuad(u8 *o, s32 col) {
     s32 k;
     s32 i;
     s32 j;
-    u8 *prim;
+    PrimPtr prim;
     SV8 *t;
     SV8 *u;
 
     LoadWorldScreenMatrix();
-    k = AF(o, u16, 6) & 0xFF;
-    if ((AF(o, u16, 6) & 0xF00) == 0x200) {
+    k = (u16)o->pad & 0xFF;
+    if (((u16)o->pad & 0xF00) == 0x200) {
         DrawWindowLightCircle(o, col);
         return;
     }
     n = k;
     t = D_sc05_017_801E6370[k];
     for (j = 0; j < 4; j++, t++) {
-        v[j].x = AF(o, s16, 0) + t->x;
-        v[j].y = AF(o, s16, 2) + t->y;
-        v[j].z = AF(o, s16, 4) + t->z;
+        v[j].x = o->vx + t->x;
+        v[j].y = o->vy + t->y;
+        v[j].z = o->vz + t->z;
     }
     if (RotNclip4(&v[0], &v[1], &v[2], &v[3], &sxy[0], &sxy[1], &sxy[2], &sxy[3], &p, &otz, &flag) <= 0) {
         return;
@@ -6945,53 +6947,53 @@ void DrawWindowLightQuad(u8 *o, s32 col) {
     }
     u = D_sc05_017_801E63F0[n];
     for (j = 0; j < 4; j++, u++) {
-        w[j].x = AF(o, s16, 0) + u->x;
-        w[j].y = AF(o, s16, 2) + u->y;
-        w[j].z = AF(o, s16, 4) + u->z;
+        w[j].x = o->vx + u->x;
+        w[j].y = o->vy + u->y;
+        w[j].z = o->vz + u->z;
     }
     RotTransPers4(&w[0], &w[1], &w[2], &w[3], &sxy[4], &sxy[5], &sxy[6], &sxy[7], &p, &flag);
-    prim = AllocPrim(0xA8);
+    prim.b = AllocPrim(0xA8);
     for (i = 0; i < 4; i++) {
         idx.x = D_sc05_017_801E6490[i].x;
         idx.y = D_sc05_017_801E6490[i].y;
         idx.z = D_sc05_017_801E6490[i].z;
         idx.pad = D_sc05_017_801E6490[i].pad;
-        AF(prim, s32, 4) = idx.x < 4 ? col : 0;
-        AF(prim, s32, 0xC) = idx.y < 4 ? col : 0;
-        AF(prim, s32, 0x14) = idx.z < 4 ? col : 0;
-        AF(prim, s32, 0x1C) = idx.pad < 4 ? col : 0;
-        AF(prim, u8, 7) = 0x3A;
-        AF(prim, s32, 0) = 0x08000000;
-        AF(prim, s32, 8) = sxy[idx.x];
-        AF(prim, s32, 0x10) = sxy[idx.y];
-        AF(prim, s32, 0x18) = sxy[idx.z];
-        AF(prim, s32, 0x20) = sxy[idx.pad];
-        AddPrim(g_WorldOtOrg[g_WorkFrame].ot + otz, prim);
-        prim += 0x24;
+        prim.g4w->rgbc = idx.x < 4 ? col : 0;
+        prim.g4w->rgb1 = idx.y < 4 ? col : 0;
+        prim.g4w->rgb2 = idx.z < 4 ? col : 0;
+        prim.g4w->rgb3 = idx.pad < 4 ? col : 0;
+        prim.g4->code = 0x3A;
+        prim.g4->tag = 0x08000000;
+        prim.g4w->xy0 = sxy[idx.x];
+        prim.g4w->xy1 = sxy[idx.y];
+        prim.g4w->xy2 = sxy[idx.z];
+        AF(prim.b, s32, 0x20) = sxy[idx.pad];
+        AddPrim(g_WorldOtOrg[g_WorkFrame].ot + otz, prim.b);
+        prim.g4++;
     }
-    AF(prim, s32, 4) = col;
-    AF(prim, u8, 7) = 0x2A;
-    AF(prim, s32, 0) = 0x05000000;
-    AF(prim, s32, 8) = sxy[0];
-    AF(prim, s32, 0xC) = sxy[1];
-    AF(prim, s32, 0x10) = sxy[2];
-    AF(prim, s32, 0x14) = sxy[3];
-    AddPrim(g_WorldOtOrg[g_WorkFrame].ot + otz, prim);
+    prim.f4w->rgbc = col;
+    prim.f4->code = 0x2A;
+    prim.f4->tag = 0x05000000;
+    prim.f4w->xy0 = sxy[0];
+    prim.f4w->xy1 = sxy[1];
+    prim.f4w->xy2 = sxy[2];
+    AF(prim.b, s32, 0x14) = sxy[3];
+    AddPrim(g_WorldOtOrg[g_WorkFrame].ot + otz, prim.b);
     AddDrawModeAt(otz, 1);
 }
 
-void DrawWindowLightCircle(s32 arg0, s32 arg1) {
+void DrawWindowLightCircle(SVECTOR *arg0, s32 arg1) {
     u32 temp_v1;
-    void *temp_a2;
+    Sprite *temp_a2;
 
-    temp_v1 = (u16) AF(arg0, u16, 6) >> 0xC;
+    temp_v1 = (u16) (u16)arg0->pad >> 0xC;
     temp_a2 = D_sc05_017_801ED648[temp_v1];
-    AF(temp_a2, s32, 4) = (s32) (AF(temp_a2, s32, 4) & 0x7FFFFFFF);
+    temp_a2->attr = (s32) ((s32)temp_a2->attr & 0x7FFFFFFF);
     (*(s32 *)((u8 *)D_sc05_017_801ED660 + ((temp_v1 << 6)) * 1)) = arg1;
-    AF(temp_a2, u16, 8) = (u16) AF(arg0, u16, 0);
-    AF(temp_a2, u16, 0xA) = (u16) AF(arg0, u16, 2);
-    AF(temp_a2, u16, 0xC) = (u16) AF(arg0, u16, 4);
-    AF(temp_a2, s16, 0x12) = (s16) ((AF(arg0, u16, 6) & 0xF) << 0xA);
+    temp_a2->pos[0] = (u16) (u16)arg0->vx;
+    temp_a2->pos[1] = (u16) (u16)arg0->vy;
+    temp_a2->pos[2] = (u16) (u16)arg0->vz;
+    temp_a2->rot[1] = (s16) (((u16)arg0->pad & 0xF) << 0xA);
 }
 
 void RoomManagerMain(StageActor *arg0) {
@@ -7248,8 +7250,8 @@ void DriftSpriteEmitterInit(StageActor *arg0, s32 arg1, s32 arg2) {
 
 void DriftSpriteInit(DriftSpriteActor *o) {
     s32 v;
-    SpriteRec *w;
-    SpriteRec *p;
+    Sprite *w;
+    Sprite *p;
     s32 t;
 
     w = (u8 *)AllocActorSprite();
@@ -7259,15 +7261,15 @@ void DriftSpriteInit(DriftSpriteActor *o) {
     }
     o->ext0 = w;
     InitSpriteKind3(w, 0, 0, 0);
-    w->unk20 = &D_800D387C;
-    w->unk27 = 0x9C;
-    w->unk18[0] = w->unk18[1] = 0x3000;
-    w->unk04 |= 0x50000000;
+    w->data = &D_800D387C;
+    w->clutRow = 0x9C;
+    w->scale[0] = w->scale[1] = 0x3000;
+    w->attr |= 0x50000000;
     StartSpriteAnim(w, (u8 *)o + 0xD0, &D_800D3888);
     p = o->ext0;
-    p->unk08[0] = o->pos[0].h.i;
-    p->unk08[1] = o->pos[1].h.i;
-    p->unk08[2] = o->pos[2].h.i;
+    p->pos[0] = o->pos[0].h.i;
+    p->pos[1] = o->pos[1].h.i;
+    p->pos[2] = o->pos[2].h.i;
     t = o->param;
     o->timer = 0x5A;
     o->state = 1;
@@ -7284,15 +7286,15 @@ void DriftSpriteInit(DriftSpriteActor *o) {
 }
 
 void DriftSpriteMove(DriftSpriteActor *arg0, s32 arg1, s32 arg2) {
-    SpriteRec *temp_s1;
-    SpriteRec *temp_v1;
+    Sprite *temp_s1;
+    Sprite *temp_v1;
 
     temp_s1 = arg0->ext0;
     MoveObject((s32) arg0, arg1, arg2);
     temp_v1 = arg0->ext0;
-    temp_v1->unk08[0] = (u16) (u16)arg0->pos[0].h.i;
-    temp_v1->unk08[1] = (u16) (u16)arg0->pos[1].h.i;
-    temp_v1->unk08[2] = (u16) (u16)arg0->pos[2].h.i;
+    temp_v1->pos[0] = (u16) (u16)arg0->pos[0].h.i;
+    temp_v1->pos[1] = (u16) (u16)arg0->pos[1].h.i;
+    temp_v1->pos[2] = (u16) (u16)arg0->pos[2].h.i;
     if (!(arg0->timer & 7)) {
         StepSpriteAnim((s32) temp_s1, (s32) ((u8 *)arg0 + 0xD0));
     }
@@ -7583,11 +7585,11 @@ s32 ScheduleSwitchTest(void) {
     }
 }
 
-void ScheduleSwitchMain(ScheduleSwitchActor *arg0) {
+void ScheduleSwitchMain(DoorSchedule0EActor *arg0) {
     D_sc05_017_801E6874[arg0->state]();
 }
 
-void ScheduleSwitchUpdate(ScheduleSwitchActor *arg0) {
+void ScheduleSwitchUpdate(DoorSchedule0EActor *arg0) {
     if (ScheduleSwitchTest() != 0) {
         AF(arg0->ext0, s32, 0xB0) = 1;
         D_sc05_017_801ED8F6 = 1;
@@ -7597,7 +7599,7 @@ void ScheduleSwitchUpdate(ScheduleSwitchActor *arg0) {
     D_sc05_017_801ED8F6 = 0;
 }
 
-void ScheduleSwitchInit(ScheduleSwitchActor *arg0) {
+void ScheduleSwitchInit(DoorSchedule0EActor *arg0) {
     arg0->state = 1;
     arg0->ext0 = FindActorByKindArg(0x61, 0xE);
     if (ScheduleSwitchTest() != 0) {
@@ -7622,21 +7624,21 @@ void DoorSchedule0AInit(DoorSchedule0AActor *arg0) {
     arg0->ext0 = FindActorByKindArg(0x61, 0xA);
 }
 
-s32 CurePoisonTalkerEnterDay(CurePoisonTalkerActor *arg0) {
+s32 CurePoisonTalkerEnterDay(FatherWhiteCh2Actor *arg0) {
     arg0->state = 2;
     VillagerHideAt(arg0, (s32) &D_sc05_017_801E6884);
 }
 
-s32 CurePoisonTalkerEnterEvening(CurePoisonTalkerActor *arg0) {
+s32 CurePoisonTalkerEnterEvening(FatherWhiteCh2Actor *arg0) {
     arg0->state = 3;
     VillagerHideAt(arg0, (s32) &D_sc05_017_801E6884);
 }
 
-void CurePoisonTalkerMain(CurePoisonTalkerActor *arg0) {
+void CurePoisonTalkerMain(FatherWhiteCh2Actor *arg0) {
     D_sc05_017_801E6950[arg0->state]();
 }
 
-void CurePoisonTalkerTalkCall(CurePoisonTalkerActor *arg0, s32 arg1) {
+void CurePoisonTalkerTalkCall(FatherWhiteCh2Actor *arg0, s32 arg1) {
     if (GetProgress(arg0, arg1) < 0xC8) {
         arg0->workE4 = D_sc05_017_801E68A0[GetProgressBand()];
         return;
@@ -7653,13 +7655,13 @@ void ScriptCurePoison(void) {
     PlaySoundId(0x464, 0);
 }
 
-void CurePoisonTalkerTalkStart(CurePoisonTalkerActor *arg0) {
+void CurePoisonTalkerTalkStart(FatherWhiteCh2Actor *arg0) {
     arg0->state = 5;
     arg0->stateCount = 0;
     RunScript((s32) arg0, (s32) &D_sc05_017_801E6908);
 }
 
-void CurePoisonTalkerNight(CurePoisonTalkerActor *arg0) {
+void CurePoisonTalkerNight(FatherWhiteCh2Actor *arg0) {
     s32 v;
 
     arg0->ext0->step = 2;
@@ -7673,7 +7675,7 @@ void CurePoisonTalkerNight(CurePoisonTalkerActor *arg0) {
     }
 }
 
-void CurePoisonTalkerDay(CurePoisonTalkerActor *arg0) {
+void CurePoisonTalkerDay(FatherWhiteCh2Actor *arg0) {
     s32 v;
 
     arg0->ext0->step = 1;
@@ -7687,7 +7689,7 @@ void CurePoisonTalkerDay(CurePoisonTalkerActor *arg0) {
     }
 }
 
-void CurePoisonTalkerEvening(CurePoisonTalkerActor *arg0) {
+void CurePoisonTalkerEvening(FatherWhiteCh2Actor *arg0) {
     s32 var_v1;
 
     arg0->ext0->step = 2;
@@ -7704,7 +7706,7 @@ void CurePoisonTalkerEvening(CurePoisonTalkerActor *arg0) {
     }
 }
 
-void CurePoisonTalkerTalkEnd(CurePoisonTalkerActor *arg0) {
+void CurePoisonTalkerTalkEnd(FatherWhiteCh2Actor *arg0) {
     if ((arg0->stateCount == 0) && (IsEventDone((s32) arg0) != 0)) {
         EndEvent((s32) arg0);
         arg0->state = 3;
@@ -7712,7 +7714,7 @@ void CurePoisonTalkerTalkEnd(CurePoisonTalkerActor *arg0) {
     }
 }
 
-void CurePoisonTalkerInit(CurePoisonTalkerActor *arg0) {
+void CurePoisonTalkerInit(FatherWhiteCh2Actor *arg0) {
     extern s32 *CurePoisonTalkerTalkCheck();
     s32 v;
 
@@ -7741,7 +7743,7 @@ void CurePoisonTalkerInit(CurePoisonTalkerActor *arg0) {
     }
 }
 
-s32 *CurePoisonTalkerTalkCheck(CurePoisonTalkerActor *arg0) {
+s32 *CurePoisonTalkerTalkCheck(FatherWhiteCh2Actor *arg0) {
     if (arg0->parent->state == 3) {
     } else {
         return NULL;
@@ -7754,12 +7756,12 @@ s32 *CurePoisonTalkerTalkCheck(CurePoisonTalkerActor *arg0) {
     return &CallActionHandler;
 }
 
-s32 Npc1EnterTalkable(Npc1Actor *arg0) {
+s32 Npc1EnterTalkable(WellCh2Actor *arg0) {
     arg0->state = 2;
     VillagerHideAt(arg0, (s32) &D_sc05_017_801E6968);
 }
 
-void Villager1Init(Npc1Actor *arg0) {
+void Villager1Init(WellCh2Actor *arg0) {
     extern s32 *Npc1TalkCheck();
     ModelObj *t;
     s32 r;
@@ -7796,11 +7798,11 @@ void Villager1Init(Npc1Actor *arg0) {
     arg0->workD4 = SpawnTalkMarker(arg0, Npc1TalkCheck);
 }
 
-void Npc1Main(Npc1Actor *arg0) {
+void Npc1Main(WellCh2Actor *arg0) {
     D_sc05_017_801E6A3C[arg0->state]();
 }
 
-void Npc1TalkStart(Npc1Actor *arg0) {
+void Npc1TalkStart(WellCh2Actor *arg0) {
     arg0->state = 4;
     RunScript((s32) arg0, (s32) &D_sc05_017_801E69CC);
 }
@@ -7809,7 +7811,7 @@ s32 ItemStandNoFreeSlot(void) {
     return func_800D0EC4() == 0;
 }
 
-s32 *Npc1TalkCheck(Npc1Actor *arg0) {
+s32 *Npc1TalkCheck(WellCh2Actor *arg0) {
     if (arg0->parent->state != 2) {
         return NULL;
     }
@@ -7827,7 +7829,7 @@ s32 *Npc1TalkCheck(Npc1Actor *arg0) {
     return (s32 *) &CallActionHandler;
 }
 
-void Npc1Wait(Npc1Actor *arg0, s32 arg1) {
+void Npc1Wait(WellCh2Actor *arg0, s32 arg1) {
     s32 temp_v0;
     s32 var_v0;
     s32 var_v1;
@@ -7856,7 +7858,7 @@ block_7:
     }
 }
 
-void Npc1Talkable(Npc1Actor *arg0, s32 arg1) {
+void Npc1Talkable(WellCh2Actor *arg0, s32 arg1) {
     s32 temp_v0;
     s32 var_v0;
     s32 var_v1;
@@ -7888,7 +7890,7 @@ block_7:
     }
 }
 
-void Npc1TalkEnd(Npc1Actor *arg0) {
+void Npc1TalkEnd(WellCh2Actor *arg0) {
     if (IsEventDone(arg0) != 0) {
         EndEvent(arg0);
         arg0->state = 2;
@@ -8130,7 +8132,7 @@ void PropStreamSpawn(StageActor *arg0, s32 arg1) {
         o->pos[1].h.i = val;
         o->pos[2].h.i = 0;
         o->vel[0].w = s;
-        o->unk2C.h.frac = r;
+        o->work2C.h.frac = r;
     }
 }
 
@@ -8170,18 +8172,18 @@ void PropStreamTick(StageActor *arg0, s32 arg1) {
 }
 
 void StreamSpriteInit(Prop *arg0) {
-    SpriteRec *temp_s0;
+    Sprite *temp_s0;
     u16 temp_v1;
 
     temp_s0 = (s32)arg0->model;
     InitSpriteKind1(temp_s0, (s32) &D_sc05_017_801E9B28, 0x280, 0x100);
-    temp_s0->unk04 = (s32) ((s32)temp_s0->unk04 | 0x70000000);
-    temp_v1 = arg0->unk2C.h.frac;
-    temp_s0->unk27 = 0x9E;
-    temp_s0->unk2C = 4;
-    temp_s0->unk18[2] = temp_v1;
-    temp_s0->unk18[1] = temp_v1;
-    temp_s0->unk18[0] = temp_v1;
+    temp_s0->attr = (s32) ((s32)temp_s0->attr | 0x70000000);
+    temp_v1 = arg0->work2C.h.frac;
+    temp_s0->clutRow = 0x9E;
+    temp_s0->otBias = 4;
+    temp_s0->scale[2] = temp_v1;
+    temp_s0->scale[1] = temp_v1;
+    temp_s0->scale[0] = temp_v1;
     arg0->state = (u16) (arg0->state + 1);
 }
 

@@ -189,7 +189,7 @@ void ReactThrownAlt(StageActor *a) {
 
 void MoveObject(Mover *m);
 void GetBodyCentre(StageActor *a, SVECTOR *out);
-void SpawnPuffA(StageActor *a);
+void SpawnPuffA(Mover *a);
 
 s32 TraceMap(s16 kind, SVECTOR *a, SVECTOR *b);
 extern void (*D_8018D89C[])(StageActor *a);
@@ -313,15 +313,6 @@ void UnscaleMatrix(MATRIX *m, SVECTOR *scale);
 extern s32 g_PlayerPosX;          /* Musashi's position words */
 extern s32 D_80126B60;
 extern s32 D_80126B64;
-/* a model's collision box: the ranges on each axis (StageActor / Mover hitData, a KSEG0 address) */
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 x0, x1;
-    s16 y0, y1;
-    s16 z0, z1;
-} HitBox;
-
 extern void ApplyTransposeMatrixLV(MATRIX *m, VECTOR *v0, VECTOR *v1);
 
 extern SVECTOR *D_8018DA9C;     /* the path's start and end (pad: the height word) */
@@ -344,14 +335,6 @@ typedef struct {
 } Text10;
 extern Text10 D_801EBEBC;
 
-/* a Gouraud line */
-typedef struct {
-    /* 0x00 */ u32 tag;
-    /* 0x04 */ u8 r0, g0, b0, code;
-    /* 0x08 */ s16 x0, y0;
-    /* 0x0C */ u8 r1, g1, b1, p1;
-    /* 0x10 */ s16 x1, y1;
-} LINE_G2; /* size 0x14 */
 /* libgs: a line */
 typedef struct {
     /* 0x00 */ u32 attribute;
@@ -639,15 +622,6 @@ extern s16 D_800D466C[];
 extern Pair8 D_8018DBDC[];
 extern Pair8 D_8018DC18[];
 
-typedef struct {
-    /* 0x00 */ u32 tag;
-    /* 0x04 */ u8 r0, g0, b0, code;
-    /* 0x08 */ s16 x0, y0;
-    /* 0x0C */ s16 x1, y1;
-    /* 0x10 */ s16 x2, y2;
-    /* 0x14 */ s16 x3, y3;
-} POLY_F4; /* size 0x18 */
-
 /* an object whose matrix is at +0x34 (its translation at +0x48) */
 typedef struct {
     /* 0x00 */ u8 pad[0x48];
@@ -725,22 +699,6 @@ extern Pos16 D_8018DB54[];
 extern UPos16 D_8018DB98[];
 extern void GsSortSprite(GsSPRITE *s, GsOT *ot, u16 pri);
 
-typedef struct {
-     u32 tag;
-     u8 r0, g0, b0, code;
-     s16 x0, y0;
-     u8 u0, v0;
-     u16 clut;
-     s16 x1, y1;
-     u8 u1, v1;
-     u16 tpage;
-     s16 x2, y2;
-     u8 u2, v2;
-     u16 pad1;
-     s16 x3, y3;
-     u8 u3, v3;
-     u16 pad2;
-} POLY_FT4;
 extern s16 D_8018DC54[6];
 
 extern s32 *g_ActiveCamera;
@@ -1971,57 +1929,57 @@ extern MATRIX *RotMatrixZYX(SVECTOR *r, MATRIX *m);
 extern void GsGetLw(GameCoord2 *c, MATRIX *m);
 extern void ScaleMatrixFast();
 
-s32 AttachToModelPart(u8 *arg0, u8 *arg1, s32 arg2) {
+s32 AttachToModelPart(StageActor *arg0, StageActor *arg1, s32 arg2) {
     GameCoord2 coord;
     MATRIX lw;
     MATRIX rot;
     MATRIX m;
     SVECTOR r;
-    u8 *o;
+    ModelObj *o;
     u8 *pose;
-    u8 *p;
+    PoseRec8 *p;
     u32 w;
 
-    if (AF(arg0, s32, 0x20) == 0 && AF(arg1, s32, 0x20) == 0) {
+    if ((s32)arg0->model == 0 && (s32)arg1->model == 0) {
         return;
     }
-    o = AF(arg1, u8 *, 0x20);
-    pose = AF(o, u8 *, 0x20);
+    o = arg1->model;
+    pose = (u8 *)o->pose;
     if (pose == NULL) {
         return;
     }
-    coord.super = AF(o, GameCoord2 *, 0x78);
+    coord.super = o->coord.super;
     coord.flg = 0;
-    if (AF(o, u16, 0x2C) & 1) {
+    if (o->flags & 1) {
         coord.coord = AF(o, GameMatrix, 0x34);
     } else {
-        RotMatrixZYX((SVECTOR *)(o + 0x10), (MATRIX *)&coord.coord);
-        coord.coord.t[0] = AF(o, s16, 8) = AF(arg1, u16, 6) + AF(arg1, u16, 0x50);
-        coord.coord.t[1] = AF(o, s16, 0xA) = AF(arg1, u16, 0xA) + AF(arg1, u16, 0x52);
-        coord.coord.t[2] = AF(o, s16, 0xC) = AF(arg1, u16, 0xE) + AF(arg1, u16, 0x54);
+        RotMatrixZYX((SVECTOR *)((u8 *)o + 0x10), (MATRIX *)&coord.coord);
+        coord.coord.t[0] = o->pos[0] = (u16)arg1->pos[0].h.i + (u16)arg1->ofs[0];
+        coord.coord.t[1] = o->pos[1] = (u16)arg1->pos[1].h.i + (u16)arg1->ofs[1];
+        coord.coord.t[2] = o->pos[2] = (u16)arg1->pos[2].h.i + (u16)arg1->ofs[2];
         AF(o, GameMatrix, 0x34) = coord.coord;
-        AF(o, u16, 0x2C) |= 1;
+        o->flags |= 1;
     }
-    if (AF(o, u16, 0x2C) & 0x10) {
-        ScaleMatrixFast(&coord.coord, o + 0x18);
+    if (o->flags & 0x10) {
+        ScaleMatrixFast(&coord.coord, (u8 *)o + 0x18);
     }
     GsGetLw(&coord, &lw);
-    if (!((u32)pose & 0x1000000) && !(AF(o, u16, 0x2C) & 0x40)) {
+    if (!((u32)pose & 0x1000000) && !(o->flags & 0x40)) {
         pose += (u16)arg2 * 12;
         RotMatrixZYX((SVECTOR *)(pose + 6), &rot);
         rot.t[0] = AF(pose, s16, 0);
         rot.t[1] = AF(pose, s16, 2);
         rot.t[2] = AF(pose, s16, 4);
     } else {
-        p = (u8 *)((u32)pose & 0xFEFFFFFF) + (u16)arg2 * 8;
-        r.vx = AF(p, u16, 6);
+        p = (PoseRec8 *)((u32)pose & 0xFEFFFFFF) + (u16)arg2;
+        r.vx = p->a0;
         w = AF(p, u32, 0);
         r.vy = ((w >> 8) & 0xFF) | ((w & 0xF) << 8);
         r.vz = ((w >> 16) & 0xFF) | ((w & 0xF0) << 4);
         RotMatrixZYX(&r, &rot);
-        rot.t[0] = AF(p, s8, 3);
-        rot.t[1] = AF(p, s8, 4);
-        rot.t[2] = AF(p, s8, 5);
+        rot.t[0] = p->t[0];
+        rot.t[1] = p->t[1];
+        rot.t[2] = p->t[2];
     }
     gte_SetRotMatrix(&lw);
     gte_ldclmv(&rot);
@@ -2038,11 +1996,11 @@ s32 AttachToModelPart(u8 *arg0, u8 *arg1, s32 arg2) {
     gte_rtv0tr();
     gte_stlvnl(m.t);
 
-    o = AF(arg0, u8 *, 0x20);
-    RotMatrixZYX((SVECTOR *)(o + 0x10), &rot);
-    rot.t[0] = AF(o, s16, 8) = AF(arg0, u16, 6) + AF(arg0, u16, 0x50);
-    rot.t[1] = AF(o, s16, 0xA) = AF(arg0, u16, 0xA) + AF(arg0, u16, 0x52);
-    rot.t[2] = AF(o, s16, 0xC) = AF(arg0, u16, 0xE) + AF(arg0, u16, 0x54);
+    o = arg0->model;
+    RotMatrixZYX((SVECTOR *)((u8 *)o + 0x10), &rot);
+    rot.t[0] = o->pos[0] = (u16)arg0->pos[0].h.i + (u16)arg0->ofs[0];
+    rot.t[1] = o->pos[1] = (u16)arg0->pos[1].h.i + (u16)arg0->ofs[1];
+    rot.t[2] = o->pos[2] = (u16)arg0->pos[2].h.i + (u16)arg0->ofs[2];
     gte_SetRotMatrix(&m);
     gte_ldclmv(&rot);
     gte_rtir();
@@ -2059,8 +2017,8 @@ s32 AttachToModelPart(u8 *arg0, u8 *arg1, s32 arg2) {
     gte_stlvnl(lw.t);
     AF(o, MATRIX, 0x34) = lw;
     AF(o, MATRIX, 0x54) = lw;
-    AF(o, s32, 0x30) = 1;
-    AF(o, u16, 0x2C) |= 1;
+    o->coord.flg = 1;
+    o->flags |= 1;
 }
 
 /* the velocity toward a point: the unit direction times the speed */

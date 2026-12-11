@@ -228,7 +228,7 @@ extern void SetProgress();
 extern void RequestClearSave();
 
 
-extern void *g_ActiveCamera;
+extern Camera *g_ActiveCamera;
 extern u8 D_sc07_007_80186C38;
 extern u8 D_sc07_007_80187CA8;
 extern u8 D_sc07_007_80187D88;
@@ -244,8 +244,8 @@ extern u8 *g_PrimNext;
 extern u16 g_WorkFrame[];
 extern u32 g_WorldOtTable[2][0x1000];
 
-void DrawRoomMeshC(u8 *obj) {
-    s32 tmp[3];
+void DrawRoomMeshC(RoomMesh *obj) {
+    ScreenXY tmp[3];
     SV8 box[8];
     SV8 scr[8];
     MtxDCM ls;
@@ -253,9 +253,9 @@ void DrawRoomMeshC(u8 *obj) {
     s32 zlim;
     s32 i;
     s32 n;
-    u8 *pk;
+    PrimPtr pk;
     u32 *ot;
-    u8 *hdr;
+    MeshBlock *hdr;
     u8 *verts;
     ChunkDCM *c;
     u32 *poly;
@@ -272,15 +272,15 @@ void DrawRoomMeshC(u8 *obj) {
     u32 w2;
     u32 *t;
 
-    zlim = ReadGeomScreen() + AF(obj, s32, 0x64);
-    GsGetLs(obj + 0x10, &ls);
+    zlim = ReadGeomScreen() + obj->unk64;
+    GsGetLs(&obj->coord, &ls);
     GsSetLsMatrix(&ls);
-    pk = g_PrimNext;
+    pk.b = g_PrimNext;
     ot = g_WorldOtTable[g_WorkFrame[0]];
-    c = AF(obj, ChunkDCM *, 0xC);
-    hdr = AF(obj, u8 *, 8);
-    n = AF(hdr, s32, 8);
-    verts = AF(hdr, u8 *, 0x10);
+    c = obj->unk0C;
+    hdr = obj->unk08;
+    n = hdr->unk08;
+    verts = hdr->unk10;
     for (i = 0; i < n; i++, c++) {
         y = c->y;
         xl = c->x;
@@ -362,79 +362,79 @@ void DrawRoomMeshC(u8 *obj) {
             case 4:
             case 5:
             { u32 *otp; s16 p0, p1, p2, q0, q1, q2; s32 m, m2;
-                gte_stsxy3_f3(pk);
+                gte_stsxy3_f3(pk.b);
                 gte_stsz3(&g.sz0, &g.sz1, &g.sz2);
-                p0 = AF(pk, s16, 8); p1 = AF(pk, s16, 0xC);
+                p0 = pk.f3->x0; p1 = pk.f3->x1;
                 if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                p2 = AF(pk, s16, 0x10);
+                p2 = pk.f3->x2;
                 if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
                 if (xh < -160 || xl > 160) continue;
-                q0 = AF(pk, s16, 0xA); q1 = AF(pk, s16, 0xE);
+                q0 = pk.f3->y0; q1 = pk.f3->y1;
                 if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                q2 = AF(pk, s16, 0x12);
+                q2 = pk.f3->y2;
                 if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                 if (yh < -120 || yl > 120) continue;
                 if (g.sz0 > g.sz1) { m = g.sz0; if (m < g.sz2) m = g.sz2; } else { m = g.sz1; if (m < g.sz2) m = g.sz2; }
                 g.z = m;
                 if (type != 4) g.z = m + 0x200;
-                AF(pk, u32, 4) = poly[0];
+                pk.f3w->rgbc = poly[0];
                 otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                *(u32 *)pk = (*otp & 0xFFFFFF) | 0x4000000;
-                *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                pk += 0x14;
+                pk.f3->tag = (*otp & 0xFFFFFF) | 0x4000000;
+                *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                pk.f3++;
                 break;
             }
             case 6:
             case 7:
             { u32 *otp; s16 p0, p1, p2, q0, q1, q2; s32 m, m2;
-                gte_stsxy3_ft3(pk);
+                gte_stsxy3_ft3(pk.b);
                 gte_stsz3(&g.sz0, &g.sz1, &g.sz2);
-                p0 = AF(pk, s16, 8); p1 = AF(pk, s16, 0x10);
+                p0 = pk.ft3->x0; p1 = pk.ft3->x1;
                 if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                p2 = AF(pk, s16, 0x18);
+                p2 = pk.ft3->x2;
                 if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
                 if (xh < -160 || xl > 160) continue;
-                q0 = AF(pk, s16, 0xA); q1 = AF(pk, s16, 0x12);
+                q0 = pk.ft3->y0; q1 = pk.ft3->y1;
                 if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                q2 = AF(pk, s16, 0x1A);
+                q2 = pk.ft3->y2;
                 if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                 if (yh < -120 || yl > 120) continue;
                 if (g.sz0 > g.sz1) { m = g.sz0; if (m < g.sz2) m = g.sz2; } else { m = g.sz1; if (m < g.sz2) m = g.sz2; }
                 g.z = m;
                 if (type == 7) g.z = m + 0x200;
                 t = (u32 *)poly[0];
-                AF(pk, u32, 4) = t[0];
-                AF(pk, u32, 0xC) = t[1];
-                AF(pk, u32, 0x14) = t[2];
-                AF(pk, u16, 0x1C) = t[3];
+                pk.ft3w->rgbc = t[0];
+                pk.ft3w->uv0clut = t[1];
+                pk.ft3w->uv1tpage = t[2];
+                pk.ft3w->uv2 = t[3];
                 otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                *(u32 *)pk = (*otp & 0xFFFFFF) | 0x7000000;
-                *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                pk += 0x20;
+                pk.ft3->tag = (*otp & 0xFFFFFF) | 0x7000000;
+                *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                pk.ft3++;
                 break;
             }
             case 0:
             case 1:
             { u32 *otp; s16 p0, p1, p2, p3, q0, q1, q2, q3; s32 za, zb, zc;
-                gte_stsxy3_f4(pk);
+                gte_stsxy3_f4(pk.b);
                 gte_ldv0(d);
                 gte_rtps();
-                p0 = AF(pk, s16, 8); p1 = AF(pk, s16, 0xC);
+                p0 = pk.f4->x0; p1 = pk.f4->x1;
                 if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                p2 = AF(pk, s16, 0x10);
+                p2 = pk.f4->x2;
                 if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
-                q0 = AF(pk, s16, 0xA); q1 = AF(pk, s16, 0xE);
+                q0 = pk.f4->y0; q1 = pk.f4->y1;
                 if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                q2 = AF(pk, s16, 0x12);
+                q2 = pk.f4->y2;
                 if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                 gte_stflg(&g.flag);
                 if (g.flag & 0x7F85E000) continue;
                 gte_stsz4(&g.sz0, &g.sz1, &g.sz2, &g.sz3);
-                gte_stsxy(pk + 0x14);
-                p3 = AF(pk, s16, 0x14);
+                gte_stsxy(&pk.f4->x3);
+                p3 = pk.f4->x3;
                 if (p3 < xl) xl = p3; else if (p3 > xh) xh = p3;
                 if (xh < -160 || xl > 160) continue;
-                q3 = AF(pk, s16, 0x16);
+                q3 = pk.f4->y3;
                 if (q3 < yl) yl = q3; else if (q3 > yh) yh = q3;
                 if (yh < -120 || yl > 120) continue;
                 za = g.sz2; if (za < g.sz3) za = g.sz3;
@@ -443,10 +443,10 @@ void DrawRoomMeshC(u8 *obj) {
                 if (zc < za) zc = za;
                 g.z = zc;
                 otp = (u32 *)(((zc >> 2) << 2) + (u32)ot);
-                AF(pk, u32, 4) = poly[0];
-                *(u32 *)pk = (*otp & 0xFFFFFF) | 0x5000000;
-                *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                pk += 0x18;
+                pk.f4w->rgbc = poly[0];
+                pk.f4->tag = (*otp & 0xFFFFFF) | 0x5000000;
+                *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                pk.f4++;
                 break;
             }
             case 2:
@@ -455,22 +455,22 @@ void DrawRoomMeshC(u8 *obj) {
                 gte_stsxy3c(tmp);
                 gte_ldv0(d);
                 gte_rtps();
-                p0 = AF(tmp, s16, 0); p1 = AF(tmp, s16, 4);
+                p0 = tmp[0].s.x; p1 = tmp[1].s.x;
                 if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                p2 = AF(tmp, s16, 8);
+                p2 = tmp[2].s.x;
                 if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
-                q0 = AF(tmp, s16, 2); q1 = AF(tmp, s16, 6);
+                q0 = tmp[0].s.y; q1 = tmp[1].s.y;
                 if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                q2 = AF(tmp, s16, 0xA);
+                q2 = tmp[2].s.y;
                 if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                 gte_stflg(&g.flag);
                 if (g.flag & 0x7F85E000) continue;
                 gte_stsz4(&g.sz0, &g.sz1, &g.sz2, &g.sz3);
-                gte_stsxy(pk + 0x20);
-                p3 = AF(pk, s16, 0x20);
+                gte_stsxy(&pk.ft4->x3);
+                p3 = pk.ft4->x3;
                 if (p3 < xl) xl = p3; else if (p3 > xh) xh = p3;
                 if (xh < -160 || xl > 160) continue;
-                q3 = AF(pk, s16, 0x22);
+                q3 = pk.ft4->y3;
                 if (q3 < yl) yl = q3; else if (q3 > yh) yh = q3;
                 if (yh < -120 || yl > 120) continue;
                 za = g.sz2; if (za < g.sz3) za = g.sz3;
@@ -478,31 +478,31 @@ void DrawRoomMeshC(u8 *obj) {
                 if (zb < za) zb = za;
                 g.z = zb;
                 if (type == 3) g.z = zb + 0x200;
-                AF(pk, s32, 8) = tmp[0];
-                AF(pk, s32, 0x10) = tmp[1];
-                AF(pk, s32, 0x18) = tmp[2];
+                pk.ft4w->xy0 = tmp[0].w;
+                pk.ft4w->xy1 = tmp[1].w;
+                pk.ft4w->xy2 = tmp[2].w;
                 t = (u32 *)poly[0];
-                AF(pk, u32, 4) = t[0];
-                AF(pk, u32, 0xC) = t[1];
-                AF(pk, u32, 0x14) = t[2];
+                pk.ft4w->rgbc = t[0];
+                pk.ft4w->uv0clut = t[1];
+                pk.ft4w->uv1tpage = t[2];
                 tw = t[3];
-                AF(pk, u16, 0x1C) = tw;
+                pk.ft4w->uv2 = tw;
                 tw >>= 16;
-                AF(pk, u16, 0x24) = tw;
+                pk.ft4w->uv3 = tw;
                 otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                *(u32 *)pk = (*otp & 0xFFFFFF) | 0x9000000;
-                *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                pk += 0x28;
+                pk.ft4->tag = (*otp & 0xFFFFFF) | 0x9000000;
+                *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                pk.ft4++;
                 break;
             }
             }
         }
     }
-    g_PrimNext = pk;
+    g_PrimNext = pk.b;
 }
 
-void RoomEntryTask(SceneTask *arg0) {
-    D_sc07_007_80186990[arg0->unk15]();
+void RoomEntryTask(RoomTask *arg0) {
+    D_sc07_007_80186990[arg0->subStep]();
 }
 
 
@@ -581,11 +581,11 @@ s32 ClearScriptSignal(s32 arg0, s32 arg1);
 
 extern void SetFlag12F();
 extern void StartRoomEntryAction(void);
-s32 RoomEntryStep_0(SceneTask *o) {
+s32 RoomEntryStep_0(RoomTask *o) {
     SetFlag12F();
     StartRoomEntryAction();
     StartFade(0);
-    o->unk15++;
+    o->subStep++;
     return 0;
 }
 
@@ -593,24 +593,24 @@ s32 RoomEntryStep_1(void) {
     return (FadeStep(0) & 0xFFFF) != 0;
 }
 
-void RoomExitTask_1(SceneTask *arg0) {
-    D_sc07_007_80186998[arg0->unk15]();
+void RoomExitTask_1(RoomTask *arg0) {
+    D_sc07_007_80186998[arg0->subStep]();
 }
 
-s32 RoomExitStep_1_0(SceneTask *arg0) {
-    arg0->unk28 = 0xA;
-    arg0->unk15 = (u8) (arg0->unk15 + 1);
+s32 RoomExitStep_1_0(RoomTask *arg0) {
+    arg0->timer = 0xA;
+    arg0->subStep = (u8) (arg0->subStep + 1);
     return 0;
 }
 
-s32 RoomExitStep_1_1(SceneTask *arg0) {
+s32 RoomExitStep_1_1(RoomTask *arg0) {
     s32 temp_v0;
 
-    temp_v0 = arg0->unk28 - 1;
-    arg0->unk28 = temp_v0;
+    temp_v0 = arg0->timer - 1;
+    arg0->timer = temp_v0;
     if (temp_v0 == -1) {
         StartFade(4);
-        arg0->unk15 = (u8) (arg0->unk15 + 1);
+        arg0->subStep = (u8) (arg0->subStep + 1);
     }
     return 0;
 }
@@ -619,28 +619,28 @@ s32 RoomExitStep_1_2(void) {
     return (FadeStep(4) & 0xFFFF) != 0;
 }
 
-void RoomExitTask_2(u8 *arg0) {
-    D_sc07_007_801869A4[AF(arg0, u8, 0x15)]();
+void RoomExitTask_2(RoomTask *arg0) {
+    D_sc07_007_801869A4[arg0->subStep]();
 }
 
-s32 RoomExitStep_2_0(u8 *arg0) {
-    AF(arg0, s32, 0x28) = 0xA;
-    AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
+s32 RoomExitStep_2_0(RoomTask *arg0) {
+    arg0->timer = 0xA;
+    arg0->subStep = (u8) (arg0->subStep + 1);
     return 0;
 }
 
-s32 RoomExitStep_2_1(u8 *arg0) {
+s32 RoomExitStep_2_1(RoomTask *arg0) {
     s32 temp_v0;
 
-    temp_v0 = AF(arg0, s32, 0x28) - 1;
-    AF(arg0, s32, 0x28) = temp_v0;
+    temp_v0 = arg0->timer - 1;
+    arg0->timer = temp_v0;
     if (temp_v0 == -1) {
         PlaySoundId(0x1C, 0);
         ClearTimeChime();
         PlaySoundId(0x1D, 0);
         func_800D0C48(1);
         StartFade(4);
-        AF(arg0, u8, 0x15) = (u8) (AF(arg0, u8, 0x15) + 1);
+        arg0->subStep = (u8) (arg0->subStep + 1);
     }
     return 0;
 }
@@ -1039,12 +1039,12 @@ void EndSceneTaskZoomInStep_0(u8 *arg0) {
 void EndSceneTaskZoomInStep_1(s32 arg0) {
     s32 temp_v0;
 
-    temp_v0 = AF(g_ActiveCamera, s32, 0x14) - 1;
-    AF(g_ActiveCamera, s32, 0x14) = temp_v0;
-    AF(g_ActiveCamera, s32, 0x10) = temp_v0;
+    temp_v0 = g_ActiveCamera->distTo - 1;
+    g_ActiveCamera->distTo = temp_v0;
+    g_ActiveCamera->dist = temp_v0;
     if (temp_v0 < 0x190) {
-        AF(g_ActiveCamera, s32, 0x10) = 0x190;
-        AF(g_ActiveCamera, s32, 0x14) = 0x190;
+        g_ActiveCamera->dist = 0x190;
+        g_ActiveCamera->distTo = 0x190;
         ZeroFill(arg0, 0x18);
     }
 }
@@ -1124,19 +1124,19 @@ void EndSceneTaskZoomCloseStep_0(u8 *arg0) {
 void EndSceneTaskZoomCloseStep_1(s32 arg0) {
     s32 temp_v1;
 
-    temp_v1 = AF(g_ActiveCamera, s32, 0x10) - 2;
-    AF(g_ActiveCamera, s32, 0x10) = temp_v1;
-    AF(g_ActiveCamera, s32, 0x14) = temp_v1;
-    if (AF(g_ActiveCamera, s32, 0x10) < 0x12C) {
-        AF(g_ActiveCamera, s32, 0x10) = 0x12C;
-        AF(g_ActiveCamera, s32, 0x14) = 0x12C;
+    temp_v1 = g_ActiveCamera->dist - 2;
+    g_ActiveCamera->dist = temp_v1;
+    g_ActiveCamera->distTo = temp_v1;
+    if (g_ActiveCamera->dist < 0x12C) {
+        g_ActiveCamera->dist = 0x12C;
+        g_ActiveCamera->distTo = 0x12C;
         ZeroFill(arg0, 0x18);
     }
 }
 
 void EndSceneTaskHeadingDownStep_0(u8 *arg0) {
-    AF(g_ActiveCamera, s16, 0x1A) = 0xE00;
-    AF(g_ActiveCamera, s16, 0x22) = 0xE00;
+    g_ActiveCamera->angle.vy = 0xE00;
+    g_ActiveCamera->angleTo.vy = 0xE00;
     AF(arg0, s16, 6) = 0;
     AF(arg0, u16, 4) = (u16) (AF(arg0, u16, 4) + 1);
 }
@@ -1144,16 +1144,16 @@ void EndSceneTaskHeadingDownStep_0(u8 *arg0) {
 void EndSceneTaskHeadingDownStep_1(void) {
     u16 temp_v0;
 
-    temp_v0 = AF(g_ActiveCamera, u16, 0x1A) - 2;
-    AF(g_ActiveCamera, u16, 0x1A) = temp_v0;
-    AF(g_ActiveCamera, u16, 0x22) = temp_v0;
+    temp_v0 = (u16)g_ActiveCamera->angle.vy - 2;
+    g_ActiveCamera->angle.vy = temp_v0;
+    g_ActiveCamera->angleTo.vy = temp_v0;
 }
 
 void EndSceneTaskHeadingUpStep_0(u8 *arg0) {
-    AF(g_ActiveCamera, s32, 0x10) = 0x190;
-    AF(g_ActiveCamera, s32, 0x14) = 0x190;
-    AF(g_ActiveCamera, s16, 0x1A) = 0x200;
-    AF(g_ActiveCamera, s16, 0x22) = 0x200;
+    g_ActiveCamera->dist = 0x190;
+    g_ActiveCamera->distTo = 0x190;
+    g_ActiveCamera->angle.vy = 0x200;
+    g_ActiveCamera->angleTo.vy = 0x200;
     AF(arg0, s16, 6) = 0;
     AF(arg0, u16, 4) = (u16) (AF(arg0, u16, 4) + 1);
 }
@@ -1161,9 +1161,9 @@ void EndSceneTaskHeadingUpStep_0(u8 *arg0) {
 void EndSceneTaskHeadingUpStep_1(void) {
     u16 temp_v0;
 
-    temp_v0 = AF(g_ActiveCamera, u16, 0x1A) + 2;
-    AF(g_ActiveCamera, u16, 0x1A) = temp_v0;
-    AF(g_ActiveCamera, u16, 0x22) = temp_v0;
+    temp_v0 = (u16)g_ActiveCamera->angle.vy + 2;
+    g_ActiveCamera->angle.vy = temp_v0;
+    g_ActiveCamera->angleTo.vy = temp_v0;
 }
 
 void EndSceneTaskWalkCycleStep_0(u8 *arg0) {
@@ -1308,12 +1308,12 @@ void EndPrincessFirstLine(StageActor *arg0, s32 arg1, s32 arg2) {
 }
 
 void EndPrincessFirstLineWait(StageActor *arg0) {
-    void *temp_s1;
+    Camera *temp_s1;
 
     temp_s1 = g_ActiveCamera;
     TakeSignalSetScript(arg0, (s32) &D_sc07_007_80186C38, 0);
     if (GetScriptSignal(arg0, 3) != 0) {
-        AF(temp_s1, s32, 0x14) = (s32) (AF(temp_s1, s32, 0x14) - 0x64);
+        temp_s1->distTo = (s32) (temp_s1->distTo - 0x64);
     }
     TakeSignalRunImages(arg0, (s32) &D_sc07_007_80187E08, 3);
     RunImagesOnSignal(arg0, (s32) &D_sc07_007_80187DA8, 1);
@@ -1329,13 +1329,13 @@ void EndPrincessFirstLineWait(StageActor *arg0) {
 extern u8 D_sc07_007_80186BC8;
 extern u8 D_sc07_007_80188AA8;
 void EndPrincessSorryLine(StageActor *arg0) {
-    void *temp_s1;
+    Camera *temp_s1;
 
     temp_s1 = g_ActiveCamera;
     if (EndSceneGetStep() == 6) {
         EndSceneCameraShot1();
-        AF(temp_s1, s16, 0x1A) = 0x11C;
-        AF(temp_s1, s16, 0x22) = 0x11C;
+        temp_s1->angle.vy = 0x11C;
+        temp_s1->angleTo.vy = 0x11C;
         EndSceneFocusOnActor(arg0);
         EndSceneOpenMessage(arg0, (s32) &D_sc07_007_80188AA8);
         SetScriptIfNew(arg0, (s32) &D_sc07_007_80186BC8);
@@ -1361,7 +1361,7 @@ extern u8 D_sc07_007_80188BA8;
 extern void EndSceneTaskShot5Drift();
 void EndPrincessSavedLine(StageActor *o) {
     typedef struct { void (*fn)(); u8 pad[0x14]; } Ent;
-    void *p;
+    Camera *p;
     s32 i;
     void (*f)();
 
@@ -1370,7 +1370,7 @@ void EndPrincessSavedLine(StageActor *o) {
         EndSceneOpenMessage(o, &D_sc07_007_80188BA8);
         EndSceneCameraShot5();
         EndSceneFocusOnActor(o);
-        AF(p, s32, 0x10) = AF(p, s32, 0x14) = 0x190;
+        p->dist = p->distTo = 0x190;
         f = EndSceneTaskShot5Drift;
         for (i = 0; i < 4; i++) {
             if (((Ent *)&D_sc07_007_801C7808)[i].fn == 0) {
@@ -1401,7 +1401,7 @@ void EndPrincessSavedWait(StageActor *arg0) {
 extern void EndSceneTaskTimedImages();
 void EndPrincessNothingShot(StageActor *arg0) {
     typedef struct { void (*fn)(); u8 pad[0x14]; } Ent;
-    void *s;
+    Camera *s;
     s32 j;
     void (*f)();
 
@@ -1409,7 +1409,7 @@ void EndPrincessNothingShot(StageActor *arg0) {
     if (EndSceneGetStep() == 0xE) {
         EndSceneCameraShot1();
         EndSceneFocusOnActor(arg0);
-        AF(s, s32, 0x10) = AF(s, s32, 0x14) = 0x190;
+        s->dist = s->distTo = 0x190;
         SetScriptIfNew(arg0, (s32) &D_sc07_007_80187C98);
         SetMoverTimer(arg0, 0x3C);
         f = EndSceneTaskTimedImages;
@@ -1602,7 +1602,7 @@ extern u8 D_sc07_007_80187C78;
 extern u8 D_sc07_007_801870A0;
 void EndKingFirstLine(StageActor *arg0) {
     typedef struct { void (*fn)(); u8 pad[0x14]; } Ent;
-    void *s;
+    Camera *s;
     s32 j;
     void (*f)();
 
@@ -1611,7 +1611,7 @@ void EndKingFirstLine(StageActor *arg0) {
         EndSceneOpenMessage(arg0, (s32) &D_sc07_007_80188970);
         EndSceneCameraShot2();
         EndSceneFocusOnPoint(arg0, (s32) &D_sc07_007_80187C78);
-        AF(s, s32, 0x10) = AF(s, s32, 0x14) = 0x320;
+        s->dist = s->distTo = 0x320;
         SetScriptIfNew(arg0, (s32) &D_sc07_007_801870A0);
         f = EndSceneTaskZoomIn;
         for (j = 0; j < 4; j++) {
@@ -1687,12 +1687,12 @@ void EndKingPoseSignal3(StageActor *arg0) {
 }
 
 void EndKingLaughShot(StageActor *o) {
-    u8 *p = g_ActiveCamera;
+    Camera *p = g_ActiveCamera;
 
     if (EndSceneGetStep() == 7) {
         EndSceneCameraShot4();
         EndSceneFocusOnPoint(o, &D_sc07_007_80187C78);
-        AF(p, s32, 0x10) = AF(p, s32, 0x14) = 0x190;
+        p->dist = p->distTo = 0x190;
         SetScriptIfNew(o, &D_sc07_007_80187440);
         SetMoverTimer(o, 0x1E);
         NextState(o);
@@ -1729,7 +1729,7 @@ extern void EndSceneCameraShot4();
 extern s32 EndSceneFocusOnPoint();
 void EndKingSavedLine(StageActor *o) {
     typedef struct { void (*fn)(); u8 pad[0x14]; } Ent;
-    u8 *p = g_ActiveCamera;
+    Camera *p = g_ActiveCamera;
     s32 i;
 
     if (EndSceneGetStep() == 0xB) {
@@ -1742,7 +1742,7 @@ void EndKingSavedLine(StageActor *o) {
         SetScriptIfNew(o, &D_sc07_007_80187298);
         EndSceneCameraShot4();
         EndSceneFocusOnPoint(o, &D_sc07_007_80187C78);
-        AF(p, s32, 0x10) = AF(p, s32, 0x14) = 0x190;
+        p->dist = p->distTo = 0x190;
         NextState(o);
     }
 }
@@ -1772,7 +1772,7 @@ extern u8 D_sc07_007_80188DFC;
 extern u8 D_sc07_007_80187318;
 void EndKingSwordLine(StageActor *o) {
     typedef struct { void (*fn)(); u8 pad[0x14]; } Ent;
-    u8 *p = g_ActiveCamera;
+    Camera *p = g_ActiveCamera;
     void (*f)();
     s32 i;
 
@@ -1787,18 +1787,18 @@ void EndKingSwordLine(StageActor *o) {
         }
         EndSceneCameraShot2();
         EndSceneFocusOnActor(o);
-        AF(p, s32, 0x10) = AF(p, s32, 0x14) = 0x190;
+        p->dist = p->distTo = 0x190;
         NextState(o);
     }
 }
 
 void EndKingFaceMusashi(StageActor *arg0) {
-    void *temp_s1;
+    Camera *temp_s1;
 
     temp_s1 = g_ActiveCamera;
     EndSceneFaceActor(arg0, 0);
     if (TakeScriptSignal(arg0, 0) != 0) {
-        AF(temp_s1, s32, 0x14) = 0x12C;
+        temp_s1->distTo = 0x12C;
         NextState(arg0);
     }
 }
@@ -1839,12 +1839,12 @@ void EndQueenInit(StageActor *arg0) {
 extern u8 D_sc07_007_80188A34;
 extern u8 D_sc07_007_80187628;
 void EndQueenFirstLine(StageActor *o) {
-    u8 *p = g_ActiveCamera;
+    Camera *p = g_ActiveCamera;
 
     if (EndSceneGetStep() == 5) {
         EndSceneCameraShot4();
         EndSceneFocusOnPoint(o, &D_sc07_007_80187C78);
-        AF(p, s32, 0x10) = AF(p, s32, 0x14) = 0x190;
+        p->dist = p->distTo = 0x190;
         EndSceneOpenMessage(o, &D_sc07_007_80188A34);
         SetScriptIfNew(o, &D_sc07_007_80187628);
         NextState(o);
@@ -2485,14 +2485,14 @@ extern s32 HeadingToPoint();
 extern void SetForwardVelocity();
 extern void MoveObject();
 extern void SnapToGround();
-s32 EndSceneWalkToMark(u8 *o) {
+s32 EndSceneWalkToMark(StageActor *o) {
     u8 *t = AF(o, u8 *, 0xF4);
 
     if (GroundDistSqTo(o, t) > 0x100) {
-        AF(AF(o, u8 *, 0x20), s16, 0x12) = HeadingToPoint(o + 4, t);
+        o->model->rot.vy = HeadingToPoint((u8 *)o + 4, t);
         SetForwardVelocity(o, AF(t, s16, 6) << 16);
         MoveObject(o);
-        AF(o, s16, 0xA) -= 8;
+        o->pos[1].h.i -= 8;
         SnapToGround(o);
         return 0;
     }
@@ -2527,28 +2527,28 @@ void EndWhiteOutHandler(StageActor *arg0) {
 }
 
 void EndWhiteOutInit(StageActor *arg0) {
-    ModelObj *temp_v0;
+    Sprite *temp_v0;
 
     arg0->animFlags = (u16) (arg0->animFlags | 0x1000);
     temp_v0 = AllocActorSprite();
     arg0->model = temp_v0;
     if (temp_v0 != 0) {
         InitSpriteKind0(temp_v0, (s32) &D_sc07_007_801886F0, 0x300, 0x100);
-        AF(temp_v0, u8, 0x27) = 0x33;
-        temp_v0->flags = 1;
-        temp_v0->unk04 = (s32) ((s32)temp_v0->unk04 | 0x80000000);
+        temp_v0->clutRow = 0x33;
+        temp_v0->otBias = 1;
+        temp_v0->attr = (s32) ((s32)temp_v0->attr | 0x80000000);
         NextState((s32) arg0);
     }
 }
 
 void EndWhiteOutStart(StageActor *arg0) {
-    ModelObj *temp_s1;
+    Sprite *temp_s1;
 
     temp_s1 = arg0->model;
     if (D_sc07_007_801C7A08 == 0x19) {
         LoadEndingBgmData();
         arg0->animFlags = (u16) (arg0->animFlags | 0x1000);
-        temp_s1->unk04 = (s32) ((s32)temp_s1->unk04 & 0x7FFFFFFF);
+        temp_s1->attr = (s32) ((s32)temp_s1->attr & 0x7FFFFFFF);
         DrawScreenQuadF4(0xFFFFFF, 2, 0);
         SetMoverTimer((s32) arg0, 0x3C);
         D_sc07_007_801C7A08 = 0x1A;
@@ -2880,78 +2880,78 @@ s32 EndSlidesLoadPicture(s32 arg0) {
     return RequestLoad(0, 0, (s32) ((D_sc07_007_801887C4[arg0] * 8) + &g_ArchiveFileLoc), 0, /* extra? */ 0);
 }
 
-void Ending2Next(s32 arg0, s32 arg1) {
+void Ending2Next(Player *arg0, s32 arg1) {
     NextPlayerActionHandler(arg0, arg1);
 }
 
-void Ending2WaitStep2(s32 arg0, s32 arg1) {
+void Ending2WaitStep2(Player *arg0, s32 arg1) {
     if (EndSceneGetStep(arg0, arg1) == 2) {
         BeginScene(arg0);
         NextPlayerActionHandler(arg0);
     }
 }
 
-void Ending2WaitStep3(s32 arg0, s32 arg1) {
+void Ending2WaitStep3(Player *arg0, s32 arg1) {
     if (EndSceneGetStep(arg0, arg1) == 3) {
         NextPlayerActionHandler(arg0);
     }
 }
 
-void Ending2WaitStep4(s32 arg0, s32 arg1) {
+void Ending2WaitStep4(Player *arg0, s32 arg1) {
     if (EndSceneGetStep(arg0, arg1) == 4) {
         NextPlayerActionHandler(arg0);
     }
 }
 
-void Ending2WaitStep6(s32 arg0, s32 arg1) {
+void Ending2WaitStep6(Player *arg0, s32 arg1) {
     if (EndSceneGetStep(arg0, arg1) == 6) {
         NextPlayerActionHandler(arg0);
     }
 }
 
-void Ending2WaitStepA(s32 arg0, s32 arg1) {
+void Ending2WaitStepA(Player *arg0, s32 arg1) {
     if (EndSceneGetStep(arg0, arg1) == 0xA) {
         BeginScene(arg0);
         NextPlayerActionHandler(arg0);
     }
 }
 
-void Ending2WaitStepF(s32 arg0, s32 arg1) {
+void Ending2WaitStepF(Player *arg0, s32 arg1) {
     if (EndSceneGetStep(arg0, arg1) == 0xF) {
         NextPlayerActionHandler(arg0);
     }
 }
 
-void Ending2WaitStep12(s32 arg0, s32 arg1) {
+void Ending2WaitStep12(Player *arg0, s32 arg1) {
     if (EndSceneGetStep(arg0, arg1) == 0x12) {
         NextPlayerActionHandler(arg0);
     }
 }
 
-void Ending2WaitStep13(s32 arg0, s32 arg1) {
+void Ending2WaitStep13(Player *arg0, s32 arg1) {
     if (EndSceneGetStep(arg0, arg1) == 0x13) {
         NextPlayerActionHandler(arg0);
     }
 }
 
-void Ending2WaitStep15(s32 arg0, s32 arg1) {
+void Ending2WaitStep15(Player *arg0, s32 arg1) {
     if (EndSceneGetStep(arg0, arg1) == 0x15) {
         NextPlayerActionHandler(arg0);
     }
 }
 
-void Ending2ActionMain_1(u8 *arg0) {
-    D_sc07_007_801A359C[AF(arg0, u8, 0x216)]();
+void Ending2ActionMain_1(Player *arg0) {
+    D_sc07_007_801A359C[arg0->phaseSub2]();
 }
 
-void Ending2ActionStep_1_0(s32 arg0) {
+void Ending2ActionStep_1_0(Player *arg0) {
     BeginScene(arg0);
     EndSceneSetStep(0x16);
     BumpSub2Copy(arg0);
     Ending2ActionStep_1_1(arg0);
 }
 
-s32 Ending2ActionStep_1_1(s32 arg0) {
+s32 Ending2ActionStep_1_1(Player *arg0) {
     if (EndSceneGetStep(arg0) == 0x17) {
         SetActionTimer(arg0, 0xA);
         NextPlayerActionHandler(arg0);
@@ -2959,76 +2959,76 @@ s32 Ending2ActionStep_1_1(s32 arg0) {
     return StepTowardSpeed(arg0, (s32) &D_sc07_007_801A35A4, 0x50);
 }
 
-void Ending2TurnWait(u8 *arg0) {
-    void *temp_v1;
+void Ending2TurnWait(Player *arg0) {
+    ModelObj *temp_v1;
 
-    temp_v1 = AF(arg0, void *, 0x20);
-    AF(temp_v1, u16, 0x12) = (u16) (AF(temp_v1, u16, 0x12) - 0x2D);
+    temp_v1 = arg0->model;
+    temp_v1->rot.vy = (u16) ((u16)temp_v1->rot.vy - 0x2D);
     if (TickActionTimer() != 0) {
         EndSceneSetStep(0x18);
         NextPlayerActionHandler((s32) arg0);
     }
 }
 
-void Ending2ActionMain_2(u8 *arg0) {
-    D_sc07_007_801A35AC[AF(arg0, u8, 0x216)]();
+void Ending2ActionMain_2(Player *arg0) {
+    D_sc07_007_801A35AC[arg0->phaseSub2]();
 }
 
-void Ending2ActionStep_2_0(s32 arg0) {
+void Ending2ActionStep_2_0(Player *arg0) {
     TakeActionArgs(arg0, 1);
     BumpSub2Copy(arg0);
     Ending2ActionStep_2_1(arg0);
 }
 
-void Ending2ActionStep_2_1(s32 arg0) {
+void Ending2ActionStep_2_1(Player *arg0) {
     if (TakeScriptSignal(0, g_ActionArgs) != 0) {
         NextPlayerActionHandler(arg0);
     }
 }
 
-void Ending2Motion_1(s32 arg0) {
+void Ending2Motion_1(Player *arg0) {
     EndScene();
     SetPlayerMotion(arg0, (s32) &D_sc07_007_801A3198);
     NextPlayerActionHandler(arg0);
 }
 
-void Ending2Motion_2(s32 arg0) {
+void Ending2Motion_2(Player *arg0) {
     EndScene();
     SetPlayerMotion(arg0, (s32) &D_sc07_007_801A31B8);
     NextPlayerActionHandler(arg0);
 }
 
-void Ending2Motion_3(s32 arg0) {
+void Ending2Motion_3(Player *arg0) {
     EndScene();
     SetPlayerMotion(arg0, (s32) &D_sc07_007_801A3228);
     NextPlayerActionHandler(arg0);
 }
 
-void Ending2Motion_4(s32 arg0) {
+void Ending2Motion_4(Player *arg0) {
     EndScene();
     SetPlayerMotion(arg0, (s32) &D_sc07_007_801A325C);
     NextPlayerActionHandler(arg0);
 }
 
-void Ending2Motion_5(s32 arg0) {
+void Ending2Motion_5(Player *arg0) {
     EndScene();
     SetPlayerMotion(arg0, (s32) &D_sc07_007_801A3300);
     NextPlayerActionHandler(arg0);
 }
 
-void Ending2Motion_6(s32 arg0) {
+void Ending2Motion_6(Player *arg0) {
     EndScene();
     SetPlayerMotion(arg0, (s32) &D_sc07_007_801A333C);
     NextPlayerActionHandler(arg0);
 }
 
-void Ending2Motion_7(s32 arg0) {
+void Ending2Motion_7(Player *arg0) {
     EndScene();
     SetPlayerMotion(arg0, (s32) &D_sc07_007_801A3394);
     NextPlayerActionHandler(arg0);
 }
 
-void Ending2Motion_8(s32 arg0) {
+void Ending2Motion_8(Player *arg0) {
     EndScene();
     SetPlayerMotion(arg0, (s32) &D_sc07_007_801A3424);
     NextPlayerActionHandler(arg0);

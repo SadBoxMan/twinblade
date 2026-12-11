@@ -114,8 +114,8 @@ extern s32 g_PlayerHitBy;
 extern s32 g_PlayerAttacker;
 extern u8 D_sc03_121_8019B8F4;
 extern u8 D_sc03_121_801A007C;
-extern s32 D_sc03_121_801AECEC;
-extern s32 D_sc03_121_801AECF0;
+extern StageActor *D_sc03_121_801AECEC;
+extern StageActor *D_sc03_121_801AECF0;
 extern s32 SpawnActorArg();
 extern u8 D_sc03_121_8019B9B0;
 extern void StartEvent();
@@ -145,8 +145,8 @@ extern u8 *g_PrimNext;
 extern u16 g_WorkFrame;
 extern u32 g_WorldOtTable[2][0x1000];
 
-void DrawRoomMeshC(u8 *obj) {
-    s32 tmp[3];
+void DrawRoomMeshC(RoomMesh *obj) {
+    ScreenXY tmp[3];
     SV8 box[8];
     SV8 scr[8];
     MtxDCM ls;
@@ -154,9 +154,9 @@ void DrawRoomMeshC(u8 *obj) {
     s32 zlim;
     s32 i;
     s32 n;
-    u8 *pk;
+    PrimPtr pk;
     u32 *ot;
-    u8 *hdr;
+    MeshBlock *hdr;
     u8 *verts;
     ChunkDCM *c;
     u32 *poly;
@@ -173,15 +173,15 @@ void DrawRoomMeshC(u8 *obj) {
     u32 w2;
     u32 *t;
 
-    zlim = ReadGeomScreen() + AF(obj, s32, 0x64);
-    GsGetLs(obj + 0x10, &ls);
+    zlim = ReadGeomScreen() + obj->unk64;
+    GsGetLs(&obj->coord, &ls);
     GsSetLsMatrix(&ls);
-    pk = g_PrimNext;
+    pk.b = g_PrimNext;
     ot = g_WorldOtTable[g_WorkFrame];
-    c = AF(obj, ChunkDCM *, 0xC);
-    hdr = AF(obj, u8 *, 8);
-    n = AF(hdr, s32, 8);
-    verts = AF(hdr, u8 *, 0x10);
+    c = obj->unk0C;
+    hdr = obj->unk08;
+    n = hdr->unk08;
+    verts = hdr->unk10;
     for (i = 0; i < n; i++, c++) {
         y = c->y;
         xl = c->x;
@@ -263,79 +263,79 @@ void DrawRoomMeshC(u8 *obj) {
             case 4:
             case 5:
             { u32 *otp; s16 p0, p1, p2, q0, q1, q2; s32 m, m2;
-                gte_stsxy3_f3(pk);
+                gte_stsxy3_f3(pk.b);
                 gte_stsz3(&g.sz0, &g.sz1, &g.sz2);
-                p0 = AF(pk, s16, 8); p1 = AF(pk, s16, 0xC);
+                p0 = pk.f3->x0; p1 = pk.f3->x1;
                 if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                p2 = AF(pk, s16, 0x10);
+                p2 = pk.f3->x2;
                 if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
                 if (xh < -160 || xl > 160) continue;
-                q0 = AF(pk, s16, 0xA); q1 = AF(pk, s16, 0xE);
+                q0 = pk.f3->y0; q1 = pk.f3->y1;
                 if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                q2 = AF(pk, s16, 0x12);
+                q2 = pk.f3->y2;
                 if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                 if (yh < -120 || yl > 120) continue;
                 if (g.sz0 > g.sz1) { m = g.sz0; if (m < g.sz2) m = g.sz2; } else { m = g.sz1; if (m < g.sz2) m = g.sz2; }
                 g.z = m;
                 if (type != 4) g.z = m + 0x200;
-                AF(pk, u32, 4) = poly[0];
+                pk.f3w->rgbc = poly[0];
                 otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                *(u32 *)pk = (*otp & 0xFFFFFF) | 0x4000000;
-                *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                pk += 0x14;
+                pk.f3->tag = (*otp & 0xFFFFFF) | 0x4000000;
+                *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                pk.f3++;
                 break;
             }
             case 6:
             case 7:
             { u32 *otp; s16 p0, p1, p2, q0, q1, q2; s32 m, m2;
-                gte_stsxy3_ft3(pk);
+                gte_stsxy3_ft3(pk.b);
                 gte_stsz3(&g.sz0, &g.sz1, &g.sz2);
-                p0 = AF(pk, s16, 8); p1 = AF(pk, s16, 0x10);
+                p0 = pk.ft3->x0; p1 = pk.ft3->x1;
                 if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                p2 = AF(pk, s16, 0x18);
+                p2 = pk.ft3->x2;
                 if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
                 if (xh < -160 || xl > 160) continue;
-                q0 = AF(pk, s16, 0xA); q1 = AF(pk, s16, 0x12);
+                q0 = pk.ft3->y0; q1 = pk.ft3->y1;
                 if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                q2 = AF(pk, s16, 0x1A);
+                q2 = pk.ft3->y2;
                 if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                 if (yh < -120 || yl > 120) continue;
                 if (g.sz0 > g.sz1) { m = g.sz0; if (m < g.sz2) m = g.sz2; } else { m = g.sz1; if (m < g.sz2) m = g.sz2; }
                 g.z = m;
                 if (type == 7) g.z = m + 0x200;
                 t = (u32 *)poly[0];
-                AF(pk, u32, 4) = t[0];
-                AF(pk, u32, 0xC) = t[1];
-                AF(pk, u32, 0x14) = t[2];
-                AF(pk, u16, 0x1C) = t[3];
+                pk.ft3w->rgbc = t[0];
+                pk.ft3w->uv0clut = t[1];
+                pk.ft3w->uv1tpage = t[2];
+                pk.ft3w->uv2 = t[3];
                 otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                *(u32 *)pk = (*otp & 0xFFFFFF) | 0x7000000;
-                *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                pk += 0x20;
+                pk.ft3->tag = (*otp & 0xFFFFFF) | 0x7000000;
+                *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                pk.ft3++;
                 break;
             }
             case 0:
             case 1:
             { u32 *otp; s16 p0, p1, p2, p3, q0, q1, q2, q3; s32 za, zb, zc;
-                gte_stsxy3_f4(pk);
+                gte_stsxy3_f4(pk.b);
                 gte_ldv0(d);
                 gte_rtps();
-                p0 = AF(pk, s16, 8); p1 = AF(pk, s16, 0xC);
+                p0 = pk.f4->x0; p1 = pk.f4->x1;
                 if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                p2 = AF(pk, s16, 0x10);
+                p2 = pk.f4->x2;
                 if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
-                q0 = AF(pk, s16, 0xA); q1 = AF(pk, s16, 0xE);
+                q0 = pk.f4->y0; q1 = pk.f4->y1;
                 if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                q2 = AF(pk, s16, 0x12);
+                q2 = pk.f4->y2;
                 if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                 gte_stflg(&g.flag);
                 if (g.flag & 0x7F85E000) continue;
                 gte_stsz4(&g.sz0, &g.sz1, &g.sz2, &g.sz3);
-                gte_stsxy(pk + 0x14);
-                p3 = AF(pk, s16, 0x14);
+                gte_stsxy(&pk.f4->x3);
+                p3 = pk.f4->x3;
                 if (p3 < xl) xl = p3; else if (p3 > xh) xh = p3;
                 if (xh < -160 || xl > 160) continue;
-                q3 = AF(pk, s16, 0x16);
+                q3 = pk.f4->y3;
                 if (q3 < yl) yl = q3; else if (q3 > yh) yh = q3;
                 if (yh < -120 || yl > 120) continue;
                 za = g.sz2; if (za < g.sz3) za = g.sz3;
@@ -344,10 +344,10 @@ void DrawRoomMeshC(u8 *obj) {
                 if (zc < za) zc = za;
                 g.z = zc;
                 otp = (u32 *)(((zc >> 2) << 2) + (u32)ot);
-                AF(pk, u32, 4) = poly[0];
-                *(u32 *)pk = (*otp & 0xFFFFFF) | 0x5000000;
-                *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                pk += 0x18;
+                pk.f4w->rgbc = poly[0];
+                pk.f4->tag = (*otp & 0xFFFFFF) | 0x5000000;
+                *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                pk.f4++;
                 break;
             }
             case 2:
@@ -356,22 +356,22 @@ void DrawRoomMeshC(u8 *obj) {
                 gte_stsxy3c(tmp);
                 gte_ldv0(d);
                 gte_rtps();
-                p0 = AF(tmp, s16, 0); p1 = AF(tmp, s16, 4);
+                p0 = tmp[0].s.x; p1 = tmp[1].s.x;
                 if (p0 > p1) { xh = p0; xl = p1; } else { xl = p0; xh = p1; }
-                p2 = AF(tmp, s16, 8);
+                p2 = tmp[2].s.x;
                 if (p2 > xh) xh = p2; else if (p2 < xl) xl = p2;
-                q0 = AF(tmp, s16, 2); q1 = AF(tmp, s16, 6);
+                q0 = tmp[0].s.y; q1 = tmp[1].s.y;
                 if (q0 > q1) { yh = q0; yl = q1; } else { yl = q0; yh = q1; }
-                q2 = AF(tmp, s16, 0xA);
+                q2 = tmp[2].s.y;
                 if (q2 > yh) yh = q2; else if (q2 < yl) yl = q2;
                 gte_stflg(&g.flag);
                 if (g.flag & 0x7F85E000) continue;
                 gte_stsz4(&g.sz0, &g.sz1, &g.sz2, &g.sz3);
-                gte_stsxy(pk + 0x20);
-                p3 = AF(pk, s16, 0x20);
+                gte_stsxy(&pk.ft4->x3);
+                p3 = pk.ft4->x3;
                 if (p3 < xl) xl = p3; else if (p3 > xh) xh = p3;
                 if (xh < -160 || xl > 160) continue;
-                q3 = AF(pk, s16, 0x22);
+                q3 = pk.ft4->y3;
                 if (q3 < yl) yl = q3; else if (q3 > yh) yh = q3;
                 if (yh < -120 || yl > 120) continue;
                 za = g.sz2; if (za < g.sz3) za = g.sz3;
@@ -379,35 +379,35 @@ void DrawRoomMeshC(u8 *obj) {
                 if (zb < za) zb = za;
                 g.z = zb;
                 if (type == 3) g.z = zb + 0x200;
-                AF(pk, s32, 8) = tmp[0];
-                AF(pk, s32, 0x10) = tmp[1];
-                AF(pk, s32, 0x18) = tmp[2];
+                pk.ft4w->xy0 = tmp[0].w;
+                pk.ft4w->xy1 = tmp[1].w;
+                pk.ft4w->xy2 = tmp[2].w;
                 t = (u32 *)poly[0];
-                AF(pk, u32, 4) = t[0];
-                AF(pk, u32, 0xC) = t[1];
-                AF(pk, u32, 0x14) = t[2];
+                pk.ft4w->rgbc = t[0];
+                pk.ft4w->uv0clut = t[1];
+                pk.ft4w->uv1tpage = t[2];
                 tw = t[3];
-                AF(pk, u16, 0x1C) = tw;
+                pk.ft4w->uv2 = tw;
                 tw >>= 16;
-                AF(pk, u16, 0x24) = tw;
+                pk.ft4w->uv3 = tw;
                 otp = (u32 *)(((g.z >> 2) << 2) + (u32)ot);
-                *(u32 *)pk = (*otp & 0xFFFFFF) | 0x9000000;
-                *otp = (*otp & 0xFF000000) | ((u32)pk & 0xFFFFFF);
-                pk += 0x28;
+                pk.ft4->tag = (*otp & 0xFFFFFF) | 0x9000000;
+                *otp = (*otp & 0xFF000000) | ((u32)pk.b & 0xFFFFFF);
+                pk.ft4++;
                 break;
             }
             }
         }
     }
-    g_PrimNext = pk;
+    g_PrimNext = pk.b;
 }
 
-void GrabMain(u8 *arg0) {
+void GrabMain(Player *arg0) {
     StartRumbleScript((s32) &D_sc03_121_80185B70);
-    D_sc03_121_80185B98[AF(arg0, u16, 2)](arg0);
+    D_sc03_121_80185B98[arg0->sub](arg0);
 }
 
-void GrabStep_0(s32 arg0) {
+void GrabStep_0(Player *arg0) {
     CollidePlayerMove();
     ProbePlatformByMove(arg0);
     ProbeGroundByMove(arg0);
@@ -415,13 +415,13 @@ void GrabStep_0(s32 arg0) {
     NextObjState(arg0);
 }
 
-void GrabStep_1(s32 arg0) {
+void GrabStep_1(Player *arg0) {
     PlaySe(0x451);
     ShowQueuedDamageNumber(arg0);
     SetPlayerMotion(arg0, (s32) &D_sc03_121_80185B78);
     ClearPlayerHittable(arg0);
-    AF(arg0, u8, 0xDE) = 0xF0;
-    AF(arg0, u8, 0xDF) = 0;
+    arg0->prevState = 0xF0;
+    arg0->unkDF = 0;
     SetPlayerEvent80(arg0);
     NextObjState(arg0);
 }
@@ -432,13 +432,13 @@ extern void SpawnKind1C();
 extern void DamageActorsNear();
 extern s32 MoveCollidePassable();
 extern s32 D_sc03_121_801AECD0;
-extern u8 g_Status;
+extern GameStatus g_Status;
 extern u8 D_sc03_121_8019BBD0;
 extern s32 PlayerEvent80();
 extern void SetVar();
 extern s32 IsEventDone();
 extern void EndEvent();
-extern u8 *D_sc03_121_801AECD8[];
+extern StageActor *D_sc03_121_801AECD8[];
 extern u8 D_sc03_121_8019BBF8;
 extern s32 RequestBgmPack();
 
@@ -550,17 +550,17 @@ extern s32 D_sc03_121_80185C94[];
 extern s32 HeadingToPoint();
 extern u8 D_sc03_121_8018DB6C;
 
-void GrabStruggle(u8 *o) {
-    u8 *w = AF(o, u8 *, 0x20);
+void GrabStruggle(Player *o) {
+    ModelObj *w = o->model;
     u16 f;
     s32 t;
     u8 c;
-    switch (AF(o, u8, 0xA9)) {
+    switch (o->padType) {
     case 0x41:
         f = GetObjPadPressed(o) & 0xF000;
         t = GetObjStickAngle(o);
         if ((s16)t > 0) {
-            AF(w, s16, 0x12) = t;
+            w->rot.vy = t;
         }
         break;
     case 0x53:
@@ -579,15 +579,15 @@ void GrabStruggle(u8 *o) {
         break;
     }
     f = f >> 12;
-    if (f != 0 && !(f & AF(o, u8, 0xDF))) {
-        AF(o, u8, 0xDE) -= 8;
-        if (AF(o, u8, 0xDE) > 0xF0) {
-            AF(o, u8, 0xDE) = 0;
+    if (f != 0 && !(f & o->unkDF)) {
+        o->prevState -= 8;
+        if (o->prevState > 0xF0) {
+            o->prevState = 0;
         }
     }
-    c = AF(o, u8, 0xDE);
-    AF(o, u8, 0xDF) = f;
-    AF(o, u8, 0xDE) = c + 0xFF;
+    c = o->prevState;
+    o->unkDF = f;
+    o->prevState = c + 0xFF;
     if (c == 0) {
         DamagePlayerAndReset(o);
         EnterPlayerStanding(o);
@@ -597,18 +597,18 @@ void GrabStruggle(u8 *o) {
     }
 }
 
-s32 DamagePlayerAndReset(s32 arg0) {
-    DamagePlayerHp(arg0, (s32) AF(arg0, s16, 0xF2));
-    AF(arg0, u8, 0xA8) = 0x20;
+s32 DamagePlayerAndReset(Player *arg0) {
+    DamagePlayerHp(arg0, (s32) arg0->takenDamage);
+    arg0->blink = 0x20;
     return ResetPlayerAfterHit(arg0);
 }
 
-void GrabTimeoutMain(u8 *arg0) {
+void GrabTimeoutMain(Player *arg0) {
     StartRumbleScript((s32) &D_sc03_121_80185BA4);
-    D_sc03_121_80185BCC[AF(arg0, u16, 2)](arg0);
+    D_sc03_121_80185BCC[arg0->sub](arg0);
 }
 
-void GrabTimeoutStep_0(s32 arg0) {
+void GrabTimeoutStep_0(Player *arg0) {
     CollidePlayerMove();
     ProbePlatformByMove(arg0);
     ProbeGroundByMove(arg0);
@@ -616,7 +616,7 @@ void GrabTimeoutStep_0(s32 arg0) {
     NextObjState(arg0);
 }
 
-void GrabTimeoutStep_1(s32 arg0) {
+void GrabTimeoutStep_1(Player *arg0) {
     PlaySe(0x451);
     ShowQueuedDamageNumber(arg0);
     SetPlayerMotion(arg0, (s32) &D_sc03_121_80185BAC);
@@ -626,7 +626,7 @@ void GrabTimeoutStep_1(s32 arg0) {
     NextObjState(arg0);
 }
 
-void GrabTimeoutFatal(s32 arg0) {
+void GrabTimeoutFatal(Player *arg0) {
     if (TickObjTimer() != 0) {
         EnterPlayerStanding(arg0);
         HitPlayerFatal();
@@ -641,14 +641,14 @@ void RoomStart(void) {
     g_LuminaSelection &= 0x7F;
 }
 
-void RoomEntryTask(SceneTask *arg0) {
-    D_sc03_121_80185C2C[arg0->unk15]();
+void RoomEntryTask(RoomTask *arg0) {
+    D_sc03_121_80185C2C[arg0->subStep]();
 }
 
-s32 RoomEntryStep_0(SceneTask *arg0) {
+s32 RoomEntryStep_0(RoomTask *arg0) {
     StartRoomEntryAction();
     StartFade(0);
-    arg0->unk15 = (u8) (arg0->unk15 + 1);
+    arg0->subStep = (u8) (arg0->subStep + 1);
     return 0;
 }
 
@@ -656,28 +656,28 @@ s32 RoomEntryStep_1(void) {
     return (FadeStep(0) & 0xFFFF) != 0;
 }
 
-void RoomExitTask(SceneTask *arg0) {
-    D_sc03_121_80185C34[arg0->unk15]();
+void RoomExitTask(RoomTask *arg0) {
+    D_sc03_121_80185C34[arg0->subStep]();
 }
 
-s32 RoomExitStep_0(SceneTask *arg0) {
-    arg0->unk28 = 0xA;
-    arg0->unk15 = (u8) (arg0->unk15 + 1);
+s32 RoomExitStep_0(RoomTask *arg0) {
+    arg0->timer = 0xA;
+    arg0->subStep = (u8) (arg0->subStep + 1);
     return 0;
 }
 
-s32 RoomExitStep_1(SceneTask *arg0) {
+s32 RoomExitStep_1(RoomTask *arg0) {
     s32 temp_v0;
 
-    temp_v0 = arg0->unk28 - 1;
-    arg0->unk28 = temp_v0;
+    temp_v0 = arg0->timer - 1;
+    arg0->timer = temp_v0;
     if (temp_v0 == -1) {
         PlaySoundId(0x1C, 0);
         ClearTimeChime();
         PlaySoundId(0x1D, 0);
         func_800D0C48(1);
         func_800D1E28();
-        arg0->unk15 = (u8) (arg0->unk15 + 1);
+        arg0->subStep = (u8) (arg0->subStep + 1);
     }
     return 0;
 }
@@ -1845,18 +1845,18 @@ void VambeeBattleStart(StageActor *o) {
         break;
     case 1:
         AF(D_sc03_121_801AECEC, u16, 2)++;
-        AF(D_sc03_121_801AECF0, u16, 2)++;
+        D_sc03_121_801AECF0->state++;
         o->stateCount = 0;
         break;
     case 2:
         RequestBgmPack(0x41);
         for (i = 0; i < 5; i++) {
             D_sc03_121_801AECD8[i] = (u8 *)SpawnActor(0x1C5, o);
-            AF(D_sc03_121_801AECD8[i], s16, 6) = AF(D_sc03_121_801AECD8[i], s16, 0x88) = D_sc03_121_8019B928[i].x;
-            AF(D_sc03_121_801AECD8[i], s16, 0xA) = -0x400;
-            AF(D_sc03_121_801AECD8[i], s16, 0xE) = AF(D_sc03_121_801AECD8[i], s16, 0x8C) = D_sc03_121_8019B928[i].z;
-            AF(AF(D_sc03_121_801AECD8[i], u8 *, 0x20), s16, 0x12) = D_sc03_121_8019B928[i].pad;
-            AF(D_sc03_121_801AECD8[i], s16, 0x8A) = -0x92;
+            D_sc03_121_801AECD8[i]->pos[0].h.i = D_sc03_121_801AECD8[i]->origin[0] = D_sc03_121_8019B928[i].x;
+            D_sc03_121_801AECD8[i]->pos[1].h.i = -0x400;
+            D_sc03_121_801AECD8[i]->pos[2].h.i = D_sc03_121_801AECD8[i]->origin[2] = D_sc03_121_8019B928[i].z;
+            D_sc03_121_801AECD8[i]->model->rot.vy = D_sc03_121_8019B928[i].pad;
+            D_sc03_121_801AECD8[i]->origin[1] = -0x92;
         }
         o->stateCount = 0;
         break;
@@ -1867,7 +1867,7 @@ void VambeeBattleStart(StageActor *o) {
         break;
     case 4:
         AF(D_sc03_121_801AECEC, u16, 0x34)++;
-        AF(D_sc03_121_801AECF0, u16, 0x34)++;
+        D_sc03_121_801AECF0->stateCount++;
         o->stateCount = 0;
         break;
     case 5:
@@ -1909,7 +1909,7 @@ void VambeeBattleStart(StageActor *o) {
         o->stateCount = 0;
         SetVar(0xDD, 1);
         for (i = 0; i < 5; i++) {
-            AF(D_sc03_121_801AECD8[i], s16, 2) = 1;
+            D_sc03_121_801AECD8[i]->state = 1;
         }
     }
 }
@@ -1921,9 +1921,9 @@ void VambeeBattleRound1(StageActor *arg0) {
     s16 n;
     s16 m;
     s32 t;
-    u8 *p;
+    StageActor *p;
     u16 v;
-    u8 *g = &g_Status;
+    GameStatus *g = &g_Status;
 
     switch (arg0->stateCount) {
     case 0:
@@ -1933,7 +1933,7 @@ void VambeeBattleRound1(StageActor *arg0) {
             n = 0;
             for (j = 0; j < 5; j++) {
                 p = D_sc03_121_801AECD8[j];
-                if (AF(p, s16, 0x10A) != 0 && AF(p, u8, 0xC1) != 3) {
+                if (p->work10A != 0 && p->react != 3) {
                     n++;
                 }
             }
@@ -1943,10 +1943,10 @@ void VambeeBattleRound1(StageActor *arg0) {
                 } else {
                     i = rand() % 5;
                     p = D_sc03_121_801AECD8[i];
-                    v = AF(p, u16, 2);
+                    v = p->state;
                     if (v == 1) {
-                        AF(p, s16, 0x10A) = 1;
-                        t = 0xB4 - AF(g, s16, 0x1A);
+                        p->work10A = 1;
+                        t = 0xB4 - g->clock.h.i;
                         arg0->timer = t;
                         if (t <= 0) {
                             arg0->timer = v;
@@ -1955,11 +1955,11 @@ void VambeeBattleRound1(StageActor *arg0) {
                 }
             }
         }
-        if (AF(g, u8, 0x39) >= 3) {
+        if (g->clockHour >= 3) {
             if (PlayerEvent80(&g_Player) == 0) {
                 arg0->stateCount++;
                 for (i = 0; i < 5; i++) {
-                    AF(D_sc03_121_801AECD8[i], s16, 0x10A) = 2;
+                    D_sc03_121_801AECD8[i]->work10A = 2;
                 }
             }
         }
@@ -1968,18 +1968,18 @@ void VambeeBattleRound1(StageActor *arg0) {
         m = 0;
         for (k = 0; k < 5; k++) {
             p = D_sc03_121_801AECD8[k];
-            if (AF(p, s16, 0x10A) != 0 && AF(p, u8, 0xC1) != 3) {
+            if (p->work10A != 0 && p->react != 3) {
                 m++;
             }
         }
         if (m == 0) {
             arg0->stateCount++;
             StartEvent(arg0, &D_sc03_121_8019BB90);
-        } else if (AF(g, s16, 0x1A) >= 0xD2) {
+        } else if (g->clock.h.i >= 0xD2) {
             arg0->state++;
             SetVar(0xDD, 2);
             AF(arg0, u16, 0x34) = 0;
-            AF(D_sc03_121_801AECEC, s16, 2) = 5;
+            D_sc03_121_801AECEC->state = 5;
         }
         break;
     case 2:
@@ -1988,13 +1988,13 @@ void VambeeBattleRound1(StageActor *arg0) {
             arg0->state++;
             SetVar(0xDD, 2);
             AF(arg0, u16, 0x34) = 0;
-            AF(D_sc03_121_801AECEC, s16, 2) = 5;
+            D_sc03_121_801AECEC->state = 5;
         }
         break;
     }
     if (g_PlayerHitBy != 0) {
         for (i = 0; i < 5; i++) {
-            AF(D_sc03_121_801AECD8[i], s16, 0x10A) = 3;
+            D_sc03_121_801AECD8[i]->work10A = 3;
         }
     }
 }
@@ -2006,9 +2006,9 @@ void VambeeBattleRound2(StageActor *arg0) {
     s16 n;
     s16 m;
     s32 t;
-    u8 *p;
+    StageActor *p;
     u16 v;
-    u8 *g = &g_Status;
+    GameStatus *g = &g_Status;
 
     switch (arg0->stateCount) {
     case 0:
@@ -2018,17 +2018,17 @@ void VambeeBattleRound2(StageActor *arg0) {
             n = 0;
             for (j = 0; j < 5; j++) {
                 p = D_sc03_121_801AECD8[j];
-                if (AF(p, s16, 0x10A) != 0 && AF(p, u8, 0xC1) != 3) {
+                if (p->work10A != 0 && p->react != 3) {
                     n++;
                 }
             }
             if (n < 1) {
                 i = rand() % 5;
                 p = D_sc03_121_801AECD8[i];
-                v = AF(p, u16, 2);
+                v = p->state;
                 if (v == 1) {
-                    AF(p, s16, 0x10A) = 1;
-                    t = 0x10E - AF(g, s16, 0x1A);
+                    p->work10A = 1;
+                    t = 0x10E - g->clock.h.i;
                     arg0->timer = t;
                     if (t <= 0) {
                         arg0->timer = v;
@@ -2036,11 +2036,11 @@ void VambeeBattleRound2(StageActor *arg0) {
                 }
             }
         }
-        if (AF(g, s16, 0x1A) >= 0x10E) {
+        if (g->clock.h.i >= 0x10E) {
             if (PlayerEvent80(&g_Player) == 0) {
                 arg0->stateCount++;
                 for (i = 0; i < 5; i++) {
-                    AF(D_sc03_121_801AECD8[i], s16, 0x10A) = 2;
+                    D_sc03_121_801AECD8[i]->work10A = 2;
                 }
             }
         }
@@ -2049,18 +2049,18 @@ void VambeeBattleRound2(StageActor *arg0) {
         m = 0;
         for (k = 0; k < 5; k++) {
             p = D_sc03_121_801AECD8[k];
-            if (AF(p, s16, 0x10A) != 0 && AF(p, u8, 0xC1) != 3) {
+            if (p->work10A != 0 && p->react != 3) {
                 m++;
             }
         }
         if (m == 0) {
             arg0->stateCount++;
             StartEvent(arg0, &D_sc03_121_8019BBB0);
-        } else if (AF(g, s16, 0x1A) >= 0x12C) {
+        } else if (g->clock.h.i >= 0x12C) {
             arg0->stateCount = 0;
             arg0->state++;
             SetVar(0xDD, 3);
-            AF(D_sc03_121_801AECEC, s16, 2) = 7;
+            D_sc03_121_801AECEC->state = 7;
         }
         break;
     case 2:
@@ -2069,13 +2069,13 @@ void VambeeBattleRound2(StageActor *arg0) {
             arg0->stateCount = 0;
             arg0->state++;
             SetVar(0xDD, 3);
-            AF(D_sc03_121_801AECEC, s16, 2) = 7;
+            D_sc03_121_801AECEC->state = 7;
         }
         break;
     }
     if (g_PlayerHitBy != 0) {
         for (i = 0; i < 5; i++) {
-            AF(D_sc03_121_801AECD8[i], s16, 0x10A) = 3;
+            D_sc03_121_801AECD8[i]->work10A = 3;
         }
     }
 }
@@ -2087,17 +2087,17 @@ void VambeeBattleRound3(StageActor *arg0) {
     s16 n;
     s16 m;
     s32 t;
-    u8 *p;
+    StageActor *p;
     u16 v;
-    u8 *g = &g_Status;
+    GameStatus *g = &g_Status;
 
     switch (arg0->stateCount) {
     case 0:
         if (!(rand() & 0x7F)) {
             i = rand() % 5;
             p = D_sc03_121_801AECD8[i];
-            if (AF(p, u16, 2) == 1) {
-                AF(p, s16, 0x10A) = 4;
+            if (p->state == 1) {
+                p->work10A = 4;
             }
         }
         if (arg0->timer != 0) {
@@ -2106,17 +2106,17 @@ void VambeeBattleRound3(StageActor *arg0) {
             n = 0;
             for (j = 0; j < 5; j++) {
                 p = D_sc03_121_801AECD8[j];
-                if (AF(p, s16, 0x10A) != 0 && AF(p, u8, 0xC1) != 3) {
+                if (p->work10A != 0 && p->react != 3) {
                     n++;
                 }
             }
             if (n < 2) {
                 i = rand() % 5;
             p = D_sc03_121_801AECD8[i];
-                v = AF(p, u16, 2);
+                v = p->state;
                 if (v == 1) {
-                    AF(p, s16, 0x10A) = 1;
-                    t = 0x168 - AF(g, s16, 0x1A);
+                    p->work10A = 1;
+                    t = 0x168 - g->clock.h.i;
                     arg0->timer = t;
                     if (t <= 0) {
                         arg0->timer = v;
@@ -2124,11 +2124,11 @@ void VambeeBattleRound3(StageActor *arg0) {
                 }
             }
         }
-        if (AF(g, s16, 0x1A) >= 0x168) {
+        if (g->clock.h.i >= 0x168) {
             if (PlayerEvent80(&g_Player) == 0) {
                 arg0->stateCount++;
                 for (i = 0; i < 5; i++) {
-                    AF(D_sc03_121_801AECD8[i], s16, 0x10A) = 2;
+                    D_sc03_121_801AECD8[i]->work10A = 2;
                 }
             }
         }
@@ -2137,18 +2137,18 @@ void VambeeBattleRound3(StageActor *arg0) {
         m = 0;
         for (k = 0; k < 5; k++) {
             p = D_sc03_121_801AECD8[k];
-            if (AF(p, s16, 0x10A) != 0 && AF(p, u8, 0xC1) != 3) {
+            if (p->work10A != 0 && p->react != 3) {
                 m++;
             }
         }
         if (m == 0) {
             arg0->stateCount++;
             StartEvent(arg0, &D_sc03_121_8019BBD0);
-        } else if (AF(g, s16, 0x1A) >= 0x186) {
+        } else if (g->clock.h.i >= 0x186) {
             arg0->stateCount = 0;
             arg0->state++;
             SetVar(0xDD, 4);
-            AF(D_sc03_121_801AECF0, s16, 2) = 5;
+            D_sc03_121_801AECF0->state = 5;
         }
         break;
     case 2:
@@ -2157,20 +2157,20 @@ void VambeeBattleRound3(StageActor *arg0) {
             arg0->stateCount = 0;
             arg0->state++;
             SetVar(0xDD, 4);
-            AF(D_sc03_121_801AECF0, s16, 2) = 5;
+            D_sc03_121_801AECF0->state = 5;
         }
         break;
     }
     if (g_PlayerHitBy != 0) {
         for (i = 0; i < 5; i++) {
-            AF(D_sc03_121_801AECD8[i], s16, 0x10A) = 3;
+            D_sc03_121_801AECD8[i]->work10A = 3;
         }
     }
 }
 
 void VambeeBattleFinal(StageActor *arg0) {
-    u8 *g = &g_Status;
-    u8 *p;
+    GameStatus *g = &g_Status;
+    StageActor *p;
     s16 count;
     s32 i;
     s32 j;
@@ -2182,8 +2182,8 @@ void VambeeBattleFinal(StageActor *arg0) {
         if (!(rand() & 0x3F)) {
             i = rand() % 5;
             p = D_sc03_121_801AECD8[i];
-            if (AF(p, u16, 2) == 1) {
-                AF(p, s16, 0x10A) = 4;
+            if (p->state == 1) {
+                p->work10A = 4;
             }
         }
         if (arg0->timer != 0) {
@@ -2192,16 +2192,16 @@ void VambeeBattleFinal(StageActor *arg0) {
             count = 0;
             for (j = 0; j < 5; j++) {
                 p = D_sc03_121_801AECD8[j];
-                if (AF(p, s16, 0x10A) != 0 && AF(p, u8, 0xC1) != 3) {
+                if (p->work10A != 0 && p->react != 3) {
                     count++;
                 }
             }
             if (count < 3) {
                 i = rand() % 5;
             p = D_sc03_121_801AECD8[i];
-                if (AF(p, u16, 2) == 1) {
-                    AF(p, s16, 0x10A) = 1;
-                    t = 0x1A4 - AF(g, s16, 0x1A);
+                if (p->state == 1) {
+                    p->work10A = 1;
+                    t = 0x1A4 - g->clock.h.i;
                     arg0->timer = t;
                     if (t <= 0) {
                         arg0->timer = 1;
@@ -2209,29 +2209,29 @@ void VambeeBattleFinal(StageActor *arg0) {
                 }
             }
         }
-        if (AF(g, s16, 0x1A) >= 0x1A3) {
+        if (g->clock.h.i >= 0x1A3) {
             func_800D0C48(1);
         }
-        if (AF(g, s16, 0x1A) >= 0x1A4 && PlayerEvent80(&g_Player) == 0) {
+        if (g->clock.h.i >= 0x1A4 && PlayerEvent80(&g_Player) == 0) {
             arg0->stateCount++;
         }
         break;
     case 1:
         found = 0;
         for (i = 0; i < 5; i++) {
-            if (AF(D_sc03_121_801AECD8[i], u16, 2) == 5) {
+            if (D_sc03_121_801AECD8[i]->state == 5) {
                 found = 1;
             }
         }
         if (g_PlayerHitBy == 0 && found != 1) {
             StartEvent(arg0, &D_sc03_121_8019BBF8);
             for (i = 0; i < 5; i++) {
-                AF(D_sc03_121_801AECD8[i], s16, 0x10A) = 5;
-                AF(D_sc03_121_801AECD8[i], s16, 0x5C) = 0;
-                AF(D_sc03_121_801AECD8[i], u8, 0xC1) = 0;
+                D_sc03_121_801AECD8[i]->work10A = 5;
+                D_sc03_121_801AECD8[i]->hitState = 0;
+                D_sc03_121_801AECD8[i]->react = 0;
             }
             AF(arg0, u16, 0x34)++;
-            AF(D_sc03_121_801AECF0, s16, 2) = 6;
+            D_sc03_121_801AECF0->state = 6;
             arg0->work100 = 1;
             RequestBgmPack(0x42);
         }
@@ -2247,7 +2247,7 @@ void VambeeBattleFinal(StageActor *arg0) {
     }
     if (g_PlayerHitBy != 0) {
         for (i = 0; i < 5; i++) {
-            AF(D_sc03_121_801AECD8[i], s16, 0x10A) = 3;
+            D_sc03_121_801AECD8[i]->work10A = 3;
         }
     }
 }
@@ -2294,7 +2294,7 @@ void ShrinkingBitHandler(StageActor *arg0) {
 }
 
 void DrawBattleEndBeam(o)
-    u8 *o;
+    StageActor *o;
 {
     SV8 v;
     XY s[2];
@@ -2302,49 +2302,49 @@ void DrawBattleEndBeam(o)
     s32 flag;
     s32 otz;
     u32 *ot;
-    u8 *prim;
+    DrModeG4 *prim;
     u8 *poly;
 
     SetRotMatrix(&g_WorkWsm);
     SetTransMatrix(&g_WorkWsm);
-    v.x = AF(o, s16, 6);
-    v.y = AF(o, s16, 0xA);
-    v.z = AF(o, s16, 0xE);
+    v.x = o->pos[0].h.i;
+    v.y = o->pos[1].h.i;
+    v.z = o->pos[2].h.i;
     otz = RotTransPers(&v, &s[1], &p, &flag);
     if (otz > 0 && flag >= 0) {
         ot = g_WorldOtOrg[g_WorkFrame].ot + otz;
-        prim = AllocPrim(0x30);
+        prim = (DrModeG4 *)AllocPrim(0x30);
         if (prim != 0) {
-            poly = prim + 0xC;
+            poly = (u8 *)&prim->poly;
             SetDrawMode(prim, 1, 0, (u16)GetTPage(0, 1, 0, 0), 0);
             v.x = 0;
-            v.y = AF(o, s16, 0xA) + 0x80;
-            v.z = AF(o, s16, 0xE);
+            v.y = o->pos[1].h.i + 0x80;
+            v.z = o->pos[2].h.i;
             s[0].x = s[1].x;
             s[0].y = s[1].y;
             RotTransPers(&v, &s[1], &p, &flag);
-            AF(prim, u8, 0x10) = AF(o, s32, 0x1C);
-            AF(prim, u8, 0x18) = AF(o, s32, 0x1C);
-            AF(prim, u8, 0x20) = AF(o, s32, 0x1C) / 8;
-            AF(prim, u8, 0x28) = AF(o, s32, 0x1C) / 8;
-            AF(prim, u8, 0x11) = AF(o, s32, 0x1C);
-            AF(prim, u8, 0x19) = AF(o, s32, 0x1C);
-            AF(prim, u8, 0x21) = AF(o, s32, 0x1C) / 8;
-            AF(prim, u8, 0x29) = AF(o, s32, 0x1C) / 8;
-            AF(prim, u8, 0x12) = AF(o, s32, 0x1C);
-            AF(prim, u8, 0x1A) = AF(o, s32, 0x1C);
-            AF(prim, u8, 0x22) = AF(o, s32, 0x1C) / 8;
-            AF(prim, u8, 0x2A) = AF(o, s32, 0x1C) / 8;
-            AF(prim, u8, 0xF) = 8;
-            AF(prim, u8, 0x13) = 0x3A;
-            AF(prim, s16, 0x14) = s[0].x;
-            AF(prim, s16, 0x1C) = s[0].x;
-            AF(prim, s16, 0x24) = s[1].x - 4;
-            AF(prim, s16, 0x2C) = s[1].x + 4;
-            AF(prim, s16, 0x16) = s[0].y;
-            AF(prim, s16, 0x1E) = s[0].y;
-            AF(prim, s16, 0x26) = s[1].y - 8;
-            AF(prim, s16, 0x2E) = s[1].y + 8;
+            prim->poly.r0 = o->timer;
+            prim->poly.r1 = o->timer;
+            prim->poly.r2 = o->timer / 8;
+            prim->poly.r3 = o->timer / 8;
+            prim->poly.g0 = o->timer;
+            prim->poly.g1 = o->timer;
+            prim->poly.g2 = o->timer / 8;
+            prim->poly.g3 = o->timer / 8;
+            prim->poly.b0 = o->timer;
+            prim->poly.b1 = o->timer;
+            prim->poly.b2 = o->timer / 8;
+            prim->poly.b3 = o->timer / 8;
+            setlen(&prim->poly, 8);
+            prim->poly.code = 0x3A;
+            prim->poly.x0 = s[0].x;
+            prim->poly.x1 = s[0].x;
+            prim->poly.x2 = s[1].x - 4;
+            prim->poly.x3 = s[1].x + 4;
+            prim->poly.y0 = s[0].y;
+            prim->poly.y1 = s[0].y;
+            prim->poly.y2 = s[1].y - 8;
+            prim->poly.y3 = s[1].y + 8;
             AddPrim(ot, poly);
             AddPrim(ot, prim);
         }

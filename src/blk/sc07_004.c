@@ -878,14 +878,14 @@ s32 func_sc07_004_801A1984(s32 arg0) {
 extern struct_4_3 D_sc07_004_801A0168;
 extern s32 func_sc07_004_801A370C();
 extern s32 func_sc07_004_801A85A8();
-extern void ShardHostClearTriPool();
+extern void SealedRaysClear();
 extern void SealedRaysSetOrigin();
 extern void func_sc07_004_801AAA6C();
 extern s32 func_sc07_004_801A395C();
 extern s32 func_sc07_004_801A1C38();
 extern s32 func_sc07_004_801A861C();
 extern s32 func_sc07_004_801A8DCC();
-extern void RayFanSetCenter_2();
+extern void SealedRaysSetCenter();
 extern void SealedRaysAddRay();
 extern void func_sc07_004_801A3D60();
 extern void func_sc07_004_801A3EA8();
@@ -915,7 +915,7 @@ void func_sc07_004_801A19C0(u8 *arg0) {
         if (TickTimer(arg0) != 0) {
             AF(arg0, s32, 0x1C) = 0x80;
             AF(arg0, s16, 0x100) = 0;
-            ShardHostClearTriPool();
+            SealedRaysClear();
             SealedRaysSetOrigin(0, &c, -8);
             AF(arg0, u16, 0xE4) = AF(AF(arg0, u8 *, 0x20), u16, 0x12);
             func_sc07_004_801A3B08(arg0);
@@ -941,7 +941,7 @@ void func_sc07_004_801A19C0(u8 *arg0) {
             }
             if ((u32)(AF(arg0, s32, 0x1C) - 0x19) < 0x57) {
                 func_sc07_004_801A8DCC(arg0, 0);
-                RayFanSetCenter_2(arg0 + 4);
+                SealedRaysSetCenter(arg0 + 4);
                 SealedRaysAddRay(rand() & 0xFF8, 0x60);
                 func_sc07_004_801A3D60(arg0);
             }
@@ -1071,7 +1071,7 @@ void func_sc07_004_801A1F3C(u8 *arg0) {
         func_sc07_004_801AAA6C(arg0);
         if (TickTimer(arg0) != 0) {
             func_sc07_004_801A3EEC(9);
-            ShardHostClearTriPool();
+            SealedRaysClear();
             SealedRaysSetOrigin(0, &buf, -8);
             AF(arg0, s32, 0x1C) = 0x20;
             AF(arg0, s16, 0x34) = 1;
@@ -1116,7 +1116,7 @@ void func_sc07_004_801A1F3C(u8 *arg0) {
         }
         if (AF(arg0, s32, 0x1C) > 0x10) {
             func_sc07_004_801A8DCC(arg0, 0);
-            RayFanSetCenter_2(arg0 + 4);
+            SealedRaysSetCenter(arg0 + 4);
             SealedRaysAddRay(rand() & 0xFF8, 0x60);
         }
         AF(AF(arg0, u8 *, 0x20), s16, 0x12) += 0x80;
@@ -1351,7 +1351,7 @@ void func_sc07_004_801A2400(u8 *arg0) {
             SpawnActor(0x1FE, arg0);
             AF(arg0, s32, 0x1C) = 0x70;
             AF(arg0, u16, 0x34)++;
-            ShardHostClearTriPool();
+            SealedRaysClear();
             c = D_sc07_004_801A0168;
             SealedRaysSetOrigin(0, &c, -8);
             PlaySoundId(0xB5A, 0);
@@ -1370,7 +1370,7 @@ void func_sc07_004_801A2400(u8 *arg0) {
         v2.vx = AF(arg0, s32, 4);
         v2.vy = AF(arg0, s32, 8) - 0x400000;
         v2.vz = AF(arg0, s32, 0xC);
-        RayFanSetCenter_2(&v2);
+        SealedRaysSetCenter(&v2);
         SealedRaysAddRay(rand() & 0xFF8, 0x60);
         func_sc07_004_801ADC40(arg0);
         TickTimer(arg0);

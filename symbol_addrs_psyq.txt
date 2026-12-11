@@ -1272,3 +1272,9 @@ UserFuncInit = 0x80062888; // type:func
 UserFuncOpen = 0x8006289C; // type:func
 UserFuncExecute = 0x8006291C; // type:func
 UserFuncComplete = 0x80062988; // type:func
+
+// Library data the game's C uses (r1098): names from Runtime Library 4.0 (docs/sdk_compare.md)
+GPU_printf = 0x80072784;
+GsFCALL4 = 0x800A2BC0; // size:0x130
+GsFCALL5 = 0x800A2CF0; // size:0x130
+GsLIGHTWSMATRIX = 0x800A63F0;
